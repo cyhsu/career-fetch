@@ -5,7 +5,7 @@
  * Plain .mjs (same pattern as url-key.mjs) so node:test can import it without
  * a TS runner. No dependencies, same as the core it mirrors.
  *
- * WHY A COPY EXISTS AT ALL: the live core lives in the user's career-ops
+ * WHY A COPY EXISTS AT ALL: the live core lives in the user's career-fetch
  * checkout and is resolved at runtime via careerOpsRoot(), while
  * whats-new-suppression.mjs imports its URL helpers statically (it already
  * keys with the url-key.mjs mirror). The core unwraps every report token before

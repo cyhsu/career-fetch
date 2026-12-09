@@ -39,7 +39,7 @@ import { safeEncodeURIComponent } from './_safe-url.mjs';
 //                postingDate, showTime, language, qualifications,
 //                qualificationsWithHtml }, jobCompanyInformation: {…} } }
 //
-// Measured live 2026-11-16: the gateway answers the shared career-ops
+// Measured live 2026-11-16: the gateway answers the shared career-fetch
 // User-Agent on every request (20/20), needs no cookie, token, Referer or
 // `Api-Version` header (sending `Api-Version: 1.1` is answered with 403), and
 // serves no `robots.txt` at all (404 — no rule to honour). The site's HTML

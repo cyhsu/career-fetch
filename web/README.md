@@ -1,17 +1,16 @@
-# career-ops web (alpha)
+# career-fetch web (alpha)
 
-An **experimental, opt-in web UI** for career-ops. It is a local-first *view* over
+An **experimental, opt-in web UI** for career-fetch. It is a local-first *view* over
 the exact same files the CLI reads and writes (`data/pipeline.md`,
 `data/applications.md`, `reports/`, `config/`): no parallel engine, no separate
 database, no server. If you never run it, nothing about your CLI workflow changes.
 
 > **Status: alpha.** Expect rough edges. Feedback →
-> [Discussion #1142](https://github.com/career-ops-hq/career-ops/discussions/1142) ·
-> roadmap context → [Discussion #156](https://github.com/career-ops-hq/career-ops/discussions/156).
+> [open an issue](https://github.com/cyhsu/career-fetch/issues/new?template=web-alpha-bug.yml).
 
 ## Quick start
 
-Requires Node 22.13+ (or 23.4+ on the 23.x line), the same floor as the rest of career-ops. `npm test` runs with `--experimental-strip-types` (see [Tests](#tests)) because some suites import `.ts` modules directly, and Node strips types by default only from 22.18.
+Requires Node 22.13+ (or 23.4+ on the 23.x line), the same floor as the rest of career-fetch. `npm test` runs with `--experimental-strip-types` (see [Tests](#tests)) because some suites import `.ts` modules directly, and Node strips types by default only from 22.18.
 
 ```bash
 cd web
@@ -20,11 +19,11 @@ npm run build
 npm start
 ```
 
-Open http://localhost:3000. The app reads the career-ops checkout it lives in
+Open http://localhost:3000. The app reads the career-fetch checkout it lives in
 (the parent directory) — your existing CV, pipeline and reports appear as-is.
 
 `npm start` serves the production build, which is the one to use day to day.
-Run `npm run build` again after updating career-ops so the app picks up the new
+Run `npm run build` again after updating career-fetch so the app picks up the new
 code. `npm run dev` is for working on the web UI itself (see
 [Development](#development)): it compiles each page on first visit and checks
 for changes as you go, so it is noticeably slower to use.
@@ -177,7 +176,7 @@ It uses what each system already has, and runs as you, never as root:
 
 | | macOS | Linux | Windows |
 |---|---|---|---|
-| Mechanism | launchd LaunchAgent `io.career-ops.web` | `systemd --user` unit `career-ops-web.service` | Task Scheduler task `career-ops web` |
+| Mechanism | launchd LaunchAgent `io.career-ops.web` | `systemd --user` unit `career-ops-web.service` | Task Scheduler task `career-fetch web` |
 | Starts | at login | at login (at boot after `loginctl enable-linger "$USER"`) | at logon |
 | Restarts | 30 s after it exits | 30 s after it exits | 30 s after a crash (the runner waits; Task Scheduler's own minimum is one minute and stays as the backstop) |
 | Log | `data/web-service.log` | `journalctl --user -u career-ops-web` | `data/web-service.log` |
@@ -231,7 +230,7 @@ that passes only then is reported as flaky; `web-ci.yml` runs it. A new browser 
 script's `SUITES` table, or the run fails.
 
 Set `CAREER_OPS_ROOT=/path/to/checkout` in `web/.env.local` to point the app at
-a different career-ops directory (useful for testing against sample data).
+a different career-fetch directory (useful for testing against sample data).
 Root scripts such as `doctor.mjs` run from the checkout that holds `web/`, not
 from `CAREER_OPS_ROOT`; set `CAREER_OPS_CODE_ROOT` when the app runs outside it.
 
@@ -386,7 +385,7 @@ on every PR, including that `npm test` never goes back to listing suites by name
 The assistant saves conversations in `.career-ops-web/chats/` under the resolved
 user data root. New chat keeps the previous conversation; use the history picker
 to switch, rename, or delete it. Clearing browser storage does not delete saved
-conversations. The old `career-ops:chat` browser entry is migrated once and only
+conversations. The old `career-fetch:chat` browser entry is migrated once and only
 removed after its disk write succeeds. Empty greetings are not saved.
 
 Writes are atomic and revision-checked: a stale tab cannot overwrite newer

@@ -15,8 +15,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/santifer/career-ops/dashboard/internal/data"
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/data"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
 )
 
 // PipelineQueueEvalMsg asks main.go to queue one Inbox row through

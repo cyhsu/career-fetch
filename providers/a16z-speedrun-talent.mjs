@@ -39,7 +39,7 @@ import { markTruncated } from '../lib/board-truncation.mjs';
 //
 // Detail reads are skipped while verify-portals probes (ctx.maxPages is set).
 //
-// Every request carries `source=career-ops` — the feed's documented optional
+// Every request carries `source=career-fetch` — the feed's documented optional
 // attribution param, echoed in the response; it does not change results.
 //
 // Wire in via a `job_boards:` entry with `provider: a16z-speedrun-talent`, or point
@@ -342,7 +342,7 @@ async function enrichFromDetails(jobs, limit, ctx, name) {
     if (i > 0) await sleep(INTER_BATCH_DELAY_MS, ctx);
     await Promise.all(due.slice(i, i + DETAIL_BATCH).map(async (job) => {
       try {
-        const url = `${FEED_BASE}/${safeEncodeURIComponent(job.externalId)}?${new URLSearchParams({ source: 'career-ops' })}`;
+        const url = `${FEED_BASE}/${safeEncodeURIComponent(job.externalId)}?${new URLSearchParams({ source: 'career-fetch' })}`;
         const json = await fetchJsonWithRetry(ctx, assertFeedUrl(url), { redirect: 'error' });
         const detail = json?.job;
         if (!detail || typeof detail !== 'object' || detail.status === 'closed') return;
@@ -397,7 +397,7 @@ export default {
     const out = [];
 
     for (let page = 0; page < pagesToFetch; page++) {
-      const params = new URLSearchParams({ page: String(page), source: 'career-ops' });
+      const params = new URLSearchParams({ page: String(page), source: 'career-fetch' });
       if (q) params.set('q', q);
       for (const [key, value] of filters) params.set(key, value);
       const url = `${FEED_BASE}?${params}`;

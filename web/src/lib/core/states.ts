@@ -6,7 +6,7 @@ import { CANONICAL_STATES } from "@/lib/format";
 
 /**
  * ACL for templates/states.yml — the SINGLE SOURCE OF TRUTH for canonical
- * application states (career-ops writer + dashboard reader both read it). Per the
+ * application states (career-fetch writer + dashboard reader both read it). Per the
  * web↔core contract we READ it live and never hardcode the list.
  *
  * The hand-maintained FALLBACK that used to live here is gone. It promised to be
@@ -43,7 +43,7 @@ const FALLBACK: CanonicalState[] = CANONICAL_STATES.map((label) => ({
  *
  * A bare `if (cache) return cache` made the "READ it live" contract above true
  * only for the first request a server process ever served: a core update that
- * rewrote templates/states.yml (git pull, update-system.mjs apply) was then
+ * rewrote templates/states.yml (git pull) was then
  * invisible until restart, so a newly canonical status was rejected by
  * POST /api/status and a removed one kept being accepted.
  *

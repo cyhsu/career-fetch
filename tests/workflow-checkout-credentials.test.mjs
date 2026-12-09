@@ -21,11 +21,9 @@ import { load } from 'js-yaml';
 import { ROOT } from './helpers.mjs';
 import { trackedFiles } from '../lib/mjs-files.mjs';
 
-/** Workflows that write to the repository over git, so git needs the token. */
-const PUSHES = new Map([
-  ['readme-badges.yml', 'commits the regenerated badge SVG/count back to main'],
-  ['hired-wall.yml', 'commits the regenerated hired wall back to main'],
-]);
+/** Workflows that write to the repository over git, so git needs the token.
+ *  None do today. Add a workflow here, with the reason, only when it pushes. */
+const PUSHES = new Map([]);
 
 // How a workflow writes to the repository. `git push` has to be a live line in a
 // run script: `^(?!\s*#)` keeps a commented-out push, or a mention of one in a

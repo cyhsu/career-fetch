@@ -1,5 +1,5 @@
 # Portal Scanner Configuration
-# Used by /career-ops scan to discover new offers automatically.
+# Used by /career-fetch scan to discover new offers automatically.
 #
 # Strategy (4 levels):
 #   0. Local parser → per-company `parser:` script for SSR/static career pages (zero-token)
@@ -1057,7 +1057,7 @@ title_filter:
 
 search_queries:
   # -- Other professions (examples, disabled by default) --
-  # career-ops works for any field, not just engineering. The AI/engineering
+  # career-fetch works for any field, not just engineering. The AI/engineering
   # queries further down are one worked example; the entries below show the same
   # query shape adapted to other professions, so it is the PATTERN that teaches,
   # not the specialty. To use one, copy it, swap the quoted role terms for your
@@ -3833,7 +3833,7 @@ tracked_companies:
   # so `scan.mjs` will filter them out automatically (it requires a
   # detectable ATS). They are listed here as discovery aids — paste
   # the URL of any specific role into `data/pipeline.md` and run
-  # `/career-ops pipeline`, which uses Playwright/WebFetch instead.
+  # `/career-fetch pipeline`, which uses Playwright/WebFetch instead.
   # Only Getir (jobs.lever.co/getir) is currently scannable.
   #
   # Key Turkish market notes:
@@ -4227,53 +4227,53 @@ job_boards:
     notes: "Junior/entry RU tech roles, posts carry 'Компания:' + a geekjob.ru/ATS link; 21 jobs emitted at this 14-day window (35% of 60 posts read), measured live 2026-09-05. title_filter runs on the derived job title, skipping tags, the matched employer name, recognized employer metadata and bare links for hashtag-first posts; content_filter only narrows that set."
 
   # ── SolidJobs (Polish market) ──────────────────────────────────────
-  # Public API — no auth needed. Division in URL path, campaign=career-ops for tracking.
+  # Public API — no auth needed. Division in URL path, campaign=career-fetch for tracking.
   # Available divisions: it, engineering, marketing, sales, hr, logistics, finances, other
 
   - name: SolidJobs IT
-    careers_url: https://solid.jobs/public-api/offers/it?campaign=career-ops
+    careers_url: https://solid.jobs/public-api/offers/it?campaign=career-fetch
     provider: solidjobs
     enabled: true
     notes: "Polish IT job board — IT division"
 
   - name: SolidJobs Engineering
-    careers_url: https://solid.jobs/public-api/offers/engineering?campaign=career-ops
+    careers_url: https://solid.jobs/public-api/offers/engineering?campaign=career-fetch
     provider: solidjobs
     enabled: false
     notes: "Polish job board — Engineering & Production division"
 
   - name: SolidJobs Marketing
-    careers_url: https://solid.jobs/public-api/offers/marketing?campaign=career-ops
+    careers_url: https://solid.jobs/public-api/offers/marketing?campaign=career-fetch
     provider: solidjobs
     enabled: false
     notes: "Polish job board — Marketing division"
 
   - name: SolidJobs Sales
-    careers_url: https://solid.jobs/public-api/offers/sales?campaign=career-ops
+    careers_url: https://solid.jobs/public-api/offers/sales?campaign=career-fetch
     provider: solidjobs
     enabled: false
     notes: "Polish job board — Sales division"
 
   - name: SolidJobs HR
-    careers_url: https://solid.jobs/public-api/offers/hr?campaign=career-ops
+    careers_url: https://solid.jobs/public-api/offers/hr?campaign=career-fetch
     provider: solidjobs
     enabled: false
     notes: "Polish job board — HR division"
 
   - name: SolidJobs Logistics
-    careers_url: https://solid.jobs/public-api/offers/logistics?campaign=career-ops
+    careers_url: https://solid.jobs/public-api/offers/logistics?campaign=career-fetch
     provider: solidjobs
     enabled: false
     notes: "Polish job board — Logistics division"
 
   - name: SolidJobs Finances
-    careers_url: https://solid.jobs/public-api/offers/finances?campaign=career-ops
+    careers_url: https://solid.jobs/public-api/offers/finances?campaign=career-fetch
     provider: solidjobs
     enabled: false
     notes: "Polish job board — Finances division"
 
   - name: SolidJobs Other
-    careers_url: https://solid.jobs/public-api/offers/other?campaign=career-ops
+    careers_url: https://solid.jobs/public-api/offers/other?campaign=career-fetch
     provider: solidjobs
     enabled: false
     notes: "Polish job board — Other specialists division"

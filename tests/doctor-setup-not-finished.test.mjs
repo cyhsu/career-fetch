@@ -64,8 +64,8 @@ test('a checkout with every setup file still reads as ready', () => {
 test('a fresh checkout with a skill-entrypoint stub does not claim tools are ready', () => {
   const dir = checkout({ withSetup: false });
   try {
-    mkdirSync(join(dir, '.claude', 'skills', 'career-ops'), { recursive: true });
-    writeFileSync(join(dir, '.claude', 'skills', 'career-ops', 'SKILL.md'), '../../../.agents/skills/career-ops/SKILL.md\n');
+    mkdirSync(join(dir, '.claude', 'skills', 'career-fetch'), { recursive: true });
+    writeFileSync(join(dir, '.claude', 'skills', 'career-fetch', 'SKILL.md'), '../../../.agents/skills/career-fetch/SKILL.md\n');
     const { status, out } = runDoctor(dir);
     assert.equal(status, 1, out);
     assert.match(out, /Setup is not finished \(4 files missing:/);

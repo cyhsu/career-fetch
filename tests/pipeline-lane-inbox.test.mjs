@@ -1,7 +1,7 @@
 // CAREER_OPS_PIPELINE (#2271) moves a search lane's inbox to its own file, and
 // scan.mjs writes new postings there. The pipeline mode and the scan's closing
 // hint have to point at the same file, or the lane's postings stay `- [ ]`
-// while `/career-ops pipeline` processes the main inbox (#6379).
+// while `/career-fetch pipeline` processes the main inbox (#6379).
 //
 // Run:  node --test tests/pipeline-lane-inbox.test.mjs
 
@@ -27,14 +27,14 @@ function section(text, start, end) {
 
 test('the scan hint names the lane inbox when CAREER_OPS_PIPELINE is set', () => {
   const hint = pipelineRunHint('data/pipeline.bridge.md');
-  assert.match(hint, /\/career-ops pipeline data\/pipeline\.bridge\.md /);
+  assert.match(hint, /\/career-fetch pipeline data\/pipeline\.bridge\.md /);
 });
 
 test('the scan hint is unchanged without a lane', () => {
   // '' and not undefined: undefined takes the default, process.env.CAREER_OPS_PIPELINE,
   // so a developer with a lane set would see this fail.
-  assert.equal(pipelineRunHint(''), '→ Run /career-ops pipeline to evaluate new offers.');
-  assert.equal(pipelineRunHint('   '), '→ Run /career-ops pipeline to evaluate new offers.');
+  assert.equal(pipelineRunHint(''), '→ Run /career-fetch pipeline to evaluate new offers.');
+  assert.equal(pipelineRunHint('   '), '→ Run /career-fetch pipeline to evaluate new offers.');
 });
 
 test('the pipeline mode takes a named file first, then the path scan.mjs writes to', () => {

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { notFound } from "next/navigation";
-import { careerOpsRoot, findApplication, isRegularContainedFile, readReport, rootScript } from "@/lib/career-ops";
+import { careerOpsRoot, findApplication, isRegularContainedFile, readReport, rootScript } from "@/lib/career-fetch";
 import { resolvePdfIndexPath } from "@/lib/core/pdf-index";
 import { parseReport } from "@/lib/format";
 import { pipelineQuery } from "@/lib/pipeline-navigation.mjs";

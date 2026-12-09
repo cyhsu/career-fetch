@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 
 /**
  * Load the core cv-templates.mjs module.
- * @param {string} codeRoot absolute path to the career-ops checkout
+ * @param {string} codeRoot absolute path to the career-fetch checkout
  */
 export async function loadResolver(codeRoot) {
   return import(/* webpackIgnore: true */ pathToFileURL(path.join(codeRoot, "cv-templates.mjs")).href);

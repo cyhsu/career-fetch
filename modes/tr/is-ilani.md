@@ -246,7 +246,7 @@ Satır etiketleri, `| Signal | Status |` başlıkları ve durum sözcükleri sab
 | Posting legitimacy | Blok G değerlendirme kademesi | `✅ High Confidence`; Proceed with Caution / Suspicious için `⚠️ {tier} — {tek cümlelik gerekçe}` |
 | Employment classification | Blok G içindeki çalışma biçimi sinyali | Kontrol çalıştı ve bir şey bulunmadıysa `✅ clear`; bayrak tetiklendiyse `⚠️ contractor-style language: "{alıntı ifade}"`; kontrol çalışamadıysa `— not evaluated` |
 | Culture screen | Blok A'daki kültür taraması alanı | `✅ pass` veya `⚠️ caution — {kanıt}` / `⚠️ fail — {kanıt}`; tarama yapılmadıysa `— not evaluated` |
-| Interview red flags | `interview-prep/{company-slug}-redflags.md` (`interview-redflag` modundan) | **Kopya değil, çapraz referans:** dosya varsa mevcut uyarı düzeyini ve göreli bağlantısını yazın — `[{level}](../interview-prep/{company-slug}-redflags.md)` (`reports/` klasörüne göre); yoksa `— no interview sessions yet`. **Doğrulanmamış dosya:** dosya `<!-- career-ops:redflags-unverified -->` işaretini içeriyorsa (`interview-redflag` modu dosyayı arkasında gerçek bir mülakat oturumu olmadan tuttu), uyarı düzeyini asla yazmayın: `— not evaluated: [unverified analysis](../interview-prep/{company-slug}-redflags.md)` yazın; `risk_summary.interview_redflags` değeri `not_evaluated` olur. Notun metnine değil işarete bakın: not, kullanıcının çıktı dilinde yazılır. |
+| Interview red flags | `interview-prep/{company-slug}-redflags.md` (`interview-redflag` modundan) | **Kopya değil, çapraz referans:** dosya varsa mevcut uyarı düzeyini ve göreli bağlantısını yazın — `[{level}](../interview-prep/{company-slug}-redflags.md)` (`reports/` klasörüne göre); yoksa `— no interview sessions yet`. **Doğrulanmamış dosya:** dosya `<!-- career-fetch:redflags-unverified -->` işaretini içeriyorsa (`interview-redflag` modu dosyayı arkasında gerçek bir mülakat oturumu olmadan tuttu), uyarı düzeyini asla yazmayın: `— not evaluated: [unverified analysis](../interview-prep/{company-slug}-redflags.md)` yazın; `risk_summary.interview_redflags` değeri `not_evaluated` olur. Notun metnine değil işarete bakın: not, kullanıcının çıktı dilinde yazılır. |
 | AI claims vs. infrastructure | Blok G'deki AI/altyapı tutarlılık kontrolü (varsa) | Bu rapor kontrolü içeriyorsa kararını yansıtın (`✅ consistent` / `⚠️ {bulgu}`); aksi halde `— not evaluated`. Kontrol var olduğunda satır kendiliğinden etkinleşir, sıralama bağımlılığı yoktur |
 
 Blok biçimi:
@@ -439,7 +439,6 @@ Ardından `node merge-tracker.mjs` çalıştır.
 
 Yalnızca kullanıcı BU başvuru için açıkça bir istenen rakam söylediyse, 2. adımdaki birleştirmeden sonra `data/salary-observations.tsv` dosyasına bir `desired` satırı ekle; biçim ve kurallar `modes/oferta.md` → Post-evaluation içinde. Rakamı asla ilandan, puandan ya da önceki konuşmalardan çıkarma.
 
-Son adım (yalnızca etkileşimli, tek başına çalışan bir `is-ilani` çalıştırmasında, rapor kaydedildiyse): `modes/oferta.md` → Post-evaluation sonundaki topluluk isteği adımı.
 
 ---
 

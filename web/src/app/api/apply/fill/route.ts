@@ -3,7 +3,7 @@ import { unsupportedSessionJson } from "@/lib/apply/unsupported-ats.mjs";
 import { resolveSessionCv, uploadNameForCv } from "@/lib/apply/cv";
 import { handoffDecision } from "@/lib/apply/handoff-gate.mjs";
 import { prepareFillAnswers, readApplyProfile } from "@/lib/apply/blank-unknown.mjs";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import type { ApplyField } from "@/lib/apply/extract";
 import type { ApplyIssue } from "@/lib/apply/issue";
 import { readJsonObject } from "@/lib/json-body";

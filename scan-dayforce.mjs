@@ -771,7 +771,7 @@ async function main() {
     }
   }
 
-  console.log('\n→ Run /career-ops pipeline to evaluate new offers.');
+  console.log('\n→ Run /career-fetch pipeline to evaluate new offers.');
 
   // A run that read no board at all is an outage: exit 2 like scan.mjs (#5720).
   exitIfEveryTargetFailed({ attempted: boards.length, read: boardsRead, unit: 'Dayforce board', thing: 'board' });

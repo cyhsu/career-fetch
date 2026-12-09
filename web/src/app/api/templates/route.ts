@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { getProfilePath } from "@/lib/core/profile-path.mjs";
 import { listTemplatesOfKind, parseKind, userTemplatesDir } from "@/lib/template-gallery.mjs";

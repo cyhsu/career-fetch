@@ -12,7 +12,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/santifer/career-ops/dashboard/internal/ui/screens"
+	"github.com/cyhsu/career-fetch/dashboard/internal/ui/screens"
 )
 
 // `a` on the Inbox (#5269) runs rank-pipeline.mjs --url for the selected row

@@ -457,7 +457,7 @@ describe('contract: an unknown extra column', () => {
 });
 
 // ── Test 8: web read path resolves headers via the SHARED alias table ───────
-// web/src/lib/tracker-table.mjs (behind readApplications() in career-ops.ts)
+// web/src/lib/tracker-table.mjs (behind readApplications() in career-fetch.ts)
 // loads tracker-aliases.json — the same file tracker-parse.mjs exports as
 // HEADER_ALIASES — instead of mirroring it. Passing ROOT here exercises the
 // REAL alias file, so an alias added/renamed there is either honored by the
@@ -1568,7 +1568,7 @@ test('tracker.mjs export: an indented table keeps every cell in its own column',
   assert.deepEqual([cells[4], cells[5], cells[7], cells[10]], ['Berlin', 'Engineer', 'Applied', 'note'], exported.stdout);
 });
 
-// ── Test 25: a header career-ops cannot name is still preserved ─────────────
+// ── Test 25: a header career-fetch cannot name is still preserved ─────────────
 // isHeaderRow only fires when the alias table resolves the FULL schema, so a
 // Spanish header (puntuación/estado are unmapped) recorded no layout at all and
 // exported as the English default, exit 0 (PR #3794 review).

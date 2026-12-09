@@ -22,7 +22,7 @@ import {
 import { useT } from "@/components/i18n-provider";
 import { rich } from "@/lib/i18n/rich";
 
-const DRAFT_KEY = "career-ops.cv-draft";
+const DRAFT_KEY = "career-fetch.cv-draft";
 const AUTOSAVE_MS = 600;
 
 function readDraft() {

@@ -104,7 +104,7 @@ test("Evaluate reads cv.md from CAREER_OPS_DATA_DIR", async () => {
     assert.equal(error, "No AI process may start in a data-root test");
     assert.doesNotMatch(error, /data folder not found/);
     assert.doesNotMatch(error, /Add your CV first/);
-    assert.doesNotMatch(error, /career-ops checkout is incomplete/);
+    assert.doesNotMatch(error, /career-fetch checkout is incomplete/);
     assert.equal(error.includes("\n"), false);
   } finally {
     restoreCareerOpsEnv(saved);

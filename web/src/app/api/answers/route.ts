@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { resolveCli } from "@/lib/clis";
-import { careerOpsRoot, rootScript, findReportFile, readMemory } from "@/lib/career-ops";
+import { careerOpsRoot, rootScript, findReportFile, readMemory } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { readJsonObject } from "@/lib/json-body";
 import { buildAnswerPrompt } from "@/lib/apply/answer-prompt.mjs";
@@ -57,13 +57,13 @@ type Stored = {
 const EMPTY_REST = { selections: [], fieldValues: [], files: [] };
 
 const UNREADABLE_SECTION =
-  "this report already has an Application Answers section that could not be read, and saving replaces the whole section. Update application-answers.mjs in your career-ops checkout, then try again.";
+  "this report already has an Application Answers section that could not be read, and saving replaces the whole section. Update application-answers.mjs in your career-fetch checkout, then try again.";
 
 const SECTION_CHANGED =
   "the Application Answers section on this report changed or became unreadable while you worked, and saving replaces the whole section. Reload the page, then try again.";
 
 /**
- * Load application-answers.mjs out of the user's career-ops checkout.
+ * Load application-answers.mjs out of the user's career-fetch checkout.
  *
  * pathToFileURL, not a hand-built `file://` string: a Windows path or a space in
  * the project path does not survive naive concatenation, and CI runs Windows.

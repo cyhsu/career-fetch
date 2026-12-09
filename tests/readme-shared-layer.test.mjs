@@ -28,8 +28,9 @@ test('the README project tree sends customization to modes/_profile.md', () => {
   assert.ok(shared, 'project tree lists modes/_shared.md');
   assert.doesNotMatch(shared, /customize this/i);
   assert.match(shared, /system file/);
-  assert.match(shared, /local edit kept unless apply --force/);
-  assert.doesNotMatch(shared, /replaced on update/);
+  // There is no updater: a system file changes only with `git pull`, so the
+  // tree must not promise an update step that keeps or replaces edits.
+  assert.doesNotMatch(shared, /apply --force|replaced on update/);
 
   const profile = tree.split('\n').find((line) => line.includes('_profile.md'));
   assert.ok(profile, 'project tree lists modes/_profile.md');

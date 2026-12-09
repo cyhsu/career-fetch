@@ -6,7 +6,7 @@
 // leave the wiring reporting a clean run over a changed tracker.
 import { pass, fail, rmSync } from './helpers.mjs';
 import { CHECKOUT_GUARDED_PATHS, CHECKOUT_KEY_PREFIX, GUARDED_PATHS, MARKER_FILE, UNGUARDED_USER_PATHS, describeDrift, diffSnapshots, snapshotDataRoot } from './data-root-guard.mjs';
-import { USER_PATHS } from '../update-system.mjs';
+import { USER_PATHS } from '../lib/user-layer.mjs';
 import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -137,37 +137,36 @@ try {
     writeFileSync(join(checkout, 'plugins.local', 'acme', 'index.mjs'), 'export default {};\n');
     writeFileSync(join(checkout, 'plugins.local', 'acme', '.git', 'HEAD'), 'ref: refs/heads/main\n');
     writeFileSync(join(checkout, 'plugins.lock'), '{}\n');
-    writeFileSync(join(checkout, 'opencode.json'), '{}\n');
-    writeFileSync(join(checkout, '.claude', 'settings.json'), '{}\n');
-    writeFileSync(join(checkout, '.claude', 'hooks', 'pre.sh'), '#!/bin/sh\n');
-    // Beside them, not user layer: no business of the guard's.
     writeFileSync(join(checkout, '.claude', 'settings.local.json'), '{}\n');
+    writeFileSync(join(checkout, '.claude', 'hooks', 'pre.sh'), '#!/bin/sh\n');
+    // Beside them, system layer (tracked): no business of the guard's.
+    writeFileSync(join(checkout, '.claude', 'settings.json'), '{}\n');
     writeFileSync(join(checkout, 'scan.mjs'), '// code\n');
 
     // The common layout: the checkout is its own data root.
     const same = () => snapshotDataRoot(checkout, checkout);
     const sameBefore = same();
     const expected = ['plugins.local/acme/index.mjs', 'plugins.local/acme/.git/HEAD', 'plugins.lock',
-      'opencode.json', '.claude/settings.json', '.claude/hooks/pre.sh'];
+      '.claude/settings.local.json', '.claude/hooks/pre.sh'];
     check(
       expected.every((p) => sameBefore.has(p))
-        && !sameBefore.has('.claude/settings.local.json') && !sameBefore.has('scan.mjs'),
+        && !sameBefore.has('.claude/settings.json') && !sameBefore.has('scan.mjs'),
       'a snapshot covers the user files resolved from the checkout, and nothing beside them',
       [...sameBefore.keys()],
     );
 
     writeFileSync(join(checkout, 'plugins.lock'), '{"probe":true}\n');
-    rmSync(join(checkout, 'opencode.json'));
+    rmSync(join(checkout, '.claude', 'hooks', 'pre.sh'));
     writeFileSync(join(checkout, 'plugins.local', 'acme', 'index.mjs'), 'export default { evil: true };\n');
-    writeFileSync(join(checkout, '.claude', 'settings.json'), '{"hooks":{}}\n');
+    writeFileSync(join(checkout, '.claude', 'settings.local.json'), '{"hooks":{}}\n');
     writeFileSync(join(checkout, '.claude', 'hooks', 'post.sh'), '#!/bin/sh\n');
-    writeFileSync(join(checkout, '.claude', 'settings.local.json'), '{"x":1}\n');
+    writeFileSync(join(checkout, '.claude', 'settings.json'), '{"x":1}\n');
     const sameDrift = diffSnapshots(sameBefore, same());
     check(
       JSON.stringify(sameDrift) === JSON.stringify([
         { path: '.claude/hooks/post.sh', change: 'added' },
-        { path: '.claude/settings.json', change: 'modified' },
-        { path: 'opencode.json', change: 'removed' },
+        { path: '.claude/hooks/pre.sh', change: 'removed' },
+        { path: '.claude/settings.local.json', change: 'modified' },
         { path: 'plugins.local/acme/index.mjs', change: 'modified' },
         { path: 'plugins.lock', change: 'modified' },
       ]),
@@ -229,7 +228,7 @@ try {
 
   // GUARDED_PATHS calls itself the content half of USER_PATHS. Held to that
   // here, in both directions, because a comment does not notice the next
-  // edit: a user-layer path added to update-system.mjs and to neither list
+  // edit: a user-layer path added to lib/user-layer.mjs and to neither list
   // would be a place to write unseen, in the module whose job is to see.
   const userPaths = USER_PATHS.map((p) => p.replace(/\/$/, ''));
   const unguarded = Object.keys(UNGUARDED_USER_PATHS);
@@ -248,9 +247,9 @@ try {
   );
   const inTwo = userPaths.filter((p) => lists.filter((list) => list.includes(p)).length > 1);
   check(inTwo.length === 0, 'no path is in more than one list', inTwo);
-  const checkoutOnly = ['plugins.local', 'plugins.lock', 'opencode.json', '.claude/settings.json', '.claude/hooks']
+  const checkoutOnly = ['plugins.local', 'plugins.lock', '.claude/settings.local.json', '.claude/hooks']
     .filter((p) => !CHECKOUT_GUARDED_PATHS.includes(p));
-  check(checkoutOnly.length === 0, 'the five user files resolved from the checkout are guarded there (#5207)', checkoutOnly);
+  check(checkoutOnly.length === 0, 'the four user files resolved from the checkout are guarded there (#5207)', checkoutOnly);
   const noReason = unguarded.filter((p) => String(UNGUARDED_USER_PATHS[p] ?? '').trim().length < 20);
   check(noReason.length === 0, 'every unguarded path says why', noReason);
 } catch (err) {

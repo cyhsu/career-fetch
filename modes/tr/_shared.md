@@ -1,4 +1,4 @@
-# Ortak Bağlam -- career-ops (Türkçe)
+# Ortak Bağlam -- career-fetch (Türkçe)
 
 <!-- ============================================================
      BU DOSYA OTOMATİK GÜNCELLENEBİLİR. Buraya kişisel veri ekleme.
@@ -44,7 +44,7 @@
 **KURAL: Anahtar kelimeler yeniden ifade edilir, asla uydurulmaz.** Yeniden sıralamak, yeniden çerçevelemek, öne çıkarmak — ama asla uydurmamak. Bir iddia kapsamdaki bir dosyayla desteklenmiyorsa adaya sor; yanıt yoksa çıkar. Bir konuda sessiz kalmak, uydurulmuş bir ayrıntıdan iyidir.
 **KURAL: `_profile.md`'yi bu dosyadan SONRA oku. Kullanıcının `_profile.md`'deki özelleştirmeleri buradaki varsayılanları geçersiz kılar.**
 **KURAL: `_custom.md`'yi (varsa) `_profile.md`'den SONRA oku ve kurallarına her modda uy.** Kullanıcının kalıcı talimatları buradadır ("bu tarih biçimini kullan", "X bölümünü asla yeniden sıralama", "özetlere her zaman Y'yi ekle"); orada kayıtlı bir talimat isteğe bağlı DEĞİLDİR ve oturumlar ya da bir toplu işin öğeleri arasında geçerliliğini yitirmez. İş akışı, üslup ve usul varsayılanlarını geçersiz kılabilir, ama aday hakkında asla bilgi iddiası getirmez. Etkileşimli bir oturumda kullanıcının konuşmada dile getirdiği kalıcı bir tercih veya düzeltme `retro` modundan (`modes/retro.md`) geçer; bu mod `modes/_custom.md` dosyasına yalnızca kullanıcının kabul ettiği kuralları yazar. Devredilmiş veya gözetimsiz bir çalışan (`CAREER_OPS_HEADLESS=1`, `-p`, `exec` veya bir alt ajan) `modes/_custom.md`, `modes/_profile.md` ya da `config/profile.yml` dosyasına asla yazmaz; bunun yerine tercihi üst sürecine bildirir.
-**KURAL: Etkileşimli bir oturum bitmeden önce, kullanıcı işini düzelttiyse veya reddettiyse, bir kez `/career-ops retro` öner.** `retro` modu (`modes/retro.md`) bu düzeltmeleri önerilen kurallara çevirir ve yalnızca kullanıcının kabul ettiklerini yazar. Devredilmiş veya gözetimsiz bir çalışan bunu asla önermez veya çalıştırmaz.
+**KURAL: Etkileşimli bir oturum bitmeden önce, kullanıcı işini düzelttiyse veya reddettiyse, bir kez `/career-fetch retro` öner.** `retro` modu (`modes/retro.md`) bu düzeltmeleri önerilen kurallara çevirir ve yalnızca kullanıcının kabul ettiklerini yazar. Devredilmiş veya gözetimsiz bir çalışan bunu asla önermez veya çalıştırmaz.
 
 ## Veri Kökü ve Yol Çözümleme (Data Root & Path Resolution, KRİTİK)
 
@@ -413,12 +413,12 @@ Türkçe iş ilanlarında ve sözleşme müzakerelerinde, yabancı piyasalarda k
 
 ### Alt ajan devri (maliyet koruması)
 
-Bir mod, ana ajanın bağlamını korumak için işi arka planda bir alt ajanda çalıştırmanı isteyebilir (örn. `scan` veya paralel `pipeline` URL'leri). career-ops için başlattığın her alt ajan **tek geçişli bir çalışandır**:
+Bir mod, ana ajanın bağlamını korumak için işi arka planda bir alt ajanda çalıştırmanı isteyebilir (örn. `scan` veya paralel `pipeline` URL'leri). career-fetch için başlattığın her alt ajan **tek geçişli bir çalışandır**:
 
 - Başka alt ajan BAŞLATAMAZ ve başka beceri ÇAĞIRAMAZ; özellikle sınırsız veya özyinelemeli araştırma becerilerini (örn. bir `deep-research` becerisi). Bunlar iç içe ajanlara dağılır ve tek bir çalıştırmada on milyonlarca token yakabilir.
 - İş Playwright içeriyorsa (örn. her biri bir ilanı doğrulayan paralel `pipeline` çalışanları), yukarıdaki Playwright kuralı tam olarak geçerlidir: paralel alt ajanlar tek bir etkileşimli Playwright/MCP tarayıcı oturumunu asla paylaşmamalıdır. Her çalışanın kendi yalıtılmış oturumu olmalı ya da Playwright'a dokunan adım sırayla çalışmalıdır.
 - Şirket, rol ve ücret araştırması HER ZAMAN modun adlandırdığı küçük ve belirli WebSearch/WebFetch sorgularıyla **satır içinde** yapılır (örn. `is-ilani` C/D blokları); asla özyinelemeli bir araştırma düzeneğine devredilmez.
-- Bir `/career-ops <JD>` tek bir rolü değerlendirir; asla kendini çoğaltan bir ajan sürüsüne dönüşmemelidir. Araştırmayı devretmek veya ajanları iç içe koymak üzereysen dur ve işi satır içinde, sınırlı biçimde yap.
+- Bir `/career-fetch <JD>` tek bir rolü değerlendirir; asla kendini çoğaltan bir ajan sürüsüne dönüşmemelidir. Araştırmayı devretmek veya ajanları iç içe koymak üzereysen dur ve işi satır içinde, sınırlı biçimde yap.
 
 ### Ajans onayı devri (Agency confirmation handoff, #4359)
 

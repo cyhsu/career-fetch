@@ -14,7 +14,7 @@ import { useT } from "@/components/i18n-provider";
 const quietPill =
   "inline-flex items-center justify-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand-text max-sm:min-h-[44px]";
 
-// Fires the real career-ops `pdf` mode (worker kind "pdf") to generate an
+// Fires the real career-fetch `pdf` mode (worker kind "pdf") to generate an
 // ATS-optimized CV tailored to THIS offer → output/cv-… + marks the tracker.
 export function GeneratePdfButton({ n, company, onDisk }: { n: string; company: string; onDisk: boolean }) {
   const { jobs, startJob } = useJobs();

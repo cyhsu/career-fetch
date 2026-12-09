@@ -58,5 +58,5 @@ test("with nothing saved, resolveCliId picks and persists the remembered CLI", a
   };
   globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ clis: TWO, remembered: "grok" }) });
   assert.equal(await resolveCliId(), "grok");
-  assert.equal(JSON.parse(store.get("career-ops:config")).cliId, "grok");
+  assert.equal(JSON.parse(store.get("career-fetch:config")).cliId, "grok");
 });

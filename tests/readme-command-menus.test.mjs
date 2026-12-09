@@ -1,4 +1,4 @@
-// The /career-ops discovery menu in each SKILL.md copy is the list a new user
+// The /career-fetch discovery menu in each SKILL.md copy is the list a new user
 // sees in the agent. It must name every router input, and describe oferta
 // the way modes/oferta.md does: blocks A-G always, Block H at or above 4.5.
 // README Usage is checked by readme-usage-commands.test.mjs.
@@ -13,11 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const COPIES = [
-  '.agents/skills/career-ops/SKILL.md',
-  'antigravity-directory/skills/career-ops/SKILL.md',
-  'claude-directory/skills/career-ops/SKILL.md',
-  'cursor-directory/skills/career-ops/SKILL.md',
-  'openai-directory/skills/career-ops/SKILL.md',
+  '.agents/skills/career-fetch/SKILL.md',
+  'antigravity-directory/skills/career-fetch/SKILL.md',
 ];
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 const SKILL = read(COPIES[0]);
@@ -40,16 +37,16 @@ function commandCatalog(text, label) {
   return fence[1];
 }
 
-const menuCommands = (menu) => new Set([...menu.matchAll(/\/career-ops\s+([a-z0-9][a-z0-9/_-]*)/g)].map((m) => m[1]));
+const menuCommands = (menu) => new Set([...menu.matchAll(/\/career-fetch\s+([a-z0-9][a-z0-9/_-]*)/g)].map((m) => m[1]));
 
 test('each compact discovery menu shows the primary workflows and full-catalog hint', () => {
   for (const rel of COPIES) {
     const menu = discoveryMenu(read(rel), rel);
     for (const command of ['scan', 'pipeline', 'tracker', 'followup', 'interview-prep']) {
-      assert.match(menu, new RegExp(`/career-ops ${command}\\b`), `${rel} should show ${command}`);
+      assert.match(menu, new RegExp(`/career-fetch ${command}\\b`), `${rel} should show ${command}`);
     }
-    assert.doesNotMatch(menu, /\/career-ops interview(?:\s|`)/, `${rel} should not route the compact interview action to onboarding`);
-    assert.match(menu, /\/career-ops \{JD\}/, `${rel} should show direct JD evaluation`);
+    assert.doesNotMatch(menu, /\/career-fetch interview(?:\s|`)/, `${rel} should not route the compact interview action to onboarding`);
+    assert.match(menu, /\/career-fetch \{JD\}/, `${rel} should show direct JD evaluation`);
     assert.match(menu, /all commands/, `${rel} should explain how to see every mode`);
     assert.match(menu, /🟠/, `${rel} should include the brand accent`);
     assert.match(menu, /🟢/, `${rel} should include the green accent`);
@@ -71,7 +68,7 @@ test('each full command catalog lists every routed command', () => {
 
 test('each discovery menu describes oferta as A-G plus Block H at or above 4.5', () => {
   for (const rel of COPIES) {
-    const line = commandCatalog(read(rel), rel).split('\n').find((row) => /\/career-ops\s+oferta\b/.test(row) && !/\bofertas\b/.test(row));
+    const line = commandCatalog(read(rel), rel).split('\n').find((row) => /\/career-fetch\s+oferta\b/.test(row) && !/\bofertas\b/.test(row));
     assert.ok(line, `${rel} lists oferta`);
     assert.match(line, /A-G always/, rel);
     assert.match(line, /Block H at or above 4\.5/, rel);
@@ -81,7 +78,7 @@ test('each discovery menu describes oferta as A-G plus Block H at or above 4.5',
 
 test('each discovery menu says retro saves proposals and applies only accepted ids', () => {
   for (const rel of COPIES) {
-    const line = commandCatalog(read(rel), rel).split('\n').find((row) => /\/career-ops\s+retro\b/.test(row));
+    const line = commandCatalog(read(rel), rel).split('\n').find((row) => /\/career-fetch\s+retro\b/.test(row));
     assert.ok(line, `${rel} lists retro`);
     assert.match(line, /Save the proposals, then apply only accepted ids to the rule files/, rel);
     assert.doesNotMatch(line, /writes only the ids you accept/, rel);

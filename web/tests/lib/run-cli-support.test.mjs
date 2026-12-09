@@ -557,7 +557,7 @@ test("completedReportNames filters out RESERVED sentinels", () => {
 
 test("completedReportNames uses the shared predicate, so an unnumbered file is a real report", () => {
   // Given: only a NUMBERED sentinel comes from the reservation path. This is the
-  // case where the two former copies of this convention disagreed — career-ops.ts
+  // case where the two former copies of this convention disagreed — career-fetch.ts
   // called it a real report, run-cli-support.mjs did not. One definition now.
   const names = completedReportNames(["notes-RESERVED.md", "030-RESERVED.md"]);
   assert.deepEqual([...names], ["notes-RESERVED.md"]);
@@ -687,13 +687,13 @@ test("a clean exit with no output now carries the CLI's own stderr reason", () =
   assert.match(msg, /^The CLI returned nothing\. \(jetski: no output produced/);
   assert.match(msg, /headless mode cannot prompt for/);
   assert.doesNotMatch(msg, /authenticated/);
-  assert.ok(msg.endsWith("(career-ops is best on Claude Code.)"), "the Claude Code tip stays last");
+  assert.ok(msg.endsWith("(career-fetch is best on Claude Code.)"), "the Claude Code tip stays last");
 });
 
 test("an empty reply and a plain crash are not a sign-in problem", () => {
   assert.equal(
     noOutputError({ emittedText: false, sawError: false, cleanExit: true, stderrSnippet: null }),
-    "The CLI returned nothing. (career-ops is best on Claude Code.)",
+    "The CLI returned nothing. (career-fetch is best on Claude Code.)",
   );
   assert.equal(
     noOutputError({ emittedText: false, sawError: false, cleanExit: false }),

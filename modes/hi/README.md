@@ -1,6 +1,6 @@
-# career-ops — हिन्दी मोड्स (`modes/hi/`)
+# career-fetch — हिन्दी मोड्स (`modes/hi/`)
 
-यह folder career-ops modes के हिन्दी अनुवाद रखता है, उन candidates के लिए जो भारतीय job market में नौकरी ढूंढ रहे हैं या हिन्दी job listings के साथ काम कर रहे हैं।
+यह folder career-fetch modes के हिन्दी अनुवाद रखता है, उन candidates के लिए जो भारतीय job market में नौकरी ढूंढ रहे हैं या हिन्दी job listings के साथ काम कर रहे हैं।
 
 ## कब उपयोग करें?
 
@@ -39,7 +39,7 @@ language:
   modes_dir: modes/hi
 ```
 
-career-ops router हर session में `config/profile.yml` से `language.modes_dir` पढ़ता है और `modes/hi/` से modes खुद load करता है। Agent को यह याद दिलाने की ज़रूरत नहीं है।
+career-fetch router हर session में `config/profile.yml` से `language.modes_dir` पढ़ता है और `modes/hi/` से modes खुद load करता है। Agent को यह याद दिलाने की ज़रूरत नहीं है।
 
 ## कौन से Modes Translated हैं?
 

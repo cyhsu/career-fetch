@@ -67,7 +67,7 @@ export function ExplorerView({
 
   useEffect(() => {
     try {
-      const id = JSON.parse(localStorage.getItem("career-ops:config") || "{}").cliId || null;
+      const id = JSON.parse(localStorage.getItem("career-fetch:config") || "{}").cliId || null;
       setCli({ id, name: id ? CLI_NAMES[id] || id : undefined });
     } catch {
       setCli({ id: null });
@@ -150,7 +150,7 @@ export function ExplorerView({
 
       {!rootExists && (
         <div className="mb-5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
-          {t("Your career-ops home isn’t set up yet — discovery needs a checkout with a profile to seed from.")}
+          {t("Your career-fetch home isn’t set up yet — discovery needs a checkout with a profile to seed from.")}
         </div>
       )}
 
@@ -399,7 +399,7 @@ function FailedCard({ msg, scannerMissing, onRetry }: { msg: string; scannerMiss
         </div>
         <h2 className={`${instrumentSerif.className} mt-4 text-2xl text-foreground`}>{t("Discovery needs the full toolkit")}</h2>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-muted">
-          {t("Your career-ops home looks data-only or is on an older version. The free scanner ships with a complete checkout — update career-ops, or paste a job URL on the pipeline to evaluate it directly.")}
+          {t("Your career-fetch home looks data-only or is on an older version. The free scanner ships with a complete checkout — update career-fetch, or paste a job URL on the pipeline to evaluate it directly.")}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <Link href="/pipeline" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-sm font-semibold text-brand-foreground transition hover:brightness-110">

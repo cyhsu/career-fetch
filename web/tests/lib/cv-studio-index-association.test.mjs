@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import "../helpers/web-ts-alias-loader.mjs";
 
 const { loadStudio } = await import("../../src/lib/cv-studio/server.ts");
-const { pdfPathForReport } = await import("../../src/lib/career-ops.ts");
+const { pdfPathForReport } = await import("../../src/lib/career-fetch.ts");
 const CODE_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const HTML = `<html><body><div class="section"><div class="section-title">Work Experience</div>
 <div class="job"><div class="job-header"><span class="job-company">Fictional Northwind</span></div>

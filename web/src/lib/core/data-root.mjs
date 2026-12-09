@@ -4,7 +4,7 @@
 import path from "node:path";
 
 /**
- * Resolve the career-ops data root, matching the core's `path-resolver.mjs`
+ * Resolve the career-fetch data root, matching the core's `path-resolver.mjs`
  * `getCareerOpsRoot()` EXACTLY: the same four steps, and the same refusal.
  *
  *   1. `CAREER_OPS_ROOT`, then `CAREER_OPS_DATA_DIR`
@@ -49,7 +49,7 @@ import path from "node:path";
  * Absolute env values and marker contents are unaffected — `path.resolve` returns
  * an absolute input unchanged — so every existing install keeps its current root.
  *
- * @param {string} coreRoot Absolute path to the career-ops checkout (path-resolver's `__dirname`).
+ * @param {string} coreRoot Absolute path to the career-fetch checkout (path-resolver's `__dirname`).
  * @param {(p: string) => string | null} readMarker Reads a file, or null when absent/unreadable.
  * @param {NodeJS.ProcessEnv} env
  * @param {(...parts: string[]) => string} resolve `path.resolve`

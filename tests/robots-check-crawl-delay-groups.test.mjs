@@ -33,7 +33,7 @@ test('a Crawl-delay-only * group does not inherit Disallow rules from the follow
 
 test('a Crawl-delay-only named group does not inherit Disallow rules from the next group', () => {
   const body = [
-    'User-agent: career-ops',
+    'User-agent: career-fetch',
     'Crawl-delay: 2',
     '',
     'User-agent: BadBot',
@@ -81,7 +81,7 @@ test('multiple User-agent lines before Crawl-delay share the delay without mergi
 
 test('Crawl-delay followed by Disallow in the same group still binds that group and separates the next', () => {
   const body = [
-    'User-agent: career-ops',
+    'User-agent: career-fetch',
     'Crawl-delay: 2',
     'Disallow: /private',
     '',
@@ -101,7 +101,7 @@ test('a named group with only Crawl-delay still falls back to * path rules', () 
     'User-agent: *',
     'Disallow: /',
     '',
-    'User-agent: career-ops',
+    'User-agent: career-fetch',
     'Crawl-delay: 2',
     '',
   ].join('\n');

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { atomicWriteWithBackup } from "@/lib/core/safe-write";
 import { parseKind, userTemplatesDir } from "@/lib/template-gallery.mjs";

@@ -133,7 +133,7 @@ test("buildPrompt: an unknown kind falls through to the evaluate prompt", () => 
   // When building its prompt
   // Then it is the evaluation prompt (the documented default), not an empty string
   const prompt = buildPrompt({ kind: "some-future-kind", ...ARGS });
-  assert.match(prompt, /OFFICIAL career-ops job evaluation/);
+  assert.match(prompt, /OFFICIAL career-fetch job evaluation/);
 });
 
 test("buildPrompt: memory is injected only when non-empty", () => {
@@ -287,7 +287,7 @@ test("buildPrompt: the default configuration adds no market note", () => {
 // A candidate can be running parallel campaigns in more than one market at
 // once (e.g. an immigrant applying in both Canada and China simultaneously).
 // language.modes_dir may declare multiple candidate markets as an array;
-// readLanguageConfig() (web/src/lib/career-ops.ts) normalizes both the single
+// readLanguageConfig() (web/src/lib/career-fetch.ts) normalizes both the single
 // string and the array shape into `modesDirs`, primary market first.
 
 const DE_ZH = {
@@ -447,30 +447,30 @@ test("PDF tailoring reads the resolved report even when the application number d
 
 test("buildPrompt: checkout-owned files are anchored to codeRoot, user files stay relative", () => {
   // The worker's cwd is the data root. Modes and scripts only exist in the checkout.
-  const codeRoot = "/opt/career-ops";
+  const codeRoot = "/opt/career-fetch";
   const pdf = buildPrompt({ kind: "pdf", ...ARGS, codeRoot });
-  assert.match(pdf, /"\/opt\/career-ops\/modes\/pdf\.md"/);
+  assert.match(pdf, /"\/opt\/career-fetch\/modes\/pdf\.md"/);
   const cover = buildPrompt({ kind: "cover", ...ARGS, ...COVER_ARGS, codeRoot });
-  assert.match(cover, /"\/opt\/career-ops\/modes\/cover\.md"/);
-  assert.match(cover, /"\/opt\/career-ops\/modes\/_writing\.md"/);
+  assert.match(cover, /"\/opt\/career-fetch\/modes\/cover\.md"/);
+  assert.match(cover, /"\/opt\/career-fetch\/modes\/_writing\.md"/);
   const evaluate = buildPrompt({ kind: "evaluate", ...ARGS, codeRoot });
-  assert.match(evaluate, /"\/opt\/career-ops\/modes\/oferta\.md"/);
+  assert.match(evaluate, /"\/opt\/career-fetch\/modes\/oferta\.md"/);
   const portal = buildPrompt({ kind: "fix-portal", ...ARGS, input: "Acme", codeRoot });
-  assert.match(portal, /node '\/opt\/career-ops\/verify-portals\.mjs' --add "Acme"/);
+  assert.match(portal, /node '\/opt\/career-fetch\/verify-portals\.mjs' --add "Acme"/);
   // user-layer files are not the checkout's
-  assert.ok(!/opt\/career-ops\/(cv\.md|modes\/_profile\.md)/.test(pdf + cover + evaluate));
+  assert.ok(!/opt\/career-fetch\/(cv\.md|modes\/_profile\.md)/.test(pdf + cover + evaluate));
 });
 
 test("buildPrompt: a codeRoot with unusual characters stays absolute, quoted per use", () => {
   // Valid directory names (accents, parentheses, $, a quote) must not drop the worker
   // back to the data root: the path is data in instructions and escaped for the shell.
-  const codeRoot = "/srv/José/it's ($HOME)/career-ops";
+  const codeRoot = "/srv/José/it's ($HOME)/career-fetch";
   const pdf = buildPrompt({ kind: "pdf", ...ARGS, codeRoot });
   assert.ok(pdf.includes(JSON.stringify(`${codeRoot}/modes/pdf.md`)), "instruction paths are JSON-quoted data");
   const portal = buildPrompt({ kind: "fix-portal", ...ARGS, input: "Acme", codeRoot });
   assert.ok(
     // The apostrophe is escaped for the shell in use (see the test below).
-    portal.includes(`node '/srv/José/it${process.platform === "win32" ? "''" : "'\\''"}s ($HOME)/career-ops/verify-portals.mjs' --add "Acme"`),
+    portal.includes(`node '/srv/José/it${process.platform === "win32" ? "''" : "'\\''"}s ($HOME)/career-fetch/verify-portals.mjs' --add "Acme"`),
     "the shell command single-quotes the path and escapes the embedded quote",
   );
 });
@@ -497,7 +497,7 @@ test("buildPrompt: a codeRoot that is not a plain path keeps the relative form",
   }
 });
 
-const CODE_ROOT = "/opt/career-ops";
+const CODE_ROOT = "/opt/career-fetch";
 const DATA_ROOT = "/srv/data";
 const BASE_TEMPLATE = path.join(CODE_ROOT, "templates/cv-template.html");
 
@@ -511,8 +511,8 @@ function pdfPrompt(args) {
 
 test("cvTemplateAbsolute: a checkout template joins the checkout, and a traversal falls back", () => {
   assert.equal(
-    cvTemplateAbsolute({ cvTemplate: "templates/cv-template.mine.html", codeRoot: "/opt/career-ops/" }),
-    path.join("/opt/career-ops", "templates/cv-template.mine.html"),
+    cvTemplateAbsolute({ cvTemplate: "templates/cv-template.mine.html", codeRoot: "/opt/career-fetch/" }),
+    path.join("/opt/career-fetch", "templates/cv-template.mine.html"),
   );
   assert.equal(
     cvTemplateAbsolute({ cvTemplate: "../../etc/passwd", codeRoot: CODE_ROOT }),

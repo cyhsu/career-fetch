@@ -9,7 +9,7 @@ import { cliSubstitutionNotice, cliUnavailableError, resolveCliOrFallback } from
 import { localISODate } from "@/lib/followups";
 import { accumulateTokens, createAgentTextJoiner, isFatalGenericStderr, killMsForKind, noOutputError, timeoutMessage } from "@/lib/run-cli-support.mjs";
 import { spawnHeadlessCli } from "@/lib/spawn-cli.mjs";
-import { careerOpsRoot, readMemory, findReportFile, readInbox, readScanDates, readLanguageConfig } from "@/lib/career-ops";
+import { careerOpsRoot, readMemory, findReportFile, readInbox, readScanDates, readLanguageConfig } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { dataFolderMissingMessage, unsafeDataRootMessage } from "@/lib/core/data-root.mjs";
 import { resolvePdfPaths, type PdfPaths } from "@/lib/pdf-paths.mjs";
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
   if (required && !fs.existsSync(/* turbopackIgnore: true */ requiredPath)) {
     return new Response(
       JSON.stringify({
-        error: `This needs a complete career-ops checkout (${required}). The career-ops code checkout is incomplete — point CAREER_OPS_CODE_ROOT at a full checkout.`,
+        error: `This needs a complete career-fetch checkout (${required}). The career-fetch code checkout is incomplete — point CAREER_OPS_CODE_ROOT at a full checkout.`,
       }),
       { status: 400, headers: { "Content-Type": "application/json" } },
     );
@@ -129,7 +129,7 @@ export async function POST(req: Request) {
         sections: evaluation.sections,
       });
     } catch (error) {
-      console.error("[career-ops] Failed to load focused evaluation instructions:", error);
+      console.error("[career-fetch] Failed to load focused evaluation instructions:", error);
       return Response.json({ error: "Could not load the selected evaluation instructions. No AI run was started." }, { status: 422 });
     }
   }
@@ -254,7 +254,7 @@ export async function POST(req: Request) {
     // whole posting, so refuse here instead of trusting the prompt to stop it.
     if (isTruncatedJd(prefetch?.text)) {
       if (writeToken !== null) releaseTrackerWrite(writeToken);
-      return Response.json({ error: "This posting is longer than the platform can read in full, so it was not scored. Evaluate it from your agent CLI with the job text pasted in (for example /career-ops, then paste the posting). No AI run was started." }, { status: 422 });
+      return Response.json({ error: "This posting is longer than the platform can read in full, so it was not scored. Evaluate it from your agent CLI with the job text pasted in (for example /career-fetch, then paste the posting). No AI run was started." }, { status: 422 });
     }
     const prefetchedJd = prefetch?.text ?? null;
     const closedEvidence = prefetch?.closedEvidence ?? null;

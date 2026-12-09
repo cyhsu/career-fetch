@@ -39,7 +39,7 @@ test("request feedback is transition-only, quiet when closed and user-navigated"
   let revision = 0;
   const unexpected = [];
   const writes = [];
-  await page.addInitScript(() => { localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" })); localStorage.setItem("career-ops:first-score-seen", "1"); });
+  await page.addInitScript(() => { localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" })); localStorage.setItem("career-fetch:first-score-seen", "1"); });
   await page.route("**/api/**", (route) => {
     if (route.request().method() === "GET") return route.continue();
     unexpected.push(route.request().url());

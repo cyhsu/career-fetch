@@ -85,8 +85,8 @@ try {
   ];
   if (
     shippedScaffolds.every((path) => contract.includes(`\`${path}\``)) &&
-    contract.includes('The updater may create or replace only these system-owned `.gitkeep` scaffolds') &&
-    contract.includes('It never checks out or modifies any other user file in those directories.')
+    contract.includes('The only tracked files inside user-layer directories are these system-owned `.gitkeep` scaffolds') &&
+    contract.includes('No script writes any other file in those directories unless you ask it to.')
   ) {
     pass('data contract lists all shipped scaffolds and preserves other user files');
   } else {

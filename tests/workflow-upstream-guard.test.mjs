@@ -1,13 +1,11 @@
 // tests/workflow-upstream-guard.test.mjs: the project's own maintenance jobs
-// run only in career-ops-hq/career-ops.
+// run only in cyhsu/career-fetch.
 //
-// update-system.mjs ships .github/ to every install (lib/update-manifest.mjs),
-// so a fork, or an install pushed to a repo of its own, carries every workflow.
-// There a scheduled job has no queue to work and no project secrets: the
-// every-30-minutes CI approver alone starts 48 jobs a day, and each fails or
-// does nothing (#4616). Release jobs fail on every push to main without the
-// release app's secrets. Each such job carries the repository guard that
-// readme-badges.yml already uses.
+// Anyone who forks or copies career-fetch into a repo of their own carries
+// every workflow. There a scheduled job has no queue to work and no project
+// secrets, and the stale-marker would label someone else's issues. Each
+// scheduled job, and the release-time SBOM job, carries a repository guard so
+// a copy stays quiet until its owner changes the guard to their own repo.
 //
 // CodeQL is the exception: it also runs on pull requests, and a fork that
 // enables Actions should keep its code scanning.
@@ -22,9 +20,9 @@ import { load } from 'js-yaml';
 import { ROOT } from './helpers.mjs';
 
 const DIR = join(ROOT, '.github/workflows');
-const GUARD = "github.repository == 'career-ops-hq/career-ops'";
+const GUARD = "github.repository == 'cyhsu/career-fetch'";
 const EXEMPT = new Set(['codeql.yml']);
-const ALWAYS_GUARDED = new Set(['release.yml', 'sbom.yml', 'manifesto-guestbook.yml']);
+const ALWAYS_GUARDED = new Set(['sbom.yml']);
 
 // The guard must be a top-level `&&` conjunct. A substring match would accept
 // `guard || github.event_name == 'push'`, which still lets fork pushes run.
@@ -62,11 +60,12 @@ const guarded = workflows.filter(
 );
 
 test('finds the scheduled workflows', () => {
-  assert.ok(guarded.some(({ file }) => file === 'ci-approve.yml'), 'ci-approve.yml must be in scope');
+  assert.ok(guarded.some(({ file }) => file === 'stale.yml'), 'stale.yml must be in scope');
+  assert.ok(guarded.some(({ file }) => file === 'sbom.yml'), 'sbom.yml must be in scope');
 });
 
 for (const { file, wf } of guarded) {
-  test(`${file}: every job runs only in the upstream repository`, () => {
+  test(`${file}: every job runs only in the project's own repository`, () => {
     for (const [id, job] of Object.entries(wf.jobs)) {
       assert.ok(requiresGuard(job.if), `${file} job "${id}" needs ${GUARD} as a required && conjunct of its if`);
     }

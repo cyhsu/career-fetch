@@ -8,19 +8,17 @@
 // "Pre-publish checklist"). agy is not installed in CI, so these tests check
 // the same rules in Node; run `agy plugin validate --strict antigravity-directory`
 // by hand before each submission. Like the other directory plugins, this is the
-// thin plugin: the router SKILL.md, a README that says what career-ops runs,
+// thin plugin: the router SKILL.md, a README that says what career-fetch runs,
 // sends and fetches, the license and the logo.
 //
-// The skill's "Skill installed without career-ops" branch points to the
-// install instructions at https://career-ops.org/docs and runs nothing: the
+// The skill's "Skill installed without career-fetch" branch points to the
+// install instructions in the project README and runs nothing: the
 // Claude directory rejected the npx install command as RUNTIME_FETCH_EXEC, and
 // this directory may flag it the same way (tests/helpers/directory-install-branch.mjs).
-// That branch is the one place the copy may differ from .agents/skills/career-ops/.
+// That branch is the one place the copy may differ from .agents/skills/career-fetch/.
 //
 // The copies must not drift from their sources, and every version in the
-// folder must move with the release: release-please bumps plugin.json and the
-// lines marked x-release-please-version, and these tests fail the release PR
-// if one is not.
+// folder must equal package.json's, so a version bump cannot miss one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
@@ -75,7 +73,7 @@ async function decodePng(buf) {
 }
 
 test('the skill matches the canonical one outside the install branch, and the license is a byte-identical copy', () => {
-  const skill = 'antigravity-directory/skills/career-ops/SKILL.md';
+  const skill = 'antigravity-directory/skills/career-fetch/SKILL.md';
   assert.equal(splitInstallBranch(read(skill), skill).rest, splitInstallBranch(read(CANON_SKILL), CANON_SKILL).rest,
     `${skill} diverged outside its install branch: copy ${CANON_SKILL} over it and put this folder's install branch back`);
   assert.equal(read('antigravity-directory/LICENSE'), read('LICENSE'), 'antigravity-directory/LICENSE diverged: copy LICENSE over it');
@@ -100,7 +98,7 @@ test('the manifest has every field the marketplace requires', () => {
   assert.equal(manifest.$schema, 'https://antigravity.google/schemas/v1/plugin.json');
   assert.equal(manifest.name, canon.name);
   assert.match(manifest.name, KEBAB, 'name must be lowercase kebab-case');
-  assert.equal(manifest.displayName, 'career-ops');
+  assert.equal(manifest.displayName, 'career-fetch');
   for (const key of ['name', 'displayName']) {
     assert.doesNotMatch(manifest[key], RESERVED_PREFIX, `${key} must not lead with Antigravity, Gemini, Claude or Cursor`);
   }
@@ -156,8 +154,8 @@ test('only the skill: no hooks, MCP servers, agents, rules or scripts', () => {
 });
 
 test('the install branch points to the install docs, runs nothing and keeps the plugin alternative', () => {
-  assertInstallBranchPointsToDocs(read('antigravity-directory/skills/career-ops/SKILL.md'), 'antigravity-directory/skills/career-ops/SKILL.md');
-  assert.match(read('antigravity-directory/README.md'), DOCS_URL, 'the README must say the skill points to https://career-ops.org/docs');
+  assertInstallBranchPointsToDocs(read('antigravity-directory/skills/career-fetch/SKILL.md'), 'antigravity-directory/skills/career-fetch/SKILL.md');
+  assert.match(read('antigravity-directory/README.md'), DOCS_URL, 'the README must say the skill points to the project README install section');
 });
 
 test('no file in the plugin shows or runs a download-and-execute command', () => {
@@ -165,17 +163,15 @@ test('no file in the plugin shows or runs a download-and-execute command', () =>
   assertNoFetchExec(files);
 });
 
-test('every line that carries the release version is marked for release-please', () => {
-  const config = JSON.parse(read('release-please-config.json'));
-  const extra = config.packages['.']['extra-files'];
-  const generic = extra.filter((f) => f.type === 'generic').map((f) => f.path);
-  assert.ok(extra.some((f) => f.path === 'antigravity-directory/plugin.json' && f.jsonpath === '$.version'),
-    'release-please-config.json does not bump antigravity-directory/plugin.json');
-  for (const rel of ['antigravity-directory/skills/career-ops/SKILL.md', 'antigravity-directory/README.md']) {
-    assert.ok(generic.includes(rel), `release-please-config.json does not bump ${rel}`);
-    for (const line of read(rel).split('\n').filter((l) => l.includes(version))) {
-      assert.match(line, /x-release-please-version/, `${rel}: a line with ${version} has no x-release-please-version marker`);
-    }
+test('every versioned file in the plugin carries the package.json version', () => {
+  // No release automation bumps these, so a version bump has to touch every
+  // file below; this keeps them from drifting apart.
+  assert.equal(JSON.parse(read('antigravity-directory/plugin.json')).version, version);
+  // A pinned project version shows up as @X.Y.Z or vX.Y.Z (an install command,
+  // a release tag). Other tools' versions ("Pi 0.79.1 or later") are prose.
+  for (const rel of ['antigravity-directory/skills/career-fetch/SKILL.md', 'antigravity-directory/README.md']) {
+    const pinned = [...read(rel).matchAll(/(?:@|\bv)(\d+\.\d+\.\d+)\b/g)].map((m) => m[1]);
+    for (const v of pinned) assert.equal(v, version, `${rel} pins version ${v}, not ${version}`);
   }
 });
 
@@ -185,7 +181,7 @@ test('the README says what the plugin runs, sends and fetches, for Antigravity',
   const prose = readme.replace(/```[\s\S]*?```/g, '').replaceAll('<!-- x-release-please-version -->', '');
   assert.ok(prose.split(/\s+/).filter(Boolean).length >= 40, 'the README is under 40 words outside code blocks');
   assert.match(readme, /^## What it runs, sends and fetches$/m, 'the disclosure section is gone from the README');
-  for (const fact of ['npm registry', 'GitHub API', 'Node packages', 'Chromium', 'portals.yml', 'the model you use in Antigravity', 'https://career-ops.org/privacy']) {
+  for (const fact of ['npm registry', 'git clone', 'Node packages', 'Chromium', 'portals.yml', 'the model you use in Antigravity', 'never checks for or downloads a newer version']) {
     assert.ok(readme.includes(fact), `README no longer mentions ${fact}`);
   }
   assert.doesNotMatch(readme, /\/plugin (?:install|marketplace)|ChatGPT|Codex|Claude|Cursor/, 'instructions for other platforms do not belong in the Antigravity README');

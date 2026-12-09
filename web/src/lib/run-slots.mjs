@@ -18,7 +18,7 @@
 
 export const HEAVY_RUN_KINDS = new Set(["evaluate", "pdf"]);
 export const DEFAULT_MAX_PARALLEL_RUNS = 3;
-export const MAX_PARALLEL_RUNS_KEY = "career-ops:max-parallel-runs";
+export const MAX_PARALLEL_RUNS_KEY = "career-fetch:max-parallel-runs";
 
 /** @param {unknown} raw @returns {number} */
 export function parseMaxParallelRuns(raw) {

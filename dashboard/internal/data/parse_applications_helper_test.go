@@ -3,7 +3,7 @@ package data
 import (
 	"testing"
 
-	"github.com/santifer/career-ops/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
 )
 
 // mustParseApplications is ParseApplications for the tests that expect the read

@@ -20,7 +20,7 @@ try {
 
   // fetch() — retired (#2976): throws immediately, names the cause, and never
   // touches the network (the feed sits behind a bot-protection checkpoint, and
-  // career-ops does not work around bot protection).
+  // career-fetch does not work around bot protection).
   let networkCalls = 0;
   const ctx = {
     transport: 'http',

@@ -8,7 +8,7 @@
 // with an error that documented the constraint instead of fixing it:
 //
 //   Error: templates/states.yml not found — cannot validate statuses.
-//   Run from the career-ops root.
+//   Run from the career-fetch root.
 //
 // That is the shape the data-root mechanism invites: cd to your data directory,
 // run the tool out of the checkout. It also breaks any cron entry, launchd job or

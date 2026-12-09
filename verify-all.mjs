@@ -151,7 +151,7 @@ async function guardedStatus(url, guard) {
     let res;
     try {
       res = await guard.providerFetchContext.run({ url: current, targetHost }, async () => {
-        const r = await fetch(current, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (career-ops verify-all)' }, signal });
+        const r = await fetch(current, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (career-fetch verify-all)' }, signal });
         await r.body?.cancel().catch(() => {});
         return r;
       });

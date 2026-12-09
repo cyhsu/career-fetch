@@ -17,8 +17,8 @@ test("evaluation choices survive navigation and reach pasted-URL and shortlist w
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
-    localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" }));
-    localStorage.setItem("career-ops:first-score-seen", "1");
+    localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" }));
+    localStorage.setItem("career-fetch:first-score-seen", "1");
   });
   // Refuse all unhandled writes, including accidental real AI calls.
   await page.route("**/api/**", (route) => route.request().method() === "GET"
@@ -85,13 +85,13 @@ test("scoring a saved shortlist leaves a stopped evaluation in review", {
   const alpha = "https://example.com/fixture-alpha";
   const beta = "https://example.com/fixture-beta";
   await page.addInitScript(({ alpha, beta }) => {
-    localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" }));
-    localStorage.setItem("career-ops:first-score-seen", "1");
-    localStorage.setItem("career-ops:shortlist", JSON.stringify([
+    localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" }));
+    localStorage.setItem("career-fetch:first-score-seen", "1");
+    localStorage.setItem("career-fetch:shortlist", JSON.stringify([
       { url: alpha, company: "Fixture Alpha", role: "Engineer" },
       { url: beta, company: "Fixture Beta", role: "Designer" },
     ]));
-    localStorage.setItem("career-ops:jobs", JSON.stringify([{
+    localStorage.setItem("career-fetch:jobs", JSON.stringify([{
       id: "stopped-fixture", title: "Fixture Alpha", kind: "evaluate", status: "gated", input: alpha,
       gate: { reason: "dealbreaker", message: "Check the location requirement.", confirmationRequired: true },
       steps: [], text: "", startedAt: 1, endedAt: 2,

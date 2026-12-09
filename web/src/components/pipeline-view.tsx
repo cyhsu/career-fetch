@@ -4,7 +4,7 @@ import { memo, startTransition, useCallback, useDeferredValue, useEffect, useLay
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, ChevronsUpDown, X, Compass, ArrowRight, ExternalLink, Download, FileText } from "lucide-react";
-import type { Application, AwaitingAge, InboxJob, TriageProfile } from "@/lib/career-ops";
+import type { Application, AwaitingAge, InboxJob, TriageProfile } from "@/lib/career-fetch";
 import { Badge } from "@/components/ui/badge";
 import { CompanyLogo } from "@/components/company-logo";
 import { CANONICAL_STATES, scoreNum, scoreTone } from "@/lib/format";
@@ -45,7 +45,7 @@ type Tab = (typeof PIPELINE_TABS)[number];
 type SavedView = NonNullable<ReturnType<typeof normalizeView>>;
 
 const SORT_KEYS = ["tracker", "company", "role", "score", "status", "date", "applied", "posted", "reposted"] as const;
-const VIEWS_KEY = "career-ops:pipeline-views";
+const VIEWS_KEY = "career-fetch:pipeline-views";
 type SortKey = (typeof SORT_KEYS)[number];
 type TranslateFn = ReturnType<typeof useT>;
 
@@ -1485,7 +1485,7 @@ function InboxEmpty({ tracked }: { tracked: number }) {
         <span className="size-2.5 rounded-full bg-foreground/15" aria-hidden="true" />
         <span className="size-2.5 rounded-full bg-foreground/15" aria-hidden="true" />
         <span className="size-2.5 rounded-full bg-foreground/15" aria-hidden="true" />
-        <span className="ml-3 font-mono text-xs tracking-wide text-muted">{t("career-ops · inbox")}</span>
+        <span className="ml-3 font-mono text-xs tracking-wide text-muted">{t("career-fetch · inbox")}</span>
       </div>
       <div className="px-6 py-10 text-center">
         <p className="font-display text-lg">
@@ -1517,7 +1517,7 @@ function InboxEmpty({ tracked }: { tracked: number }) {
           <Compass className="size-4" /> {t("Find roles")} <ArrowRight className="size-4" />
         </Link>
         <p className="mx-auto mt-4 max-w-sm text-xs text-muted">
-          {rich(t("Prefer the terminal? Run <code>career-ops scan</code>, or add job URLs to <code2>data/pipeline.md</code2>."), {
+          {rich(t("Prefer the terminal? Run <code>career-fetch scan</code>, or add job URLs to <code2>data/pipeline.md</code2>."), {
             code: (c) => <code className="rounded bg-surface-hover px-1 py-0.5 font-mono">{c}</code>,
             code2: (c) => <code className="rounded bg-surface-hover px-1 py-0.5 font-mono">{c}</code>,
           })}

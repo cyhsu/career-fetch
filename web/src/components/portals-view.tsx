@@ -93,7 +93,7 @@ export function PortalsView({
 
       {res && !res.available && !res.error && (
         <p className="mt-4 rounded-xl border border-dashed border-border bg-surface/30 p-4 text-sm text-muted">
-          {rich(t("<code>verify-portals.mjs</code> not found — this needs a complete career-ops checkout (the web orchestrates the core's validator)."), {
+          {rich(t("<code>verify-portals.mjs</code> not found — this needs a complete career-fetch checkout (the web orchestrates the core's validator)."), {
             code: (c) => <code className="text-foreground">{c}</code>,
           })}
         </p>

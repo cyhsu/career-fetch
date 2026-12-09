@@ -3,7 +3,7 @@ import { buildConversationContext } from "@/lib/assistant-history.mjs";
 import { spillOversizedPrompt } from "@/lib/oversized-prompt.mjs";
 import { spawnHeadlessCli } from "@/lib/spawn-cli.mjs";
 import { cliSubstitutionNotice, cliUnavailableError, resolveCliOrFallback } from "@/lib/clis";
-import { careerOpsRoot, readMemory, doctorState, rootScript } from "@/lib/career-ops";
+import { careerOpsRoot, readMemory, doctorState, rootScript } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { profileRef } from "@/lib/core/profile-path.mjs";
 import { buildSystemPreamble } from "@/lib/assistant-preamble.mjs";

@@ -16,7 +16,7 @@ import {
 const MODULE_URL = pathToFileURL(
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/lib/scheduled-os-schedule.mjs"),
 ).href;
-const MARKER = "# career-ops recurring scan";
+const MARKER = "# career-fetch recurring scan";
 const LINE = `*/15 * * * * cd '/r' && touch 'data/x.tick' && node run.mjs ${MARKER}`;
 const EMPTY_TASK = { exists: false, enabled: false, status: null, nextRun: null, lastRun: null };
 

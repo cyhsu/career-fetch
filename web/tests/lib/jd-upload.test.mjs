@@ -160,6 +160,6 @@ test("requestJdExtract: the route's text and refusals come through; no server is
   };
   assert.deepEqual(await requestJdExtract(posting(), { fetchImpl: refused, timeoutMs: 5_000 }), {
     ok: false,
-    message: "Could not reach career-ops to read that file.",
+    message: "Could not reach career-fetch to read that file.",
   });
 });

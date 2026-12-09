@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * followup-cadence.mjs — Follow-up Cadence Tracker for career-ops
+ * followup-cadence.mjs — Follow-up Cadence Tracker for career-fetch
  *
  * Parses applications.md + follow-ups.md, calculates follow-up cadence
  * for active applications, extracts contacts, and flags overdue entries.
@@ -211,7 +211,7 @@ export function parseDate(dateStr) {
 // lookup exists to prevent. The leading \b still refuses "reapplied".
 //
 // A bounded gap between "applied" and the date covers the channel phrasing
-// career-ops' own apply modes write -- "Applied via Ashby 2026-08-31",
+// career-fetch' own apply modes write -- "Applied via Ashby 2026-08-31",
 // "Applied on 2026-08-25 via Ashby" -- which the original adjacent-only match
 // missed entirely, silently degrading to the evaluation-date fallback on the
 // exact notes this project generates (#4084). Bounded to 40 chars total and

@@ -80,7 +80,7 @@ function makeSandbox(trackerContent) {
   sandboxes.push(dir);
   const tracker = join(dir, 'applications.md');
   writeFileSync(tracker, trackerContent);
-  // The lock env value must live under tmpdir and use the career-ops prefix
+  // The lock env value must live under tmpdir and use the career-fetch prefix
   // (see trackerLockDirFor) or it is ignored — which would still be safe,
   // just contending on the real default lock.
   const lock = join(dir, 'career-ops-merge-tracker-test.lock');

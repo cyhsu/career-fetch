@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { findApplication, readReport } from "@/lib/career-ops";
+import { findApplication, readReport } from "@/lib/career-fetch";
 import { legitimacyTone, parseReport, scoreTone } from "@/lib/format";
 import { compareIds, summaryFields } from "@/lib/pipeline-compare.mjs";
 import { pipelineQuery } from "@/lib/pipeline-navigation.mjs";

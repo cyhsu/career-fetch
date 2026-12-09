@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * weekly-digest.mjs — Weekly Interview Digest for career-ops
+ * weekly-digest.mjs — Weekly Interview Digest for career-fetch
  *
  * `interview/debrief` and `interview/practice` already write structured
  * session transcripts to `interview-prep/sessions/{company-slug}-{role-slug}-
@@ -47,7 +47,7 @@ import { localToday } from './lib/local-today.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 
-// The USER's data root. interview-prep/ is USER_PATHS in update-system.mjs, so
+// The USER's data root. interview-prep/ is USER_PATHS in lib/user-layer.mjs, so
 // resolving it from this file's directory meant that with a data root configured
 // the digest looked in the checkout, found nothing, and said "no session files
 // fall inside this range" — blaming the dates for a directory it never opened.

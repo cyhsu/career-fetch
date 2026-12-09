@@ -15,7 +15,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/santifer/career-ops/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
 )
 
 var (
@@ -70,7 +70,7 @@ func resolveReportPath(careerOpsPath, trackerPath, link string) string {
 	return rel
 }
 
-// repoRootMarker identifies a career-ops checkout. path-resolver.mjs is chosen
+// repoRootMarker identifies a career-fetch checkout. path-resolver.mjs is chosen
 // because that file IS the Node implementation of this same resolution, so the
 // two cannot disagree about which directory is the root.
 const repoRootMarker = "path-resolver.mjs"
@@ -100,7 +100,7 @@ func ancestorWithMarker(start string) (string, error) {
 	}
 }
 
-// FindRepoRoot locates the career-ops checkout independent of the working
+// FindRepoRoot locates the career-fetch checkout independent of the working
 // directory, or "" when it cannot be found.
 //
 // AGENTS.md and DATA_CONTRACT.md both say a relative CAREER_OPS_ROOT /

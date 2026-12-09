@@ -22,7 +22,7 @@ export class PortalsConfigError extends Error {
 
 /**
  * Absolute portals.yml path: CAREER_OPS_PORTALS when set, else <root>/portals.yml.
- * Plain .mjs so the .mjs readers (workplace-policy.mjs) share it with career-ops.ts.
+ * Plain .mjs so the .mjs readers (workplace-policy.mjs) share it with career-fetch.ts.
  *
  * @param {string} root Absolute data root (careerOpsRoot()).
  * @param {Record<string, string | undefined>} [env]

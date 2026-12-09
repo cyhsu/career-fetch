@@ -10,7 +10,7 @@
 // so a damaged or unreachable file is never replaced by defaults.
 import { normalizeAppearance } from "@/lib/appearance-schema.mjs";
 
-const KEY = "career-ops:appearance";
+const KEY = "career-fetch:appearance";
 
 export type FontChoice = { kind: "system"; family: string } | { kind: "upload"; family: string; data: string };
 

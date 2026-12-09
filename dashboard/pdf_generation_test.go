@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/santifer/career-ops/dashboard/internal/ui/screens"
+	"github.com/cyhsu/career-fetch/dashboard/internal/ui/screens"
 )
 
 type pdfNodeCapture struct {
@@ -235,7 +235,7 @@ func TestRunGeneratePDFRejectsDataOnlyScript(t *testing.T) {
 	}
 	t.Chdir(root)
 	msg := runGeneratePDF(screens.PipelineGeneratePDFMsg{CareerOpsPath: root})().(screens.PipelinePDFGeneratedMsg)
-	if !strings.Contains(msg.Err, "need generate-pdf.mjs in the career-ops checkout") {
+	if !strings.Contains(msg.Err, "need generate-pdf.mjs in the career-fetch checkout") {
 		t.Fatalf("data-only script must not run: %+v", msg)
 	}
 }

@@ -3,7 +3,7 @@ import { fencingReport } from "@/lib/cli-fencing.mjs";
 import { CAPS } from "@/lib/worker-capabilities.mjs";
 import { scopeFrom } from "@/lib/claude-invocation.mjs";
 import { resolveCliOrFallback } from "@/lib/clis";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { rewriteGate } from "@/lib/cv-studio/rewrite.mjs";
 
 // Deny list derived, never hand-written (#2185, #2507). The rewrite needs no

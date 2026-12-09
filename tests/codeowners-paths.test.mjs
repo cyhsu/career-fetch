@@ -8,7 +8,7 @@
 // third-party code users install — was routed to no owner, while the line read
 // as if the trust root were covered. The skill router had the same gap from the
 // other side: all seven CLI skill directories symlink to
-// .agents/skills/career-ops/SKILL.md, a path no owner entry or label glob named.
+// .agents/skills/career-fetch/SKILL.md, a path no owner entry or label glob named.
 import { pass, fail, ROOT } from './helpers.mjs';
 import assert from 'node:assert';
 import { existsSync, readFileSync, readdirSync, lstatSync, readlinkSync } from 'node:fs';
@@ -39,12 +39,10 @@ function matchesSomething(pattern) {
   return readdirSync(join(ROOT, dir)).some(name => re.test(name));
 }
 
-// web/ ships in the release tag but is not in update-system.mjs's manifest
-// (#3269), so an install updated with `apply` has no web/ directory. Its
-// CODEOWNERS entry is still correct for a full checkout; only the existence
-// check has to tolerate the documented absence, the way the web-dependent
-// suites do (#1675, #3563, #3608, #4165, #4706). When web/ is present the
-// check stays strict, so a pattern that stops matching is still caught.
+// A sparse checkout can leave web/ out. Its CODEOWNERS entry is still correct
+// for a full checkout; only the existence check has to tolerate the absence,
+// the way the web-dependent suites do. When web/ is present the check stays
+// strict, so a pattern that stops matching is still caught.
 const webInstalled = existsSync(join(ROOT, 'web'));
 const absentOptionalPath = (p) => p === '/web/' && !webInstalled;
 
@@ -64,11 +62,11 @@ ok('the plugin registry directory is owned, not the deleted single file', () => 
 // The router is whatever the CLI skill entrypoints actually link to, read from
 // the links themselves so a moved router fails here rather than going unowned.
 // A checkout without symlink support (Windows, core.symlinks=false) holds each
-// link as a one-line file naming its target, so read that form too. An install
-// updated with `update-system.mjs apply` on such a system holds each entrypoint
-// as a regular file with the router's full content instead (#2259, #2272), so
-// a file whose content equals the router's counts as linking to it.
-const ROUTER = join(ROOT, '.agents', 'skills', 'career-ops', 'SKILL.md');
+// link as a one-line file naming its target, so read that form too. After
+// `materializeSkillEntrypoints` (lib/skill-entrypoints.mjs) each entrypoint is
+// a regular file with the router's full content instead, so a file whose
+// content equals the router's counts as linking to it.
+const ROUTER = join(ROOT, '.agents', 'skills', 'career-fetch', 'SKILL.md');
 const routerText = existsSync(ROUTER) ? readFileSync(ROUTER, 'utf-8') : null;
 function linkTarget(p) {
   const abs = join(ROOT, p);
@@ -80,29 +78,27 @@ function linkTarget(p) {
   return null;
 }
 const skillLinks = readdirSync(ROOT)
-  .map(d => join(d, 'skills', 'career-ops', 'SKILL.md'))
+  .map(d => join(d, 'skills', 'career-fetch', 'SKILL.md'))
   .filter(p => linkTarget(p) !== null);
 const routers = new Set(skillLinks.map(p =>
   relative(ROOT, resolve(join(ROOT, dirname(p)), linkTarget(p))).split(sep).join('/')));
 
 ok('the skill router every CLI entrypoint links to has a code owner', () => {
   assert.ok(skillLinks.length >= 2, 'CLI skill symlinks found');
-  assert.deepEqual([...routers], ['.agents/skills/career-ops/SKILL.md'], 'one router');
+  assert.deepEqual([...routers], ['.agents/skills/career-fetch/SKILL.md'], 'one router');
   for (const router of routers) assert.ok(patterns.includes(`/${router}`), `/${router} is not in CODEOWNERS`);
 });
 
-ok('every root CLI wrapper named in copilot-instructions has a code owner', () => {
-  const wrappers = [...read('.github/copilot-instructions.md').matchAll(/`([A-Z]+\.md)`/g)]
-    .map(m => m[1]).filter(f => /^(CLAUDE|AGENTS|CODEX|OPENCODE|KIMI|GEMINI)\.md$/.test(f));
-  assert.ok(wrappers.includes('KIMI.md'));
-  assert.deepEqual([...new Set(wrappers)].filter(f => !patterns.includes(`/${f}`)), []);
+ok('every root CLI wrapper has a code owner', () => {
+  const wrappers = readdirSync(ROOT).filter((f) => /^(CLAUDE|AGENTS|CODEX|GEMINI)\.md$/.test(f));
+  assert.deepEqual(wrappers.sort(), ['AGENTS.md', 'CLAUDE.md', 'CODEX.md', 'GEMINI.md']);
+  assert.deepEqual(wrappers.filter(f => !patterns.includes(`/${f}`)), []);
 });
 
-ok('copilot-instructions protects plugins-registry/, not the deleted file', () => {
-  const doc = read('.github/copilot-instructions.md');
-  assert.ok(!doc.includes('plugins-registry.json'), 'names the deleted plugins-registry.json');
-  const controlFiles = doc.split('\n').find(l => l.includes('**control files**'));
-  assert.ok(controlFiles && controlFiles.includes('`plugins-registry/`'), 'control files list names plugins-registry/');
+ok('the headless worker grant has a code owner', () => {
+  for (const p of ['/lib/headless-permissions.mjs', '/batch/batch-runner.sh', '/batch-tailor.mjs', '/.claude/settings.json']) {
+    assert.ok(patterns.includes(p), `${p} is not in CODEOWNERS`);
+  }
 });
 
 ok('the agent-behavior label fires on the router, not only on its symlinks', () => {

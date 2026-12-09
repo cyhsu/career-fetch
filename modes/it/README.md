@@ -1,6 +1,6 @@
-# career-ops -- Modalità in italiano (`modes/it/`)
+# career-fetch -- Modalità in italiano (`modes/it/`)
 
-Questa cartella contiene le traduzioni in italiano delle principali modalità di career-ops per i candidati che si rivolgono al mercato italiano.
+Questa cartella contiene le traduzioni in italiano delle principali modalità di career-fetch per i candidati che si rivolgono al mercato italiano.
 
 ## Quando usare queste modalità?
 
@@ -33,7 +33,7 @@ language:
   modes_dir: modes/it
 ```
 
-Il router di career-ops legge `language.modes_dir` da `config/profile.yml` in ogni sessione e carica da solo le modalità di `modes/it/`. Non serve ricordarlo all'agente.
+Il router di career-fetch legge `language.modes_dir` da `config/profile.yml` in ogni sessione e carica da solo le modalità di `modes/it/`. Non serve ricordarlo all'agente.
 
 ## Quali modalità sono tradotte?
 

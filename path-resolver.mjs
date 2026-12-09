@@ -120,7 +120,7 @@ function explicitRoot(root, source) {
 }
 
 /**
- * The code root: the career-ops checkout that holds this file, the scripts,
+ * The code root: the career-fetch checkout that holds this file, the scripts,
  * `modes/`, `templates/` and the rest of the System Layer. Look up a system
  * file here, never under getDataRoot(): the two differ whenever the data root
  * is overridden (CAREER_OPS_ROOT, CAREER_OPS_DATA_DIR, the .career-ops-data
@@ -133,7 +133,7 @@ export function getCodeRoot() {
 }
 
 /**
- * Returns the resolved career-ops data directory root: the User Layer.
+ * Returns the resolved career-fetch data directory root: the User Layer.
  * Priority: process.env.CAREER_OPS_ROOT or process.env.CAREER_OPS_DATA_DIR >
  * .career-ops-data marker file > ~/career-ops-data when the code root is a
  * Claude Code plugin install copy > codebase root (__dirname).
@@ -290,7 +290,7 @@ function namesAsStoredOnWindows(path) {
  * Priority: process.env.CAREER_OPS_TRACKER > root/data/applications.md > root/applications.md.
  * Relative overrides are anchored to this codebase, not cwd or rootDir.
  *
- * @param {string} rootDir The career-ops data root directory
+ * @param {string} rootDir The career-fetch data root directory
  * @returns {string} Canonical absolute path to the tracker file
  */
 export function resolveTrackerPath(rootDir) {
@@ -306,7 +306,7 @@ export function resolveTrackerPath(rootDir) {
  * A relative CAREER_OPS_TRACKER is anchored to this codebase before any
  * consumer derives a workspace or link directory from it.
  *
- * @param {string} rootDir The career-ops data root directory
+ * @param {string} rootDir The career-fetch data root directory
  * @returns {string} Uncanonicalized tracker path
  */
 export function rawTrackerPath(rootDir) {
@@ -321,7 +321,7 @@ export function rawTrackerPath(rootDir) {
 /**
  * The default pipeline inbox, root/data/pipeline.md, whatever lane is set.
  *
- * @param {string} rootDir The career-ops data root directory
+ * @param {string} rootDir The career-fetch data root directory
  * @returns {string}
  */
 export function defaultPipelinePath(rootDir) {
@@ -333,7 +333,7 @@ export function defaultPipelinePath(rootDir) {
  * as given, so a relative value is relative to the working directory), else
  * the default inbox. lib/pipeline-md.mjs parses what this names.
  *
- * @param {string} rootDir The career-ops data root directory
+ * @param {string} rootDir The career-fetch data root directory
  * @returns {string}
  */
 export function resolvePipelinePath(rootDir) {
@@ -345,7 +345,7 @@ export function resolvePipelinePath(rootDir) {
  * Priority: process.env.CAREER_OPS_TRACKER > root/data/applications.md.
  * Does not check for file existence, providing a deterministic write target.
  * 
- * @param {string} root The career-ops data root directory
+ * @param {string} root The career-fetch data root directory
  * @returns {string} Absolute path to the tracker file for writing
  */
 export function resolveTrackerPathForWrite(root) {
@@ -370,7 +370,7 @@ export function resolveTrackerPathForWrite(root) {
  * file, so both are read: preferring the checkout's once it existed dropped
  * them. In the default layout the two are one file.
  *
- * @param {string} rootDir The career-ops data root directory
+ * @param {string} rootDir The career-fetch data root directory
  * @returns {string[]} Absolute paths, the checkout's first; a reader skips one that does not exist
  */
 export function resolveBatchStatePaths(rootDir) {

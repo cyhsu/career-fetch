@@ -7,8 +7,8 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/santifer/career-ops/dashboard/internal/data"
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/data"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
 )
 
 // `e` on the Inbox queues the selected row (#5269). The screen only asks for

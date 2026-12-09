@@ -1,5 +1,5 @@
 /** localStorage key for a dismissed setup banner. */
-export const SETUP_BANNER_KEY = "career-ops:setup-banner";
+export const SETUP_BANNER_KEY = "career-fetch:setup-banner";
 
 /**
  * Fingerprint of the files doctor still wants. Order does not matter.

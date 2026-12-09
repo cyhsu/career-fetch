@@ -44,8 +44,8 @@ class ChatHistoryRefreshError extends Error {}
 const loadMarkdown = () => import("@/components/assistant-markdown");
 const AssistantMarkdown = lazy(loadMarkdown);
 
-const CHAT_KEY = "career-ops:chat";
-const SIZE_KEY = "career-ops:assistant-size";
+const CHAT_KEY = "career-fetch:chat";
+const SIZE_KEY = "career-fetch:assistant-size";
 
 // Panel size. The 400×600 default is fine for a question; an onboarding
 // conversation or a long evaluation debrief is not a 400px-wide affair. Three
@@ -155,7 +155,7 @@ function msgText(m: Msg): string {
 export function AssistantConsole() {
   const t = useT();
   const greeting = t(
-    "Hi — I'm your career-ops assistant. I can walk you through onboarding, answer questions about your pipeline, or take you where you need to go. What would you like to do?",
+    "Hi — I'm your career-fetch assistant. I can walk you through onboarding, answer questions about your pipeline, or take you where you need to go. What would you like to do?",
   );
   const [open, setOpen] = useState(false);
   const [cliId, setCliId] = useState<string | null>(null);
@@ -900,7 +900,7 @@ export function AssistantConsole() {
     const pending = pipeline.inbox.filter((j) => !j.done);
     if (!pipeline.applications.length && !pending.length) {
       return [
-        { label: t("Help me get set up"), send: "Help me get started with career-ops — what do you need from me?" },
+        { label: t("Help me get set up"), send: "Help me get started with career-fetch — what do you need from me?" },
         { label: t("Improve my CV"), send: "Look at my CV and suggest the highest-impact improvements." },
       ];
     }

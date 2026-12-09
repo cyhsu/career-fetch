@@ -27,7 +27,7 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { dirname, join, relative, sep } from 'path';
 import { fileURLToPath } from 'url';
-import { USER_PATHS } from './update-system.mjs';
+import { USER_PATHS } from './lib/user-layer.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { listTree } from './lib/walk-tree.mjs';
 import { isLanguageMirrorPath } from './lib/mode-sets.mjs';
@@ -92,7 +92,7 @@ const ALWAYS_REQUIRED = [
  */
 
 /**
- * USER-layer files, derived from update-system.mjs's USER_PATHS rather than
+ * USER-layer files, derived from lib/user-layer.mjs's USER_PATHS rather than
  * re-listed here — a second hardcoded copy is how a fourth user file ends up
  * policed by tooling that must not have an opinion about it.
  *

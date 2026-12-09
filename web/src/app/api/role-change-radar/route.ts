@@ -1,5 +1,5 @@
 import path from "node:path";
-import { careerOpsRoot, findApplication, findReportFile, readReport } from "@/lib/career-ops";
+import { careerOpsRoot, findApplication, findReportFile, readReport } from "@/lib/career-fetch";
 import { parseReport } from "@/lib/format";
 import { reportNumberFor } from "@/lib/apply-checklist.mjs";
 import { applyPostingUrl } from "@/lib/posting-url.mjs";

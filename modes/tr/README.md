@@ -1,6 +1,6 @@
-# career-ops — Türkçe Modlar (`modes/tr/`)
+# career-fetch — Türkçe Modlar (`modes/tr/`)
 
-Bu klasör, Türkiye iş piyasasında iş arayanlar veya Türkçe ilanlarla çalışanlar için career-ops modlarının Türkçe çevirilerini içerir.
+Bu klasör, Türkiye iş piyasasında iş arayanlar veya Türkçe ilanlarla çalışanlar için career-fetch modlarının Türkçe çevirilerini içerir.
 
 ## Ne Zaman Kullanılır?
 
@@ -35,7 +35,7 @@ language:
   modes_dir: modes/tr
 ```
 
-career-ops yönlendiricisi her oturumda `config/profile.yml` içindeki `language.modes_dir` değerini okur ve `modes/tr/` altındaki modları kendisi yükler. Ajana bunu hatırlatman gerekmez.
+career-fetch yönlendiricisi her oturumda `config/profile.yml` içindeki `language.modes_dir` değerini okur ve `modes/tr/` altındaki modları kendisi yükler. Ajana bunu hatırlatman gerekmez.
 
 ## Mevcut Modlar
 

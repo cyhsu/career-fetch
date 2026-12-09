@@ -1669,7 +1669,7 @@ function runSelfTest() {
   check('missing Education+Skills is flagged', hasIssue(noSections.issues, 'Education') && hasIssue(noSections.issues, 'Skills'));
   check('missing two required sections is critical', hasCritical(noSections.issues));
 
-  // A CV in any language career-ops ships a mode for must clear the gate on the
+  // A CV in any language career-fetch ships a mode for must clear the gate on the
   // same structure an English one clears it on. Before #4261 every one of these
   // was reported as missing all three sections, which is critical, so a
   // structurally perfect non-English CV did not merely score lower: it FAILED.

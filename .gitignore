@@ -34,8 +34,6 @@ data/parser-output/**
 !data/parser-output/**/.gitkeep
 reports/*.md
 # Single-level glob above misses subdirectories (e.g. reports/superseded/).
-# Kept alongside it rather than replacing it, so update-system.mjs does not
-# re-append the original pattern as "missing".
 reports/**/*.md
 # The two globs above cover markdown only, but anything else in reports/ is
 # the same evaluation: an exported PDF or HTML copy, a superseded/ folder of
@@ -125,21 +123,15 @@ config/benchmarks.yml
 config/privacy.yml
 .pii-token-map.json
 **/.pii-token-map.json
-# Fork-local path declarations — this checkout's own files, read by
-# update-system.mjs. Gitignored on purpose: it describes THIS clone, not the
-# project, and must survive the sync that overwrites update-system.mjs (#2421).
+# Checkout-local path declarations — this checkout's own files, read by
+# lib/user-layer.mjs and backup.mjs. Gitignored on purpose: it describes THIS
+# clone, not the project.
 config/local-paths.txt
-# System files this checkout three-way merges with upstream on update (#4326).
-# Same reason as above: it describes this clone, not the project.
-config/system-overlay.txt
 portals.yml
 modes/_profile.md
 modes/_custom.md
 modes/_brief.md
 voice-dna.md
-.update-dismissed
-.update-lock
-.manifesto-noted
 
 # Plugin layer — opt-in toggles + user-installed plugins + integrity lock (never auto-updated)
 config/plugins.yml
@@ -253,13 +245,14 @@ opencode.json
 # personal server credentials (e.g. a plugin's API token) once a user adds
 # an MCP server, same risk class as .env.
 .mcp.json
-# Hermes Agent personal project rules. docs/HERMES.md offers it as a way to
-# supply rules that override AGENTS.md without sharing them with the repository.
-.hermes.md
 career-dashboard
 career-dashboard.exe
-package-lock.json
-!web/package-lock.json
+# Root and web lockfiles are COMMITTED: they pin every transitive dependency,
+# so an install reproduces exactly what was reviewed. Only stray nested ones
+# (a provider fixture, a scratch install) stay out.
+**/package-lock.json
+!/package-lock.json
+!/web/package-lock.json
 
 # Playwright MCP server run artifacts (ephemeral, machine-local)
 .playwright-mcp/

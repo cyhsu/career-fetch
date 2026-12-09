@@ -115,7 +115,7 @@ async function proxyFor(url) {
   // Existing installations can keep direct transport without installing undici.
   // Resolve the optional transport only after both the trust flag and proxy URL.
   const { EnvHttpProxyAgent, fetch: undiciFetch } = await import('undici').catch((cause) => {
-    throw new Error('Trusted proxy egress requires undici; run npm install in the career-ops directory, then retry.', { cause });
+    throw new Error('Trusted proxy egress requires undici; run npm install in the career-fetch directory, then retry.', { cause });
   });
   if (signature !== proxySignature) {
     // proxyTunnel: true keeps every request, http:// included, on a CONNECT

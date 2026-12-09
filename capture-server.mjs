@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * capture-server.mjs — localhost receiver for the career-ops capture extension.
+ * capture-server.mjs — localhost receiver for the career-fetch capture extension.
  *
  * The Chrome extension cannot write files, so it POSTs here; this process owns
  * the write. Everything it does goes through `capture-jd.mjs`, so the CLI and the
@@ -158,7 +158,7 @@ export function startEvaluation({ url, dataRoot, cli, platform = process.platfor
   }
   mkdirSync(path.dirname(logPath), { recursive: true });
 
-  const prompt = `career-ops auto-pipeline ${url} - load the career-ops skill first`;
+  const prompt = `career-fetch auto-pipeline ${url} - load the career-fetch skill first`;
   const promptArg = useShell ? `"${prompt}"` : prompt;
 
   const bin = cli || process.env.CAREER_OPS_CLI || 'opencode';
@@ -276,7 +276,7 @@ function main(argv) {
   const flags = parseArgs(argv);
 
   if (flags.help) {
-    console.log(`capture-server — localhost receiver for the career-ops capture extension
+    console.log(`capture-server — localhost receiver for the career-fetch capture extension
 
 Usage: node capture-server.mjs [options]
 
@@ -308,7 +308,7 @@ into the extension's options page.`);
   const server = createServer({ dataRoot, token, evalEnabled });
   server.listen(flags.port, flags.host, () => {
     console.log('');
-    console.log('  career-ops capture server');
+    console.log('  career-fetch capture server');
     console.log('  ─────────────────────────────────────────────');
     console.log(`  listening   http://${flags.host}:${flags.port}`);
     console.log(`  data root   ${dataRoot}`);

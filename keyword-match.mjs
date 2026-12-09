@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * keyword-match.mjs — ATS keyword coverage check for career-ops
+ * keyword-match.mjs — ATS keyword coverage check for career-fetch
  *
  * Closes the evaluation loop: given a report's keyword section (`## Keywords
  * extracted`, or the translated heading a localized evaluation mode writes) and

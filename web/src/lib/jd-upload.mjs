@@ -83,7 +83,7 @@ export function readExtractResult(data) {
 export const JD_EXTRACT_TIMEOUT_MS = 60_000;
 
 const EXTRACT_TIMED_OUT = "Reading that file took too long. Paste the posting text instead.";
-const EXTRACT_UNREACHABLE = "Could not reach career-ops to read that file.";
+const EXTRACT_UNREACHABLE = "Could not reach career-fetch to read that file.";
 
 /**
  * Sends one file to /api/jd/extract and reads the answer, within a deadline.

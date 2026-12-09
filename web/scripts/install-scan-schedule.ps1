@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).ProviderPath
-$taskName = 'career-ops recurring scan'
+$taskName = 'career-fetch recurring scan'
 $node = (Get-Command node.exe -ErrorAction Stop).Source
 $runner = Join-Path $PSScriptRoot 'scheduled-jobs-runner.mjs'
 $script = Join-Path $PSScriptRoot 'scheduled-jobs-task.mjs'

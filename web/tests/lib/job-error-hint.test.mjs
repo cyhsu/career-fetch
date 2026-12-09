@@ -38,7 +38,7 @@ test("'is it installed and authenticated?' canned message -> auth hint", () => {
 
 test("'no output' canned message -> auth hint", () => {
   const hint = jobErrorHint(
-    errorJob("The CLI produced no output — is it installed and authenticated? (career-ops is best on Claude Code.)"),
+    errorJob("The CLI produced no output — is it installed and authenticated? (career-fetch is best on Claude Code.)"),
   );
   assert.equal(hint?.kind, "auth");
 });
@@ -59,8 +59,8 @@ test("a rate limit, an empty reply, and a Grok error are not a sign-in hint", ()
   assert.equal(jobErrorHint(errorJob("429 rate limit on login endpoint")), null);
   assert.equal(jobErrorHint(errorJob("The CLI returned nothing.")), null);
   assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (API key loaded successfully)")), null);
-  assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (API key loaded successfully) (career-ops is best on Claude Code.)")), null);
-  assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (career-ops is best on Claude Code.)")), null);
+  assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (API key loaded successfully) (career-fetch is best on Claude Code.)")), null);
+  assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (career-fetch is best on Claude Code.)")), null);
   assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (API key configured)")), null);
   assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (API key configured; report not found)")), null);
   assert.equal(jobErrorHint(errorJob("The CLI exited with an error. (Error: proxy not configured)")), null);
@@ -78,7 +78,7 @@ test("a rate limit, an empty reply, and a Grok error are not a sign-in hint", ()
 
 test("a real sign-in line still asks you to sign in", () => {
   assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (please login)"))?.kind, "auth");
-  assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (please login) (career-ops is best on Claude Code.)"))?.kind, "auth");
+  assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (please login) (career-fetch is best on Claude Code.)"))?.kind, "auth");
   assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (No CLI configured; login required)"))?.kind, "auth");
   assert.equal(jobErrorHint(errorJob("The CLI returned nothing. (API key configured; authentication failed)"))?.kind, "auth");
   assert.equal(
@@ -101,7 +101,7 @@ test("a raw 401 unauthorized label -> auth hint", () => {
 });
 
 test("'author' in an unrelated terminal label -> NO auth hint (the bug this fixes)", () => {
-  // career-ops evaluates AI/tech job postings, so a terminal label can
+  // career-fetch evaluates AI/tech job postings, so a terminal label can
   // legitimately read something like "Failed to parse author metadata" —
   // a bare "auth" substring matched inside it and produced the sign-in prompt.
   assert.equal(jobErrorHint(errorJob("Failed to parse author metadata")), null);
@@ -155,7 +155,7 @@ test("interrupted with unrelated auth-flavored assistant text -> still interrupt
 
 test("other terminal errors -> no hint", () => {
   assert.equal(jobErrorHint(errorJob("Failed to start")), null);
-  assert.equal(jobErrorHint(errorJob("This needs a complete career-ops checkout (modes/oferta.md).")), null);
+  assert.equal(jobErrorHint(errorJob("This needs a complete career-fetch checkout (modes/oferta.md).")), null);
   assert.equal(jobErrorHint(errorJob("Add your CV first so I can score this against you — drop it on the home page.")), null);
   assert.equal(
     jobErrorHint(errorJob("This evaluation didn't save a report, so it's not in your tracker. Full evaluation is verified on Claude Code.")),

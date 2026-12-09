@@ -409,7 +409,7 @@ function printSummary(report) {
   const clip = (s, n) => (String(s).length > n ? `${String(s).slice(0, n - 1)}\u2026` : String(s));
 
   console.log(`\n${'='.repeat(86)}`);
-  console.log('  Re-evaluation candidates \u2014 career-ops');
+  console.log('  Re-evaluation candidates \u2014 career-fetch');
   const latest = metadata.latestSourceChange;
   console.log(`  Status: ${metadata.statuses.join(', ')} \u00b7 latest source change: ${latest ? `${latest.changed} (${latest.source})` : 'none found'}`);
   console.log(`${'='.repeat(86)}\n`);

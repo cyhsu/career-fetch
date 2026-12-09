@@ -54,7 +54,7 @@ async function loadCore(coreRoot) {
  */
 
 /**
- * @param {string} coreRoot Absolute path to the career-ops code checkout.
+ * @param {string} coreRoot Absolute path to the career-fetch code checkout.
  * @param {string} profilePath Absolute path to the user's profile (getProfilePath()).
  * @returns {Promise<PageFormatSetting>}
  */
@@ -85,14 +85,14 @@ export async function readPageFormatSetting(coreRoot, profilePath) {
  * fall back to "nothing stated", but a write guard that falls back to accepting
  * everything, or to rejecting everything as a bad value, would mislead the user.
  *
- * @param {string} coreRoot Absolute path to the career-ops code checkout.
+ * @param {string} coreRoot Absolute path to the career-fetch code checkout.
  * @param {unknown} value
  * @returns {Promise<"a4"|"letter"|null>} null when the core rejects the value.
  */
 export async function normalizeChosenPageFormat(coreRoot, value) {
   const mod = await loadCore(coreRoot);
   if (typeof mod?.normalizePageFormat !== "function") {
-    throw new Error("The page format rules could not be loaded from the career-ops checkout.");
+    throw new Error("The page format rules could not be loaded from the career-fetch checkout.");
   }
   return mod.normalizePageFormat(value);
 }
@@ -105,7 +105,7 @@ export async function normalizeChosenPageFormat(coreRoot, value) {
  * - `auto` takes the declared country, ranked by the core's resolvePageFormat.
  * - Nothing stated: the declared format, else the project default.
  *
- * @param {string} coreRoot Absolute path to the career-ops code checkout.
+ * @param {string} coreRoot Absolute path to the career-fetch code checkout.
  * @param {{setting?: "a4"|"letter"|"auto"|null, declared?: "a4"|"letter"|null, country?: string|null}} args
  * @returns {Promise<{format: "a4"|"letter", warnings: string[]}>}
  */

@@ -115,7 +115,7 @@ export async function ensureDependencies({ pluginRoot, dataDir, install = runNpm
   const lock = await acquireDirLock(join(dataDir, DEPS_LOCK), {
     ...DEPS_LOCK_OPTIONS,
     ...lockOptions,
-    owner: { purpose: 'career-ops plugin dependency install' },
+    owner: { purpose: 'career-fetch plugin dependency install' },
   });
   try {
     return installAndLink({ pluginRoot, dataDir, install, link });
@@ -199,10 +199,10 @@ export async function sessionStart(env = process.env) {
     deps = { status: 'failed', detail: err.message };
   }
   if (deps.status === 'installed') {
-    lines.push(`career-ops plugin: installed its Node packages into ${join(dataDir, 'node_modules')}.`);
+    lines.push(`career-fetch plugin: installed its Node packages into ${join(dataDir, 'node_modules')}.`);
   } else if (deps.status === 'failed') {
     lines.push(
-      `career-ops plugin: could not install its Node packages (${deps.detail}). Scripts that import js-yaml, dotenv or playwright will fail. ` +
+      `career-fetch plugin: could not install its Node packages (${deps.detail}). Scripts that import js-yaml, dotenv or playwright will fail. ` +
       `Ask the user to run \`npm install --omit=dev --ignore-scripts\` in ${dataDir}, then start a new session.`,
     );
   }
@@ -210,8 +210,8 @@ export async function sessionStart(env = process.env) {
   const data = ensureDataRoot();
   if (data.status === 'inside-plugin-copy') {
     lines.push(
-      `career-ops plugin: ${data.source ?? 'the data root'} points inside the plugin install (${data.root}), which Claude Code replaces on every update, ` +
-      'so career-ops scripts refuse it. Ask the user to set it to an absolute path outside ~/.claude/plugins, or to remove it to use ~/career-ops-data.',
+      `career-fetch plugin: ${data.source ?? 'the data root'} points inside the plugin install (${data.root}), which Claude Code replaces on every update, ` +
+      'so career-fetch scripts refuse it. Ask the user to set it to an absolute path outside ~/.claude/plugins, or to remove it to use ~/career-ops-data.',
     );
   }
   return lines;
@@ -235,7 +235,7 @@ if (isMainModule(import.meta.url)) {
     const lines = await sessionStart();
     if (lines.length > 0) console.log(lines.join('\n'));
   } catch (err) {
-    console.log(`career-ops plugin: session setup failed (${err.message}).`);
+    console.log(`career-fetch plugin: session setup failed (${err.message}).`);
   }
   process.exit(0);
 }

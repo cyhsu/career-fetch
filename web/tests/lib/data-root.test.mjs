@@ -110,11 +110,11 @@ test("a dot-dot relative marker escapes the checkout, as the core intends", () =
 
 /**
  * A fixture home holding a plugin install copy at the path Claude Code uses:
- * `<home>/.claude/plugins/<sub>/career-ops/career-ops/1.0.0`.
+ * `<home>/.claude/plugins/<sub>/career-fetch/career-ops/1.0.0`.
  */
 function pluginLayout(sub = "cache") {
   const home = tmpdir();
-  const core = path.join(home, ".claude", "plugins", sub, "career-ops", "career-ops", "1.0.0");
+  const core = path.join(home, ".claude", "plugins", sub, "career-fetch", "career-fetch", "1.0.0");
   fs.mkdirSync(core, { recursive: true });
   return { home, core };
 }
@@ -134,7 +134,7 @@ for (const sub of ["marketplaces", "synced"]) {
 test("plugin copy under CLAUDE_CONFIG_DIR is detected without touching HOME", () => {
   const home = tmpdir();
   const config = tmpdir();
-  const core = path.join(config, "plugins", "cache", "career-ops", "career-ops", "1.0.0");
+  const core = path.join(config, "plugins", "cache", "career-fetch", "career-fetch", "1.0.0");
   fs.mkdirSync(core, { recursive: true });
   assert.equal(resolve(core, { HOME: home, CLAUDE_CONFIG_DIR: config }), path.join(home, "career-ops-data"));
 });
@@ -142,7 +142,7 @@ test("plugin copy under CLAUDE_CONFIG_DIR is detected without touching HOME", ()
 test("plugin copy under CLAUDE_CODE_PLUGIN_CACHE_DIR is detected", () => {
   const home = tmpdir();
   const pluginsRoot = tmpdir();
-  const core = path.join(pluginsRoot, "cache", "career-ops", "career-ops", "1.0.0");
+  const core = path.join(pluginsRoot, "cache", "career-fetch", "career-fetch", "1.0.0");
   fs.mkdirSync(core, { recursive: true });
   assert.equal(resolve(core, { HOME: home, CLAUDE_CODE_PLUGIN_CACHE_DIR: pluginsRoot }), path.join(home, "career-ops-data"));
 });
@@ -309,17 +309,17 @@ test("AGREES with the core's path-resolver.mjs on every branch", async (t) => {
     const caseEnv = { HOME: home, USERPROFILE: home };
 
     // Where the plugin install copy lives, and which variable (if any) names its root.
-    let copy = path.join(home, ".claude", "plugins", "cache", "career-ops", "career-ops", "1.0.0");
+    let copy = path.join(home, ".claude", "plugins", "cache", "career-fetch", "career-fetch", "1.0.0");
     if (c.plugin === "marketplaces" || c.plugin === "synced") {
-      copy = path.join(home, ".claude", "plugins", c.plugin, "career-ops");
+      copy = path.join(home, ".claude", "plugins", c.plugin, "career-fetch");
     } else if (c.plugin === "config-dir") {
       const config = tmpdir();
       caseEnv.CLAUDE_CONFIG_DIR = config;
-      copy = path.join(config, "plugins", "cache", "career-ops", "career-ops", "1.0.0");
+      copy = path.join(config, "plugins", "cache", "career-fetch", "career-fetch", "1.0.0");
     } else if (c.plugin === "cache-dir") {
       const pluginsRoot = tmpdir();
       caseEnv.CLAUDE_CODE_PLUGIN_CACHE_DIR = pluginsRoot;
-      copy = path.join(pluginsRoot, "cache", "career-ops", "career-ops", "1.0.0");
+      copy = path.join(pluginsRoot, "cache", "career-fetch", "career-fetch", "1.0.0");
     }
     fs.mkdirSync(copy, { recursive: true });
     const core = c.plugin && c.plugin !== "elsewhere" ? copy : tmpdir();

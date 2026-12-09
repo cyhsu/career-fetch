@@ -28,7 +28,7 @@ test("cross-tab config storage events notify", () => {
 test("unrelated storage keys do not notify", () => {
   const { target } = fixture(); let calls = 0;
   subscribeConfig(target, () => calls++);
-  target.dispatchEvent(storageEvent("career-ops:chat"));
+  target.dispatchEvent(storageEvent("career-fetch:chat"));
   assert.equal(calls, 0);
 });
 

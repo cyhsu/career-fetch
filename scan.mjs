@@ -33,7 +33,7 @@
  *   node scan.mjs --posted-after 2026-07-01    # absolute lower bound on posting date
  *   node scan.mjs --posted-before 2026-08-01   # absolute upper bound on posting date
  *   node scan.mjs --rediscover-404             # re-verify tracked URLs that 404/410 (rides on --verify)
- *   node scan.mjs --quiet                      # suppress the manifesto footer
+ *   node scan.mjs --quiet                      # suppress the help-link footer
  *   node scan.mjs --help                       # print this usage block and exit
  */
 
@@ -147,14 +147,14 @@ export const SCAN_HISTORY_PATH = process.env.CAREER_OPS_SCAN_HISTORY || path.joi
 export const PIPELINE_PATH = resolvePipelinePath(DATA_ROOT);
 
 // The closing hint names the lane's inbox when CAREER_OPS_PIPELINE is set.
-// `/career-ops pipeline` alone reads data/pipeline.md unless the agent's own
+// `/career-fetch pipeline` alone reads data/pipeline.md unless the agent's own
 // environment carries the same variable, so a lane run that only says "run
 // pipeline" sends the user to the other lane's inbox (#6379).
 export function pipelineRunHint(lane = process.env.CAREER_OPS_PIPELINE) {
   const file = lane?.trim();
   return file
-    ? `→ Run /career-ops pipeline ${file} to evaluate new offers (this lane's inbox, not data/pipeline.md).`
-    : '→ Run /career-ops pipeline to evaluate new offers.';
+    ? `→ Run /career-fetch pipeline ${file} to evaluate new offers (this lane's inbox, not data/pipeline.md).`
+    : '→ Run /career-fetch pipeline to evaluate new offers.';
 }
 
 export const APPLICATIONS_PATH = resolveTrackerPath(DATA_ROOT);
@@ -4209,10 +4209,10 @@ export function loadDedupSnapshot(policy = {}, canonicalize = defaultCompanyNorm
 }
 
 // Standard skeleton created on fresh install — matches the format documented
-// in modes/pipeline.md and expected by /career-ops pipeline.
+// in modes/pipeline.md and expected by /career-fetch pipeline.
 const PIPELINE_SKELETON = `# Pipeline — Pending URLs
 
-Paste job URLs below as \`- [ ] {url}\` then run \`/career-ops pipeline\`.
+Paste job URLs below as \`- [ ] {url}\` then run \`/career-fetch pipeline\`.
 
 ## Pending
 
@@ -5236,7 +5236,7 @@ const USAGE = `Usage:
   node scan.mjs --posted-after 2026-07-01    # absolute lower bound on posting date
   node scan.mjs --posted-before 2026-08-01   # absolute upper bound on posting date
   node scan.mjs --json                       # emit one machine-readable receipt on stdout
-  node scan.mjs --quiet                      # suppress the manifesto footer
+  node scan.mjs --quiet                      # suppress the help-link footer
   node scan.mjs --help                       # print this usage block and exit
 
 Exit status: 0 when the scan ran, 1 on a configuration or fatal error, 2 when
@@ -6912,7 +6912,7 @@ async function main() {
   registerRunFailureSnapshot(null);
 
   console.log(`\n${pipelineRunHint()}`);
-  console.log('→ Share results and get help: https://discord.gg/8pRpHETxa4');
+  if (!process.argv.includes('--quiet')) console.log('→ Questions or a broken source: https://github.com/cyhsu/career-fetch/issues');
 
   if (jsonMode) {
     const filtered = totalFilteredTitle + totalFilteredDeclaredField + totalFilteredTier + totalFilteredLocation

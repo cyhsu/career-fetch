@@ -2,7 +2,7 @@
 
 /**
  * session-activity.mjs - advisory "another session may already be on this"
- * signal for concurrent career-ops sessions (#4532).
+ * signal for concurrent career-fetch sessions (#4532).
  *
  * reserve-report-num.mjs already makes report-number allocation collision-SAFE
  * (two sessions can never claim the same number) via O_CREAT|O_EXCL sentinel

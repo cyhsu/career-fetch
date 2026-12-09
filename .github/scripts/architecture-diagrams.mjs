@@ -106,19 +106,19 @@ export const ALT = {
   'system-overview': 'System overview: an AI coding CLI agent reads AGENTS.md and modes/*.md and runs one of three flows. '
     + 'Single evaluation (modes/auto-pipeline.md) goes straight to output. '
     + 'Portal scan (scan.mjs and modes/scan.md) fills the URL inbox, data/pipeline.md, which pipeline mode then evaluates. '
-    + 'Batch processing (batch/batch-runner.sh) runs N headless workers, one per offer: claude -p workers run in parallel, other CLIs one offer at a time. '
+    + 'Batch processing (batch/batch-runner.sh) runs N headless claude -p workers in parallel, one per offer, each limited to the named career-fetch scripts. '
     + 'All three feed the output pipeline: a report (reports/NNN-*.md, the A-H evaluation), a PDF (generate-pdf.mjs, HTML through Playwright) '
     + 'and a tracker TSV (batch/tracker-additions/, merged by merge-tracker.mjs) into the canonical tracker, data/applications.md.',
   'batch-processing': 'Batch processing: batch/batch-input.tsv lists the offers (id, url, source, notes). '
     + 'The orchestrator, batch/batch-runner.sh, records progress in batch/batch-state.tsv so a run can retry and resume, '
     + 'and hands each offer to one of N headless CLI workers running the self-contained prompt batch/batch-prompt.md. '
-    + 'Workers are claude -p by default and run in parallel (--parallel, default 3); any other CLI runs one offer at a time. '
+    + 'Workers are claude -p with a scoped grant (named node scripts only, no general shell) and run in parallel (--parallel, default 3). '
     + 'Each worker writes a report (reports/NNN-*.md), a PDF (output/*.pdf) and a tracker TSV line (batch/tracker-additions/). '
     + 'After the batch, merge-tracker.mjs merges the TSV lines into the canonical tracker, data/applications.md.',
   'component-map': 'Component map: an AI coding CLI (or a script) reads the prompt files in modes/*.md, the brain: '
     + 'scoring, evaluation, apply, scan and interview prompts, with _shared.md as the scoring core. '
     + 'They drive five areas: scan (scan.mjs, providers/), evaluate (modes/oferta.md plus the eval scripts), '
-    + 'generate (PDFs, CVs, cover letters), track (data/, reports/) and update (update-system.mjs).',
+    + 'generate (PDFs, CVs, cover letters), track (data/, reports/) and apply (prepare-application.mjs drafts; you click Submit).',
   'data-flow': 'Data flow of a typical run: scan (scan.mjs) adds URLs to data/pipeline.md; evaluate (oferta.md with cv.md) '
     + 'writes reports/NNN-*.md and a row in the tracker, data/applications.md, which links the report; '
     + 'then you apply: you review and click Submit yourself.',
@@ -142,7 +142,7 @@ function systemOverview(t) {
     + col(COLS[2], 124, title2('Batch processing', 'batch/batch-runner.sh'), 'step', 'so-batch')
     + `\n  ${arrowDown(COLS[1], 188, 220, t.line)}${arrowDown(COLS[2], 188, 220, t.line)}`
     + col(COLS[1], 220, title2('URL inbox', 'data/pipeline.md'), 'step', 'so-inbox')
-    + col(COLS[2], 220, title2('N headless workers', 'parallel only with claude -p', false), 'step', 'so-workers')
+    + col(COLS[2], 220, title2('N headless workers', 'claude -p, scoped grant', false), 'step', 'so-workers')
     + `\n  ${arrowDown(COLS[0], 188, 316, t.line)}${arrowDown(COLS[1], 284, 316, t.line)}${arrowDown(COLS[2], 284, 316, t.line)}`
     + `\n  <text x="${COLS[1] + 8}" y="304" font-size="12" fill="${t.muted}">pipeline mode</text>`
     + box(t, '', { x: 30, y: 316, w: 700, h: 136, kind: 'group', lines: [{ text: 'Output pipeline', bold: true, size: 15, dy: 28 }] })
@@ -162,7 +162,7 @@ function batchProcessing(t) {
   return svgOpen(t, 'batch-processing', H)
     + at(COLS[0], 16, 76, title3('Input offers', 'batch/batch-input.tsv', 'id, url, source, notes'), 'step', 'bp-input')
     + at(COLS[1], 16, 76, title3('Orchestrator', 'batch/batch-runner.sh', 'parallelism, retries, resume'), 'step', 'bp-runner')
-    + at(COLS[2], 16, 76, title3('N headless workers', 'batch/batch-prompt.md', 'parallel only with claude -p'), 'step', 'bp-workers')
+    + at(COLS[2], 16, 76, title3('N headless workers', 'batch/batch-prompt.md', 'claude -p, scoped grant'), 'step', 'bp-workers')
     + `\n  ${arrowRight(COLS[0] + 105, COLS[1] - 105, 54, t.line)}${arrowRight(COLS[1] + 105, COLS[2] - 105, 54, t.line)}`
     + `\n  ${arrowBoth(COLS[1], 92, 128, t.line)}`
     + `\n  <text x="${COLS[1] + 10}" y="114" font-size="12" fill="${t.muted}">reads + writes</text>`
@@ -188,7 +188,7 @@ const AREAS = [
   ['evaluate', [['modes/oferta.md', true], ['+ eval scripts', false]]],
   ['generate', [['PDFs, CVs,', false], ['cover letters', false]]],
   ['track', [['data/', true], ['reports/', true]]],
-  ['update', [['update-system.mjs', true]]],
+  ['apply', [['prepare-application', true], ['you click Submit', false]]],
 ];
 const AREA_W = 140, AREA_GAP = 8, AREA_X0 = 14;
 

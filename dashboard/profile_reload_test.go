@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/santifer/career-ops/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
 )
 
 // An unreadable modes/_profile.md keeps the stats already shown and says why;

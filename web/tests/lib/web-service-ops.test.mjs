@@ -164,7 +164,7 @@ test("Windows install registers the task from a UTF-16 definition, then starts i
     "schtasks /Create /TN",
     "schtasks /Run /TN",
   ]);
-  assert.match(sb.calls[0], /\/TN career-ops web \/XML .*career-ops-web-task\.xml \/F$/);
+  assert.match(sb.calls[0], /\/TN career-fetch web \/XML .*career-ops-web-task\.xml \/F$/);
   assert.deepEqual([...definition.subarray(0, 2)], [0xff, 0xfe], "UTF-16 LE byte-order mark");
   const xml = definition.subarray(2).toString("utf16le");
   assert.match(xml, /<UserId>PC\\me<\/UserId>/);
@@ -254,8 +254,8 @@ test("uninstall says so when nothing is installed", async () => {
   }
   await withSandbox("win32", { results: { "schtasks /Query": [{ status: 0x80070002, stdout: "", stderr: "" }] } }, async (sb) => {
     uninstallService(sb.ctx);
-    assert.deepEqual(sb.lines, ['Task "career-ops web" is not installed.']);
-    assert.deepEqual(sb.calls, ["schtasks /Query /TN career-ops web /HRESULT"]);
+    assert.deepEqual(sb.lines, ['Task "career-fetch web" is not installed.']);
+    assert.deepEqual(sb.calls, ["schtasks /Query /TN career-fetch web /HRESULT"]);
   });
 });
 
@@ -274,11 +274,11 @@ test("uninstall disables the Linux unit, removes the file and reloads", () => wi
 test("uninstall ends and deletes the Windows task", () => withSandbox("win32", {}, async (sb) => {
   uninstallService(sb.ctx);
   assert.deepEqual(sb.calls, [
-    "schtasks /Query /TN career-ops web /HRESULT",
-    "schtasks /End /TN career-ops web",
-    "schtasks /Delete /TN career-ops web /F",
+    "schtasks /Query /TN career-fetch web /HRESULT",
+    "schtasks /End /TN career-fetch web",
+    "schtasks /Delete /TN career-fetch web /F",
   ]);
-  assert.deepEqual(sb.lines, ['Removed task "career-ops web".']);
+  assert.deepEqual(sb.lines, ['Removed task "career-fetch web".']);
 }));
 
 test("restart kickstarts launchd, restarts systemd and cycles the Windows task", async () => {
@@ -292,7 +292,7 @@ test("restart kickstarts launchd, restarts systemd and cycles the Windows task",
   });
   await withSandbox("win32", {}, async (sb) => {
     restartService(sb.ctx);
-    assert.deepEqual(sb.calls, ["schtasks /End /TN career-ops web", "schtasks /Run /TN career-ops web"]);
+    assert.deepEqual(sb.calls, ["schtasks /End /TN career-fetch web", "schtasks /Run /TN career-fetch web"]);
   });
 });
 

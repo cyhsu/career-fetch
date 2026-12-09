@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * backup.mjs — copy your career-ops User Layer to a backup folder (zero-token).
+ * backup.mjs — copy your career-fetch User Layer to a backup folder (zero-token).
  *
- * Copies the User Layer (the paths in USER_PATHS, update-system.mjs: CV,
+ * Copies the User Layer (the paths in USER_PATHS, lib/user-layer.mjs: CV,
  * profile, portals, tracker and everything under data/, reports/, output/,
  * jds/ ...) from the data root to a destination folder. Nothing is ever
  * deleted at the destination, so a file you removed locally stays in the
@@ -54,12 +54,12 @@ import {
   effectiveUserPaths,
   isGeneratedTemplateArtifact,
   isUserConfiguredTemplateVariant,
-} from './update-system.mjs';
+} from './lib/user-layer.mjs';
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
 
-export const DEFAULT_FOLDER = join('Backups', 'career-ops');
+export const DEFAULT_FOLDER = join('Backups', 'career-fetch');
 export const PROVIDERS = ['google-drive', 'dropbox', 'onedrive', 'icloud'];
 export const MANIFEST_NAME = '.career-ops-backup.json';
 
@@ -127,8 +127,8 @@ const CONTACT_FILES = ['data/Connections.csv', 'data/contacts.tsv', 'data/reply-
 
 /**
  * User Layer paths (relative to the data root, no trailing slash) a backup
- * covers. USER_PATHS is the updater's own list of what is yours, exported so
- * tools derive the same boundary; a fork's `config/local-paths.txt`
+ * covers. USER_PATHS (lib/user-layer.mjs) is the list of what is yours, shared so
+ * tools derive the same boundary; a checkout's `config/local-paths.txt`
  * declarations come with it. The declaration file itself is added so a restore
  * brings the declarations back. A declaration file that cannot be parsed falls
  * back to the built-in list and is reported in `failed`, so the run exits non-zero.
@@ -393,7 +393,7 @@ export function assertSafeDestination(dest, dataRoot, codeRoot = CODE_ROOT) {
   const d = canonical(dest);
   for (const base of [dataRoot, codeRoot]) {
     if (within(d, canonical(base))) {
-      throw new Error(`Backup folder ${dest} is inside ${base}. Choose a folder outside your career-ops files.`);
+      throw new Error(`Backup folder ${dest} is inside ${base}. Choose a folder outside your career-fetch files.`);
     }
   }
   // A destination that holds the data root would map a backed-up file onto the

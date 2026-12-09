@@ -6,7 +6,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/santifer/career-ops/dashboard/internal/theme"
+	"github.com/cyhsu/career-fetch/dashboard/internal/theme"
 )
 
 // linkTargets returns the URI of every OSC 8 opening sequence in s, in order.

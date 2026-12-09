@@ -1,4 +1,4 @@
-import { readApplications, readInbox, requestReportReader, doctorState, withCloseDates, readAwaitingAges } from "@/lib/career-ops";
+import { readApplications, readInbox, requestReportReader, doctorState, withCloseDates, readAwaitingAges } from "@/lib/career-fetch";
 import { pickAwaitingDecision, pickApplyNext, includeApplyTarget, localDay } from "@/lib/home/awaiting.mjs";
 import { cardReason } from "@/lib/machine-summary.mjs";
 import type { CardReason } from "@/lib/machine-summary.mjs";

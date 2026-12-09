@@ -40,7 +40,7 @@ if (plan.hostFlagSupplied) {
   // reimplementing commander here and asserting a bind that could be wrong, which
   // is how this launcher once announced loopback while every interface was open.
   console.error(
-    "career-ops web: -H/--hostname supplied, so next chooses the bind — this run may be " +
+    "career-fetch web: -H/--hostname supplied, so next chooses the bind — this run may be " +
       "reachable from your network.",
   );
   if (plan.grantsNoNewHost) {
@@ -50,24 +50,24 @@ if (plan.hostFlagSupplied) {
     // `Host: localhost`. A list of only loopback spellings counts as naming
     // nobody, which is why this asks what the list grants rather than its length.
     console.error(
-      "career-ops web: CAREER_OPS_WEB_ALLOWED_HOSTS names no host beyond loopback, so if that " +
+      "career-fetch web: CAREER_OPS_WEB_ALLOWED_HOSTS names no host beyond loopback, so if that " +
         "flag opens the socket the request guard will refuse honest clients on this interface " +
         "and admit spoofed loopback ones. Name the hosts that should reach it in that variable.",
     );
   }
 } else if (plan.widened) {
   console.error(
-    `career-ops web: binding ${plan.bindHost} — reachable from your network ` +
+    `career-fetch web: binding ${plan.bindHost} — reachable from your network ` +
       `(allowed hosts: ${plan.allowedHosts.join(", ")}).`,
   );
   if (plan.loopbackUnreachable) {
     console.error(
-      `career-ops web: one socket carries one address, so http://localhost:PORT will not answer — ` +
+      `career-fetch web: one socket carries one address, so http://localhost:PORT will not answer — ` +
         `open it at ${plan.bindHost}. Name a loopback host alongside it to bind every interface instead.`,
     );
   }
 } else {
-  console.error(`career-ops web: binding ${plan.bindHost} — loopback only.`);
+  console.error(`career-fetch web: binding ${plan.bindHost} — loopback only.`);
 }
 
 // next's declared entry, not the private dist path: node_modules/.bin/next is a
@@ -86,9 +86,9 @@ try {
   process.exit(1);
 }
 
-// cwd is pinned to this file's directory rather than inherited: career-ops.ts
+// cwd is pinned to this file's directory rather than inherited: career-fetch.ts
 // resolves the checkout as `resolve(process.cwd(), "..")`, so a run started from
-// the repo root would otherwise read the repo's PARENT as the career-ops root.
+// the repo root would otherwise read the repo's PARENT as the career-fetch root.
 //
 // spawnSync because the child runs until Ctrl-C and this process has nothing to
 // do meanwhile. The terminal delivers SIGINT to the whole foreground group, so

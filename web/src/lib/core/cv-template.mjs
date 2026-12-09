@@ -45,7 +45,7 @@ import { BASE_CV_TEMPLATE } from "../run-prompts.mjs";
  * `dataRoot` the user layer is not recognized and the path is checkout-relative,
  * as before.
  *
- * @param {string} coreRoot Absolute path to the career-ops code checkout (resolveCodeRoot()), not the data root.
+ * @param {string} coreRoot Absolute path to the career-fetch code checkout (resolveCodeRoot()), not the data root.
  * @param {string} [dataRoot] Absolute path to the data root (careerOpsRoot()), the worker's cwd.
  * @returns {Promise<string>} Template path, forward-slashed: checkout-relative for a
  *   system template, data-root-relative for one in the user layer.
@@ -84,7 +84,7 @@ export async function resolveCvTemplate(coreRoot, dataRoot) {
  * one outside the data root: either way no user-layer path is accepted, and the run
  * fills the base template exactly as it did before.
  *
- * @param {string} coreRoot Absolute path to the career-ops code checkout.
+ * @param {string} coreRoot Absolute path to the career-fetch code checkout.
  * @param {string} dataRoot Absolute path to the data root, the worker's cwd.
  * @returns {Promise<string | null>}
  */

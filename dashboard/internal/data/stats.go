@@ -7,8 +7,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
-	"github.com/santifer/career-ops/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
 )
 
 // containsWord reports whether s contains word bounded by non-letter/non-digit runes,

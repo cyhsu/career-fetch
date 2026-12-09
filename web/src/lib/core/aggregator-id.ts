@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { rootScript } from "@/lib/career-ops";
+import { rootScript } from "@/lib/career-fetch";
 
 /**
  * ACL for the core's `isAggregatorUrl`/`aggregatorPostingId` (url-key.mjs) —
@@ -44,14 +44,14 @@ export async function getAggregatorRule(): Promise<AggregatorRule | null> {
     if (!warned) {
       warned = true;
       console.warn(
-        `[career-ops] ${file} has no isAggregatorUrl/aggregatorPostingId export — What's New compares aggregator URLs by host only. Update career-ops to tell aggregator postings apart by posting id.`,
+        `[career-fetch] ${file} has no isAggregatorUrl/aggregatorPostingId export — What's New compares aggregator URLs by host only. Update career-fetch to tell aggregator postings apart by posting id.`,
       );
     }
   } catch {
     if (!warned) {
       warned = true;
       console.warn(
-        `[career-ops] could not load ${file} — What's New compares aggregator URLs by host only. Update career-ops to tell aggregator postings apart by posting id.`,
+        `[career-fetch] could not load ${file} — What's New compares aggregator URLs by host only. Update career-fetch to tell aggregator postings apart by posting id.`,
       );
     }
   }

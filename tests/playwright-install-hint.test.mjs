@@ -46,7 +46,7 @@ check(
 
 check(
   playwrightInstallFix({ nixos: false }) === `Run: ${PLAYWRIGHT_INSTALL_COMMAND}`
-    && playwrightInstallFix({ nixos: true }).startsWith('On NixOS, run career-ops inside the flake dev shell'),
+    && playwrightInstallFix({ nixos: true }).startsWith('On NixOS, run career-fetch inside the flake dev shell'),
   'doctor\'s full-sentence fix keeps both forms',
   'doctor\'s full-sentence fix changed shape',
 );

@@ -1,6 +1,6 @@
 // tests/workflow-action-pins.test.mjs: every GitHub Action this repository
-// runs is pinned to a full commit SHA, and the release job installs an exact
-// npm (#6266).
+// runs is pinned to a full commit SHA, and a release job that publishes to
+// npm (there is none today) installs an exact npm first.
 //
 // A tag such as `actions/checkout@v7` can be moved to any commit by whoever
 // controls that action's repository, so a tagged action runs whatever the tag
@@ -90,9 +90,9 @@ test('the predicate rejects tags, branches and short or malformed SHAs', () => {
 });
 
 test('finds the workflow files it is meant to check', () => {
-  assert.ok(files.includes('.github/workflows/release.yml'), 'release.yml must be scanned');
+  assert.ok(files.includes('.github/workflows/test.yml'), 'test.yml must be scanned');
   assert.ok(files.includes('.github/workflows/sbom.yml'), 'sbom.yml must be scanned');
-  assert.ok(files.length >= 20, `expected 20+ workflow files, found ${files.length}`);
+  assert.ok(files.length >= 10, `expected 10+ workflow files, found ${files.length}`);
 });
 
 test('every uses: ref is pinned to a commit SHA with a version comment', () => {
@@ -113,7 +113,7 @@ test('every uses: ref is pinned to a commit SHA with a version comment', () => {
       }
     });
   }
-  assert.ok(refs >= 50, `expected 50+ uses: refs, found ${refs}; is the walk still reaching them?`);
+  assert.ok(refs >= 30, `expected 30+ uses: refs, found ${refs}; is the walk still reaching them?`);
   assert.deepEqual(problems, [], `pin these to the commit of their current release, with a # vX.Y.Z comment:\n  ${problems.join('\n  ')}`);
 });
 
@@ -191,23 +191,23 @@ test('exactAtLeast accepts only an exact version at or above the floor', () => {
   for (const bad of ['11.5.0', '10.9.9', 'latest', '', '12', '^12.2.2', '12.2.2-pre.1']) assert.ok(!exactAtLeast(bad, floor), bad);
 });
 
-test('release.yml upgrades to an exact npm, at least 11.5.1, before it publishes', () => {
-  const wf = load(readFileSync(join(ROOT, '.github/workflows/release.yml'), 'utf8'));
-  let publishes = 0;
-  for (const [name, job] of Object.entries(wf.jobs)) {
-    const steps = job.steps || [];
-    const runs = steps.map(step => (typeof step.run === 'string' ? step.run : ''));
-    // Every global npm install in the job, before or after the publish, names
-    // an exact version: this job runs with id-token: write throughout.
-    for (const spec of runs.flatMap(npmSelfInstalls)) {
-      assert.ok(exactAtLeast(spec, [11, 5, 1]),
-        `job ${name}: npm@${spec || '(bare, i.e. latest)'} must be an exact version of at least 11.5.1, the Trusted Publishing minimum`);
+test('a workflow that runs npm publish upgrades to an exact npm, at least 11.5.1, first', () => {
+  // career-fetch is installed with git clone + npm ci and publishes nothing to
+  // npm today. If a publish job is ever added, it must not run setup-node's
+  // npm (too old for Trusted Publishing) or an unpinned `npm i -g npm`.
+  for (const file of files.filter(f => f.startsWith('.github/workflows/'))) {
+    const wf = load(readFileSync(join(ROOT, file), 'utf8'));
+    for (const [name, job] of Object.entries(wf?.jobs || {})) {
+      const steps = job.steps || [];
+      const runs = steps.map(step => (typeof step.run === 'string' ? step.run : ''));
+      for (const spec of runs.flatMap(npmSelfInstalls)) {
+        assert.ok(exactAtLeast(spec, [11, 5, 1]),
+          `${file} job ${name}: npm@${spec || '(bare, i.e. latest)'} must be an exact version of at least 11.5.1`);
+      }
+      const publishAt = runs.findIndex(runsNpmPublish);
+      if (publishAt === -1) continue;
+      const before = runs.slice(0, publishAt).flatMap(npmSelfInstalls);
+      assert.ok(before.length >= 1, `${file} job ${name}: no exact npm upgrade before the publish step`);
     }
-    const publishAt = runs.findIndex(runsNpmPublish);
-    if (publishAt === -1) continue;
-    publishes++;
-    const before = runs.slice(0, publishAt).flatMap(npmSelfInstalls);
-    assert.ok(before.length >= 1, `job ${name}: no npm upgrade before the publish step, and setup-node's npm is too old for Trusted Publishing`);
   }
-  assert.ok(publishes >= 1, 'release.yml no longer runs npm publish; update this test with it');
 });

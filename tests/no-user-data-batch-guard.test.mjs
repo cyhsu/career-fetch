@@ -15,7 +15,7 @@
 // would wall off every edit to batch-runner.sh; exempting without the block
 // would restore the original hole.
 //
-// The guard also has to keep pace with update-system.mjs's USER_PATHS: a
+// The guard also has to keep pace with lib/user-layer.mjs's USER_PATHS: a
 // user-layer path added there and not here (documents/, modes/_brief.md —
 // #4891) is private data the guard waves through. The last test below fails
 // the moment the two lists drift, unless the gap is allowlisted with a reason.
@@ -33,7 +33,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInThisContext } from 'node:vm';
-import { USER_PATHS } from '../update-system.mjs';
+import { USER_PATHS } from '../lib/user-layer.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const WORKFLOW = '.github/workflows/no-user-data.yml';
@@ -185,19 +185,18 @@ test('the guard exempts every tracked source under batch/', () => {
   );
 });
 
-// update-system.mjs USER_PATHS entries the guard deliberately does not block.
+// lib/user-layer.mjs USER_PATHS entries the guard deliberately does not block.
 // Each one needs a reason; an entry here that leaves USER_PATHS fails below.
 const NOT_GUARDED = new Map([
   ['voice-dna.md', 'ships as a populated system default, so edits to it are legit'],
-  ['.claude/settings.json', 'project harness config, not gitignored, may legitimately be committed'],
   ['.claude/hooks/', 'project harness config, not gitignored, may legitimately be committed'],
 ]);
 
-test('the guard blocks every update-system.mjs user-layer path not allowlisted', () => {
+test('the guard blocks every lib/user-layer.mjs path not allowlisted', () => {
   const isBlocked = loadGuard();
 
   const stale = [...NOT_GUARDED.keys()].filter((p) => !USER_PATHS.includes(p));
-  assert.deepEqual(stale, [], `NOT_GUARDED names paths update-system.mjs no longer lists: ${stale.join(', ')}`);
+  assert.deepEqual(stale, [], `NOT_GUARDED names paths lib/user-layer.mjs no longer lists: ${stale.join(', ')}`);
 
   // A directory entry is probed with a file under it, since the guard sees
   // file paths from listFiles, never bare directories.
@@ -207,7 +206,7 @@ test('the guard blocks every update-system.mjs user-layer path not allowlisted',
   assert.deepEqual(
     unguarded,
     [],
-    `update-system.mjs USER_PATHS entries the no-user-data guard lets through — add them to ` +
+    `lib/user-layer.mjs USER_PATHS entries the no-user-data guard lets through — add them to ` +
       `${WORKFLOW} or to NOT_GUARDED with a reason: ${unguarded.join(', ')}`,
   );
 });

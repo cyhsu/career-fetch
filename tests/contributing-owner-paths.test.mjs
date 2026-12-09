@@ -10,9 +10,7 @@ const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} �
 const read = (p) => readFileSync(join(ROOT, p), 'utf-8');
 
 // #4890: CONTRIBUTING.md lists the owner-reviewed paths so every contributor,
-// and every coding agent AGENTS.md points there, sees them; before that only
-// the Copilot instructions named any, as a hard stop that reviewers then cited
-// against linked-issue contributor PRs. The list is the CODEOWNERS entries
+// and every coding agent AGENTS.md points there, sees them. The list is the CODEOWNERS entries
 // above the "Area owners" block, which route review and are not red lines.
 const codeowners = read('.github/CODEOWNERS');
 const areaMarker = codeowners.indexOf('── Area owners');
@@ -54,13 +52,6 @@ ok('AGENTS.md sends an agent changing the repo to CONTRIBUTING.md', () => {
   assert.ok(bullet.includes('`CONTRIBUTING.md`'), 'the Contributing bullet names CONTRIBUTING.md');
 });
 
-ok('copilot-instructions scopes its hard stop to unattended sessions', () => {
-  const doc = read('.github/copilot-instructions.md');
-  const section = doc.slice(doc.indexOf('## Files you must not touch'), doc.indexOf('## How to work'));
-  assert.ok(/unattended/.test(section), 'names the unattended case');
-  assert.ok(section.includes('`CONTRIBUTING.md`'), 'points attended sessions at CONTRIBUTING.md');
-});
-
 // Review on #7118: "docs go straight to a PR" contradicted the issue-first rule
 // for owner-reviewed paths (README*.md is one), so each direct-to-PR summary
 // has to carry the exception.
@@ -79,8 +70,6 @@ ok('every CONTRIBUTING.md section the agent pointers name is a real heading', ()
     .filter(l => /^#{2,3} /.test(l)).map(l => l.replace(/^#+\s+/, '').trim()));
   const pointers = {
     'AGENTS.md': read('AGENTS.md').split('\n').find(l => l.startsWith('- **Contributing:**')),
-    '.github/copilot-instructions.md': read('.github/copilot-instructions.md').split('\n')
-      .find(l => l.includes('`CONTRIBUTING.md` sections')),
   };
   for (const [file, line] of Object.entries(pointers)) {
     assert.ok(line, `${file} has a CONTRIBUTING.md sections pointer`);

@@ -15,19 +15,19 @@ It is NOT:
 
 ## Invocation
 
-1. `/career-ops proposal {NNN}`
+1. `/career-fetch proposal {NNN}`
    - Read `reports/{NNN}-*.md`. Use the archived JD, the Verdict, the Risk Summary and the red-flag answers.
    - Accept both `## Job Description (archived verbatim)` and the plain `## Job Description` heading as an embedded archive. If the report has neither, or the section holds only a pointer to a capture instead of the archived text, read the equivalent capture in `jds/` resolved by report number. Use the report's embedded text when it actually contains the archived job description.
    - Use the report number as the entry number in the filename and summary.
 
-2. `/career-ops proposal {NNN} {NNN+1}` or `/career-ops proposal {NNN}-{MMM}`
+2. `/career-fetch proposal {NNN} {NNN+1}` or `/career-fetch proposal {NNN}-{MMM}`
    - One proposal file per report. Process them in order.
 
-3. `/career-ops proposal {pasted JD}`
+3. `/career-fetch proposal {pasted JD}`
    - Use the pasted text directly. Ask for the company name in interactive mode if the pitch would otherwise read generic.
    - No entry number exists; use the date as the filename prefix.
 
-4. `/career-ops proposal`
+4. `/career-fetch proposal`
    - If a most recent evaluated report has no proposal yet, offer that.
    - Otherwise the unattended gate above applies in headless runs; in an interactive session ask for a report number or pasted JD.
 

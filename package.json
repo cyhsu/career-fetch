@@ -1,7 +1,7 @@
 {
-  "name": "career-ops",
-  "version": "1.41.0",
-  "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
+  "name": "career-fetch",
+  "version": "0.1.0",
+  "description": "Local-first AI job search for your AI coding CLI (Claude Code, Codex, Antigravity, Grok): read job postings, score them against your CV, tailor your CV and cover letter, track applications, prepare for interviews.",
   "private": true,
   "engines": {
     "node": "^22.13.0 || >=23.4.0"
@@ -32,10 +32,6 @@
     "test:cv-visual": "playwright test --config=playwright.cv.config.mjs",
     "test:cv-visual:update": "playwright test --config=playwright.cv.config.mjs --update-snapshots",
     "sync-check": "node cv-sync-check.mjs",
-    "update:check": "node update-system.mjs check",
-    "update:test": "node updater-migration-tests.mjs",
-    "update": "node update-system.mjs apply --confirm",
-    "rollback": "node update-system.mjs rollback",
     "liveness": "node check-liveness.mjs",
     "capture": "node capture-jd.mjs",
     "capture:server": "node capture-server.mjs",
@@ -95,8 +91,7 @@
     "application:init": "node application-artifacts.mjs --init",
     "build:dashboard": "node build-dashboard.mjs",
     "serve:dashboard": "cd dashboard && go run .",
-    "postinstall": "node -e \"process.exit(['','0','false'].includes((process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD||'').toLowerCase())?1:0)\" || npx playwright install chromium || npx playwright install chromium || node -e \"console.warn('\\ncareer-ops: could not install Playwright Chromium. Everything else is installed; PDF generation and browser checks need it. Run: npx playwright install chromium')\"",
-    "manifesto": "node manifesto.mjs"
+    "postinstall": "node -e \"process.exit(['','0','false'].includes((process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD||'').toLowerCase())?1:0)\" || npx playwright install chromium || npx playwright install chromium || node -e \"console.warn('\\ncareer-ops: could not install Playwright Chromium. Everything else is installed; PDF generation and browser checks need it. Run: npx playwright install chromium')\""
   },
   "keywords": [
     "ai",
@@ -104,7 +99,7 @@
     "claude-code",
     "opencode",
     "career",
-    "career-ops",
+    "career-fetch",
     "careerops",
     "automation",
     "codex",
@@ -115,19 +110,22 @@
     "grok",
     "ai-agent-skill"
   ],
-  "author": "Santiago Fernández de Valderrama <hi@santifer.io> (https://santifer.io)",
-  "homepage": "https://career-ops.org",
+  "author": "cyhsu (https://github.com/cyhsu)",
+  "homepage": "https://github.com/cyhsu/career-fetch#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/career-ops-hq/career-ops"
+    "url": "https://github.com/cyhsu/career-fetch"
+  },
+  "bugs": {
+    "url": "https://github.com/cyhsu/career-fetch/issues"
   },
   "license": "MIT",
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
-    "dotenv": "^18.0.4",
-    "js-yaml": "^5.3.0",
+    "@google/generative-ai": "0.24.1",
+    "dotenv": "18.0.10",
+    "js-yaml": "5.6.0",
     "pdfjs-dist": "6.5.438",
     "playwright": "1.65.2",
-    "undici": "^8.13.1"
+    "undici": "8.14.1"
   }
 }

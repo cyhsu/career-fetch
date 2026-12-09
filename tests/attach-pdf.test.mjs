@@ -1,4 +1,4 @@
-// tests/attach-pdf.test.mjs — attach-pdf.mjs adds a PDF made outside career-ops
+// tests/attach-pdf.test.mjs — attach-pdf.mjs adds a PDF made outside career-fetch
 // to its tracker row, and find.mjs then lists it.
 //
 // Run:  node --test tests/attach-pdf.test.mjs

@@ -1,6 +1,6 @@
-# career-ops -- Modos en español (`modes/es/`)
+# career-fetch -- Modos en español (`modes/es/`)
 
-Esta carpeta contiene las traducciones al español de los principales modos de career-ops para candidatos que apuntan al mercado hispanohablante (España, México, Argentina, Colombia, Chile y otros países de LATAM).
+Esta carpeta contiene las traducciones al español de los principales modos de career-fetch para candidatos que apuntan al mercado hispanohablante (España, México, Argentina, Colombia, Chile y otros países de LATAM).
 
 ## ¿Cuándo usar estos modos?
 
@@ -33,7 +33,7 @@ language:
   modes_dir: modes/es
 ```
 
-El router de career-ops lee `language.modes_dir` de `config/profile.yml` en cada sesión y carga por sí mismo los modos de `modes/es/`. No hace falta recordárselo al agente.
+El router de career-fetch lee `language.modes_dir` de `config/profile.yml` en cada sesión y carga por sí mismo los modos de `modes/es/`. No hace falta recordárselo al agente.
 
 ## ¿Qué modos están traducidos?
 

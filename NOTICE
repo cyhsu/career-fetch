@@ -1,0 +1,30 @@
+career-fetch
+============
+
+This project began as a copy of career-ops v1.41.0
+(https://github.com/career-ops-hq/career-ops, commit
+f98f544f46711d41180df2ebcebb74cfb568fd6c), released under the MIT License.
+It is maintained independently and does not track or sync with upstream.
+
+The original copyright and permission notice is kept, as the MIT License
+requires, in LICENSE:
+
+    Copyright (c) 2026 Santiago Fernández de Valderrama
+
+Changes made since the import are recorded in this repository's git history.
+"career-ops" is the upstream project's name. This project uses a different
+name, and nothing here is endorsed by or affiliated with the upstream
+maintainers.
+
+Third-party material
+--------------------
+
+- employers/ — the employer board registry, CC BY 4.0. Its sources and
+  attributions are listed in employers/LICENSE, employers/CHANGELOG.md and
+  employers/THIRD_PARTY_NOTICES.md. Keep those attributions when you
+  redistribute or change it.
+- fonts/ — font families under the SIL Open Font License 1.1. Each family's
+  license text is next to its files (fonts/*-OFL.txt), and fonts/README.md
+  names the sources.
+- npm dependencies keep their own licenses. See package.json and
+  package-lock.json for the exact versions this repository pins.

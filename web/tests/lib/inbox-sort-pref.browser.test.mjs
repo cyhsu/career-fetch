@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { liveServerSkip } from "../helpers/live-server.mjs";
 
 const url = process.env.INBOX_SORT_PREF_TEST_URL;
-const KEY = "career-ops:inbox-sort";
+const KEY = "career-fetch:inbox-sort";
 
 test("Make default saves the sort; picking a sort alone does not; bad values fall back to Best fit", {
   skip: liveServerSkip("INBOX_SORT_PREF_TEST_URL"), timeout: 90_000,
@@ -24,7 +24,7 @@ test("Make default saves the sort; picking a sort alone does not; bad values fal
     if (message.type() === "error") errors.push(message.text());
   });
   await page.addInitScript(() => {
-    localStorage.setItem("career-ops:first-score-seen", "1");
+    localStorage.setItem("career-fetch:first-score-seen", "1");
   });
 
   const sort = page.getByRole("group", { name: "Sort inbox" });
@@ -113,7 +113,7 @@ test("Make default saves the sort; picking a sort alone does not; bad values fal
   const blockedErrors = [];
   blocked.on("pageerror", (error) => blockedErrors.push(error.message));
   await blocked.addInitScript((key) => {
-    localStorage.setItem("career-ops:first-score-seen", "1");
+    localStorage.setItem("career-fetch:first-score-seen", "1");
     const get = Storage.prototype.getItem;
     const set = Storage.prototype.setItem;
     Storage.prototype.getItem = function (k) { if (k === key) throw new DOMException("denied", "SecurityError"); return get.call(this, k); };

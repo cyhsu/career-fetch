@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { ExplorerView } from "@/components/explore/explorer-view";
 import { seedExploreFilters } from "@/lib/core/portals";
-import { readInbox, readApplications, careerOpsRoot } from "@/lib/career-ops";
+import { readInbox, readApplications, careerOpsRoot } from "@/lib/career-fetch";
 import { exploreSnapshot } from "@/lib/explore-snapshot.mjs";
 import { DEFAULT_FILTERS } from "@/lib/explore";
 

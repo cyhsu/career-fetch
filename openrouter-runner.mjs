@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * career-ops OpenRouter Runner
+ * career-fetch OpenRouter Runner
  * No Claude Code CLI required — uses OpenRouter free models with automatic fallback.
  *
  * Usage:
@@ -364,7 +364,7 @@ async function cmdModels() {
 // ---------------------------------------------------------------------------
 // File helpers
 // ---------------------------------------------------------------------------
-// Anchored to the career-ops data root, not to __dirname. scan.mjs resolves
+// Anchored to the career-fetch data root, not to __dirname. scan.mjs resolves
 // every path it touches through getCareerOpsRoot(), so with CAREER_OPS_DATA_DIR
 // set this module was reading a DIFFERENT data/scan-history.tsv than the shared
 // writers it now delegates to — dedup would clear a URL the writer then found
@@ -483,8 +483,8 @@ async function callOpenRouter(systemPrompt, userMessage) {
         headers: {
           'Authorization': `Bearer ${key}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://github.com/career-ops-hq/career-ops',
-          'X-Title': 'career-ops',
+          'HTTP-Referer': 'https://github.com/cyhsu/career-fetch',
+          'X-Title': 'career-fetch',
         },
         body,
         signal: ctrl.signal,
@@ -552,8 +552,8 @@ async function callOpenRouter(systemPrompt, userMessage) {
           headers: {
             'Authorization': `Bearer ${key}`,
             'Content-Type': 'application/json',
-            'HTTP-Referer': 'https://github.com/career-ops-hq/career-ops',
-            'X-Title': 'career-ops',
+            'HTTP-Referer': 'https://github.com/cyhsu/career-fetch',
+            'X-Title': 'career-fetch',
           },
           body,
           signal: controller.signal,
@@ -645,7 +645,7 @@ export {
 // ---------------------------------------------------------------------------
 function readRequiredSystemFile(relPath) {
   const text = readSystemFile(relPath);
-  if (text === null) throw new Error(`${relPath} is missing from the career-ops checkout`);
+  if (text === null) throw new Error(`${relPath} is missing from the career-fetch checkout`);
   return text;
 }
 
@@ -978,7 +978,7 @@ export async function fetchJobPage(url, { fetchApi = fetchJdViaKnownApi } = {}) 
 // field names as scan.mjs: `title_filter.positive/negative` + `tracked_companies`),
 // so it never drifts from the main scanner. The runner's no-CLI scan path covers
 // companies that expose a direct JSON `api:`; careers_url-only / Playwright /
-// search-query companies are handled by the full /career-ops scan pipeline.
+// search-query companies are handled by the full /career-fetch scan pipeline.
 // `rawOverride` lets tests feed YAML text directly (see test-all.mjs drift guard).
 // ---------------------------------------------------------------------------
 export function parsePortals(rawOverride) {
@@ -1462,7 +1462,7 @@ if (invokedDirectly) switch (command) {
 
   default: {
     const usage = `
-career-ops OpenRouter Runner
+career-fetch OpenRouter Runner
 Auto-fetches free models from OpenRouter API and rotates through them with fallback.
 
 COMMANDS:

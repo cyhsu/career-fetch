@@ -148,8 +148,8 @@ note out until corrected.
 
 Place it once at the close, before any signature. Keep it out of the opening,
 subject, headline, and CV. Only the YAML boolean `include_repo_link: true`
-opts in to naming career-ops as the open-source tool the candidate uses.
-When opted in, link to `https://github.com/career-ops-hq/career-ops` if the
+opts in to naming career-fetch as the open-source tool the candidate uses.
+When opted in, link to `https://github.com/cyhsu/career-fetch` if the
 channel preserves URLs. When the setting is missing or false, omit both the
 tool name and repository link, including in custom wording. Preserve the rest
 of the disclosure. Never imply the candidate authored the tool.

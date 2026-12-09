@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/santifer/career-ops/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
 )
 
 func TestDashboardStatusLifecycleMatchesCLIAndWeb(t *testing.T) {
@@ -310,7 +310,7 @@ func TestDashboardStatusDoesNotExecuteDataOnlyScripts(t *testing.T) {
 				}
 			})
 			err = UpdateApplicationStatus(root, model.CareerApplication{ReportNumber: "7"}, "Interview")
-			if err == nil || !strings.Contains(err.Error(), "need set-status.mjs in the career-ops checkout") {
+			if err == nil || !strings.Contains(err.Error(), "need set-status.mjs in the career-fetch checkout") {
 				t.Fatalf("data-only script must not run: %v", err)
 			}
 		})

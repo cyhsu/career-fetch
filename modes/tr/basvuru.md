@@ -6,7 +6,7 @@ Aday bir başvuru formunu doldururken çalışan etkileşimli mod. Ekrandakileri
 
 Yalnızca bu checkout içinde çalış. `node apply-scope.mjs root` komutunu çalıştır ve yalnızca yazdırdığı klasörleri oku veya ara. Bu liste bu checkout'tur; `CAREER_OPS_ROOT` veya `CAREER_OPS_DATA_DIR` ayarlıysa veri kökü de listeye eklenir.
 
-Ev dizininde arama yapma. Başka bir career-ops kurulumunda grep yapma, dosya açma.
+Ev dizininde arama yapma. Başka bir career-fetch kurulumunda grep yapma, dosya açma.
 
 Formu bu projenin başlattığı bir Playwright tarayıcısında aç. `node apply-scope.mjs launch-options` komutunu çalıştır ve çıkan nesneyi `chromium.launch`'a ver. `chromium.connect` veya `connectOverCDP` çağırma. `DevToolsActivePort` dosyasını okuma. Uzaktan hata ayıklama portu veya bir Chrome kullanıcı veri klasörü verme.
 
@@ -128,7 +128,7 @@ Herhangi bir şey kaydetmeden önce ve aşağıdaki her yazmadan (durum ve yanı
 Aday başvuruyu gönderdiğini onaylarsa:
 1. Durumu kanonik CLI ile `Applied` yap: `node set-status.mjs --report <report#> Applied` (`applications.md` tablosunu elle düzenleme)
 2. Final yanıtları raporun `## Application Answers` bölümüne `**State:** submitted` ile yaz: `node application-answers.mjs --report reports/NNN-company-role-date.md --input answers.json --state submitted` (JSON alanları için `node application-answers.mjs --help`). Blok G'ye (İlan Meşruiyeti) ve Blok H'ye (değerlendirmenin taslakları) dokunma.
-3. Sonraki adımı öner: İşe alım sorumlusuna LinkedIn erişimi için `/career-ops contacto`
+3. Sonraki adımı öner: İşe alım sorumlusuna LinkedIn erişimi için `/career-fetch contacto`
 
 ## Scroll Yönetimi
 
@@ -208,7 +208,7 @@ Playwright ile yürütülen ~12 başvuruda (Ashby, Greenhouse, Lever, Workable) 
 
 ### SuccessFactors ailesi — yüklenen özgeçmiş kayıtlı profilden sessizce ayrışabilir (#1870)
 
-- **Belirti:** Bazı ATS portalları (SuccessFactors ailesinde doğrulandı; başkalarında da olası) yüklenen özgeçmişi bir kez ayrıştırıp saklar ve sonraki bir yeniden yüklemede veya profil düzenlemesinde güvenilir biçimde yeniden ayrıştırmaz. Portalın iç kaydı, adayın gönderdiğini düşündüğü dosyadan sessizce uzaklaşabilir; özellikle ilk profil oluşturulduktan *sonra* eklenen iş geçmişi kayıtlarında. Hata, uyarı veya adaya gösterilen bir fark yoktur; kayıp ancak sonradan biri (ör. görüşmede kayıtlı profili okuyan bir işe alım uzmanı) boşluğu fark ederse ortaya çıkar. Bu, #1560 (career-ops'un bir kariyer sitesini okuması) ve #1741 (takılan bir pipeline'ı kurtarma) ile aynı şey değildir: burada gönderilen içeriği bozan işverenin kendi sistemidir.
+- **Belirti:** Bazı ATS portalları (SuccessFactors ailesinde doğrulandı; başkalarında da olası) yüklenen özgeçmişi bir kez ayrıştırıp saklar ve sonraki bir yeniden yüklemede veya profil düzenlemesinde güvenilir biçimde yeniden ayrıştırmaz. Portalın iç kaydı, adayın gönderdiğini düşündüğü dosyadan sessizce uzaklaşabilir; özellikle ilk profil oluşturulduktan *sonra* eklenen iş geçmişi kayıtlarında. Hata, uyarı veya adaya gösterilen bir fark yoktur; kayıp ancak sonradan biri (ör. görüşmede kayıtlı profili okuyan bir işe alım uzmanı) boşluğu fark ederse ortaya çıkar. Bu, #1560 (career-fetch'un bir kariyer sitesini okuması) ve #1741 (takılan bir pipeline'ı kurtarma) ile aynı şey değildir: burada gönderilen içeriği bozan işverenin kendi sistemidir.
 - **Ajan:** Bu portallardan biri üzerinden yapılan bir gönderimden sonra, portal "profilimi önizle", "gönderilen özgeçmişi görüntüle" veya "başvuruyu gözden geçir" gibi bir adım sunuyorsa, başvuru akışını kapatmadan önce bunu adaya **zorunlu kontrol** olarak göster; yalnızca yüklemenin başarılı olduğunu teyit edip durma. Aday daha sonra belirli bir sağlayıcıda kırpılma veya uyuşmazlık olduğunu doğrularsa raporda işaretle ve adaydan aynı sağlayıcı üzerinden yürüyen diğer etkin başvuruları da kontrol etmesini iste (`modes/apply.md` → Step 9). Doğrulanmış tek bir vaka, o sağlayıcıdaki diğer süren başvurularda da aynı şeyin olmuş olma ihtimalini artırır.
 - **Aday:** Profil/özgeçmiş önizleme adımı varsa kullanır ve başvuruyu bitmiş saymadan önce gerçek iş geçmişiyle karşılaştırır. Önizleme adımı yoksa portalın gerçekte neyi sakladığını doğrulamanın şu an bir yolu yoktur; bunu sessizliğin başarı anlamına geldiğini varsaymak yerine bilinen bir kör nokta olarak ele al.
 

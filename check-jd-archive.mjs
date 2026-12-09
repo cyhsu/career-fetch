@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-jd-archive.mjs — JD Archival Validator for career-ops
+ * check-jd-archive.mjs — JD Archival Validator for career-fetch
  *
  * A report's `**URL:**` header is a live pointer, not an archive — it rots
  * the day a posting closes or gets taken down, which reliably happens
@@ -708,7 +708,7 @@ export function findUnarchivedApplications(trackerPath, reportsDir, jdsDir, stat
 function printSummary(result) {
   const { reportsScanned, findings, warnings } = result;
   console.log(`\n${'='.repeat(78)}`);
-  console.log('  JD Archive Coverage — career-ops');
+  console.log('  JD Archive Coverage — career-fetch');
   console.log(`  reports scanned: ${reportsScanned}`);
   console.log(`${'='.repeat(78)}\n`);
 

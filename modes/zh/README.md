@@ -1,6 +1,6 @@
-# career-ops — 中文模式 (`modes/zh/`)
+# career-fetch — 中文模式 (`modes/zh/`)
 
-此目录包含主要 career-ops 模式的中文翻译，适用于针对中国大陆市场（或使用中文职位描述）的求职者。
+此目录包含主要 career-fetch 模式的中文翻译，适用于针对中国大陆市场（或使用中文职位描述）的求职者。
 
 ## 何时使用这些模式？
 
@@ -37,7 +37,7 @@ language:
   modes_dir: modes/zh
 ```
 
-career-ops 路由器每次会话都会读取 `config/profile.yml` 中的 `language.modes_dir`，并自动加载 `modes/zh/` 下的模式，无需提醒助手。
+career-fetch 路由器每次会话都会读取 `config/profile.yml` 中的 `language.modes_dir`，并自动加载 `modes/zh/` 下的模式，无需提醒助手。
 
 ## 翻译了哪些文件？
 

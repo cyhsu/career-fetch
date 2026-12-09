@@ -210,7 +210,7 @@ export function uninstallService(ctx) {
 
 /**
  * Restart the service, which re-runs the install and build check: this is how a
- * `git pull` or `update-system.mjs apply` reaches the running dashboard.
+ * `git pull` reaches the running dashboard.
  */
 export function restartService(ctx) {
   const { platform, run, out } = ctx;

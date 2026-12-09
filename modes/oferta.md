@@ -32,7 +32,7 @@ Do not continue to Block A until this gate is resolved. The snapshot captured he
 
 **Aggregator URL (#6166):** when the URL is an aggregator listing (LinkedIn, Indeed, Wellfound and the like, see AGENTS.md → **Aggregator Listings -- Confirm at the Employer**), run its zero-token first pass before Block A: write `{"url", "company", "title"}` from the posting (plus `"origin"` when the posting links to the employer, e.g. an "apply on company site" link) to a JSON file with your file tool and run `node confirm-at-employer.mjs --input <file> --json`, then act on the verdict as that section says. With an employer URL in hand (`employer_url`, or a `found` you confirmed as AGENTS.md says), that URL is the report's canonical `**URL:**` and the gate above applies to it.
 
-**Session title:** apply the router's **Session Title** rule (`SKILL.md`, #5303) in an interactive session when the host allows it: `Career-ops eval (fetching)` while the JD is read, `{Role}, {Company} (evaluating)` once a real JD gives the role and employer, and plain `{Role}, {Company}` when the evaluation is done. A gate that stops the run (liveness, blacklist, dealbreaker, agency) ends it on `(on hold)`. On an `auto-pipeline` handoff, `auto-pipeline` owns the title, so leave it. An undisclosed-employer agency posting is titled `{Role}, via {Agency}` only after the **Agency confirmation handoff** resolves.
+**Session title:** apply the router's **Session Title** rule (`SKILL.md`, #5303) in an interactive session when the host allows it: `career-fetch eval (fetching)` while the JD is read, `{Role}, {Company} (evaluating)` once a real JD gives the role and employer, and plain `{Role}, {Company}` when the evaluation is done. A gate that stops the run (liveness, blacklist, dealbreaker, agency) ends it on `(on hold)`. On an `auto-pipeline` handoff, `auto-pipeline` owns the title, so leave it. An undisclosed-employer agency posting is titled `{Role}, via {Agency}` only after the **Agency confirmation handoff** resolves.
 
 ## Local public facts reuse (#1025)
 
@@ -100,7 +100,7 @@ Hard limits for Blocks D and G combined:
 - Do not spawn subagents or delegate research to another agent.
 - Do not continue researching after the query cap is reached; summarize the evidence found and explicitly mark missing data as unavailable.
 
-If deeper company research is useful, recommend running `/career-ops deep` separately after the evaluation.
+If deeper company research is useful, recommend running `/career-fetch deep` separately after the evaluation.
 
 ## Step 0 — Archetype Detection
 
@@ -619,7 +619,7 @@ Three states per row: `✅ {clear verdict}` / `⚠️ {finding}` / `— not eval
 | Posting legitimacy | Block G assessment tier | `✅ High Confidence`, or `⚠️ {tier} — {one-line reason}` for Proceed with Caution / Suspicious |
 | Employment classification | Employment classification signal inside Block G | `✅ clear` when the check ran and found nothing; `⚠️ contractor-style language: "{quoted phrase}"` when the flag fired; `— not evaluated` when the check could not run |
 | Culture screen | Culture screen field in Block A | `✅ pass`, or `⚠️ caution — {evidence}` / `⚠️ fail — {evidence}`; `— not evaluated` when no screen was run |
-| Interview red flags | `interview-prep/{company-slug}-redflags.md` (from `interview-redflag` mode) | **Cross-reference, not a copy:** if the file exists, surface its current warning level plus a relative link — `[{level}](../interview-prep/{company-slug}-redflags.md)` (relative to `reports/`); otherwise `— no interview sessions yet`. **Unverified file:** if the file contains the marker `<!-- career-ops:redflags-unverified -->`, `interview-redflag` kept it without a real-interview session to back it (it may rest on practice or mock sessions), so never surface its warning level: render `— not evaluated: [unverified analysis](../interview-prep/{company-slug}-redflags.md)`. Look for the marker, never for the note's wording: the note is written in the user's output language, the marker never is |
+| Interview red flags | `interview-prep/{company-slug}-redflags.md` (from `interview-redflag` mode) | **Cross-reference, not a copy:** if the file exists, surface its current warning level plus a relative link — `[{level}](../interview-prep/{company-slug}-redflags.md)` (relative to `reports/`); otherwise `— no interview sessions yet`. **Unverified file:** if the file contains the marker `<!-- career-fetch:redflags-unverified -->`, `interview-redflag` kept it without a real-interview session to back it (it may rest on practice or mock sessions), so never surface its warning level: render `— not evaluated: [unverified analysis](../interview-prep/{company-slug}-redflags.md)`. Look for the marker, never for the note's wording: the note is written in the user's output language, the marker never is |
 | AI claims vs. infrastructure | AI/infrastructure mismatch check in Block G, when present | If this report contains that check, mirror its verdict (`✅ consistent` / `⚠️ {finding}`); otherwise `— not evaluated`. The row activates automatically once the check exists — no ordering dependency |
 | AI-screening disclosure | AI-screening disclosure signal in Block G (Signal 15), when present | If this report contains that check: `✅ discloses AI use` when (a) fired, `ℹ️ {jurisdiction_name} requires disclosure; posting is silent` when only (b) fired (corroborating-only, never a compliance verdict), `— no jurisdiction match` when neither fired because the candidate's jurisdiction has no table row; otherwise `— not evaluated`. The row activates automatically once the check exists — no ordering dependency |
 | Fixed-term contract | Fixed-term disclosure signal in Block G (Signal 16) | `ℹ️ fixed term — "{quoted phrase}"` when explicit fixed-term language is present; otherwise `✅ no fixed term disclosed`; `— not evaluated` only when no JD text was available |
@@ -655,7 +655,7 @@ Mirror the block into `## Machine Summary` as a `risk_summary:` map (exact key n
 
 ## Cover Letter Draft (auto-generated after Block G)
 
-After saving the report and recording in the tracker, append a cover letter draft to the report file under `## Cover Letter Draft`. This is a starting point — not the final letter. The user completes it via `/career-ops cover {slug}`.
+After saving the report and recording in the tracker, append a cover letter draft to the report file under `## Cover Letter Draft`. This is a starting point — not the final letter. The user completes it via `/career-fetch cover {slug}`.
 
 **How to generate the draft:**
 
@@ -671,7 +671,7 @@ After saving the report and recording in the tracker, append a cover letter draf
 ```markdown
 ## Cover Letter Draft
 
-> Draft generated at evaluation time. Complete via `/career-ops cover {slug}` to fill in angles, confirm research, and generate the PDF.
+> Draft generated at evaluation time. Complete via `/career-fetch cover {slug}` to fill in angles, confirm research, and generate the PDF.
 > Gaps flagged below — address them during the cover flow.
 
 ---
@@ -703,7 +703,7 @@ I am happy to discuss further at your convenience.
 {8-10 exact phrases from the JD}
 
 ---
-*Run `/career-ops cover {slug}` to complete angles, confirm company research, and generate the PDF.*
+*Run `/career-fetch cover {slug}` to complete angles, confirm company research, and generate the PDF.*
 ```
 
 Apply all language rules from `_writing.md` Professional Writing section to the draft content. No em dashes, no buzzwords, active voice, concrete claims only.
@@ -894,5 +894,3 @@ If — and only if — the user **explicitly stated a role-specific desired numb
 `{tracker#}` is the row's `#` **after** the merge in step 2, read from `merge-tracker.mjs`'s output. Write this line after merging, never before: until then the row has no number, and the report number is not a safe stand-in because the merge assigns a different `#` when that one is taken.
 
 Never infer a desired number from the JD, the score, or past conversations. The profile default (`config/profile.yml` → `compensation.target_range`) needs no line — `salary-gap.mjs` reads it as the fallback. The advertised figure also needs no line: the report's `advertised_comp` **is** the advertised observation.
-
-**Last step: the community ask (interactive runs only).** When `oferta` runs on its own, not as a step of `auto-pipeline` or `pipeline` (they ask once, at their own end), and this run saved its evaluation report, finish with `node community-asks.mjs next` and follow `modes/_community-asks.md`: it prints at most one ask, and the whole ask ends your reply. The star's comes with a drawing in a fenced block: copy the block exactly, then the sentence. When it prints nothing, say nothing about it. A run that stopped before writing its report (a gate, a closed posting) does not ask: the script counts every report on disk, not this run's.

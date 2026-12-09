@@ -83,7 +83,7 @@ try {
 
   mkdirSync(join(cloud, 'GoogleDrive-me@example.com', 'My Drive'), { recursive: true });
   const one = b.resolveDestination(opts);
-  assert.equal(one.dest, join(cloud, 'GoogleDrive-me@example.com', 'My Drive', 'Backups', 'career-ops'));
+  assert.equal(one.dest, join(cloud, 'GoogleDrive-me@example.com', 'My Drive', 'Backups', 'career-fetch'));
   assert.equal(b.resolveDestination({ ...opts, folder: 'Work/co' }).dest.endsWith(join('My Drive', 'Work', 'co')), true);
   assert.throws(() => b.resolveDestination({ ...opts, folder: '../x' }), /relative path/);
 
@@ -95,7 +95,7 @@ try {
   pass('no default drive, --provider google-drive, --account for several drives, no guessing');
 
   mkdirSync(join(home, 'Dropbox'), { recursive: true });
-  assert.equal(b.resolveDestination({ ...opts, provider: 'dropbox' }).dest, join(home, 'Dropbox', 'Backups', 'career-ops'));
+  assert.equal(b.resolveDestination({ ...opts, provider: 'dropbox' }).dest, join(home, 'Dropbox', 'Backups', 'career-fetch'));
   const flag = b.resolveDestination({ ...opts, dest: join(tmp, 'flag'), env: { CAREER_OPS_BACKUP_DIR: join(tmp, 'env') } });
   assert.equal(flag.dest, join(tmp, 'flag'));
   assert.equal(b.resolveDestination({ ...opts, env: { CAREER_OPS_BACKUP_DIR: join(tmp, 'env') } }).dest, join(tmp, 'env'));
@@ -117,7 +117,7 @@ try {
   // Copy: whole files, exclusions honoured, unchanged skipped, nothing deleted.
   put(root, 'cv.md', 'cv');
   const sourceCv = join(root, 'cv.md');
-  const destCv = join(tmp, 'backup', 'career-ops', 'cv.md');
+  const destCv = join(tmp, 'backup', 'career-fetch', 'cv.md');
   const originalMtime = new Date('2026-01-01T00:00:00.000Z');
   utimesSync(sourceCv, originalMtime, originalMtime);
   put(root, 'data/applications.md', 'tracker');
@@ -129,10 +129,10 @@ try {
   put(root, 'data/cache/http/h', 'cache');
   put(root, 'reports/001-a-2026-01-01.md', 'report');
   put(root, 'node_modules/x/index.js', 'not user data');
-  put(root, '.claude/settings.json', '{"env":{"TOKEN":"x"}}');
-  put(root, 'opencode.json', '{}');
+  put(root, '.claude/settings.local.json', '{"env":{"TOKEN":"x"}}');
+  put(root, '.claude/settings.json', '{}');
   put(root, 'modes/_shared.md', 'system file');
-  const dest = join(tmp, 'backup', 'career-ops');
+  const dest = join(tmp, 'backup', 'career-fetch');
   mkdirSync(join(tmp, 'backup'));
 
   // The exported API refuses contact files bound for a synced folder too, not only the CLI.
@@ -143,7 +143,7 @@ try {
   process.env.HOME = apiHome;
   process.env.USERPROFILE = apiHome;
   try {
-    const syncedDest = join(apiHome, 'Dropbox', 'Backups', 'career-ops');
+    const syncedDest = join(apiHome, 'Dropbox', 'Backups', 'career-fetch');
     assert.throws(() => b.runBackup({ dataRoot: root, dest: syncedDest, includeContacts: true }), /inside dropbox/);
     assert.equal(existsSync(syncedDest), false);
     assert.doesNotThrow(() => b.runBackup({ dataRoot: root, dest: syncedDest, dryRun: true }));
@@ -156,13 +156,13 @@ try {
   }
 
   const dry = b.runBackup({ dataRoot: root, dest, dryRun: true });
-  assert.equal(dry.copied, 6);
-  assert.equal(dry.found, 6);
+  assert.equal(dry.copied, 5);
+  assert.equal(dry.found, 5);
   assert.equal(existsSync(dest), false);
 
   const first = b.runBackup({ dataRoot: root, dest });
-  assert.equal(first.copied, 6);
-  assert.equal(first.found, 6);
+  assert.equal(first.copied, 5);
+  assert.equal(first.found, 5);
   assert.deepEqual(first.failed, []);
   assert.equal(readFileSync(join(dest, 'data/applications.md'), 'utf8'), 'tracker');
   for (const rel of ['data/.env', 'data/cache/http/h', 'node_modules/x/index.js', 'modes/_shared.md']) {
@@ -172,11 +172,11 @@ try {
   assert.equal(existsSync(join(dest, 'data/contacts.tsv')), false, 'contacts are opt-in');
   assert.equal(existsSync(join(dest, 'data/reply-candidates.json')), false, 'reply candidates are opt-in');
   assert.equal(readFileSync(join(dest, '.career-ops-web/chats.json'), 'utf8'), '{}');
-  assert.equal(JSON.parse(readFileSync(join(dest, b.MANIFEST_NAME), 'utf8')).copied, 6);
+  assert.equal(JSON.parse(readFileSync(join(dest, b.MANIFEST_NAME), 'utf8')).copied, 5);
 
   const second = b.runBackup({ dataRoot: root, dest });
   assert.equal(second.copied, 0);
-  assert.equal(second.unchanged, 6);
+  assert.equal(second.unchanged, 5);
 
   // Same-size edits within the timestamp tolerance must still be backed up.
   const closeMtime = new Date(originalMtime.getTime() + 500);
@@ -195,8 +195,8 @@ try {
   assert.equal(existsSync(join(dest, 'reports/001-a-2026-01-01.md')), true);
   pass('copies only user files, skips unchanged, re-copies edits, never deletes');
 
-  assert.equal(existsSync(join(dest, '.claude/settings.json')), true, 'USER_PATHS files are copied');
-  assert.equal(existsSync(join(dest, 'opencode.json')), true);
+  assert.equal(existsSync(join(dest, '.claude/settings.local.json')), true, 'USER_PATHS files are copied');
+  assert.equal(existsSync(join(dest, '.claude/settings.json')), false, 'the tracked permission policy is a system file, not backed up');
   const withConnections = b.runBackup({ dataRoot: root, dest, includeContacts: true });
   assert.equal(withConnections.copied, 3);
   assert.equal(readFileSync(join(dest, 'data/contacts.tsv'), 'utf8'), 'contacts');
@@ -214,7 +214,7 @@ try {
   assert.equal(none.found, 0);
   assert.equal(existsSync(join(tmp, 'backup', 'empty', b.MANIFEST_NAME)), false);
   // A run of only unchanged files is not "nothing found".
-  assert.equal(b.runBackup({ dataRoot: root, dest, includeContacts: true }).found, 8);
+  assert.equal(b.runBackup({ dataRoot: root, dest, includeContacts: true }).found, 7);
   pass('a run that finds nothing says so; unchanged files still count as found');
 
   // A symlinked parent can lead out of the data root: skipped.
@@ -321,34 +321,34 @@ try {
   mkdirSync(join(warnHome, 'Dropbox'), { recursive: true });
   const warnRoot = join(tmp, 'warn-root');
   put(warnRoot, 'cv.md', 'cv');
-  put(warnRoot, '.claude/settings.json', '{}');
+  put(warnRoot, '.claude/settings.local.json', '{}');
   const prevHome = process.env.HOME;
   const prevProfile = process.env.USERPROFILE;
   process.env.HOME = warnHome;
   process.env.USERPROFILE = warnHome;
   try {
-    const syncedRun = b.runBackup({ dataRoot: warnRoot, dest: join(warnHome, 'Dropbox', 'Backups', 'career-ops') });
+    const syncedRun = b.runBackup({ dataRoot: warnRoot, dest: join(warnHome, 'Dropbox', 'Backups', 'career-fetch') });
     // Agent-tool settings are kept out of a synced destination, and the run says so.
     assert.equal(syncedRun.warnings.some((w) => /agent-tool settings.*not copied.*dropbox/.test(w)), true);
-    assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'career-ops', '.claude', 'settings.json')), false);
-    assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'career-ops', 'cv.md')), true);
+    assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'career-fetch', '.claude', 'settings.local.json')), false);
+    assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'career-fetch', 'cv.md')), true);
     // No warning when nothing was skipped: shipped .claude/skills/ is not a settings file.
     const skillsRoot = join(tmp, 'skills-root');
     put(skillsRoot, 'cv.md', 'cv');
-    put(skillsRoot, '.claude/skills/career-ops/SKILL.md', 'shipped');
+    put(skillsRoot, '.claude/skills/career-fetch/SKILL.md', 'shipped');
     const skillsRun = b.runBackup({ dataRoot: skillsRoot, dest: join(warnHome, 'Dropbox', 'Backups', 'skills') });
     assert.equal(skillsRun.warnings.some((w) => /agent-tool settings/.test(w)), false);
     // A declared settings file is counted and left out too.
     const declRoot = join(tmp, 'decl-agent-root');
     put(declRoot, 'cv.md', 'cv');
-    put(declRoot, 'config/local-paths.txt', '.claude/settings.local.json\n');
-    put(declRoot, '.claude/settings.local.json', '{}');
+    put(declRoot, 'config/local-paths.txt', '.claude/agents.local.json\n');
+    put(declRoot, '.claude/agents.local.json', '{}');
     const declRun = b.runBackup({ dataRoot: declRoot, dest: join(warnHome, 'Dropbox', 'Backups', 'decl') });
     assert.equal(declRun.warnings.some((w) => /1 agent-tool settings file\(s\).*not copied/.test(w)), true);
-    assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'decl', '.claude', 'settings.local.json')), false);
+    assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'decl', '.claude', 'agents.local.json')), false);
     const localRun = b.runBackup({ dataRoot: warnRoot, dest: join(tmp, 'backup', 'warn-local') });
     assert.equal(localRun.warnings.some((w) => /agent-tool settings/.test(w)), false);
-    assert.equal(existsSync(join(tmp, 'backup', 'warn-local', '.claude', 'settings.json')), true);
+    assert.equal(existsSync(join(tmp, 'backup', 'warn-local', '.claude', 'settings.local.json')), true);
   } finally {
     for (const [key, value] of [['HOME', prevHome], ['USERPROFILE', prevProfile]]) {
       if (value === undefined) delete process.env[key];
@@ -457,7 +457,7 @@ try {
   const ok = cli('--dest', join(tmp, 'backup', 'cli'), '--json');
   assert.equal(ok.status, 0);
   assert.equal(JSON.parse(ok.stdout).ok, true);
-  const noParent = cli('--dest', join(tmp, 'missing-drive', 'career-ops'), '--json');
+  const noParent = cli('--dest', join(tmp, 'missing-drive', 'career-fetch'), '--json');
   assert.equal(noParent.status, 2);
   assert.equal(existsSync(join(tmp, 'missing-drive')), false);
   assert.equal(cli('--dest', join(root, 'bk'), '--quiet').status, 2);
@@ -485,12 +485,12 @@ try {
   const fakeHome = join(tmp, 'home');
   mkdirSync(join(fakeHome, 'Dropbox', 'Backups'), { recursive: true });
   const homeEnv = { ...env, HOME: fakeHome, USERPROFILE: fakeHome };
-  const syncedDest = join(fakeHome, 'Dropbox', 'Backups', 'career-ops');
+  const syncedDest = join(fakeHome, 'Dropbox', 'Backups', 'career-fetch');
   const synced = spawnSync(NODE, ['backup.mjs', '--dest', syncedDest, '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
   assert.equal(synced.status, 2);
   assert.match(JSON.parse(synced.stdout).error, /inside dropbox/);
   assert.equal(existsSync(syncedDest), false);
-  const mixedCase = spawnSync(NODE, ['backup.mjs', '--dest', join(fakeHome, 'dropbox', 'Backups', 'career-ops'), '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
+  const mixedCase = spawnSync(NODE, ['backup.mjs', '--dest', join(fakeHome, 'dropbox', 'Backups', 'career-fetch'), '--include-contacts', '--json'], { cwd: ROOT, env: homeEnv, encoding: 'utf8' });
   assert.equal(mixedCase.status, 2);
   assert.match(JSON.parse(mixedCase.stdout).error, /inside dropbox/);
   // Without the flag the same destination is fine, and a non-synced one is fine with it.
@@ -503,7 +503,7 @@ try {
   mkdirSync(join(freshHome, 'Dropbox'), { recursive: true });
   const fresh = spawnSync(NODE, ['backup.mjs', '--provider', 'dropbox', '--json'], { cwd: ROOT, env: { ...env, HOME: freshHome, USERPROFILE: freshHome }, encoding: 'utf8' });
   assert.equal(fresh.status, 0, fresh.stdout + fresh.stderr);
-  assert.equal(existsSync(join(freshHome, 'Dropbox', 'Backups', 'career-ops', 'cv.md')), true);
+  assert.equal(existsSync(join(freshHome, 'Dropbox', 'Backups', 'career-fetch', 'cv.md')), true);
   pass('CLI exits 0 on success, 1 for a failed or empty run, 2 for a bad destination or option');
 
   // --include-claude-memory: Claude Code's auto-memory lives outside the data root.

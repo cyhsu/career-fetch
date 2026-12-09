@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Undo2 } from "lucide-react";
 import { evaluationNeedsReview } from "@/lib/job-gate.mjs";
 import { useJobs } from "@/components/jobs/job-store";
-import type { AwaitingAge, InboxJob, TriageProfile } from "@/lib/career-ops";
+import type { AwaitingAge, InboxJob, TriageProfile } from "@/lib/career-fetch";
 import type { AtsSource } from "@/lib/explore";
 import { ATS_SOURCES } from "@/lib/explore";
 import { daysSince, eligibilityFromLocation, seniorityFromTitle, sourceFromUrl, SENIORITY_ORDER, type Seniority } from "@/lib/inbox";
@@ -24,8 +24,8 @@ import { CONFIG_KEY, subscribeConfig } from "@/lib/config-events.mjs";
 import { DEFAULT_INBOX_SORT, INBOX_SORT_STORAGE_KEY, readInboxSort, writeInboxSort } from "@/lib/inbox-sort-pref.mjs";
 import { useT } from "@/components/i18n-provider";
 
-const SHORTLIST_KEY = "career-ops:shortlist";
-const HIDDEN_KEY = "career-ops:hidden";
+const SHORTLIST_KEY = "career-fetch:shortlist";
+const HIDDEN_KEY = "career-fetch:hidden";
 const BATCH = 20;
 // Reading window.localStorage itself throws when storage is blocked.
 function browserStorage(): Storage | null {

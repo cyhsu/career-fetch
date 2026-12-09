@@ -76,7 +76,7 @@ type Kit = {
   reportLink?: string;
 };
 
-const CONFIG_KEY = "career-ops:config";
+const CONFIG_KEY = "career-fetch:config";
 
 const LOADING_STEPS = [
   "1/4 Analysing job requirements & extracting keywords…",

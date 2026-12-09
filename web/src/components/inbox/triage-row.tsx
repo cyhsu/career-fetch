@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, Bookmark, BookmarkCheck, Loader2, X, CirclePause } from "lucide-react";
-import type { AwaitingAge, InboxJob } from "@/lib/career-ops";
+import type { AwaitingAge, InboxJob } from "@/lib/career-fetch";
 import type { AtsSource } from "@/lib/explore";
 import { ATS_LABEL } from "@/lib/explore";
 import { SENIORITY_LABEL, SENIORITY_ORDER, type Seniority } from "@/lib/inbox";

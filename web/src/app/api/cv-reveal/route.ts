@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { NextRequest } from "next/server";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { locateTailoredPdf } from "@/lib/cv-pdf-file";
 import { revealCvRequest } from "@/lib/cv-reveal.mjs";
 

@@ -45,7 +45,7 @@ const NONBLOCK = fs.constants.O_NONBLOCK ?? 0;
  */
 export function readLocalJd(dataRoot, ref) {
   if (!isJdRef(ref)) {
-    return { ok: false, error: "That is not a job description saved by career-ops (expected local:jds/{file}.md). No AI run was started." };
+    return { ok: false, error: "That is not a job description saved by career-fetch (expected local:jds/{file}.md). No AI run was started." };
   }
   const reference = /** @type {string} */ (ref);
   const jdsDir = path.join(dataRoot, "jds");

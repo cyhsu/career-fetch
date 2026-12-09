@@ -31,7 +31,7 @@ import { flagValue, safeIntFlag, validateFlags } from './lib/cli-flags.mjs';
 // ── Config ──────────────────────────────────────────────────────────
 
 // From the data root, not the cwd. interview-prep/ is USER_PATHS in
-// update-system.mjs, and a bare relative path resolves against wherever the
+// lib/user-layer.mjs, and a bare relative path resolves against wherever the
 // process was started — so this read the checkout's story bank (usually absent)
 // for anyone whose data lives elsewhere.
 const STORY_BANK_PATH = join(getCareerOpsRoot(), 'interview-prep', 'story-bank.md');
@@ -259,7 +259,7 @@ validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperan
 
 if (!existsSync(STORY_BANK_PATH)) {
   console.error(`Error: ${STORY_BANK_PATH} not found.`);
-  console.error('Run /career-ops interview-prep on a role first to populate your story bank.');
+  console.error('Run /career-fetch interview-prep on a role first to populate your story bank.');
   process.exit(1);
 }
 
@@ -285,7 +285,7 @@ if (tableRows.length || invalid.length) {
 
 if (stories.length === 0) {
   console.error('No stories found in story-bank.md yet.');
-  console.error('Run /career-ops interview-prep on a role to add your first stories.');
+  console.error('Run /career-fetch interview-prep on a role to add your first stories.');
   process.exit(1);
 }
 

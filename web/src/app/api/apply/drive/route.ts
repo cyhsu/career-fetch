@@ -6,7 +6,7 @@ import { resolveSessionCv, uploadNameForCv } from "@/lib/apply/cv";
 import { answersForRefreshedFields, handoffDecision } from "@/lib/apply/handoff-gate.mjs";
 import { prepareLabeledAnswers, readApplyProfile } from "@/lib/apply/blank-unknown.mjs";
 import { readbackIssues } from "@/lib/apply/prefilled-banner.mjs";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { resolveCliOrFallback } from "@/lib/clis";
 import { readJsonObject } from "@/lib/json-body";
 

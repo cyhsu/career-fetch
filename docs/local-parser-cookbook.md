@@ -35,7 +35,7 @@ Put a parser you do not intend to contribute in `local/`:
 - In a Claude Code plugin install, Claude Code replaces the code root on every plugin update and deletes anything you put there. Keep the parser in `local/` under your data root (`~/career-ops-data/local/acme-jobs.mjs` by default) and point `portals.yml` at `local/acme-jobs.mjs`.
 - `portals.yml` is already a user-layer file (gitignored), so the `parser:` block that points at the script stays private too.
 
-Use `scripts/parsers/` only for a parser you plan to open a PR for. `career-ops` does not bundle company-specific parser scripts, so in practice that is rare.
+Use `scripts/parsers/` only for a parser you plan to open a PR for. `career-fetch` does not bundle company-specific parser scripts, so in practice that is rare.
 
 In a Claude Code plugin install, the repository root is the plugin cache, which Claude Code replaces on every plugin update (see [CLAUDE_PLUGIN.md](CLAUDE_PLUGIN.md)). Claude Code deletes a parser in that copy's `local/` on the next update, and the provider refuses a script in `~/career-ops-data` because it sits outside the root. For now, run custom local parsers from a git checkout. [#7152](https://github.com/career-ops-hq/career-ops/issues/7152) tracks running a parser from the data root.
 
@@ -43,7 +43,7 @@ In a Claude Code plugin install, the repository root is the plugin cache, which 
 
 `scan.mjs` uses **0 LLM tokens** for discovery: parsers run locally and only normalized job rows enter the pipeline.
 
-In agent scan mode (`/career-ops scan`), Playwright and API levels send large page or JSON payloads into the model. When Level 0 succeeds, `modes/scan.md` requires skipping those levels for the same company (`local_parser_ok`).
+In agent scan mode (`/career-fetch scan`), Playwright and API levels send large page or JSON payloads into the model. When Level 0 succeeds, `modes/scan.md` requires skipping those levels for the same company (`local_parser_ok`).
 
 ## Stdout Contract
 
@@ -95,6 +95,6 @@ Local parsers run before ATS API detection. If a local parser fails, `scan.mjs` 
 
 A parser the provider can't run safely (an unknown command, a missing script, or a path outside the repository root) never starts. The scanner treats the company as if it had no `parser:` block: it uses whichever other provider detects the company, or skips it.
 
-## Agent scan (`/career-ops scan`)
+## Agent scan (`/career-fetch scan`)
 
 `scan.mjs` already uses one provider per company (local parser only, no duplicate API pass). In full agent scan mode (`modes/scan.md`), when Level 0 succeeds for a company, the agent must **skip** Playwright (Level 1) and API (Level 2) for that company, and filter Level 3 WebSearch hits that match the same company. General portal queries (`site:jobs.ashbyhq.com`, role keywords) still run for discovery of other employers.

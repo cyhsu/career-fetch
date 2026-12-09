@@ -57,7 +57,7 @@ function closeSession(id: string) {
   void fetch("/api/apply/close", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: id }), keepalive: true }).catch(() => {});
 }
 
-const CONFIG_KEY = "career-ops:config";
+const CONFIG_KEY = "career-fetch:config";
 function cliId(): string | null {
   try {
     return JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}").cliId || null;
@@ -392,7 +392,7 @@ export function ApplyProvider({ children }: { children: React.ReactNode }) {
       // A later fill replaces the last read-back and the last handoff gaps.
       const incoming = Array.isArray(d.issues) ? (d.issues as ApplyIssue[]) : [];
       setIssues((prev) => issuesAfterFill(withoutReadbackIssues(prev), incoming));
-      if (d.navigated) setError(tRef.current("Heads up: the form's page changed during fill — review it carefully before submitting (career-ops never submits for you)."));
+      if (d.navigated) setError(tRef.current("Heads up: the form's page changed during fill — review it carefully before submitting (career-fetch never submits for you)."));
       if (d.handedOff) {
         setStatus("done");
         // ESCALATION ("si no va, full agente"): if deterministic fill clearly

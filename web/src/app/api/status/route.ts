@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
-import { careerOpsRoot, rootScript } from "@/lib/career-ops";
+import { careerOpsRoot, rootScript } from "@/lib/career-fetch";
 import { runSetStatus } from "@/lib/core-cli";
 import { canonicalizeStatus } from "@/lib/core/states";
 import { readTrackerFile } from "@/lib/core/tracker-files.mjs";
@@ -126,7 +126,7 @@ async function writeStatus(n: unknown, canon: string | null, expect: string | nu
   if (!fs.existsSync(script)) {
     return Response.json(
       {
-        error: "status updates need the career-ops scripts; this root has data only",
+        error: "status updates need the career-fetch scripts; this root has data only",
         code: "core-script-missing",
       },
       { status: 503 },

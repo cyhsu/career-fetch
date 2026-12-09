@@ -5,13 +5,13 @@ Radware challenge. This recipe does not fetch the site, solve the challenge, or
 reuse browser credentials. It only parses rendered result pages that you save
 after using the site normally in your own browser.
 
-This is a cookbook recipe, not a bundled career-ops integration. Copy the
+This is a cookbook recipe, not a bundled career-fetch integration. Copy the
 parser into the gitignored `local/` directory before using it so you can adjust
 site-specific HTML handling without changing core.
 
 ## Set up
 
-From the career-ops checkout:
+From the career-fetch checkout:
 
 ```bash
 mkdir -p local data/gojobs
@@ -63,8 +63,8 @@ tracked_companies:
 ```
 
 Run `node scan.mjs` as usual. The local-parser provider starts the copied script
-from the career-ops checkout. The parser reads capture paths from the data root,
-found in the same order as the rest of career-ops: `CAREER_OPS_ROOT` or
+from the career-fetch checkout. The parser reads capture paths from the data root,
+found in the same order as the rest of career-fetch: `CAREER_OPS_ROOT` or
 `CAREER_OPS_DATA_DIR`, then a `.career-ops-data` marker, then
 `~/career-ops-data` when the checkout is a Claude Code plugin install copy, and
 otherwise the checkout itself. Normal scan filters, deduplication, and

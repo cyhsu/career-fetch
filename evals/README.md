@@ -105,7 +105,7 @@ for the recorded subset — so a plain pass always covers the whole set.
 ## Recording real Claude Code runs (v2)
 
 `evals/record-claude.mjs` records fixtures from the product's main path —
-headless Claude Code running `/career-ops oferta` — instead of a stub:
+headless Claude Code running `/career-fetch oferta` — instead of a stub:
 
 ```bash
 node evals/record-claude.mjs --model claude-sonnet-5 --dry-run          # plan only, $0

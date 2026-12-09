@@ -4,7 +4,7 @@
  * agent-inbox.mjs — a tiny bridge between *looking at* the pipeline and
  * *acting on* it.
  *
- * career-ops is driven from an AI session, but there's no durable place to drop
+ * career-fetch is driven from an AI session, but there's no durable place to drop
  * a request when you're not in one — e.g. while glancing at the tracker (or a
  * dashboard) you think "evaluate this URL" or "draft a follow-up for #7". This
  * is that place: an append-only queue the agent drains at the start of a
@@ -60,7 +60,7 @@ const PATH = INBOX_OVERRIDE ? resolvePath(INBOX_OVERRIDE) : join(DATA_ROOT, DEFA
 const HEADER = [
   '# Agent Inbox',
   '',
-  '> **Agent protocol:** at the start of a career-ops session, read this file.',
+  '> **Agent protocol:** at the start of a career-fetch session, read this file.',
   '> Run each unchecked item top-to-bottom. After each, mark it `[x]` and append',
   '> `→ result: <one line>`. Items that need live user input (a mock, a paste, a',
   '> decision) → ask the user to start them instead of running them.',

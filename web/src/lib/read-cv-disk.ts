@@ -1,5 +1,5 @@
 import path from "node:path";
-import { careerOpsRoot, isRegularContainedFile, pdfPathStatusForReport } from "@/lib/career-ops";
+import { careerOpsRoot, isRegularContainedFile, pdfPathStatusForReport } from "@/lib/career-fetch";
 import { cvDiskState } from "@/lib/cv-disk-state.mjs";
 import { listOutputPdfNames } from "@/lib/output-pdf-names.mjs";
 import { reportApplyPdfReady, tailoredCvOnDisk } from "@/lib/tailored-cv-ready.mjs";

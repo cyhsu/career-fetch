@@ -48,7 +48,7 @@ const KIND_REFUSED_CLIS = new Map([["kimi", new Set(["pdf"])]]);
  * FENCERS, and it covers those two alone: every other runtime passes, including the
  * ones absent from FENCERS, which still run write-capable workers with their default
  * access (fencingReport reports them as unfenced). Both are limited to workers
- * whose capability record has `writes: false` because career-ops has no verified
+ * whose capability record has `writes: false` because career-fetch has no verified
  * way to translate that record into their own approval/sandbox controls, and
  * `kimi -p` approves file writes and shell commands without asking. Kimi is also
  * refused for `pdf`, which lost Bash in #2172 and must never regain it.
@@ -123,7 +123,7 @@ function codexGlobalFencingFlags({ network }) {
  * sandbox_mode=…` overrides a config.toml setting `sandbox_mode =
  * "danger-full-access"` (codex doctor then reports the filesystem and network
  * sandboxes as restricted). `-s`'s precedence over user config could not be
- * verified the same way, and most of career-ops' Codex call sites do not pass
+ * verified the same way, and most of career-fetch' Codex call sites do not pass
  * --ignore-user-config (AI search is the one that does), so an unproven override
  * would leave the fence defeatable by any user who had set that key for other
  * work. Using `-c` for the mode also matches the network key, so the fencing

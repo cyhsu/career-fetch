@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { rootScript } from "@/lib/career-ops";
+import { rootScript } from "@/lib/career-fetch";
 import { coreScriptHttp } from "@/lib/core-script-result.mjs";
 import { readJsonObject } from "@/lib/json-body";
 import { markTrackerReady } from "@/lib/pdf-render.mjs";

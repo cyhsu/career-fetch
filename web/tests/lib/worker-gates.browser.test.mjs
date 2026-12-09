@@ -28,9 +28,9 @@ test("intentional evaluation stops and old missing-report history need review wi
   let revision = 0;
   try {
     await page.addInitScript(({ legacy, agency, failure }) => {
-      if (!localStorage.getItem("career-ops:jobs")) localStorage.setItem("career-ops:jobs", JSON.stringify([legacy, agency, failure]));
-      localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" }));
-      localStorage.setItem("career-ops:first-score-seen", "1");
+      if (!localStorage.getItem("career-fetch:jobs")) localStorage.setItem("career-fetch:jobs", JSON.stringify([legacy, agency, failure]));
+      localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" }));
+      localStorage.setItem("career-fetch:first-score-seen", "1");
       window.__gateDoneEvents = 0;
       window.addEventListener("co-job-done", () => { window.__gateDoneEvents++; });
     }, { legacy: fixture("legacy-location", legacyText), agency: fixture("legacy-agency", agencyText), failure: fixture("real-connection-error", legacyText, "Connection error") });
@@ -67,7 +67,7 @@ test("intentional evaluation stops and old missing-report history need review wi
       for (let i = 0; i < 200; i++) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 25)); }
       assert.fail(label);
     }
-    const jobs = () => page.evaluate(() => JSON.parse(localStorage.getItem("career-ops:jobs") || "[]"));
+    const jobs = () => page.evaluate(() => JSON.parse(localStorage.getItem("career-fetch:jobs") || "[]"));
     async function screenshot(name) {
       if (!process.env.WORKER_GATE_ARTIFACT_DIR) return;
       await mkdir(process.env.WORKER_GATE_ARTIFACT_DIR, { recursive: true });

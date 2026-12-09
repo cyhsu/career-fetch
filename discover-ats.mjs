@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * discover-ats.mjs — Company-list → scannable ATS board resolver for career-ops
+ * discover-ats.mjs — Company-list → scannable ATS board resolver for career-fetch
  *
  * Takes a list of companies and resolves each to a scannable ATS board by
- * probing the public JSON APIs career-ops already supports (see VENDOR_ORDER)
+ * probing the public JSON APIs career-fetch already supports (see VENDOR_ORDER)
  * via the existing providers/ layer — zero LLM tokens, zero auth. A company
  * "resolves" when a vendor's board exists AND currently lists ≥1 job.
  *
@@ -940,7 +940,7 @@ export async function runDiscovery(companies, { vendors = VENDOR_ORDER, ctx, con
 
 function printSummary({ resolved, unresolved, duplicates, blacklisted = [] }) {
   console.log(`\n${'='.repeat(78)}`);
-  console.log('  ATS Discovery — career-ops');
+  console.log('  ATS Discovery — career-fetch');
   console.log(`  resolved: ${resolved.length} | unresolved: ${unresolved.length} | duplicates skipped: ${duplicates.length} | blacklisted skipped: ${blacklisted.length}`);
   console.log(`${'='.repeat(78)}\n`);
 
@@ -1290,7 +1290,7 @@ async function main() {
     // Data-contract rule: portals.yml is a USER-LAYER file and is NEVER written
     // unless the user explicitly opts in with --write. The default is preview —
     // we print the entries we WOULD add and touch nothing. This mirrors how the
-    // rest of career-ops treats user files (see DATA_CONTRACT.md).
+    // rest of career-fetch treats user files (see DATA_CONTRACT.md).
     let written = false;
     if (opts.write && fresh.length && existsSync(PORTALS_PATH)) {
       const current = readFileSync(PORTALS_PATH, 'utf-8');

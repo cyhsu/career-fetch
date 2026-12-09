@@ -47,8 +47,8 @@ test('rejects absolute and traversal inputs outside CAREER_OPS_ROOT', () => {
     mkdirSync(root);
     writeFileSync(outside, '<html></html>');
     process.env.CAREER_OPS_ROOT = root;
-    assert.throws(() => parseFiles([outside]), /outside the career-ops data root/);
-    assert.throws(() => parseFiles(['../outside.html']), /outside the career-ops data root/);
+    assert.throws(() => parseFiles([outside]), /outside the career-fetch data root/);
+    assert.throws(() => parseFiles(['../outside.html']), /outside the career-fetch data root/);
   } finally {
     if (previousRoot === undefined) delete process.env.CAREER_OPS_ROOT;
     else process.env.CAREER_OPS_ROOT = previousRoot;
@@ -68,7 +68,7 @@ test('rejects a symlink that escapes CAREER_OPS_ROOT', (t) => {
     try { symlinkSync(outside, link, 'junction'); }
     catch (error) { return t.skip(`symlink unsupported here (${error.code || error.message})`); }
     process.env.CAREER_OPS_ROOT = root;
-    assert.throws(() => parseFiles(['captures']), /outside the career-ops data root/);
+    assert.throws(() => parseFiles(['captures']), /outside the career-fetch data root/);
   } finally {
     if (previousRoot === undefined) delete process.env.CAREER_OPS_ROOT;
     else process.env.CAREER_OPS_ROOT = previousRoot;
@@ -89,7 +89,7 @@ test('rejects an HTML symlink inside a directory when its target escapes CAREER_
     try { symlinkSync(outside, link, 'file'); }
     catch (error) { return t.skip(`symlink unsupported here (${error.code || error.message})`); }
     process.env.CAREER_OPS_ROOT = root;
-    assert.throws(() => parseFiles(['captures']), /outside the career-ops data root/);
+    assert.throws(() => parseFiles(['captures']), /outside the career-fetch data root/);
   } finally {
     if (previousRoot === undefined) delete process.env.CAREER_OPS_ROOT;
     else process.env.CAREER_OPS_ROOT = previousRoot;
@@ -132,7 +132,7 @@ const NO_ROOT_OVERRIDE = { CAREER_OPS_ROOT: undefined, CAREER_OPS_DATA_DIR: unde
 test('reads captures from ~/career-ops-data when started from a plugin install copy', () => {
   const parent = mkdtempSync(join(tmpdir(), 'gojobs-plugin-'));
   const home = join(parent, 'home');
-  const pluginCopy = join(parent, 'plugins', 'cache', 'career-ops', 'career-ops', '1.0.0');
+  const pluginCopy = join(parent, 'plugins', 'cache', 'career-fetch', 'career-fetch', '1.0.0');
   try {
     mkdirSync(join(home, 'career-ops-data', 'data', 'gojobs'), { recursive: true });
     mkdirSync(pluginCopy, { recursive: true });

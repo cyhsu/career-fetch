@@ -7,7 +7,7 @@
  *   node generate-latex.mjs <input.tex> [output.pdf]
  *   node generate-latex.mjs <input.tex> [output.pdf] --compile-only
  *
- * Default: validates career-ops template structure (from templates/cv-template.tex).
+ * Default: validates career-fetch template structure (from templates/cv-template.tex).
  * --compile-only: skip template validation; compile any user-owned .tex (latex-tex mode).
  * --source <path>: an extra fact-gate source, repeatable (latex-tex passes the user's own .tex).
  * --skip-fact-check: compile without the fact gate.
@@ -357,7 +357,7 @@ const KNOWN_FLAGS = ['--compile-only', '--skip-fact-check', '--source', '--help'
 const VALUE_FLAGS = ['--source'];
 
 const USAGE = `Usage:
-  node generate-latex.mjs <input.tex> [output.pdf]                 # fact-check, validate career-ops template structure, then compile
+  node generate-latex.mjs <input.tex> [output.pdf]                 # fact-check, validate career-fetch template structure, then compile
   node generate-latex.mjs <input.tex> [output.pdf] --compile-only  # skip template validation; compile any user-owned .tex (latex-tex mode)
   node generate-latex.mjs <input.tex> [output.pdf] --source <path> # add a fact-gate source (repeatable), e.g. the user's own .tex
   node generate-latex.mjs <input.tex> [output.pdf] --skip-fact-check

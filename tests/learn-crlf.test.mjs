@@ -25,7 +25,7 @@ function assert(ok, message) {
 }
 
 const CUSTOM_LINES = [
-  '# Custom Instructions -- career-ops',
+  '# Custom Instructions -- career-fetch',
   '',
   '## House Rules',
   '',

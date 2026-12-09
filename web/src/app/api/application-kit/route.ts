@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import * as yaml from "js-yaml";
-import { careerOpsRoot, rootScript } from "@/lib/career-ops";
+import { careerOpsRoot, rootScript } from "@/lib/career-fetch";
 import { resolveCli } from "@/lib/clis";
 import { runCoreCli, runSetStatus } from "@/lib/core-cli";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";

@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
-import { ROOT, getBash, rmSync } from './helpers.mjs';
+import { ROOT, getBash, rmSync, stageHeadlessPermissions } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 const SYSTEM_PATH = ['/usr/bin', '/bin', '/usr/sbin', '/sbin'].join(delimiter);
@@ -14,6 +14,7 @@ function fixture() {
   const batch = join(root, 'batch');
   mkdirSync(batch);
   copyFileSync(join(ROOT, 'batch/batch-runner.sh'), join(batch, 'batch-runner.sh'));
+  stageHeadlessPermissions(root);
   writeFileSync(join(batch, 'batch-prompt.md'), 'Test prompt');
   writeFileSync(join(batch, 'batch-input.tsv'), 'id\turl\tsource\tnotes\n1\thttps://example.com/1\ttest\tfirst\n2\thttps://example.com/2\ttest\tsecond\n');
   const run = (args) => spawnSync(getBash(), [join(batch, 'batch-runner.sh'), ...args], {

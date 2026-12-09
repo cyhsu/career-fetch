@@ -12,7 +12,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/santifer/career-ops/dashboard/internal/ui/screens"
+	"github.com/cyhsu/career-fetch/dashboard/internal/ui/screens"
 )
 
 // `e` on the Inbox (#5269) runs sync-batch-input.mjs --url for the selected

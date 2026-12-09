@@ -66,7 +66,7 @@ export function OnboardingBanner() {
   const paths = setupPaths(d);
   const items = paths.map(path => LABELS[path] ? LABELS[path] + " (" + path + ")" : path);
   const kickoff =
-    `Help me finish setting up career-ops. I still need to add ${items.join(", ")} — walk me through just those, conversationally, and write the files for me. Don't ask me for anything that's already set up (for example, don't ask for my CV if it's already saved).`;
+    `Help me finish setting up career-fetch. I still need to add ${items.join(", ")} — walk me through just those, conversationally, and write the files for me. Don't ask me for anything that's already set up (for example, don't ask for my CV if it's already saved).`;
 
   return (
     <div className="dot-bg relative mb-6 overflow-hidden rounded-2xl border border-brand/30 bg-gradient-to-br from-brand/10 via-surface/40 to-transparent p-5">
@@ -87,7 +87,7 @@ export function OnboardingBanner() {
       <h2 className="font-display text-xl text-landing">{t("Let's finish setting you up")}</h2>
       <p className="mt-1.5 max-w-xl text-sm text-muted">
         {rich(
-          t("career-ops works best when it knows you. We still need {items}. <b>No YAML to edit</b> — answer in plain language and the assistant writes it for you."),
+          t("career-fetch works best when it knows you. We still need {items}. <b>No YAML to edit</b> — answer in plain language and the assistant writes it for you."),
           { items: items.join(", "), b: (c) => <span className="text-foreground">{c}</span> },
         )}
       </p>

@@ -5,9 +5,9 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
-	"github.com/santifer/career-ops/dashboard/internal/model"
-	"github.com/santifer/career-ops/dashboard/internal/theme"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/theme"
 )
 
 func TestWorkModeShowsTheCatalogLabel(t *testing.T) {

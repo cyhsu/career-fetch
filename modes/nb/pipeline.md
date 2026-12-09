@@ -1,12 +1,12 @@
 # Mode: pipeline -- URL-innboks (Second Brain)
 
-Behandler URL-er til stillingsannonser som ligger i innboksen, som standard `data/pipeline.md`. Kandidaten legger til URL-er når det passer, og kjører deretter `/career-ops pipeline` for å behandle alle på én gang.
+Behandler URL-er til stillingsannonser som ligger i innboksen, som standard `data/pipeline.md`. Kandidaten legger til URL-er når det passer, og kjører deretter `/career-fetch pipeline` for å behandle alle på én gang.
 
 ## Hvilken innboks
 
 Finn innboksfilen én gang, før liveness-sjekken, og bruk den til hvert søk og hver endring i denne moden. I denne filen betyr `{INBOX}` den filen.
 
-1. En fil brukeren navngir i forespørselen (`/career-ops pipeline data/pipeline.bridge.md`, "kjør pipeline-moden for data/pipeline.bridge.md"), er innboksen.
+1. En fil brukeren navngir i forespørselen (`/career-fetch pipeline data/pipeline.bridge.md`, "kjør pipeline-moden for data/pipeline.bridge.md"), er innboksen.
 2. Ellers er innboksen filen `scan.mjs` skriver til. Spør den, slik at moden og scanneren finner stien på samme måte:
 
    ```bash
@@ -60,9 +60,9 @@ Les `spend_tier` fra `config/profile.yml` (se `modes/nb/_shared.md` -- Spend tie
 
    **Valg av CV-format:** Dette steget er `modes/auto-pipeline.md` → Step 3, ikke en ny regel. Les `config/profile.yml` → `cv.output_format` og velg etter den: `"latex"` → `modes/latex.md`, `"text"` → `modes/text.md`, ellers (standard) → `modes/pdf.md`. `latex`- og `text`-veiene lager aldri HTML eller PDF, uansett score -- merk PDF ❌ i trackeren og i sammendraget. PDF-gaten nedenfor gjelder bare standardveien; den overstyrer ikke formatet kandidaten har valgt.
 
-   **Om PDF-gaten (kan konfigureres, bare standardveien):** Les `config/profile.yml` → `auto_pdf_score_threshold`. Mangler nøkkelen, bruk `3.0`. Er scoren under terskelen, hopp over PDF-en: skriv reporten som vanlig, vis `**PDF:** not generated — run /career-ops pdf {company-slug} to create on demand` i headeren, og merk PDF ❌ i trackeren. Er scoren ≥ terskelen, lag PDF-en som vanlig.
+   **Om PDF-gaten (kan konfigureres, bare standardveien):** Les `config/profile.yml` → `auto_pdf_score_threshold`. Mangler nøkkelen, bruk `3.0`. Er scoren under terskelen, hopp over PDF-en: skriv reporten som vanlig, vis `**PDF:** not generated — run /career-fetch pdf {company-slug} to create on demand` i headeren, og merk PDF ❌ i trackeren. Er scoren ≥ terskelen, lag PDF-en som vanlig.
 
-   **Justering:** En tilpasset PDF tar ~30-60 s per oppføring og gir ofte filer som aldri brukes. Hev `auto_pdf_score_threshold` (f.eks. `4.0`) for bare å skrive reporten for marginale stillinger, og lag PDF-en ved behov med `/career-ops pdf {slug}`; sett `0` for å lage en for hver stilling. Begge veiene (`/career-ops pipeline` og `batch/batch-runner.sh`) leser samme nøkkel.
+   **Justering:** En tilpasset PDF tar ~30-60 s per oppføring og gir ofte filer som aldri brukes. Hev `auto_pdf_score_threshold` (f.eks. `4.0`) for bare å skrive reporten for marginale stillinger, og lag PDF-en ved behov med `/career-fetch pdf {slug}`; sett `0` for å lage en for hver stilling. Begge veiene (`/career-fetch pipeline` og `batch/batch-runner.sh`) leser samme nøkkel.
 3. **Samtidighet avhenger av uthentingsverktøyet.** Bruker de gjenværende URL-ene nettleserbasert Playwright/MCP (`browser_navigate` + `browser_snapshot`), behandle dem **én om gangen**: flere workers må aldri dele én nettlesersesjon, fordi navigasjon og snapshots kan blandes og evaluere feil annonse. Bruker hver worker den isolerte CLI-uttrekkeren eller en reserve uten nettleser, **og** orkestratoren kan garantere uavhengig prosess- og sesjonstilstand, kan 3+ URL-er bruke `run_in_background`, høyst én URL per worker. Hver worker er en **worker med én gjennomgang**: den evaluerer sin ene URL og må **ikke** starte nye subagenter eller kalle andre skills; research om virksomhet og lønn forblir direkte og avgrenset (se `modes/nb/_shared.md` → Delegering til subagenter). Er du i tvil, bruk den sekvensielle veien.
 4. **Til slutt**, vis en oppsummerende tabell:
 

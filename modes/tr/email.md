@@ -15,26 +15,26 @@ Adayın e-posta istemcisine yapıştırabileceği resmi bir başvuru e-postası 
 
 Desteklenen girdiler:
 
-1. `/career-ops email {report-number-or-slug}`
+1. `/career-fetch email {report-number-or-slug}`
    - Eşleşen `reports/{NNN}-*.md` dosyasını yükle.
    - Rapor başlığını, puanını, arketipini, PDF durumunu ve değerlendirme içeriğini kullan.
-   - `data/pdf-index.tsv` o rapor için bir satır içeriyorsa, uygunluk noktalarını uyarlanmış CV ile hizalamak için aynı satırın HTML eşini kullan ve onun PDF'inden ek adayı olarak bahset. Kullanılabilir uyarlanmış bir HTML indekslenmemişse uygunluk noktalarını `cv.md`'den seç. İndekslenmiş bir PDF yoksa, CV'nin önce `/career-ops pdf {slug}` ile oluşturulması veya elle eklenmesi gerektiğini söyle.
+   - `data/pdf-index.tsv` o rapor için bir satır içeriyorsa, uygunluk noktalarını uyarlanmış CV ile hizalamak için aynı satırın HTML eşini kullan ve onun PDF'inden ek adayı olarak bahset. Kullanılabilir uyarlanmış bir HTML indekslenmemişse uygunluk noktalarını `cv.md`'den seç. İndekslenmiş bir PDF yoksa, CV'nin önce `/career-fetch pdf {slug}` ile oluşturulması veya elle eklenmesi gerektiğini söyle.
 
-2. `/career-ops email {pasted JD}`
+2. `/career-fetch email {pasted JD}`
    - Yapıştırılan JD'yi doğrudan kullan.
    - Rapor, takipçi satırı, PDF veya ön yazı oluşturma.
    - JD'de şirket adı yoksa ve e-posta aksi halde genel geçer duracaksa şirket adını sor.
 
-3. `/career-ops email`
+3. `/career-fetch email`
    - En son değerlendirilen bir takipçi satırı varsa, taslağı o satırdan oluşturmayı öner.
    - Kullanılabilir bir bağlam yoksa bir rapor numarası, slug veya JD iste.
 
-4. `/career-ops email stuck {report-number-or-slug}`
+4. `/career-fetch email stuck {report-number-or-slug}`
    - Şirket ve rol bağlamı için eşleşen `reports/{NNN}-*.md` dosyasını yükle.
    - Bir süreç takılması kurtarma e-postası hazırla (aşağıdaki ayrı bölüme bak).
    - Kullanıcı bozuk bir başvuru adımını anlattığında bu varyantı sohbetten de tetikle; örn. "ATS planlama sayfası bozuk", "formu gönderemiyorum", "değerlendirme bağlantısı ölü", "giriş döngüsü tekrar girmeme izin vermiyor". Belirsizse taslaktan önce varyantı onaylat.
 
-5. `/career-ops email noshow {report-number-or-slug}`
+5. `/career-fetch email noshow {report-number-or-slug}`
    - Şirket ve rol bağlamı için eşleşen `reports/{NNN}-*.md` dosyasını yükle.
    - Onaylanmış saatte gerçekleşmeyen görüşme için bir takip e-postası hazırla (aşağıdaki ayrı bölüme bak).
    - Kullanıcı iki taraflı bir planlama onayından sonra kaçırılan bir aramayı anlattığında bu varyantı sohbetten de tetikle; örn. "{interviewer} ile {time} görüşmem olmadı", "14:00'te anlaşmıştık, kimse aramadı", "işe alım uzmanı hiç bağlanmadı". Belirsizse taslaktan önce varyantı onaylat; bu, `modes/followup.md` içindeki takvime dayalı takiplerden farklıdır (aşağıdaki kapsam notuna bak).
@@ -125,7 +125,7 @@ Yalnızca gerçek kaynağı dosyalarındaki bilgileri kullan. JD'deki anahtar ke
 Raporun bir puanı varsa:
 - `>= 4.5`: kendinden emin, öncelikli başvuru.
 - `4.0-4.4`: iyi eşleşme, başvurmaya değer.
-- `< 4.0`: ölçülü; abartarak satma. 4.0'ın altındaysa, taslaktan önce career-ops'un normalde başvurmamayı önerdiği konusunda kullanıcıyı uyar.
+- `< 4.0`: ölçülü; abartarak satma. 4.0'ın altındaysa, taslaktan önce career-fetch'un normalde başvurmamayı önerdiği konusunda kullanıcıyı uyar.
 
 ---
 

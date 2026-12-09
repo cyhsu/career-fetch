@@ -2,7 +2,7 @@
   "name": "@career-ops/web",
   "version": "0.19.0",
   "private": true,
-  "description": "Official web experience for career-ops — local-first.",
+  "description": "Official web experience for career-fetch — local-first.",
   "scripts": {
     "dev": "node server.mjs dev",
     "build": "next build",

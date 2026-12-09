@@ -1,4 +1,4 @@
-import { careerOpsRoot, isRegularContainedFile, readApplications } from "@/lib/career-ops";
+import { careerOpsRoot, isRegularContainedFile, readApplications } from "@/lib/career-fetch";
 import { resolvePdfIndexPath } from "@/lib/core/pdf-index";
 import { handleDocumentsRequest } from "@/lib/documents";
 

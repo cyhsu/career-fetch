@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 
 /**
@@ -51,12 +51,12 @@ export async function resolvePdfIndexPath(): Promise<string | null> {
     }
     if (!warned) {
       warned = true;
-      console.warn(`[career-ops] ${file} has no resolveTrackerPath/resolvePdfIndexPath export — update career-ops to enable the tailored-CV viewer.`);
+      console.warn(`[career-fetch] ${file} has no resolveTrackerPath/resolvePdfIndexPath export — update career-fetch to enable the tailored-CV viewer.`);
     }
   } catch {
     if (!warned) {
       warned = true;
-      console.warn(`[career-ops] could not load ${file} — update career-ops to enable the tailored-CV viewer.`);
+      console.warn(`[career-fetch] could not load ${file} — update career-fetch to enable the tailored-CV viewer.`);
     }
   }
   return null;

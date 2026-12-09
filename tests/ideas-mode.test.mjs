@@ -36,13 +36,13 @@ test('ideas mode asks the user to populate an empty but readable cv.md instead o
 
 test('ideas mode never writes to user profile files directly', () => {
   assert.match(MODE, /Nothing\s+is written to `cv\.md`, `article-digest\.md`, or `config\/profile\.yml`/);
-  assert.match(MODE, /\/career-ops add/);
+  assert.match(MODE, /\/career-fetch add/);
 });
 
 test('ideas mode scores projects with project.md matrix and includes free/paid certs with verified links', () => {
   assert.match(MODE, /modes\/project\.md/);
-  assert.match(MODE, /\/career-ops project/);
-  assert.match(MODE, /\/career-ops training/);
+  assert.match(MODE, /\/career-fetch project/);
+  assert.match(MODE, /\/career-fetch training/);
   assert.match(MODE, /free version/i);
   assert.match(MODE, /paid version/i);
   assert.match(MODE, /Verify certification names, links, and pricing/);

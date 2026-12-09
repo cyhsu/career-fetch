@@ -22,7 +22,7 @@ function makeSandbox(trackerContent) {
   const dir = mkdtempSync(join(tmpdir(), 'co-markpdf-'));
   const tracker = join(dir, 'applications.md');
   writeFileSync(tracker, trackerContent);
-  // Must live under tmpdir and use the career-ops lock-name prefix (see
+  // Must live under tmpdir and use the career-fetch lock-name prefix (see
   // trackerLockDirFor) or it's ignored — still safe, just a shared-lock risk.
   const lock = join(dir, 'career-ops-merge-tracker-test.lock');
   return { dir, tracker, lock };

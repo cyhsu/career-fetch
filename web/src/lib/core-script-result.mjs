@@ -1,5 +1,5 @@
 /**
- * HTTP mapping for a career-ops CLI invoked with --json.
+ * HTTP mapping for a career-fetch CLI invoked with --json.
  * Exit 1 covers both caller mistakes and server faults (a failed tracker
  * write, an fs error), so only the codes listed here map to 400; any other
  * exit-1 code is a 500. Exit 2/3/4 match set-status.mjs: not found,

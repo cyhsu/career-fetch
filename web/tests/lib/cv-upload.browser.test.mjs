@@ -24,7 +24,7 @@ test("import PDF and TeX, review, back up and persist cv.md without leaving the 
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.addInitScript(() => localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "codex" })));
+  await page.addInitScript(() => localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "codex" })));
   await page.goto(`${origin.origin}/cv`);
   await page.getByLabel("CV Markdown", { exact: true }).fill(initial + "\nUnsaved draft");
 

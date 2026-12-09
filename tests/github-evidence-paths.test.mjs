@@ -4,7 +4,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync } from './helpers.mjs';
+import { pass, fail, rmSync, isTracked } from './helpers.mjs';
 import { EVIDENCE_SUBDIR, evidenceWriteDir, listScanFiles } from '../lib/github-evidence-paths.mjs';
 import { findPreviousScan } from '../github-evidence.mjs';
 import { findLatestScan } from '../evidence-freshness.mjs';
@@ -137,11 +137,8 @@ try {
     check(found?.date === '2026-10-09', 'findLatestScan: another user\'s newer scan is skipped across both places');
   }
 
-  // ── the manifest ──
-  {
-    const manifest = readFileSync(new URL('../lib/update-manifest.mjs', import.meta.url), 'utf8');
-    check(manifest.includes("'lib/github-evidence-paths.mjs'"), 'lib/github-evidence-paths.mjs is in lib/update-manifest.mjs SYSTEM_PATHS');
-  }
+  // ── committed ──
+  check(isTracked('lib/github-evidence-paths.mjs'), 'lib/github-evidence-paths.mjs is committed, so every clone has it');
 } finally {
   for (const r of roots) rmSync(r, { recursive: true, force: true });
 }

@@ -15,11 +15,11 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/santifer/career-ops/dashboard/internal/data"
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
-	"github.com/santifer/career-ops/dashboard/internal/model"
-	"github.com/santifer/career-ops/dashboard/internal/theme"
-	"github.com/santifer/career-ops/dashboard/internal/ui/screens"
+	"github.com/cyhsu/career-fetch/dashboard/internal/data"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/theme"
+	"github.com/cyhsu/career-fetch/dashboard/internal/ui/screens"
 )
 
 type viewState int
@@ -740,7 +740,7 @@ func resolveEnvPath(envVal string) string {
 		}
 		resolved := filepath.Clean(filepath.Join(cwd, trimmed))
 		fmt.Fprintf(os.Stderr,
-			"Warning: no career-ops checkout found above the working directory or the executable, "+
+			"Warning: no career-fetch checkout found above the working directory or the executable, "+
 				"so the relative path %q was resolved against the working directory: %s\n"+
 				"         The .mjs scripts resolve it against the repository root, so they may be using a "+
 				"different tracker. Pass an absolute path or --path to be sure.\n",
@@ -769,7 +769,7 @@ func main() {
 			}
 		}
 	}
-	pathFlag := flag.String("path", defaultPath, "Path to career-ops directory")
+	pathFlag := flag.String("path", defaultPath, "Path to career-fetch directory")
 	langFlag := flag.String("lang", "", "Language for UI (en, tr). Defaults to auto-detect/en.")
 	flag.Parse()
 

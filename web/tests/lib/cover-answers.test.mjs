@@ -65,7 +65,7 @@ test("COVER_QUESTIONS: the form's fields are the ones the route accepts", () => 
   // The form builds the brief from these names; parseCoverRequest refuses one
   // it does not recognise, so the two lists must not drift apart.
   const brief = Object.fromEntries([...COVER_QUESTIONS.map((q) => [q.name, `answer for ${q.name}`]), ["tone", "mirror"]]);
-  const root = path.join(path.sep, "tmp", "career-ops");
+  const root = path.join(path.sep, "tmp", "career-fetch");
   const result = parseCoverRequest({ input: "41", brief, root, findReportFile: () => path.join(root, "reports", "041-acme.md") });
   assert.equal(result.ok, true);
 });

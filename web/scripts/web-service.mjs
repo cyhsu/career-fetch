@@ -96,7 +96,7 @@ async function runService(argv) {
   }
   const stdio = fd === null ? ["ignore", "inherit", "inherit"] : ["ignore", fd, fd];
   const log = (line) => {
-    const text = `[${new Date().toISOString()}] career-ops web service: ${line}\n`;
+    const text = `[${new Date().toISOString()}] career-fetch web service: ${line}\n`;
     if (fd === null) process.stderr.write(text);
     else fs.writeSync(fd, text);
   };

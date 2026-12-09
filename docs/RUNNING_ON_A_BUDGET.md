@@ -16,7 +16,7 @@ By choosing a CLI that supports custom model configurations and routing it to a 
 
 ## 2. Pick Your Spend Tier
 
-Before diving into CLI configuration, know that career-ops has a built-in knob for controlling evaluation cost: the `spend_tier` setting in [`config/profile.yml`](../config/profile.example.yml). It controls which model tier your CLI uses to evaluate offers — no provider setup required.
+Before diving into CLI configuration, know that career-fetch has a built-in knob for controlling evaluation cost: the `spend_tier` setting in [`config/profile.yml`](../config/profile.example.yml). It controls which model tier your CLI uses to evaluate offers — no provider setup required.
 
 | Tier | Behaviour |
 |------|-----------|
@@ -92,7 +92,7 @@ Then export the value it prints as `CLAUDE_CODE_OAUTH_TOKEN` in the environment 
 ### Two things worth expecting
 
 - **Plan limits are windows, not balances.** On a subscription you get rolling usage windows rather than a credit balance, so a heavy scan can pause you until the window resets. `spend_tier: economy` and the pre-screen gate above exist precisely to make high-volume days cheaper.
-- **Details change.** Auth precedence and command names come from the CLI, not from career-ops. If something here does not match what you see, the vendor's own docs are the source of truth: [Claude Code authentication](https://code.claude.com/docs/en/authentication) and [managing costs](https://code.claude.com/docs/en/costs).
+- **Details change.** Auth precedence and command names come from the CLI, not from career-fetch. If something here does not match what you see, the vendor's own docs are the source of truth: [Claude Code authentication](https://code.claude.com/docs/en/authentication) and [managing costs](https://code.claude.com/docs/en/costs).
 
 ---
 
@@ -107,7 +107,7 @@ To configure OpenCode with a custom provider:
 
 1. Create `opencode.json` in the project root. OpenCode looks for it in the
    current directory and then walks up to the nearest git root, so the
-   career-ops checkout is the right place for it. A custom endpoint goes in
+   career-fetch checkout is the right place for it. A custom endpoint goes in
    `provider.<name>.options.baseURL`, and credentials come in through `{env:VAR}`
    substitution rather than being pasted in:
 
@@ -153,7 +153,7 @@ To configure OpenCode with a custom provider:
 > above. Exporting it and nothing else leaves OpenCode with no provider
 > configured — which fails in a confusing way, especially in headless
 > `opencode run` usage where there is no `/models` picker to fall back on.
-> (`OPENAI_BASE_URL` *is* read by career-ops' own direct-API scripts —
+> (`OPENAI_BASE_URL` *is* read by career-fetch' own direct-API scripts —
 > `openai-eval.mjs`, `openai-tailor.mjs` — see `.env.example`. That is a
 > separate path from running a CLI as your engine.)
 
@@ -172,7 +172,7 @@ curl -s https://openrouter.ai/api/v1/models \
   | sort -rn
 ```
 
-Prefer a large context window for career-ops: the batch paths send many rows in
+Prefer a large context window for career-fetch: the batch paths send many rows in
 a single prompt and parse strict JSON back, so a small context or a chatty small
 model both fail the parse.
 ### Kimi K2.5 via OpenCode (Verified)
@@ -313,7 +313,7 @@ When choosing a budget-friendly model, you need strong reasoning capabilities to
 > ```
 > As with other hosted providers, this sends your CV and job description to the configured endpoint. Use it only if you choose to share that data with the provider.
 >
-> OpenCode Go (`https://opencode.ai/zen/go/v1`) is an OpenAI-compatible gateway that works the same way. Its docs ask clients to identify themselves and send a session id, so `openai-eval.mjs` and `openai-tailor.mjs` send a `User-Agent` (`career-ops/<version>`) and one `x-opencode-session` id per run automatically, for `opencode.ai` only. Per its [docs](https://opencode.ai/v2/docs/console/go/#where-can-i-use-it), Go is designed for coding-agent traffic and is monitored for abuse, so check its terms before pointing batch evaluations at it.
+> OpenCode Go (`https://opencode.ai/zen/go/v1`) is an OpenAI-compatible gateway that works the same way. Its docs ask clients to identify themselves and send a session id, so `openai-eval.mjs` and `openai-tailor.mjs` send a `User-Agent` (`career-fetch/<version>`) and one `x-opencode-session` id per run automatically, for `opencode.ai` only. Per its [docs](https://opencode.ai/v2/docs/console/go/#where-can-i-use-it), Go is designed for coding-agent traffic and is monitored for abuse, so check its terms before pointing batch evaluations at it.
 >
 > Runcrate (`https://api.runcrate.ai/v1`) is another OpenAI-compatible endpoint that works the same way. Model ids carry the vendor prefix, such as `deepseek-ai/DeepSeek-V4.1-Flash`:
 > ```bash
@@ -543,7 +543,7 @@ Two things follow from that, and they are the cheapest wins available:
 
 ### Measured: one Claude Code evaluation, per model
 
-The ~53,000 tokens above are the instruction floor of a single turn. A real evaluation takes 14–25 turns and re-reads its context on each one, so the total it processes is far larger — most of it served from the prompt cache. These are the averages of 108 recorded `/career-ops oferta` runs in headless Claude Code (golden set, one synthetic profile, web research off); method and caveats in [`evals/results/README.md`](../evals/results/README.md).
+The ~53,000 tokens above are the instruction floor of a single turn. A real evaluation takes 14–25 turns and re-reads its context on each one, so the total it processes is far larger — most of it served from the prompt cache. These are the averages of 108 recorded `/career-fetch oferta` runs in headless Claude Code (golden set, one synthetic profile, web research off); method and caveats in [`evals/results/README.md`](../evals/results/README.md).
 
 | Per evaluation | Haiku 4.5 | Sonnet 5 | Opus 5.5 | Opus 5 |
 |---|---|---|---|---|

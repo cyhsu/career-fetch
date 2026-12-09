@@ -5,7 +5,7 @@
  * eval-golden.mjs replays recorded fixtures for $0; until now the only fixtures
  * came from a hand-written `cheap-stub`, and the only live path was the
  * OpenAI-compatible openai-eval.mjs. This script exercises the product's main
- * path instead: headless Claude Code (`claude -p`) running `/career-ops oferta`
+ * path instead: headless Claude Code (`claude -p`) running `/career-fetch oferta`
  * with the repo's own CLAUDE.md/AGENTS.md, skill and mode files.
  *
  * Each run gets an isolated sandbox: a copy of the tracked system layer (minus
@@ -303,7 +303,7 @@ function checkShape(obj, schema, prefix) {
 }
 
 /**
- * Pull the graded fields out of a career-ops report.
+ * Pull the graded fields out of a career-fetch report.
  *
  * @param {string} md - Full report markdown.
  * @returns {object} Parsed fields; missing ones are null.
@@ -412,7 +412,6 @@ export const ALLOWED_BASH = [
   'node reserve-report-num.mjs',
   'node merge-tracker.mjs',
   'node doctor.mjs',
-  'node update-system.mjs check',
   'node verify-pipeline.mjs',
   'node check-jd-archive.mjs',
   // Read-only checks the oferta flow runs: modes/_shared.md (first evaluation
@@ -709,7 +708,7 @@ export function summarize(runs, reference = 'claude-opus-5') {
 // ---------------------------------------------------------------------------
 
 /**
- * Build an isolated career-ops checkout with the pinned profile as user layer.
+ * Build an isolated career-fetch checkout with the pinned profile as user layer.
  *
  * @param {string} profileDir - evals/profiles/<name>.
  * @returns {string} Sandbox directory.
@@ -782,7 +781,7 @@ function runCase(tc, opts) {
       resolve({ error: `sandbox: ${err.message}` });
       return;
     }
-    const prompt = `/career-ops oferta\n\n${HEADLESS_NOTE}\n\n${tc.jd}`;
+    const prompt = `/career-fetch oferta\n\n${HEADLESS_NOTE}\n\n${tc.jd}`;
     const cliArgs = [
       '-p', prompt,
       '--model', opts.model,

@@ -19,7 +19,7 @@ candidate:
   # alternate_emails:
   #   - "jane@previous-employer.example"
   phone: "+1-555-0123"
-  # Optional. Used by `/career-ops email` contact blocks in markets where WeChat
+  # Optional. Used by `/career-fetch email` contact blocks in markets where WeChat
   # is an expected recruiting channel. Omit or leave blank if not applicable.
   wechat: ""
   location: "San Francisco, CA"
@@ -229,7 +229,7 @@ spend_tier: standard
 
 cv:
   output_format: "html" # "html" (default), "latex", or "text" (tailored markdown, no PDF)
-  # (Optional) Canva resume design ID for visual CV generation via /career-ops pdf.
+  # (Optional) Canva resume design ID for visual CV generation via /career-fetch pdf.
   # Find it in your Canva design URL: https://www.canva.com/design/DAxxxxxxx/...
   # The ID starts with "D" and is 11 characters long.
   # canva_resume_design_id: "DAxxxxxxxxx"
@@ -262,7 +262,7 @@ cv:
   # cv.md; this setting does nothing in either case.
   #
   # This exists so the order can live in your profile instead of in
-  # templates/cv-template.html, which update-system.mjs restores on every update.
+  # templates/cv-template.html, a tracked system file that `git pull` may change.
   # cv.md stays the baseline: the section-order guard validates that the rendered
   # CV matches either cv.md's section order or the canonical tailored order
   # (modes/pdf.md), and fails if it diverges from both (unless --allow-reorder is set).
@@ -309,14 +309,14 @@ cv:
 #   # If false (or absent), lack of evidence defaults to a neutral 3/5.
 #   deprioritize_if_absent: true
 
-# Optional user-owned LaTeX CV for `/career-ops latex-tex` (opt-in tailoring in place).
+# Optional user-owned LaTeX CV for `/career-fetch latex-tex` (opt-in tailoring in place).
 # cv.md remains the default source of truth for evaluations and auto-pipeline.
 # latex:
 #   source: resume.tex
 
 # ── Cover Letter Settings ──────────────────────────────────────────────────
 #
-# Used by `/career-ops cover` and the cover letter sub-flow in `/career-ops pdf`.
+# Used by `/career-fetch cover` and the cover letter sub-flow in `/career-fetch pdf`.
 # All fields are optional — omit any you don't need.
 
 cover_letter:
@@ -349,20 +349,20 @@ cover_letter:
 
 # ── Contact Preferences ──────────────────────────────────────────────────────
 #
-# Used by `/career-ops contacto` (outreach CTA) and `/career-ops email` (contact
+# Used by `/career-fetch contacto` (outreach CTA) and `/career-fetch email` (contact
 # block) to steer drafted messages toward how you actually want to be reached.
 # Optional. Omit the whole block, or set preferred_channel to "either", to keep
 # today's behavior unchanged (no channel steering).
 #
 # contact_preferences:
 #   preferred_channel: "email"   # email | phone | either — default "either" if omitted
-#   # Optional. Surfaced near the contact block in `/career-ops email` drafts and
-#   # can inform the CTA wording in `/career-ops contacto`. Keep it one line.
+#   # Optional. Surfaced near the contact block in `/career-fetch email` drafts and
+#   # can inform the CTA wording in `/career-fetch contacto`. Keep it one line.
 #   note: "Screens unknown numbers — please email or text first to schedule a call"
 
 # ── Outreach / greeting ─────────────────────────────────────────────────────
 #
-# Used by the greeting variant of `/career-ops contacto` (the short first-touch
+# Used by the greeting variant of `/career-fetch contacto` (the short first-touch
 # message for BOSS Zhipin 打招呼, job-board chat, or a cold-email opener).
 #
 # greeting_max_chars is the hard character budget for that message. Default when
@@ -373,7 +373,7 @@ cover_letter:
 
 # ── Application Email Drafts ────────────────────────────────────────────────
 #
-# Used by `/career-ops email` when drafting formal application emails. This is
+# Used by `/career-fetch email` when drafting formal application emails. This is
 # separate from `contacto` short outreach and `cover` full cover letters.
 # All fields are optional.
 #
@@ -397,7 +397,7 @@ cover_letter:
 
 # ── Proposal Drafts ─────────────────────────────────────────────────────────
 #
-# Used by `/career-ops proposal` to choose where draft markdown files are saved.
+# Used by `/career-fetch proposal` to choose where draft markdown files are saved.
 # Optional — when unset, the mode uses a house rule in modes/_custom.md or asks
 # interactively (and stops with a needs_confirmation line in headless runs).
 #
@@ -435,7 +435,7 @@ cover_letter:
 
 # ── Auto-PDF threshold ──────────────────────────────────────────────────────
 #
-# Auto-PDF threshold during evaluation (used by `/career-ops pipeline` and
+# Auto-PDF threshold during evaluation (used by `/career-fetch pipeline` and
 # `bash batch/batch-runner.sh`).
 #
 # An offer's tailored CV PDF is auto-generated only when its score is
@@ -444,19 +444,19 @@ cover_letter:
 # become an actual application — so the gate avoids wasted renders.
 #
 # Default (key absent OR commented out): 3.0 — the original gate of
-# `/career-ops pipeline`. Both evaluation paths apply the same default, so
+# `/career-fetch pipeline`. Both evaluation paths apply the same default, so
 # a batch run and an interactive run treat the same offer identically.
 #
 # Raise it (e.g. 4.0) to auto-generate PDFs only for stronger matches and
 # leave the rest report-only — those can still be produced on demand via
-# `/career-ops pdf {company-slug}`. Fractional thresholds work (e.g. 3.5 —
+# `/career-fetch pdf {company-slug}`. Fractional thresholds work (e.g. 3.5 —
 # half-point scores like 3.5/5 occur in evaluations). Set it to 0 to
 # generate a PDF for every offer.
 # auto_pdf_score_threshold: 4.0
 
 # ── Two-pass triage gate ────────────────────────────────────────────────────
 #
-# Used by `/career-ops pipeline`. Before running the full A-G evaluation on
+# Used by `/career-fetch pipeline`. Before running the full A-G evaluation on
 # every URL in a batch, a lightweight first pass (`modes/triage.md`) scores each
 # role from a compact profile brief (`modes/_brief.md`) and filters out the ones
 # that would clearly disqualify — so the expensive full evaluation only runs on
@@ -482,7 +482,7 @@ cover_letter:
 # `node prescore.mjs` scores a posting from data already at intake (title,
 # must-have list, occupation, stated comp) against this file and cv.md: regex
 # and set comparisons only, no network, no model, no tokens. When enabled it
-# runs in `/career-ops pipeline` after the liveness sweep and before the
+# runs in `/career-fetch pipeline` after the liveness sweep and before the
 # pre-screen and triage gates, at every spend tier and batch size, so a posting
 # you would reject on sight never reaches an LLM. It never runs on a single
 # interactive evaluation, and it never touches the 1-5 evaluation score.

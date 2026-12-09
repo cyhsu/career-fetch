@@ -28,7 +28,7 @@ export const LEGACY_COLMAP = {
  * can never drift (PR #1598 review). Add new aliases in the JSON, not here.
  *
  * A missing or corrupt JSON is a broken install (the file ships alongside this
- * module in SYSTEM_PATHS/BOOTSTRAP_PATHS): fail fast with an actionable
+ * module): fail fast with an actionable
  * message rather than degrading silently — a quiet fallback here would
  * reintroduce exactly the reader drift the shared table exists to prevent.
  * (The web loader degrades to the legacy fixed order instead because it reads
@@ -41,8 +41,8 @@ export const HEADER_ALIASES = (() => {
   } catch (e) {
     throw new Error(
       `tracker-parse.mjs: cannot load tracker-aliases.json (${e.message}). ` +
-      'The file ships with career-ops next to tracker-parse.mjs — restore it ' +
-      'from the repo or re-run: node update-system.mjs apply',
+      'The file ships next to tracker-parse.mjs — restore it from the repo ' +
+      '(git checkout -- tracker-aliases.json)',
     );
   }
 })();

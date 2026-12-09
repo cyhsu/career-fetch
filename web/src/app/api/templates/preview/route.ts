@@ -1,4 +1,4 @@
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { parseKind, assertSelectableTemplate, renderTemplatePreview, userTemplatesDir, withPreviewCsp } from "@/lib/template-gallery.mjs";
 

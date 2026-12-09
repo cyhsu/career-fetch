@@ -23,9 +23,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/santifer/career-ops/dashboard/internal/data"
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
-	"github.com/santifer/career-ops/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/data"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
 )
 
 const filterPending = "pending"
@@ -36,7 +36,7 @@ var pendingSortCycle = []string{sortScore, sortPosted, sortCompany, sortLocation
 
 // pendingSharedKeys act on the Inbox exactly as they do on a tracker tab, and
 // none of them touches a row: the key list, clearing a search, quitting,
-// opening search, moving between tabs, the manifesto, the progress and stats
+// opening search, moving between tabs, the project page, the progress and stats
 // screens, and refresh. The language toggle (`t`) is handled in main.go before
 // any screen sees the key.
 var pendingSharedKeys = map[string]bool{

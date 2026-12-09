@@ -2,7 +2,7 @@ import { coreProfileEnv } from "@/lib/core/profile-path.mjs";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
-import { careerOpsRoot, rootScript } from "@/lib/career-ops";
+import { careerOpsRoot, rootScript } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { captureWriterResult } from "./capture-request.mjs";
 
@@ -30,7 +30,7 @@ export function capturePosting(input: CaptureInput): Promise<CaptureResult> {
   // A data-only or pre-#7272 checkout has no capture writer → say so instead of
   // failing on an import the user cannot read.
   if (!fs.existsSync(rootScript("capture-jd"))) {
-    return Promise.resolve({ ok: false, error: "This checkout has no capture writer (capture-jd.mjs). Update career-ops to add postings without evaluating them." });
+    return Promise.resolve({ ok: false, error: "This checkout has no capture writer (capture-jd.mjs). Update career-fetch to add postings without evaluating them." });
   }
 
   const captureUrl = pathToFileURL(rootScript("capture-jd")).href;

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { NextResponse } from "next/server";
-import { rootScript } from "@/lib/career-ops";
+import { rootScript } from "@/lib/career-fetch";
 import { runCoreCli } from "@/lib/core-cli";
 import { parseCliJson, trackerRowArg } from "@/lib/status-cli.mjs";
 import { coreScriptHttp } from "@/lib/core-script-result.mjs";
@@ -17,7 +17,7 @@ export async function postCoreScript(opts: {
 }): Promise<NextResponse> {
   if (!fs.existsSync(rootScript(opts.script))) {
     return NextResponse.json(
-      { error: `${opts.logLabel} needs the career-ops scripts`, code: "core-script-missing" },
+      { error: `${opts.logLabel} needs the career-fetch scripts`, code: "core-script-missing" },
       { status: 503 },
     );
   }

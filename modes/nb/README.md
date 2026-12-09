@@ -1,4 +1,4 @@
-# career-ops -- Norske modes (`modes/nb/`)
+# career-fetch -- Norske modes (`modes/nb/`)
 
 Denne mappen inneholder de norske (bokmål) oversettelsene av de viktigste career-ops-modene for kandidater som søker jobb på det norske markedet.
 

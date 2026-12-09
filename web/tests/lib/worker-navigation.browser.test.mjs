@@ -31,8 +31,8 @@ async function setup(t) {
   page.on("pageerror", (error) => errors.push(error.message));
   const saves = [];
   await page.addInitScript(() => {
-    localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" }));
-    localStorage.setItem("career-ops:first-score-seen", "1");
+    localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" }));
+    localStorage.setItem("career-fetch:first-score-seen", "1");
   });
   await page.route("**/api/**", (route) => route.request().method() === "GET"
     ? route.continue() : route.fulfill({ status: 400, json: { error: "Fixture blocks writes" } }));
@@ -54,7 +54,7 @@ async function setup(t) {
     const { res } = workers.get(input);
     res[end ? "end" : "write"](JSON.stringify(event) + "\n");
   };
-  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("career-ops:jobs") || "[]"));
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("career-fetch:jobs") || "[]"));
   const markDocument = () => page.evaluate(() => { window.__workerNavigationDocument = true; });
   const sameDocument = () => page.evaluate(() => window.__workerNavigationDocument === true);
 
@@ -142,7 +142,7 @@ test("an evaluation result opens its posting and report and sends decisions to t
   const report = "[041](../reports/041-fixture.md)";
   await page.addInitScript(({ posting, inboxUrl }) => {
     const done = { kind: "evaluate", status: "done", steps: [], text: "", startedAt: 1 };
-    localStorage.setItem("career-ops:jobs", JSON.stringify([
+    localStorage.setItem("career-fetch:jobs", JSON.stringify([
       { ...done, id: "fixture-saved", title: "Scored fixture", input: posting, reportN: 41 },
       { ...done, id: "fixture-inbox", title: "Inbox fixture", input: inboxUrl },
     ]));

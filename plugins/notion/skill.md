@@ -1,6 +1,6 @@
 ---
 name: career-ops-plugin-notion
-description: How to mirror the career-ops tracker to a Notion database and read records back as job leads.
+description: How to mirror the career-fetch tracker to a Notion database and read records back as job leads.
 license: MIT
 ---
 

@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { rootScript, trackerCanDelete } from "@/lib/career-ops";
+import { rootScript, trackerCanDelete } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { isTrackerWriting } from "@/lib/core/run-registry";
 import { parseOrphanReport } from "@/lib/tracker-delete-output.mjs";
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 
   if (!trackerCanDelete()) {
     return Response.json(
-      { error: "Removing a tracker row needs a newer career-ops — update to delete rows from here." },
+      { error: "Removing a tracker row needs a newer career-fetch — update to delete rows from here." },
       { status: 400 },
     );
   }

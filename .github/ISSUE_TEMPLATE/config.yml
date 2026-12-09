@@ -1,11 +1,14 @@
 blank_issues_enabled: false
 contact_links:
   - name: Setup Help / How-to Questions
-    url: https://discord.gg/8pRpHETxa4
-    about: For setup help and general questions, ask in Discord instead of opening an issue.
+    url: https://github.com/cyhsu/career-fetch/blob/main/SUPPORT.md
+    about: Setup help and how-to questions. SUPPORT.md lists the fixes for the usual problems.
   - name: GitHub Discussions
-    url: https://github.com/career-ops-hq/career-ops/discussions
+    url: https://github.com/cyhsu/career-fetch/discussions
     about: For ideas, Q&A, and community conversations.
+  - name: Report a security vulnerability
+    url: https://github.com/cyhsu/career-fetch/security/advisories/new
+    about: Report security problems privately here, never in a public issue.
   - name: "📤 Sharing scan results or automation output?"
-    url: https://github.com/career-ops-hq/career-ops/blob/main/DATA_CONTRACT.md
-    about: Your scans and reports stay local (data/ + reports/). Please don't file them here — they'd be public, and they're not needed upstream. Point any scheduled run at your own fork.
+    url: https://github.com/cyhsu/career-fetch/blob/main/DATA_CONTRACT.md
+    about: Your scans and reports stay local (data/ + reports/). Please don't file them here — they'd be public, and they're not needed here. Point any scheduled run at your own copy.

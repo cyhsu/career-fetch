@@ -1003,7 +1003,7 @@ export async function mergeTracker(options = {}) {
 
   // Total cell count of the tracker's ACTUAL header row, set once the table is
   // read. Writes are driven by this width rather than by a hardcoded column list
-  // so a tracker carrying columns career-ops has no field for (Apply Link,
+  // so a tracker carrying columns career-fetch has no field for (Apply Link,
   // Follow-up, or anything else a user adds) still round-trips: the row keeps the
   // header's shape and the unknown cells are filled with the tracker's own "no
   // data" marker instead of being dropped. Null until detected; falls back to the
@@ -1081,8 +1081,8 @@ export async function mergeTracker(options = {}) {
   }
 
   // Build a tracker row string matching the detected layout. Every field
-  // career-ops knows about is placed at ITS OWN detected index, and any column
-  // the header declares but career-ops has no value for becomes '—'.
+  // career-fetch knows about is placed at ITS OWN detected index, and any column
+  // the header declares but career-fetch has no value for becomes '—'.
   //
   // The previous implementation appended a fixed tail (score, status, pdf,
   // report, notes, [url]) after the optional Via/Location columns. That silently
@@ -1097,12 +1097,12 @@ export async function mergeTracker(options = {}) {
     // the one right of the trailing pipe. Data cells live in between.
     const cells = new Array(Math.max(0, width - 2)).fill('—');
     // Rebuilding an EXISTING row (PDF sync, re-evaluation update, URL backfill):
-    // start from the row's current cells so values in columns career-ops has no
+    // start from the row's current cells so values in columns career-fetch has no
     // field for — a hand-entered Apply Link, a Follow-up date — survive the
     // rebuild. parseAppLine only carries the mapped fields, so without this the
     // '—' fill above would overwrite those user-owned cells on every update.
     // Copied verbatim (empty cells included); the put() calls below then
-    // overwrite only the fields career-ops owns. New rows pass no `raw` and keep
+    // overwrite only the fields career-fetch owns. New rows pass no `raw` and keep
     // the plain '—' fill.
     if (o.raw) {
       const prev = String(o.raw).split('|').map(s => s.trim());
@@ -1767,7 +1767,7 @@ export async function mergeTracker(options = {}) {
         }
         const parts = line.split('|').map(s => s.trim());
         // Only the URL cell's VALUE changes; every other cell is carried across
-        // verbatim, including columns career-ops has no field for. A row whose URL
+        // verbatim, including columns career-fetch has no field for. A row whose URL
         // cell needs no change is returned byte for byte, so this migration cannot
         // reflow a tracker it had nothing to do.
         if (parts.length <= colmap.url) return line;
@@ -1891,7 +1891,7 @@ export async function mergeTracker(options = {}) {
     if (HEADER_WIDTH != null && HEADER_WIDTH - 2 > Object.keys(COLMAP).length) {
       console.log(
         `🧭 Header has ${HEADER_WIDTH - 2} columns; ${HEADER_WIDTH - 2 - Object.keys(COLMAP).length} ` +
-        'not mapped to a career-ops field — those cells are written as "—".',
+        'not mapped to a career-fetch field — those cells are written as "—".',
       );
     }
     const existingApps = [];

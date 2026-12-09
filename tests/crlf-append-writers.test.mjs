@@ -74,7 +74,7 @@ test('assessment-log add keeps a CRLF log CRLF', () => {
 });
 
 test('learn adds an accepted rule to a CRLF rule file as CRLF', () => {
-  const custom = ['# Custom Instructions -- career-ops', '', '## House Rules', '', '- Write dates as YYYY-MM-DD.', '', '## Output Preferences', '', '- Keep the verdict first.', ''].join('\r\n');
+  const custom = ['# Custom Instructions -- career-fetch', '', '## House Rules', '', '- Write dates as YYYY-MM-DD.', '', '## Output Preferences', '', '- Keep the verdict first.', ''].join('\r\n');
   withRoot({
     'modes/_custom.md': custom,
     'modes/_profile.md': '# Profile customization\n',

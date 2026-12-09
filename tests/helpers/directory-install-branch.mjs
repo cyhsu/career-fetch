@@ -1,20 +1,19 @@
 // tests/helpers/directory-install-branch.mjs — what the directory copies of the
-// career-ops skill (cursor-directory/, openai-directory/, antigravity-directory/)
-// may and may not say about installing career-ops.
+// career-fetch skill (cursor-directory/, openai-directory/, antigravity-directory/)
+// may and may not say about installing career-fetch.
 //
-// The Claude plugin directory rejected 1.40.0 with RUNTIME_FETCH_EXEC: the
-// skill's "Skill installed without career-ops" branch showed and ran
-// `npx @santifer/career-ops@<version> init`. The other directories scan for the
-// same thing, so their copies of that branch point the user to the install
-// instructions at https://career-ops.org/docs and run nothing. That branch is
-// the one place a copy may differ from .agents/skills/career-ops/SKILL.md, and
+// Plugin directories reject a skill that shows or runs a download-and-execute
+// command (RUNTIME_FETCH_EXEC). The canonical skill offers `git clone` plus
+// `npm ci --ignore-scripts` after asking; the directory copies instead point
+// the user to the README install section and run nothing. That branch is
+// the one place a copy may differ from .agents/skills/career-fetch/SKILL.md, and
 // no file of the plugin may name a download-and-execute command.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-export const CANON_SKILL = '.agents/skills/career-ops/SKILL.md';
-export const INSTALL_HEADING = '### Skill installed without career-ops';
-export const DOCS_URL = /https:\/\/career-ops\.org\/docs(?![\w/-])/;
+export const CANON_SKILL = '.agents/skills/career-fetch/SKILL.md';
+export const INSTALL_HEADING = '### Skill installed without career-fetch';
+export const DOCS_URL = /https:\/\/github\.com\/cyhsu\/career-fetch#install(?![\w/-])/;
 
 // Splits a SKILL.md into the standalone install branch and the text around it.
 export function splitInstallBranch(text, rel) {
@@ -29,15 +28,15 @@ export function splitInstallBranch(text, rel) {
 // nothing and stops; the Claude Code plugin alternative stays.
 export function assertInstallBranchPointsToDocs(text, rel) {
   const { branch } = splitInstallBranch(text, rel);
-  for (const place of ['CAREER_OPS_ROOT', './career-ops', '~/career-ops']) {
+  for (const place of ['CAREER_OPS_ROOT', './career-fetch', '~/career-fetch']) {
     assert.ok(branch.includes(place), `${rel}: the install branch no longer looks for an existing install in ${place}`);
   }
-  assert.match(branch, DOCS_URL, `${rel}: the install branch must point to https://career-ops.org/docs`);
-  assert.match(branch, /Do not install it yourself/, `${rel}: the install branch must tell the agent not to install career-ops`);
-  assert.ok(branch.includes('`/plugin marketplace add career-ops-hq/career-ops` then `/plugin install career-ops@career-ops`'),
+  assert.match(branch, DOCS_URL, `${rel}: the install branch must point to https://github.com/cyhsu/career-fetch#install`);
+  assert.match(branch, /Do not install it yourself/, `${rel}: the install branch must tell the agent not to install career-fetch`);
+  assert.ok(branch.includes('`/plugin marketplace add cyhsu/career-fetch` then `/plugin install career-fetch@career-fetch`'),
     `${rel}: the install branch lost the Claude Code plugin alternative`);
   assert.match(branch, /Then stop\./, `${rel}: the install branch must stop after pointing to the docs`);
-  assert.doesNotMatch(branch, /@santifer\/career-ops|\binit\b|Ask before running it|With a yes/,
+  assert.doesNotMatch(branch, /git clone|npm ci|\binit\b|Ask before running it|With a yes/,
     `${rel}: the install branch offers or runs the installer again`);
 }
 
@@ -45,7 +44,7 @@ export function assertInstallBranchPointsToDocs(text, rel) {
 // directories flag it in any file of the plugin, prose included, so none may name one.
 export const FETCH_EXEC = [
   ['a package launcher', /\b(?:npx|bunx|uvx|pnpx|pnpm\s+dlx|yarn\s+dlx|pipx\s+run|npm\s+(?:exec|init|create)|bun\s+create|deno\s+run)\b/i],
-  ['the career-ops installer package', /@santifer\/career-ops\b/],
+  ['the upstream installer package', /@santifer\/career-ops\b/],
   ['a download piped to a shell', /\b(?:curl|wget)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b/i],
   ['a download run by a shell', /\b(?:ba|z)?sh\s+(?:-c\s+)?["']?(?:<\(|\$\()\s*(?:curl|wget)\b/i],
   ['a PowerShell download run in place', /\b(?:iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^\n]*\|\s*(?:iex|Invoke-Expression)\b/i],
@@ -58,7 +57,7 @@ export function assertNoFetchExec(files) {
     const text = readFileSync(path, 'utf8');
     for (const [what, pattern] of FETCH_EXEC) {
       const hit = text.match(pattern);
-      assert.equal(hit, null, `${rel} names ${what} ("${hit?.[0]}"): point to https://career-ops.org/docs instead`);
+      assert.equal(hit, null, `${rel} names ${what} ("${hit?.[0]}"): point to the README install section instead`);
     }
   }
 }
@@ -72,7 +71,7 @@ export function assertFetchExecPatternsWork() {
   ]) {
     assert.ok(FETCH_EXEC.some(([, pattern]) => pattern.test(sample)), `no pattern catches "${sample}"`);
   }
-  for (const prose of ['career-ops runs Node scripts from that folder', 'Playwright downloads a Chromium browser', '`node doctor.mjs --json`']) {
+  for (const prose of ['career-fetch runs Node scripts from that folder', 'Playwright downloads a Chromium browser', '`node doctor.mjs --json`']) {
     assert.ok(!FETCH_EXEC.some(([, pattern]) => pattern.test(prose)), `a pattern flags ordinary prose: "${prose}"`);
   }
 }

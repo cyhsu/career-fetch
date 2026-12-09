@@ -30,7 +30,7 @@ test("Assistant keyboard continuation, semantic context and modeless behavior", 
   async function pageFor(cli = true, width = 1280) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
-    await page.addInitScript((cli) => { if (cli) localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" })); }, cli);
+    await page.addInitScript((cli) => { if (cli) localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" })); }, cli);
     await page.route("**/api/**", (route) => {
       if (route.request().method() === "GET") return route.continue();
       unexpected.push(route.request().url());

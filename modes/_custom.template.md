@@ -1,4 +1,4 @@
-# Custom Instructions -- career-ops
+# Custom Instructions -- career-fetch
 
 <!-- ============================================================
      THIS FILE IS YOURS. It will NEVER be auto-updated.
@@ -17,9 +17,9 @@
      touched, and we never auto-submit an application for you).
 
      Because this is a user-layer file, anything you write here
-     survives `node update-system.mjs`. Put customizations HERE,
-     not in CLAUDE.md / modes/_shared.md / other system files --
-     those get overwritten on update.
+     survives `git pull`. Put customizations HERE,
+     not in AGENTS.md / modes/_shared.md / other system files --
+     those change with `git pull`.
      ============================================================ -->
 
 ## House Rules
@@ -62,7 +62,7 @@
      before submitting it, and stand behind what I send. I apply selectively
      to roles that match my experience and interests.
 
-     If you link career-ops, describe it as the open-source tool you use. -->
+     If you link career-fetch, describe it as the open-source tool you use. -->
 
 ## Off-Limits
 

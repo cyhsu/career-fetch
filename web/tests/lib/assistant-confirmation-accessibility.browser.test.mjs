@@ -29,7 +29,7 @@ test("assistant confirmation context and keyboard continuation during streaming"
   await cdp.send("Accessibility.enable");
   const writes = [];
   const unexpected = [];
-  await page.addInitScript(() => localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" })));
+  await page.addInitScript(() => localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" })));
   await page.route("**/api/**", async (route) => {
     if (route.request().method() !== "GET") {
       unexpected.push(route.request().url());
@@ -151,8 +151,8 @@ test("assistant confirmations report settled writes and an empty launch accurate
   const usedWorkerUrls = [];
   let writeResponse;
   await page.addInitScript(() => {
-    localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" }));
-    localStorage.setItem("career-ops:first-score-seen", "1");
+    localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" }));
+    localStorage.setItem("career-fetch:first-score-seen", "1");
   });
   await page.route("**/api/**", (route) => route.request().method() === "GET" ? route.continue() : route.abort());
   await page.route("**/api/assistant/chats**", (route) => route.fulfill({ json: route.request().method() === "PUT" ? { revision: 1, title: "Fictional audit" } : { chats: [], errors: [] } }));
@@ -209,7 +209,7 @@ test("assistant confirmations report settled writes and an empty launch accurate
   await send("Batch");
   const confirm = latest.getByRole("button", { name: /^Confirm: Evaluate 2 Fixture Co postings/ });
   await confirm.waitFor();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem("career-ops:jobs") || "[]").filter(job => job.status === "gated").length === 2);
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("career-fetch:jobs") || "[]").filter(job => job.status === "gated").length === 2);
   await confirm.click();
   await latest.getByText("Not started", { exact: true }).waitFor();
   await latest.getByText(/2 Fixture Co postings need review/).waitFor();

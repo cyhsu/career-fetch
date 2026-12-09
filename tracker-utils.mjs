@@ -472,7 +472,7 @@ export function cell(v) {
  * canonicalized so every script that locks or hashes the tracker path agrees
  * on one spelling.
  *
- * @param {string} rootDir - The career-ops repository root.
+ * @param {string} rootDir - The career-fetch repository root.
  * @returns {string} Absolute canonical tracker path.
  */
 export { resolveTrackerPath } from './path-resolver.mjs';
@@ -511,7 +511,7 @@ export function resolveWorkspaceRoot(trackerPath) {
  * spelling the module's containment checks compare against (they realpath both
  * sides themselves for the symlinked-ancestor case, e.g. /tmp -> /private/tmp).
  *
- * @param {string} rootDir - The career-ops data root directory.
+ * @param {string} rootDir - The career-fetch data root directory.
  * @returns {string} Absolute workspace root directory.
  */
 export function resolveWorkspaceRootFor(rootDir) {
@@ -529,7 +529,7 @@ export function resolveWorkspaceRootFor(rootDir) {
  * target's folder flagged every live link as missing (#5374). Same raw-path idea
  * as resolveWorkspaceRootFor (#3169); the lock key keeps the canonical path.
  *
- * @param {string} rootDir - The career-ops data root directory.
+ * @param {string} rootDir - The career-fetch data root directory.
  * @returns {string[]} One or two absolute directories.
  */
 export function trackerLinkDirsFor(rootDir) {
@@ -658,7 +658,7 @@ export function pathIsInsideCanonical(childPath, parentDir) {
  * contends on the same lock. `CAREER_OPS_TRACKER_LOCK` exists for tests and
  * unusual local layouts, but lock directories are removed recursively, so
  * env-provided paths must be absolute, live under the OS temp directory, and
- * use the career-ops lock-name prefix. Invalid values are ignored and the
+ * use the career-fetch lock-name prefix. Invalid values are ignored and the
  * deterministic temp-dir default is used instead.
  *
  * @param {string} appsFile - Canonical tracker path (see canonicalizeTrackerPath).

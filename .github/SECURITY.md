@@ -4,10 +4,7 @@
 
 **Do NOT open a public issue for security vulnerabilities.**
 
-Report it privately through either channel:
-
-- **GitHub:** open the **Security** tab and click **Report a vulnerability**, or go to https://github.com/career-ops-hq/career-ops/security/advisories/new. The report stays between you and the maintainers, and you can follow its status on GitHub.
-- **Email:** **hi@santifer.io**
+Report it privately on GitHub: open the **Security** tab and click **Report a vulnerability**, or go to https://github.com/cyhsu/career-fetch/security/advisories/new. The report stays between you and the maintainer, and you can follow its status there.
 
 Include:
 
@@ -16,7 +13,7 @@ Include:
 3. Potential impact
 4. Suggested fix (if any)
 
-You will receive a response within 72 hours. We will work with you to understand and address the issue before any public disclosure.
+career-fetch has one maintainer, so expect a first response within 7 days. We will work with you to understand and address the issue before any public disclosure.
 
 ## Scope
 
@@ -34,10 +31,18 @@ Security issues in the following are in scope:
 - Issues in third-party dependencies (report upstream)
 - Issues requiring physical access to the user's machine
 - Social engineering attacks
-- Attacks on hosted infrastructure — career-ops runs locally, so there is no server of ours to attack
+- Attacks on hosted infrastructure — career-fetch runs locally, so there is no server of ours to attack
 
-**"Local" does not mean "unreachable".** The web dashboard is a local HTTP server, and a local server is still reachable by a cross-origin page the user happens to visit and by any device on the same network. If an issue needs nothing more than the user running career-ops and browsing normally, it is in scope — please report it rather than assuming the local-tool line excludes it.
+**"Local" does not mean "unreachable".** The web dashboard is a local HTTP server, and a local server is still reachable by a cross-origin page the user happens to visit and by any device on the same network. If an issue needs nothing more than the user running career-fetch and browsing normally, it is in scope — please report it rather than assuming the local-tool line excludes it.
 
 ## Disclosure Policy
 
 We follow coordinated disclosure. Once a fix is released, we will credit the reporter (unless they prefer anonymity) in the release notes.
+
+## Supported versions
+
+Only the latest commit on `main` gets security fixes. career-fetch does not check for updates on its own: run `git pull` and `npm ci --ignore-scripts` to pick a fix up.
+
+## Code that came from career-ops
+
+career-fetch began as a copy of career-ops (see [NOTICE](NOTICE)). A vulnerability that also affects career-ops should be reported to that project as well; we do not forward reports.

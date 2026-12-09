@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
-import { findApplication } from "@/lib/career-ops";
+import { findApplication } from "@/lib/career-fetch";
 import { parseReport } from "@/lib/format";
 import { applyPostingUrl } from "@/lib/posting-url.mjs";
 import { loadStudioReference } from "@/lib/cv-studio/server";

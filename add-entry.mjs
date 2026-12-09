@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * add-entry.mjs — Deterministic dedup + insertion for `/career-ops add`.
+ * add-entry.mjs — Deterministic dedup + insertion for `/career-fetch add`.
  *
  * The `add` mode (agent) does the fetching, extraction, ATS-bullet writing,
  * preview, and confirm-before-write gate. This helper does ONE thing: take a
@@ -296,7 +296,7 @@ function applyAddLf(payload, { cvText = null, articleText = null } = {}) {
     if (typeof dedupKey !== 'string' || !normalizeKey(dedupKey)) throw new Error('payload.articleDigest requires a non-empty dedupKey (used for dedup/idempotency)');
     // article-digest.md is optional; create it from a header when missing.
     const current = articleText === null
-      ? '# Article Digest -- Proof Points\n\nCompact proof points from portfolio projects. Read by career-ops at evaluation time.\n'
+      ? '# Article Digest -- Proof Points\n\nCompact proof points from portfolio projects. Read by career-fetch at evaluation time.\n'
       : articleText;
     if (articleDigestHasEntry(current, dedupKey)) {
       result.articleDigest = { status: 'duplicate' };

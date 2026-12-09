@@ -3,7 +3,7 @@
 set -eu
 
 LABEL=io.career-ops.scheduled-scan
-MARKER='# career-ops recurring scan'
+MARKER='# career-fetch recurring scan'
 
 OS=$(uname -s)
 

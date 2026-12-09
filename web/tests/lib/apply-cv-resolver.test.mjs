@@ -15,7 +15,7 @@
  * registration, and no core-only-install skip guard, because web/ is always
  * present when this suite runs.
  *
- * resolveTailoredCv() is TypeScript that reaches web/src/lib/career-ops via
+ * resolveTailoredCv() is TypeScript that reaches web/src/lib/career-fetch via
  * the `@/` path alias (Next's tsconfig paths). Node 22 type-strips .ts on
  * import, but it does NOT understand that alias — `npm test` here is plain
  * `node --test`, with no webpack/SWC in the loop. The tiny inline loader
@@ -62,12 +62,12 @@ register('data:text/javascript,' + encodeURIComponent(loaderSrc), pathToFileURL(
 const { resolveTailoredCv } = await import('../../src/lib/apply/cv.ts');
 const { locateTailoredPdf } = await import('../../src/lib/cv-pdf-file.ts');
 const { sortNewestFirst } = await import('../../src/lib/apply/cv-match.mjs');
-const { findReportFile } = await import('../../src/lib/career-ops.ts');
+const { findReportFile } = await import('../../src/lib/career-fetch.ts');
 const { resolvePdfPaths } = await import('../../src/lib/pdf-paths.mjs');
 
-// Provision a throwaway career-ops root with an output/ dir, redirected via
-// the same CAREER_OPS_ROOT override career-ops.ts's careerOpsRoot() reads
-// (see web/src/lib/career-ops.ts) — no monkeypatching fs needed.
+// Provision a throwaway career-fetch root with an output/ dir, redirected via
+// the same CAREER_OPS_ROOT override career-fetch.ts's careerOpsRoot() reads
+// (see web/src/lib/career-fetch.ts) — no monkeypatching fs needed.
 async function withFixture(files, fn) {
   const root = mkdtempSync(join(tmpdir(), 'cv-resolver-'));
   const outputDir = join(root, 'output');

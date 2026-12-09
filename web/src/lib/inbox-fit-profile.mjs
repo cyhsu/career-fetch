@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import * as yaml from "js-yaml";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { getProfilePath } from "@/lib/core/profile-path.mjs";
 import { fitTargetsFromProfile } from "@/lib/core/inbox-rank.mjs";
 

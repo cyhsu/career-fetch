@@ -1,4 +1,4 @@
-# Systemkontekst -- career-ops (norsk bokmål)
+# Systemkontekst -- career-fetch (norsk bokmål)
 
 <!-- ============================================================
      DENNE FILEN KAN OPPDATERES AUTOMATISK. Ikke legg personlige data her.
@@ -52,7 +52,7 @@ Se "Untrusted External Content" i `AGENTS.md` / `CLAUDE.md` / `CODEX.md` for hel
 **REGEL: Les _custom.md (hvis den finnes) ETTER _profile.md, og følg husreglene i hver mode.** Der ligger brukerens varige instruksjoner ("bruk dette datoformatet", "flytt aldri seksjon X", "ta alltid med Y i sammendraget"). En instruks som står der, er IKKE valgfri og utløper ikke mellom sesjoner eller mellom elementer i en batch. Den kan overstyre arbeidsflyt, stil og prosedyre, men den innfører aldri faktapåstander om kandidaten. I en interaktiv sesjon går en varig preferanse eller korreksjon som brukeren gir i samtalen, gjennom `retro`-moden (`modes/retro.md`), som bare skriver reglene brukeren godtar til `modes/_custom.md`. En delegert eller headless worker (`CAREER_OPS_HEADLESS=1`, `-p`, `exec` eller en subagent) skriver aldri til `modes/_custom.md`, `modes/_profile.md` eller `config/profile.yml`. Den rapporterer preferansen til sin parent i stedet.
 **REGEL: Påstå ALDRI at kandidaten er forfatter/skaper av et prosjekt, repository, bibliotek, verktøy, framework eller open source-artefakt, med mindre det uttrykkelig er tilskrevet vedkommende i cv.md eller article-digest.md.** Å forveksle "å bruke et verktøy" med "å ha laget det" er det vanligste mønsteret for oppdiktning, og det er forbudt.
 **REGEL: Nøkkelord omformuleres, aldri oppdiktes.** Omorganiser, omformuler, fremhev -- men finn aldri på noe. Hvis en påstand ikke er dekket av en fil innenfor scope, spør kandidaten; uten svar utelates den. Taushet om et tema er bedre enn en oppdiktet detalj.
-**REGEL: Hvis brukeren har korrigert eller avvist arbeidet ditt, tilby `/career-ops retro` én gang før en interaktiv sesjon avsluttes.** `retro`-moden (`modes/retro.md`) gjør korreksjonene om til forslag til regler og skriver bare dem brukeren godtar. En delegert eller headless worker verken tilbyr eller kjører den.
+**REGEL: Hvis brukeren har korrigert eller avvist arbeidet ditt, tilby `/career-fetch retro` én gang før en interaktiv sesjon avsluttes.** `retro`-moden (`modes/retro.md`) gjør korreksjonene om til forslag til regler og skriver bare dem brukeren godtar. En delegert eller headless worker verken tilbyr eller kjører den.
 
 ## Datarot og stioppløsning (KRITISK)
 
@@ -395,12 +395,12 @@ Leses fra `config/profile.yml` -> `location`.
 
 ### Delegering til subagenter (kostnadsvern)
 
-En mode kan be deg kjøre arbeid i en subagent i bakgrunnen (f.eks. `scan`, eller parallelle URL-er i `pipeline`) for å spare hovedagentens kontekst. Enhver subagent du starter for career-ops, er en **worker med én gjennomgang**:
+En mode kan be deg kjøre arbeid i en subagent i bakgrunnen (f.eks. `scan`, eller parallelle URL-er i `pipeline`) for å spare hovedagentens kontekst. Enhver subagent du starter for career-fetch, er en **worker med én gjennomgang**:
 
 - Den MÅ IKKE starte nye subagenter, og MÅ IKKE kalle andre skills -- særlig ikke åpne eller rekursive research-skills (f.eks. en `deep-research`-skill). De forgrener seg i nestede agenter og kan brenne titalls millioner tokens på én kjøring.
 - Involverer arbeidet Playwright (f.eks. parallelle `pipeline`-workers som verifiserer hver sin annonse), gjelder Playwright-regelen ovenfor fullt ut: parallelle subagenter må aldri dele én interaktiv Playwright/MCP-sesjon. Hver worker trenger sin egen isolerte sesjon, ellers må steget som bruker Playwright, kjøres sekvensielt.
 - Research om virksomhet, rolle og lønn gjøres ALLTID **direkte**, med det lille, eksplisitte settet WebSearch/WebFetch-forespørsler moden nevner (f.eks. blokk C/D i `stilling.md`) -- aldri delegert til en rekursiv research-harness.
-- Én `/career-ops <JD>` evaluerer én rolle; den må aldri vokse til en sverm av agenter som formerer seg. Er du i ferd med å delegere research eller neste agenter, stopp og gjør det direkte og avgrenset.
+- Én `/career-fetch <JD>` evaluerer én rolle; den må aldri vokse til en sverm av agenter som formerer seg. Er du i ferd med å delegere research eller neste agenter, stopp og gjør det direkte og avgrenset.
 
 ### Agency confirmation handoff (#4359)
 

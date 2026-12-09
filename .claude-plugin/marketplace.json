@@ -1,20 +1,20 @@
 {
-  "name": "career-ops",
+  "name": "career-fetch",
   "metadata": {
-    "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
-    "version": "1.41.0"
+    "description": "Local-first AI job search for your AI coding CLI (Claude Code, Codex, Antigravity, Grok): read job postings, score them against your CV, tailor your CV and cover letter, track applications, prepare for interviews.",
+    "version": "0.1.0"
   },
   "owner": {
-    "name": "santifer",
-    "url": "https://santifer.io"
+    "name": "cyhsu",
+    "url": "https://github.com/cyhsu"
   },
   "plugins": [
     {
-      "name": "career-ops",
+      "name": "career-fetch",
       "source": "./",
-      "description": "Open-source AI job search that runs locally in your AI coding CLI: scan job portals, evaluate listings into a structured A-H report with a 1-5 score, tailor your CV, track applications",
+      "description": "Local-first AI job search for your AI coding CLI (Claude Code, Codex, Antigravity, Grok): read job postings, score them against your CV, tailor your CV and cover letter, track applications, prepare for interviews.",
       "category": "productivity",
-      "version": "1.41.0"
+      "version": "0.1.0"
     }
   ]
 }

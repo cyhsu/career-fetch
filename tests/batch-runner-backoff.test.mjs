@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { getBash, rmSync } from './helpers.mjs';
+import { getBash, rmSync, stageHeadlessPermissions } from './helpers.mjs';
 
 const source = readFileSync(new URL('../batch/batch-runner.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const functions = source.slice(source.indexOf('is_rate_limit_log() {'), source.indexOf('reserve_report_num_unlocked() {'));
@@ -124,15 +124,12 @@ function runLoop({ invoke, dir }, {
       if (( calls == 1 )); then cat first.log; else cat second.log; fi
       return 1
     }
-    qwen() { claude; }
-    grok() { claude; }
     run_worker() { "$@"; }
     sleep() { printf 'SLEEP:%s\n' "$1"; }
     update_state_retrying() { printf 'STATE:%s:%s:%s\n' "$3" "$8" "$9"; }
     worker() {
       local retries=${retries} id=1 url=https://example.com started_at=start report_num=001 log_file=worker.log
-      local -a claude_args=(-p) model_args=()
-      local full_prompt=fixture
+      local -a claude_args=(-p)
       ${loop}
       printf 'END:%s:%s:%s:%s\n' "$calls" "$retries" "$terminal_failure_recorded" "$exit_code"
     }
@@ -163,22 +160,22 @@ test('zero, over-cap and session pauses preserve retries and use the existing pa
   }
 }));
 
-test('successful, non-rate-limit and non-Claude workers do not back off', () => fixture(ctx => {
-  for (const options of [{ successAfter: 0 }, { log: 'unrelated failure' }, { cli: 'qwen' }]) {
+test('successful and non-rate-limit workers do not back off', () => fixture(ctx => {
+  for (const options of [{ successAfter: 0 }, { log: 'unrelated failure' }]) {
     const out = runLoop(ctx, options);
     assert.doesNotMatch(out, /SLEEP:|STATE:/);
     assert.match(out, /END:1:0:false:/);
   }
 }));
 
-test('a grok 429 pauses and retries the same way claude does', () => fixture(ctx => {
-  const paused = runLoop(ctx, { cli: 'grok', cap: 0, log: '429 rate limit exceeded' });
+test('a plain 429 with no Retry-After pauses at cap 0 and otherwise retries', () => fixture(ctx => {
+  const paused = runLoop(ctx, { cap: 0, log: '429 rate limit exceeded' });
   assert.doesNotMatch(paused, /SLEEP:/);
   assert.match(paused, /STATE:paused_rate_limit/);
   assert.match(paused, /END:1:0:true:1/);
   assert.match(readFileSync(join(ctx.dir, 'pause.tsv'), 'utf8'), /^1\t001\t/);
 
-  const retried = runLoop(ctx, { cli: 'grok', log: '429 rate limit exceeded' });
+  const retried = runLoop(ctx, { log: '429 rate limit exceeded' });
   const sleeps = [...retried.matchAll(/SLEEP:(\d+)/g)].map(match => Number(match[1]));
   assert.equal(sleeps.length, 2);
   assert.match(retried, /STATE:rate_limited:rate-limit; retrying after/);
@@ -188,6 +185,7 @@ test('a grok 429 pauses and retries the same way claude does', () => fixture(ctx
 test('full runner resumes persisted retries and schedules paused rows only with --resume-paused', () => fixture(({ dir, invoke }) => {
   mkdirSync(join(dir, 'batch'));
   writeFileSync(join(dir, 'batch/batch-runner.sh'), source);
+  stageHeadlessPermissions(dir);
   writeFileSync(join(dir, 'batch/batch-prompt.md'), 'Fixture prompt');
   writeFileSync(join(dir, 'batch/batch-input.tsv'), 'id\turl\tsource\tnotes\n1\thttps://example.com/job\ttest\tfixture\n');
   // Isolate report allocation and post-run integrations; use the real runner's
@@ -255,7 +253,7 @@ test('a pause moves the attempt aside before the batch can merge it', () => fixt
     ['over', { log: '429\nRetry-After: 301' }, 'rate-pause'],
   ]) {
     const dirs = seed(label);
-    const out = runLoop(ctx, { cli: 'grok', ...options, ...dirs });
+    const out = runLoop(ctx, { ...options, ...dirs });
     assert.match(out, /STATE:paused_rate_limit/);
     assert.equal(existsSync(join(dirs.reports, '001-role.md')), false, label);
     assert.equal(readFileSync(join(dirs.reports, '001-RESERVED.md'), 'utf8'), 'reserved\n');

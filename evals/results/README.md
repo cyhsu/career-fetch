@@ -5,7 +5,7 @@ Raw numbers: [`claude-bakeoff.md`](claude-bakeoff.md), regenerated from
 `node evals/record-claude.mjs --summarize --write`. Method: `evals/README.md`
 → *Recording real Claude Code runs (v2)*.
 
-**Scope.** 108 headless `/career-ops oferta` runs, $106 of API spend: 15
+**Scope.** 108 headless `/career-fetch oferta` runs, $106 of API spend: 15
 golden cases × Haiku 4.5, Sonnet 5 (13, budget cap), Opus 5 (12, budget cap),
 Opus 5.5, a second pass of Haiku (15) and Opus 5.5 (8), a Haiku prompt variant
 (15) and Sonnet 5 at `--effort medium` (14, budget cap). One pinned synthetic
@@ -106,7 +106,7 @@ not measured here — treat the token rows as the relative signal.
   until a recorded run says otherwise, a ±0.4 band next to economy-tier
   scores near 4.0 is the cautious reading.
 - **Interactive `spend_tier` is advisory only:** the subagent template in
-  `.claude/skills/career-ops/SKILL.md` passes no `model`, so `pipeline`/`scan`
+  `.claude/skills/career-fetch/SKILL.md` passes no `model`, so `pipeline`/`scan`
   workers inherit the session model regardless of tier.
 
 ## Caveats

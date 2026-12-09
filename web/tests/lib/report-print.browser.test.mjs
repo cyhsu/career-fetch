@@ -34,7 +34,7 @@ test("A printed report shows its content without app chrome in either theme", { 
 
   for (const theme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width: 816, height: 1056 } });
-    await context.addInitScript((value) => localStorage.setItem("career-ops:theme", value), theme);
+    await context.addInitScript((value) => localStorage.setItem("career-fetch:theme", value), theme);
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));

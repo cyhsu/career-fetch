@@ -16,7 +16,7 @@
  * the default tier. The user's only signal is noticing the wrong language in
  * finished work.
  *
- * Unknown keys WARN, never FAIL. career-ops is meant to work out of the box
+ * Unknown keys WARN, never FAIL. career-fetch is meant to work out of the box
  * and an unknown key is not a broken install. It is almost always a typo,
  * and the right response is to name it, not to refuse to run. A known key
  * set to a value its reader ignores is an error: spend_tier, language.output,

@@ -1,5 +1,5 @@
 import { parseReport } from "@/lib/format";
-import { requestReportReader, type Application } from "@/lib/career-ops";
+import { requestReportReader, type Application } from "@/lib/career-fetch";
 import { machineSummarySection } from "@/lib/machine-summary-section.mjs";
 
 export type AnalyticsApplication = Application & {

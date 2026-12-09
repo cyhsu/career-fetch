@@ -2,7 +2,7 @@
 // numbers in the same directory it writes reports into.
 //
 // The module defines DATA_ROOT = getCareerOpsRoot() with a comment stating the
-// rule ("Anchored to the career-ops data root, not to __dirname") and the reason
+// rule ("Anchored to the career-fetch data root, not to __dirname") and the reason
 // (with CAREER_OPS_DATA_DIR set it was reading a different data/scan-history.tsv
 // than the writers it delegates to). Its report paths did not follow it:
 //

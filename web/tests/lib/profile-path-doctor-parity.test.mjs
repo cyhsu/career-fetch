@@ -21,7 +21,7 @@ import "../helpers/web-ts-alias-loader.mjs";
 // Unused on purpose: see the header.
 import { getProfilePath } from "../../../path-resolver.mjs";
 
-const { doctorState } = await import("../../src/lib/career-ops.ts");
+const { doctorState } = await import("../../src/lib/career-fetch.ts");
 
 const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 

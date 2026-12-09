@@ -112,7 +112,7 @@ const missingPackages = Object.keys(dependencies).filter((name) => {
   }
 });
 if (missingPackages.length > 0) {
-  console.error(`\x1b[31mError:\x1b[0m career-ops dependencies are not installed (missing: ${missingPackages.join(", ")}).`);
+  console.error(`\x1b[31mError:\x1b[0m career-fetch dependencies are not installed (missing: ${missingPackages.join(", ")}).`);
   installCommands.push("npm install");
 }
 

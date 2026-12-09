@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/santifer/career-ops/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
 )
 
 // A row added without an evaluation (`tracker` mode, a backfilled recruiter

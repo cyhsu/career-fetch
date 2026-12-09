@@ -80,7 +80,7 @@ export function refusalPage(message) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>career-ops: data folder refused</title>
+<title>career-fetch: data folder refused</title>
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; font: 15px/1.6 system-ui, sans-serif; background: #f7f6f3; color: #1a1a1a; }

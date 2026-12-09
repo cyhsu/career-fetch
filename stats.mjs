@@ -161,7 +161,7 @@ export function computeColdAppNums(trackerContent, followupsContent) {
  * Snapshot interview/offer counts are lower bounds; use ledger history to
  * recover stages reached before a rejection or withdrawal (#3273).
  *
- * This is the canonical funnel definition for career-ops going forward;
+ * This is the canonical funnel definition for career-fetch going forward;
  * dashboard/web consuming this JSON instead of keeping independent copies is
  * a named follow-up in #1604.
  */

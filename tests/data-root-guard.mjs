@@ -22,7 +22,7 @@ import { walkTree } from '../lib/walk-tree.mjs';
 
 /**
  * The user layer, relative to the data root — the content half of
- * `USER_PATHS` in update-system.mjs; the rest is `CHECKOUT_GUARDED_PATHS`
+ * `USER_PATHS` in lib/user-layer.mjs; the rest is `CHECKOUT_GUARDED_PATHS`
  * and `UNGUARDED_USER_PATHS` below. An entry is a file or a directory; one that
  * does not exist contributes nothing, so a fresh clone snapshots to almost
  * nothing and costs nothing.
@@ -58,8 +58,7 @@ export const GUARDED_PATHS = [
 export const CHECKOUT_GUARDED_PATHS = [
   'plugins.local',
   'plugins.lock',
-  'opencode.json',
-  '.claude/settings.json',
+  '.claude/settings.local.json',
   '.claude/hooks',
 ];
 

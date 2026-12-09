@@ -70,8 +70,8 @@ for (const mode of MODES) {
   });
 }
 
-test('the update check stays silent in an unattended run', () => {
+test('nothing checks for, downloads or applies an update, so an unattended run never prompts about one', () => {
   const agents = read('AGENTS.md');
-  const check = agents.slice(agents.indexOf('## Update Check'), agents.indexOf('\n## ', agents.indexOf('## Update Check') + 1));
-  assert.match(check, /unattended run[^.]*say nothing/i);
+  assert.doesNotMatch(agents, /^## Update Check/m, 'AGENTS.md grew an update check again');
+  assert.match(agents, /\*\*No self-update\.\*\*/, 'AGENTS.md security rules must say there is no self-update');
 });

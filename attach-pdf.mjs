@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // @ts-check
 /**
- * attach-pdf.mjs — add a PDF made outside career-ops (a CV or cover letter sent
- * before you found career-ops, or one you made by hand) to its tracker row, so
+ * attach-pdf.mjs — add a PDF made outside career-fetch (a CV or cover letter sent
+ * before you found career-fetch, or one you made by hand) to its tracker row, so
  * find.mjs lists it like a generated one.
  *
  * Only PDFs rendered by generate-pdf.mjs get a data/pdf-index.tsv row, keyed by
  * report number. An application brought in with import-tracker.mjs has no report,
- * so the CV it was sent with could not be found from career-ops at all.
+ * so the CV it was sent with could not be found from career-fetch at all.
  *
  *   node attach-pdf.mjs <tracker#> <file.pdf> [--kind=cv|cover] [--date=YYYY-MM-DD] [--dry-run]
  *   node attach-pdf.mjs --missing
@@ -22,7 +22,7 @@
  *     `tracker:<#>` when the row has none (find.mjs reads that key; readers that
  *     resolve report numbers skip it, since it is not a number). The html and
  *     format columns stay empty: the PDF was not rendered here, so nothing can
- *     regenerate it, and it never passed career-ops' fact gate. A report that
+ *     regenerate it, and it never passed career-fetch' fact gate. A report that
  *     already has a CV indexed (a generated one, say) gets the attached file in
  *     its place: the generated PDF stays in output/, unindexed, and generating
  *     the CV again replaces the attached row in turn;

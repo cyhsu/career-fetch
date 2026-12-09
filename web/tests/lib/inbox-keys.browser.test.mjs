@@ -64,7 +64,7 @@ test("an unscored needs-review row keeps its review link and row-level Skip", { 
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const posting = "https://example.com/fixture-alpha";
   await page.addInitScript(({ posting }) => {
-    localStorage.setItem("career-ops:jobs", JSON.stringify([{
+    localStorage.setItem("career-fetch:jobs", JSON.stringify([{
       id: "review-fixture", title: "Fictional evaluation", kind: "evaluate", input: posting,
       status: "gated", gate: { reason: "dealbreaker", message: "Review the location rule.", confirmationRequired: true },
       text: "", steps: [], startedAt: 1, endedAt: 2,

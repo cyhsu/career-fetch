@@ -1,7 +1,7 @@
 import { coreProfileEnv } from "@/lib/core/profile-path.mjs";
 import { execFile } from "node:child_process";
 import fs from "node:fs";
-import { careerOpsRoot, portalsConfigPath, rootScript } from "@/lib/career-ops";
+import { careerOpsRoot, portalsConfigPath, rootScript } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { countVerifiableEntries, verifyTimeoutMs } from "@/lib/portals-verify-budget.mjs";
 

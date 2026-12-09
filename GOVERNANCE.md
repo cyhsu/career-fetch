@@ -2,13 +2,13 @@
 
 ## Overview
 
-career-ops is maintained by [@santifer](https://github.com/santifer) under a **BDFL (Benevolent Dictator for Life)** model with a clear path for community members to earn trust and take on responsibilities.
+career-fetch is maintained by [@cyhsu](https://github.com/cyhsu) under a **BDFL (Benevolent Dictator for Life)** model with a clear path for community members to earn trust and take on responsibilities. It began as a copy of career-ops (see [NOTICE](NOTICE)) and is governed on its own: decisions made upstream do not bind it.
 
-The goal is to build a self-sustaining community where the project thrives even when the maintainer is offline.
+The goal is a project that keeps working when the maintainer is offline: rules written down in `AGENTS.md` and `CONTRIBUTING.md`, and checks in `test-all.mjs` rather than in someone's memory.
 
 ## Decision Making
 
-- **Architecture decisions** (CLAUDE.md, scoring system, data contract) — maintainer only
+- **Architecture decisions** (AGENTS.md, scoring system, data contract, headless permissions) — maintainer only
 - **New features** — require an approved issue before PR submission
 - **Bug fixes** — can be submitted directly with a clear description
 - **Documentation and translations** — welcome from anyone, low barrier
@@ -24,12 +24,12 @@ This is the one place the ladder and its criteria are written down: [MAINTAINERS
 **Everyone starts here.**
 
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md)
-- Open issues, comment on PRs, help others in Discord
+- Open issues, comment on PRs, help others in Discussions
 - Submit bug reports with reproduction steps
 
 ### Contributor
 
-**Earned with your 3rd merged PR.** It brings an invitation to the [career-ops-hq](https://github.com/career-ops-hq) organization (the **contributors** team). That is the whole criterion, and it is retroactive: no vote, no nomination, no application. If yours has not arrived, say so in an issue.
+**Earned with your 3rd merged PR.** That is the whole criterion, and it is retroactive: no vote, no nomination, no application.
 
 - Listed in release notes when their contributions ship
 - Input is weighted more heavily in issue discussions
@@ -52,7 +52,6 @@ This is the one place the ladder and its criteria are written down: [MAINTAINERS
 - Identity is verified before this access is granted (see [Trust & access](MAINTAINERS.md#trust--access))
 - Reviews carry the decision **inside the reviewer's area** (listed in [MAINTAINERS.md](MAINTAINERS.md)); outside it, an approval is a valued signal on code quality, not the routing decision
 - Routing (core vs. plugin vs. separate project, see CONTRIBUTING "Scope") and the critical files in `.github/CODEOWNERS` stay with the maintainers, before code review
-- Listed in CONTRIBUTORS.md
 - Invited to architectural discussions before major changes
 
 ### Maintainer
@@ -71,8 +70,8 @@ You don't apply for roles. They emerge naturally:
 
 1. **Start contributing** — fix a bug, translate a mode, improve docs
 2. **Be consistent** — one quality PR per month beats ten rushed ones
-3. **Help others** — answer questions in Discord, review PRs, triage issues
-4. **Understand the project** — read CLAUDE.md, DATA_CONTRACT.md, the architecture docs
+3. **Help others** — answer questions in Discussions, review PRs, triage issues
+4. **Understand the project** — read AGENTS.md, DATA_CONTRACT.md, the architecture docs
 5. **The maintainer will notice** — and reach out when the time is right
 
 ## Values

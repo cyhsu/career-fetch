@@ -19,7 +19,7 @@ function removeInstructionDir(dir) {
     fs.rmSync(dir, { recursive: true, force: true });
   } catch (error) {
     if (error?.code !== "ENOENT") {
-      console.error("[career-ops] Failed to remove evaluation instructions:", error);
+      console.error("[career-fetch] Failed to remove evaluation instructions:", error);
     }
   }
 }

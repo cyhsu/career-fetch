@@ -1,4 +1,4 @@
-# career-ops — Deutsche Modi (`modes/de/`)
+# career-fetch — Deutsche Modi (`modes/de/`)
 
 Dieser Ordner enthält die deutschen Übersetzungen der wichtigsten career-ops-Modi für Bewerber:innen, die im DACH-Raum (Deutschland, Österreich, Schweiz) suchen oder mit deutschen Stellenanzeigen arbeiten.
 
@@ -17,7 +17,7 @@ Wenn die meisten deiner Stellenanzeigen auf Englisch sind, bleib bei den Standar
 
 ## Wie aktivieren?
 
-career-ops hat keinen "Sprach-Schalter" als Code-Flag. Stattdessen gibt es zwei Wege:
+career-fetch hat keinen "Sprach-Schalter" als Code-Flag. Stattdessen gibt es zwei Wege:
 
 ### Weg 1 — Pro Session, per Befehl
 

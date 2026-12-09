@@ -2,7 +2,7 @@
 // its own Playwright browser.
 //
 // A headless apply run searched the home directory, read a different
-// career-ops install, and read the user's Chrome DevToolsActivePort. A second
+// career-fetch install, and read the user's Chrome DevToolsActivePort. A second
 // run tried remote debugging. The mode text told it to read the active Chrome
 // tab, and the apply command followed an absolute report path out of the
 // project. These checks lock the boundary the agent and the command share.

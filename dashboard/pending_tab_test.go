@@ -10,10 +10,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/santifer/career-ops/dashboard/internal/data"
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
-	"github.com/santifer/career-ops/dashboard/internal/theme"
-	"github.com/santifer/career-ops/dashboard/internal/ui/screens"
+	"github.com/cyhsu/career-fetch/dashboard/internal/data"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/theme"
+	"github.com/cyhsu/career-fetch/dashboard/internal/ui/screens"
 )
 
 // The Inbox tab (#5269) reads data/pipeline.md and the batch files and writes
@@ -199,7 +199,7 @@ func TestInboxKeysChangeNoFile(t *testing.T) {
 	}
 	for _, o := range opened {
 		if o != "open https://jobs.example.com/acme/1" && o != "open https://jobs.example.com/acme/2" &&
-			!strings.HasPrefix(o, "open https://career-ops.org/manifesto") {
+			!strings.HasPrefix(o, "open https://github.com/cyhsu/career-fetch") {
 			t.Errorf("the Inbox tried to %s", o)
 		}
 	}

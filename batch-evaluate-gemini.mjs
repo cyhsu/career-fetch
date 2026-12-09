@@ -277,7 +277,7 @@ language of the job description. Keep the SCORE_SUMMARY field names and the LEGI
 exactly as specified below. The output language must not affect the match score.
 ` : '';
 
-    systemPromptTemplate = `You are career-ops, an AI job search assistant evaluating a job offer in single-pass CV match mode.
+    systemPromptTemplate = `You are career-fetch, an AI job search assistant evaluating a job offer in single-pass CV match mode.
 Your objective is to extract candidate CV facts and evaluate candidate alignment with the Job Description in a single, fast inference call to minimize token overhead, bypassing the multi-step reasoning chain (Blocks A through G).
 
 ═══════════════════════════════════════════════════════
@@ -333,7 +333,7 @@ USER HOUSE RULES & SCORING RULES (_custom.md)
 ${customContent}
 ` : '';
 
-  systemPromptTemplate = `You are career-ops, an AI-powered job search assistant.
+  systemPromptTemplate = `You are career-fetch, an AI-powered job search assistant.
 You evaluate job offers against the user's CV using a structured A-G scoring system.
 
 ═══════════════════════════════════════════════════════

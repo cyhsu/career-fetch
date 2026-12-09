@@ -4,7 +4,7 @@
 // is a different counter, and never fail on it.
 //
 // The readers and the function each goes through:
-//   - career-ops.ts (pdfPathStatusForReport, pdfReadyReportNumbers), apply/cover.ts
+//   - career-fetch.ts (pdfPathStatusForReport, pdfReadyReportNumbers), apply/cover.ts
 //     and cv-studio/server.ts: pdfIndexEntriesByReport()
 //   - the apply page: indexedPdf() and tailoredResumeText()
 //   - documents.ts: discoverDocuments(), then presentDocument() for the title

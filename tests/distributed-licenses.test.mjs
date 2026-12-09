@@ -5,10 +5,10 @@
 //   - fonts/ ships OFL 1.1 font binaries (embedded in every rendered CV via
 //     templates/resume-template.html). OFL 1.1 requires the license to
 //     accompany redistribution, so every family in fonts/ needs an OFL file.
-//   - scaffolder/ is published to npm as @santifer/career-ops with
-//     "license": "MIT". MIT requires the notice to ship with the copy; npm
-//     packs a LICENSE file automatically regardless of `files`, so the file
-//     only has to exist — and must not drift from the root LICENSE.
+//   - this repository started as a fork of career-fetch (MIT). MIT requires the
+//     original copyright and permission notice to stay with every copy, so the
+//     root LICENSE keeps it, and NOTICE says where the code came from. The
+//     plugin directory that ships a copy of the skill carries the same text.
 
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -34,11 +34,20 @@ if (existsSync(join(FONTS, 'README.md'))) pass('fonts/README.md names the upstre
 else fail('fonts/README.md is missing — it should name the upstream source of each font family');
 
 const rootLicense = readFileSync(join(ROOT, 'LICENSE'), 'utf8');
-const scaffolderLicense = join(ROOT, 'scaffolder', 'LICENSE');
-if (!existsSync(scaffolderLicense)) {
-  fail('scaffolder/LICENSE is missing — the npm package declares MIT but ships no license text');
-} else if (readFileSync(scaffolderLicense, 'utf8') !== rootLicense) {
-  fail('scaffolder/LICENSE has drifted from the root LICENSE — copy it again');
+if (/^MIT License/.test(rootLicense) && rootLicense.includes('Copyright (c) 2026 Santiago Fernández de Valderrama')) {
+  pass('LICENSE keeps the upstream MIT copyright and permission notice');
 } else {
-  pass('scaffolder/LICENSE matches the root LICENSE');
+  fail('LICENSE dropped the upstream MIT notice — MIT requires it in every copy');
+}
+const notice = existsSync(join(ROOT, 'NOTICE')) ? readFileSync(join(ROOT, 'NOTICE'), 'utf8') : '';
+if (/career-fetch/.test(notice) && /MIT/.test(notice) && /CC BY 4\.0/.test(notice)) {
+  pass('NOTICE credits the upstream project (MIT) and the employer registry (CC BY 4.0)');
+} else {
+  fail('NOTICE is missing or does not credit career-fetch (MIT) and employers/ (CC BY 4.0)');
+}
+const pluginLicense = join(ROOT, 'antigravity-directory', 'LICENSE');
+if (existsSync(pluginLicense) && readFileSync(pluginLicense, 'utf8') === rootLicense) {
+  pass('antigravity-directory/LICENSE matches the root LICENSE');
+} else {
+  fail('antigravity-directory/LICENSE is missing or has drifted from the root LICENSE — copy it again');
 }

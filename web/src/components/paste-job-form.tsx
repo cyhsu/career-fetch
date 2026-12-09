@@ -60,7 +60,7 @@ export function PasteJobForm({ evaluationSections }: { evaluationSections: strin
         textRef.current?.scrollTo({ top: 0 });
       });
     } catch {
-      refuse("Could not reach career-ops to read that file.");
+      refuse("Could not reach career-fetch to read that file.");
     } finally {
       setReading(false);
     }
@@ -96,7 +96,7 @@ export function PasteJobForm({ evaluationSections }: { evaluationSections: strin
       setRole("");
       setStatus({ text: result.message, error: false, link: !evaluate });
     } catch {
-      setStatus({ text: "Could not reach career-ops to save the job description.", error: true, link: false });
+      setStatus({ text: "Could not reach career-fetch to save the job description.", error: true, link: false });
     } finally {
       setBusy(false);
     }

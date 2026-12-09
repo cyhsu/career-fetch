@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { rootScript } from "@/lib/career-ops";
+import { rootScript } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { readJsonObject } from "@/lib/json-body";
 

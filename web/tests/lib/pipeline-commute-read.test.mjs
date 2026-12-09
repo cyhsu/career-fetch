@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const repo = fileURLToPath(new URL("../../..", import.meta.url));
 process.env.CAREER_OPS_CODE_ROOT = repo;
 
-const { readCommuteIndex } = await import("../../src/lib/career-ops.ts");
+const { readCommuteIndex } = await import("../../src/lib/career-fetch.ts");
 const { commuteFor } = await import("../../src/lib/pipeline-commute.mjs");
 
 function useRoot() {

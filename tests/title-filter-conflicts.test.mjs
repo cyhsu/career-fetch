@@ -15,24 +15,19 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
-import { pass, fail, warn, ROOT } from './helpers.mjs';
+import { pass, fail, warn, ROOT, isTracked } from './helpers.mjs';
 import { buildTitleFilter } from '../scan.mjs';
 import { compileKeyword, foldAccents } from '../title-keywords.mjs';
 import { findTitleFilterConflicts, representativeTitle } from '../lib/title-filter-conflicts.mjs';
 
 console.log('\ntitle_filter conflicts — a positive the negatives veto');
 
-// ── the updater ships the module doctor now imports ─────────────────
-// doctor.mjs is a SYSTEM_PATHS file, so an upgrade checks out the new doctor
-// over an install whose updater has no entry for lib/title-filter-conflicts.mjs
-// -- and the install is left with a doctor that cannot load. Same shape as the
-// check tests/jd-archive-wiring.test.mjs makes for check-jd-archive.mjs.
-const manifestSrc = readFileSync(join(ROOT, 'lib', 'update-manifest.mjs'), 'utf-8');
-const systemBlock = (manifestSrc.match(/SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\]/) || [, ''])[1];
-if (systemBlock.includes("'lib/title-filter-conflicts.mjs'")) {
-  pass('lib/title-filter-conflicts.mjs is in SYSTEM_PATHS (shipped + updatable)');
+// ── the module doctor imports is committed ──────────────────────────
+// A clone without lib/title-filter-conflicts.mjs gets a doctor that cannot load.
+if (isTracked('lib/title-filter-conflicts.mjs')) {
+  pass('lib/title-filter-conflicts.mjs is committed');
 } else {
-  fail('lib/title-filter-conflicts.mjs is NOT in SYSTEM_PATHS — an upgraded install would get a doctor that cannot load');
+  fail('lib/title-filter-conflicts.mjs is not committed — a clone would get a doctor that cannot load');
 }
 
 // ── the shipped example is coherent ─────────────────────────────────

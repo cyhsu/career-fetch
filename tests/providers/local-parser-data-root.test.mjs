@@ -154,7 +154,7 @@ try {
   // 5. A data root path-resolver refuses skips the data-root parser and leaves
   //    the in-repo one working.
   const pluginsDir = join(base, 'plugins');
-  const refusedRoot = join(pluginsDir, 'cache', 'career-ops', 'career-ops', '1.0.0', 'data');
+  const refusedRoot = join(pluginsDir, 'cache', 'career-fetch', 'career-fetch', '1.0.0', 'data');
   mkdirSync(join(refusedRoot, 'local'), { recursive: true });
   writeFileSync(join(refusedRoot, 'local', 'acme-jobs.mjs'), PARSER_SOURCE);
   const savedCacheDir = process.env.CLAUDE_CODE_PLUGIN_CACHE_DIR;

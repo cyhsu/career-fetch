@@ -79,7 +79,7 @@ Para cada pergunta, gerar a resposta seguindo:
 2. **`## Application Answers` / Bloco H anteriores**: Se existe uma resposta enviada ou um rascunho (resposta enviada primeiro), usar como base e refinar
 3. **Tom "Estou escolhendo vocês"**: Mesmo framework da auto-pipeline — confiante, não suplicante
 4. **Especificidade**: Referenciar algo concreto do JD visível na tela
-5. **career-ops proof point**: Incluir em "Informações adicionais" se houver campo para isso
+5. **career-fetch proof point**: Incluir em "Informações adicionais" se houver campo para isso
 
 **Campos específicos do mercado brasileiro que aparecem com frequência:**
 - **Pretensão salarial.** Em texto livre, use a faixa do candidato e mencione negociação somente se ele estiver aberto a ela. Em campo numérico ou com máscara monetária, forneça um único valor. Confira a moeda, o período e o regime exigidos no campo.
@@ -123,7 +123,7 @@ Antes de salvar qualquer coisa, e de novo logo antes de cada escrita abaixo (sta
 Se o candidato confirmar que enviou a candidatura:
 1. Atualizar status para "Applied" com o CLI canônico: `node set-status.mjs --report <report#> Applied` (não editar a tabela de `applications.md` manualmente)
 2. Atualizar a seção `## Application Answers` do report com as respostas finais, incluindo a pretensão efetivamente enviada, e `**State:** submitted` (formato em `modes/apply.md` → Step 8). O Bloco H continua sendo o rascunho da avaliação e não é alterado
-3. Sugerir próximo passo: `/career-ops contacto` para LinkedIn outreach
+3. Sugerir próximo passo: `/career-fetch contacto` para LinkedIn outreach
 
 ## Scroll handling
 

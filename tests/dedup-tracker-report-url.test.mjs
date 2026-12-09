@@ -112,7 +112,7 @@ ok('a Report cell that walks out of the data root is not read', () => {
 });
 
 ok('containedReportTarget refuses a path that escapes the root', () => {
-  const root = resolve(sep, 'srv', 'career-ops');
+  const root = resolve(sep, 'srv', 'career-fetch');
   assert.strictEqual(containedReportTarget('[1](../../../etc/passwd)', root), join(root, 'etc', 'passwd'),
     'leading ../ is stripped and the rest resolved INSIDE the root');
   assert.strictEqual(containedReportTarget('[1](reports/../../../etc/passwd)', root), null,

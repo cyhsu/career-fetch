@@ -24,7 +24,6 @@ const REQUIRED = [
   'GitHub evidence freshness',
   'Agency confirmation handoff',
   'capture-jd.mjs --find',
-  'community-asks.mjs next',
   'confirm-at-employer.mjs',
   'data/blacklist.md',
   'evaluation-cache.mjs --invalidate',

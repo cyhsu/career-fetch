@@ -38,8 +38,8 @@ test("workers expose task-specific state and notify once without moving focus", 
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Accessibility.enable');
     await page.addInitScript(() => {
-      localStorage.setItem('career-ops:config', JSON.stringify({ cliId: 'fixture-cli' }));
-      localStorage.setItem('career-ops:first-score-seen', '1');
+      localStorage.setItem('career-fetch:config', JSON.stringify({ cliId: 'fixture-cli' }));
+      localStorage.setItem('career-fetch:first-score-seen', '1');
       window.__workerNotices = [];
       let previous = "";
       new MutationObserver(() => {
@@ -84,7 +84,7 @@ test("workers expose task-specific state and notify once without moving focus", 
       }
       throw new Error('Target not reachable by Tab');
     }
-    async function jobs() { return page.evaluate(() => JSON.parse(localStorage.getItem('career-ops:jobs') || '[]')); }
+    async function jobs() { return page.evaluate(() => JSON.parse(localStorage.getItem('career-fetch:jobs') || '[]')); }
     async function send(message, reply) {
       await tabTo(input); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press('Backspace');
       await page.keyboard.type(message);
@@ -266,7 +266,7 @@ test("worker dismiss stays discoverable without hover and by keyboard", { skip: 
       try {
         const page = await context.newPage();
         const unexpected = [];
-        await page.addInitScript(() => localStorage.setItem("career-ops:jobs", JSON.stringify([{
+        await page.addInitScript(() => localStorage.setItem("career-fetch:jobs", JSON.stringify([{
           id: "dismiss-fixture", title: "Fictional evaluation", subtitle: "Engineer", status: "done",
           steps: [], text: "", startedAt: 1, endedAt: 2,
         }])));
@@ -306,7 +306,7 @@ test("worker dismiss stays discoverable without hover and by keyboard", { skip: 
           assert.ok(nodes.some((n) => !n.ignored && n.role?.value === "button" && n.name?.value === "Dismiss worker: Fictional evaluation · Engineer" && n.properties?.some((p) => p.name === "focused" && p.value.value === true)));
           await page.keyboard.press("Enter");
         }
-        await until(() => page.evaluate(() => JSON.parse(localStorage.getItem("career-ops:jobs") || "[]").length === 0), "dismiss removes the worker");
+        await until(() => page.evaluate(() => JSON.parse(localStorage.getItem("career-fetch:jobs") || "[]").length === 0), "dismiss removes the worker");
         assert.equal(page.url(), `${origin.origin}/pipeline?tab=ALL`, "dismiss must not follow the details link");
         assert.deepEqual(unexpected, [], "dismiss must not write through an API");
       } finally {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * doctor.mjs — Setup validation for career-ops
+ * doctor.mjs — Setup validation for career-fetch
  * Checks all prerequisites and prints a pass/fail checklist.
  */
 
@@ -16,7 +16,7 @@ import { discoverPlugins, pluginRoots, pluginStatus, resolveSuccessorIds } from 
 import { canonicalizeTrackerPath, getCareerOpsRoot, getProfilePath, hasProfileOverride, isPluginInstallCopy, resolvePipelinePath, resolveTrackerPath } from './path-resolver.mjs';
 import { parseConfigByExtension } from './jsonc-parse.mjs';
 import { validateFlags, flagValue } from './lib/cli-flags.mjs';
-import { SKILL_ENTRYPOINTS } from './scaffolder/bin/skill-entrypoints.mjs';
+import { SKILL_ENTRYPOINTS } from './lib/skill-entrypoints.mjs';
 import { nodeFloor } from './lib/node-floor.mjs';
 import { classifyChromiumLaunchError } from './lib/chromium-launch-error.mjs';
 import { isNixOS, playwrightInstallFix } from './lib/playwright-install-hint.mjs';
@@ -89,7 +89,7 @@ try {
   const name = /Cannot find package '((?:@[^/'\\:]+\/)?[^/'\\:]+)'/.exec(err?.message)?.[1];
   if (name && !missing.includes(name)) missing.unshift(name);
   if (err?.code !== 'ERR_MODULE_NOT_FOUND' || missing.length === 0) throw err;
-  console.error(`career-ops dependencies are not installed in ${__dirname} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm install\` in ${__dirname}, then run doctor again.`);
+  console.error(`career-fetch dependencies are not installed in ${__dirname} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm install\` in ${__dirname}, then run doctor again.`);
   process.exit(1);
 }
 
@@ -112,7 +112,7 @@ const USAGE = `Usage:
   node doctor.mjs --json             # read-only machine-readable onboarding state
   node doctor.mjs --json --init-templates # create missing personalization files for onboarding
   node doctor.mjs --strict           # also probe portals.yml entries (network)
-  node doctor.mjs --target <path>    # diagnose another career-ops checkout
+  node doctor.mjs --target <path>    # diagnose another career-fetch checkout
   node doctor.mjs --cli <name>       # check a specific CLI's integration
   node doctor.mjs --check-data       # read-only integrity check of tracker, report links and JD captures
   node doctor.mjs --check-data --json # same, machine-readable
@@ -150,7 +150,7 @@ const profileFromEnvFile = (root) => {
 // node_modules and .git belong to the CODE checkout, not the resolved data
 // root — under a split checkout (CAREER_OPS_ROOT/CAREER_OPS_DATA_DIR or the
 // .career-ops-data marker) those are two different directories, and neither
-// ever holds the other's artifacts (career-ops#3867 finding 6). --target is
+// ever holds the other's artifacts (career-fetch#3867 finding 6). --target is
 // the one case that means "diagnose this whole other checkout" — code layer
 // included — so it keeps pointing both roots at the same place, matching how
 // tests/doctor-tracked-bak-files.test.mjs already exercises it.
@@ -197,8 +197,8 @@ function checkBillingSource() {
   // off — and mere presence would then report "requests bill to your cloud
   // account" at exactly the user who just said they don't. A billing check that
   // misreads an explicit opt-out causes the confusion it exists to remove.
-  // Matches the repo's own env-flag convention (=== '1' in merge-tracker.mjs
-  // and update-system.mjs), while also accepting `true` since these are
+  // Matches the repo's own env-flag convention (=== '1' in merge-tracker.mjs),
+  // while also accepting `true` since these are
   // third-party switches users copy from assorted docs.
   const cloud = ['CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY']
     .filter((v) => /^(1|true|yes|on)$/i.test(String(process.env[v] ?? '').trim()));
@@ -264,7 +264,7 @@ function checkDependencies() {
     return {
       pass: false,
       label: `Dependencies could not be checked: package.json unreadable (${err.message})`,
-      fix: 'Run doctor from a career-ops checkout, or pass --target <checkout>',
+      fix: 'Run doctor from a career-fetch checkout, or pass --target <checkout>',
     };
   }
   if (missing.length === 0) {
@@ -313,71 +313,13 @@ function checkWebDependencies() {
   };
 }
 
-// update-system.mjs versions before #2857 could commit cascading .bak backups
-// when a checkout write failed. #2857 stops that for NEW installs, but an
-// install that already `git add`ed one is stuck: nothing in the update path
-// untracks a path git already has, so the .bak files persist forever and the
-// next update looks like it silently did nothing (career-ops#2881) — nothing
-// points at .bak unless something checks for it. Kept to a single cheap
-// `git ls-files` call so it costs nothing on the common case of zero matches.
-function checkTrackedBakFiles(root) {
-  let raw;
-  try {
-    raw = execFileSync('git', ['ls-files', '-z', '--', '*.bak*'], {
-      cwd: root,
-      encoding: 'utf-8',
-      timeout: 5000,
-      // The non-checkout classification below reads Git's diagnostic. Keep
-      // this subprocess deterministic without changing the user's locale.
-      env: { ...process.env, LC_ALL: 'C', LANGUAGE: 'C' },
-      // stderr PIPED, not inherited. execFileSync's default hands the child our
-      // own stderr, so outside a checkout git printed
-      //   fatal: not a git repository (or any of the parent directories): .git
-      // before this catch ever ran — ahead of the JSON on `doctor --json`, which
-      // AGENTS.md has every agent run on the first message of every session. The
-      // catch below already handles that case; git's own message added nothing
-      // but the appearance of something being broken.
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-  } catch (err) {
-    // Piping means the reason is ours to read rather than the terminal's. Not
-    // being a checkout is the expected case and stays a clean skip; anything
-    // else — git missing, a permissions problem, a timeout — is reported, since
-    // silently skipping those would claim a check ran that did not.
-    const stderr = String(err?.stderr ?? '');
-    if (/not a git repository/i.test(stderr) || err?.code === 'ENOENT') {
-      return { pass: true, label: 'Tracked .bak files: skipped (not a git checkout)' };
-    }
-    const detail = stderr.trim().split('\n')[0] || err?.message || 'unknown error';
-    return { warn: true, label: `Tracked .bak files: check could not run (${detail})` };
-  }
-  const paths = raw.split('\0').filter(Boolean);
-  if (paths.length === 0) {
-    return { pass: true, label: 'No tracked .bak backup files' };
-  }
-  const preview = paths.slice(0, 8);
-  const rest = paths.length - preview.length;
-  return {
-    warn: true,
-    label: `${paths.length} tracked .bak backup file${paths.length === 1 ? '' : 's'} found — an old update-system.mjs bug committed these, and no update untracks them on its own`,
-    fix: [
-      ...preview,
-      ...(rest > 0 ? [`...and ${rest} more`] : []),
-      "git ls-files '*.bak*'            # find them",
-      'git rm --cached <each path>      # untrack, leaving the file on disk',
-      'git commit -m "chore: untrack .bak backups"',
-    ],
-  };
-}
 
 // A checkout made without symlink support (Windows without Developer Mode,
 // core.symlinks=false) writes each per-CLI skill entrypoint as a regular file
 // holding only the symlink target text, so that CLI loads a ~43-byte skill with
-// no router in it (career-ops#4589). update-system.mjs apply repairs these via
-// ensureSkillEntrypoints, but apply returns early on an install that is already
-// up to date, so a fresh clone never reaches it and nothing else says why
-// /career-ops does nothing. Read-only on purpose (doctor must not write): it
-// names the stubs and the one command that materializes them.
+// no router in it. Nothing else says why /career-fetch does nothing, so doctor
+// reports it. Read-only on purpose (doctor must not write): it names the stubs
+// and the one command that materializes them.
 // One script for every shell, deliberately free of quote characters so each
 // shell can wrap it in its own: backticks for the one string, and both paths
 // arrive as separate argv words, never interpolated into the script. (Read back
@@ -399,17 +341,14 @@ const quotePowerShell = (v) => `'${v.replace(/['\u2018\u2019\u201A\u201B]/g, (c)
 const quoteCmd = (v) => `"${v}"`;
 
 function repairCommands(root) {
-  const mod = join(root, 'scaffolder', 'bin', 'skill-entrypoints.mjs');
-  const updater = join(root, 'update-system.mjs');
+  const mod = join(root, 'lib', 'skill-entrypoints.mjs');
   const forms = (quote) => ({
     materialize: `node -e ${quote(MATERIALIZE_SCRIPT)} ${quote(mod)} ${quote(root)}`,
-    update: `node ${quote(updater)} apply --confirm`,
   });
   const lines = [];
-  const section = (heading, f) => lines.push(heading.materialize, f.materialize, heading.update, f.update);
+  const section = (heading, f) => lines.push(heading.materialize, f.materialize);
   const heading = {
-    materialize: 'Repair them now, no update needed:',
-    update: 'Or update (this only repairs them when an update is actually applied):',
+    materialize: 'Repair them now:',
   };
   if (process.platform !== 'win32') {
     section(heading, forms(quoteSh));
@@ -417,7 +356,6 @@ function repairCommands(root) {
   }
   const label = (shell) => ({
     materialize: `${heading.materialize} (${shell})`,
-    update: `${heading.update} (${shell})`,
   });
   section(label('PowerShell'), forms(quotePowerShell));
   if (root.includes('%')) {
@@ -446,12 +384,9 @@ function checkSkillEntrypoints(root) {
   }
   return {
     warn: true,
-    label: `${stubs.length} CLI skill entrypoint${stubs.length === 1 ? ' is' : 's are'} a symlink-target stub, not the skill — this checkout has no symlink support, so that CLI loads an empty /career-ops`,
-    // Materializing first: it is the repair that works on the clone this
-    // warning is most likely for, one that is already up to date, where apply
-    // returns before reaching ensureSkillEntrypoints. Both are built from the
-    // root the check just inspected, so they act on that checkout from whatever
-    // directory they are pasted into.
+    label: `${stubs.length} CLI skill entrypoint${stubs.length === 1 ? ' is' : 's are'} a symlink-target stub, not the skill — this checkout has no symlink support, so that CLI loads an empty /career-fetch`,
+    // Built from the root the check just inspected, so the command acts on
+    // that checkout from whatever directory it is pasted into.
     fix: [
       ...stubs,
       ...repairCommands(root),
@@ -542,10 +477,10 @@ async function checkPlaywright(browserProcessEnv) {
     // the binary is present and failed to start, so the advice follows the
     // error Playwright reported instead of repeating a no-op install.
     const cause = classifyChromiumLaunchError(err);
-    // Either cause can be sidestepped by pointing career-ops at a
+    // Either cause can be sidestepped by pointing career-fetch at a
     // Chromium-family browser the machine already has.
     const overrideHint = override
-      ? ` The browser it tried is the one configured for career-ops (${override.path}); clear that setting to fall back to the bundled Chromium.`
+      ? ` The browser it tried is the one configured for career-fetch (${override.path}); clear that setting to fall back to the bundled Chromium.`
       : ' Or, to use a browser this machine already has instead of the bundled'
         + ' Chromium (e.g. on an OS too old for it), set'
         + ' PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/browser, or'
@@ -1486,7 +1421,7 @@ async function checkPortalSlugs(root) {
 
 const PIPELINE_SKELETON = `# Pipeline — Pending URLs
 
-Paste job URLs below as \`- [ ] {url}\` then run \`/career-ops pipeline\`.
+Paste job URLs below as \`- [ ] {url}\` then run \`/career-fetch pipeline\`.
 
 ## Pending
 
@@ -1598,7 +1533,7 @@ function checkPlugins(root) {
 // whose Experience section they cannot find makes both run against nothing.
 // They do say so per run, but only once a tailored CV is already being built;
 // this says it at setup time. A warning, never a failure: cv.md is the user's
-// file and career-ops still works with it.
+// file and career-fetch still works with it.
 function checkCvShape(root) {
   const cvPath = join(root, 'cv.md');
   if (!existsSync(cvPath)) return null;   // the prereq check owns "absent"
@@ -1712,7 +1647,6 @@ async function main() {
     checkDependencies(),
     pluginInstall,
     checkWebDependencies(),
-    checkTrackedBakFiles(codeRoot),
     checkSkillEntrypoints(codeRoot),
     playwrightCheck,
     ...(skipBrowserLaunch()
@@ -1788,7 +1722,7 @@ async function main() {
   // gets its own step instead of a command that would not create it.
   const setupSteps = [];
   if (setupMissing.some(({ path }) => path === 'config/profile.yml' || path === 'portals.yml')) {
-    setupSteps.push(`Run \`${onboardCmd}\` from the career-ops checkout.`);
+    setupSteps.push(`Run \`${onboardCmd}\` from the career-fetch checkout.`);
   }
   if (setupMissing.some(({ path }) => path === 'cv.md')) {
     setupSteps.push(`Add your CV as cv.md in ${projectRoot} (examples/cv-example.md shows the format).`);
@@ -1811,7 +1745,7 @@ async function main() {
       console.log(`Result: All checks passed${warnNote}. You're ready to go! Open your AI CLI in this folder (${CLI_NAMES}) to start.`);
     }
     console.log('');
-    console.log('Join the community: https://discord.gg/8pRpHETxa4');
+    console.log('Questions or bugs: https://github.com/cyhsu/career-fetch/issues');
     process.exit(0);
   }
 }
@@ -2021,12 +1955,9 @@ function onboardingState(root) {
     ...emptyPrereqs.map(({ path, emptyImpact }) => ({ path, reason: EMPTY_YAML_REASON, impact: emptyImpact })),
   ];
   const titleFilterIssues = titleFilterConflicts(root);
-  // Every other check in this function is data-layer and correctly uses this
-  // function's own `root` parameter. The tracked-.bak check is the one
-  // code-layer exception (#3867 finding 6) — it must read the module-level
-  // codeRoot (the code checkout), which only differs from `root` when a real
-  // split-checkout data root is in play and no --target was given.
-  const bakCheck = checkTrackedBakFiles(codeRoot);
+  // The skill-entrypoint check is code-layer: it reads the module-level
+  // codeRoot (the code checkout), which only differs from `root` when a split
+  // data root is in play and no --target was given.
   const skillCheck = checkSkillEntrypoints(codeRoot);
   const cvShape = checkCvShape(root);
   const userTemplates = checkUserTemplates(root);
@@ -2036,7 +1967,6 @@ function onboardingState(root) {
     ...(cliWarning ? [cliWarning] : []),
     ...(pluginInstall && !pluginInstall.pass ? [`${pluginInstall.label}\n→ ${pluginInstall.fix}`] : []),
     ...(mcpCheck?.warn ? [`${mcpCheck.label}\n→ ${[].concat(mcpCheck.fix || []).join('\n  ')}`] : []),
-    ...(bakCheck.warn ? [`${bakCheck.label}\n→ ${[].concat(bakCheck.fix || []).join('\n  ')}`] : []),
     ...(skillCheck.warn ? [`${skillCheck.label}\n→ ${[].concat(skillCheck.fix || []).join('\n  ')}`] : []),
     ...(cvShape?.warn ? [`${cvShape.label}\n→ ${[].concat(cvShape.fix || []).join('\n  ')}`] : []),
     ...(userTemplates?.warn ? [`${userTemplates.label}\n→ ${[].concat(userTemplates.fix || []).join('\n  ')}`] : []),

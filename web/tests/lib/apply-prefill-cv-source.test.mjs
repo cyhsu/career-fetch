@@ -28,7 +28,7 @@ import { join, dirname, basename } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { register } from "node:module";
 
-// cv.ts reaches web/src/lib/career-ops through the `@/` path alias, and bare
+// cv.ts reaches web/src/lib/career-fetch through the `@/` path alias, and bare
 // `node --test` has no webpack in the loop to resolve it. Same inline loader
 // apply-cv-resolver.test.mjs registers, for the same reason.
 const WEB_SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "src");

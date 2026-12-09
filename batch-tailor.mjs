@@ -7,6 +7,7 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { resolveCliLaunch } from './lib/agent-launch.mjs';
+import { headlessClaudeArgs } from './lib/headless-permissions.mjs';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 // CAREER_OPS_BATCH_STATE overrides the batch-state.tsv path — the same override
@@ -20,7 +21,7 @@ const batchStateFile = process.env.CAREER_OPS_BATCH_STATE
 // checkout. batch/ and modes/ are System Layer and stay on __dirname.
 const reportsDir = join(getCareerOpsRoot(), 'reports');
 
-const USAGE = `career-ops batch tailor — bulk generate tailored CVs for high-scoring batch jobs
+const USAGE = `career-fetch batch tailor — bulk generate tailored CVs for high-scoring batch jobs
 
 Usage:
   node batch-tailor.mjs [--min-score N]
@@ -124,9 +125,12 @@ for (let i = 0; i < toProcess.length; i++) {
   
   const prompt = `Tailor the CV for this role and generate the HTML and PDF CVs. \nURL: ${job.url}\nReport number: ${job.reportNum}${reportContext}`;
   
+  // The tailoring worker reads the CV and the report and runs the pdf mode's
+  // named scripts; it gets no network and no general shell
+  // (lib/headless-permissions.mjs). It works on text derived from a posting.
   const claudeArgs = [
     '-p',
-    '--dangerously-skip-permissions',
+    ...headlessClaudeArgs('tailor'),
     '--append-system-prompt-file',
     // Absolute: the state file already resolves through __dirname, so passing
     // this one bare handed the worker a cwd-relative path that only exists when

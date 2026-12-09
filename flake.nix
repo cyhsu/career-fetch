@@ -1,5 +1,5 @@
 {
-  description = "career-ops - AI job search pipeline";
+  description = "career-fetch - AI job search pipeline";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -42,7 +42,7 @@
           # Pi coding agent host (docs/SUPPORTED_CLIS.md), in the shell so the
           # integration runs without a global npm install:
           #   pi            interactive
-          #   pi -p --no-approve --no-skills --skill .agents/skills/career-ops "/skill:career-ops …"
+          #   pi -p --no-approve --no-skills --skill .agents/skills/career-fetch "/skill:career-fetch …"
           #                 headless worker: loads the router, never the
           #                 checkout's extensions (docs/SUPPORTED_CLIS.md)
           # Taken from `nixpkgs-pi` (see the input comment): the toolchain pin

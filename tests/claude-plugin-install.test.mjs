@@ -1,4 +1,4 @@
-// tests/claude-plugin-install.test.mjs — career-ops installed as a Claude Code
+// tests/claude-plugin-install.test.mjs — career-fetch installed as a Claude Code
 // plugin runs from a copy under ~/.claude/plugins/cache/ that Claude Code
 // replaces on every update. Before this, the data root fell back to that copy,
 // so a plugin install wrote cv.md, the tracker and every report into a folder
@@ -30,7 +30,7 @@ function sandbox(t) {
 
 // A fake install copy holding only the given repo files.
 function pluginCopy(base, files) {
-  const copy = join(base, 'plugins', 'cache', 'career-ops', 'career-ops', '1.0.0');
+  const copy = join(base, 'plugins', 'cache', 'career-fetch', 'career-fetch', '1.0.0');
   for (const file of files) {
     mkdirSync(dirname(join(copy, file)), { recursive: true });
     copyFileSync(join(ROOT, file), join(copy, file));
@@ -55,13 +55,13 @@ test('isPluginInstallCopy matches only the copies Claude Code owns', (t) => {
   const base = sandbox(t);
   const plugins = join(base, 'plugins');
   const env = { CLAUDE_CODE_PLUGIN_CACHE_DIR: plugins };
-  assert.equal(isPluginInstallCopy(join(plugins, 'cache', 'mk', 'career-ops', '1.0.0'), env), true);
+  assert.equal(isPluginInstallCopy(join(plugins, 'cache', 'mk', 'career-fetch', '1.0.0'), env), true);
   assert.equal(isPluginInstallCopy(join(plugins, 'marketplaces', 'mk'), env), true);
-  assert.equal(isPluginInstallCopy(join(plugins, 'synced', 'career-ops'), env), true);
+  assert.equal(isPluginInstallCopy(join(plugins, 'synced', 'career-fetch'), env), true);
   // The persistent data folder and the plugins root itself are not copies.
   assert.equal(isPluginInstallCopy(join(plugins, 'data', 'career-ops-career-ops'), env), false);
   assert.equal(isPluginInstallCopy(join(plugins, 'cache'), env), false);
-  assert.equal(isPluginInstallCopy(join(base, 'career-ops'), env), false);
+  assert.equal(isPluginInstallCopy(join(base, 'career-fetch'), env), false);
   // CLAUDE_CONFIG_DIR moves the default plugins root with it.
   assert.equal(isPluginInstallCopy(join(base, 'cfg', 'plugins', 'cache', 'x'), { CLAUDE_CONFIG_DIR: join(base, 'cfg') }), true);
   // This checkout is loaded in place, never a copy.
@@ -87,7 +87,7 @@ test('CAREER_OPS_ROOT still wins over the plugin default', (t) => {
 
 test('a checkout outside the plugins root keeps its own data root', (t) => {
   const base = sandbox(t);
-  const checkout = join(base, 'career-ops');
+  const checkout = join(base, 'career-fetch');
   mkdirSync(checkout, { recursive: true });
   copyFileSync(join(ROOT, 'path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
   assert.equal(dataRootFrom(checkout, childEnv(base)), checkout);
@@ -117,10 +117,10 @@ test('an explicit data root inside a plugin copy is refused, never used', (t) =>
 
 test('a checkout refuses a data root inside a plugin copy too', (t) => {
   const base = sandbox(t);
-  const checkout = join(base, 'career-ops');
+  const checkout = join(base, 'career-fetch');
   mkdirSync(checkout, { recursive: true });
   copyFileSync(join(ROOT, 'path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
-  const inside = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0', 'userdata');
+  const inside = join(base, 'plugins', 'cache', 'mk', 'career-fetch', '1.0.0', 'userdata');
   assert.equal(rootErrorFrom(checkout, childEnv(base, { CAREER_OPS_ROOT: inside })).code, 'CAREER_OPS_UNSAFE_DATA_ROOT');
 });
 
@@ -129,10 +129,10 @@ test('a checkout refuses a data root inside a plugin copy too', (t) => {
 // was refused while a new folder under that same symlink was accepted.
 test('a data root under a symlink into a plugin copy is refused before it exists', (t) => {
   const base = sandbox(t);
-  const checkout = join(base, 'career-ops');
+  const checkout = join(base, 'career-fetch');
   mkdirSync(checkout, { recursive: true });
   copyFileSync(join(ROOT, 'path-resolver.mjs'), join(checkout, 'path-resolver.mjs'));
-  const copy = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0');
+  const copy = join(base, 'plugins', 'cache', 'mk', 'career-fetch', '1.0.0');
   mkdirSync(copy, { recursive: true });
   const link = join(base, 'link-to-copy');
   try {
@@ -152,9 +152,9 @@ test('a data root under a symlink into a plugin copy is refused before it exists
 });
 
 function fakePlugin(base, dependencies = { 'js-yaml': '^5.3.0' }) {
-  const pluginRoot = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0');
+  const pluginRoot = join(base, 'plugins', 'cache', 'mk', 'career-fetch', '1.0.0');
   mkdirSync(pluginRoot, { recursive: true });
-  writeFileSync(join(pluginRoot, 'package.json'), JSON.stringify({ name: 'career-ops', scripts: { postinstall: 'exit 1' }, dependencies }));
+  writeFileSync(join(pluginRoot, 'package.json'), JSON.stringify({ name: 'career-fetch', scripts: { postinstall: 'exit 1' }, dependencies }));
   return { pluginRoot, dataDir: join(base, 'plugins', 'data', 'career-ops-mk') };
 }
 
@@ -243,14 +243,14 @@ test('the hook creates the data root, never one inside a plugin copy', (t) => {
     if (saved === undefined) delete process.env.CLAUDE_CODE_PLUGIN_CACHE_DIR;
     else process.env.CLAUDE_CODE_PLUGIN_CACHE_DIR = saved;
   });
-  const inside = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0', 'data');
+  const inside = join(base, 'plugins', 'cache', 'mk', 'career-fetch', '1.0.0', 'data');
   assert.equal(ensureDataRoot(inside).status, 'inside-plugin-copy');
   assert.equal(existsSync(inside), false);
 });
 
 test('the hook reports a refused data root instead of failing', (t) => {
   const base = sandbox(t);
-  const inside = join(base, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0', 'userdata');
+  const inside = join(base, 'plugins', 'cache', 'mk', 'career-fetch', '1.0.0', 'userdata');
   const saved = { root: process.env.CAREER_OPS_ROOT, cache: process.env.CLAUDE_CODE_PLUGIN_CACHE_DIR };
   process.env.CAREER_OPS_ROOT = inside;
   process.env.CLAUDE_CODE_PLUGIN_CACHE_DIR = join(base, 'plugins');
@@ -284,21 +284,6 @@ test('hooks/hooks.json runs the session-start script on SessionStart', () => {
   const commands = hooks.hooks.SessionStart.flatMap((entry) => entry.hooks.map((h) => h.command));
   assert.deepEqual(commands, ['node "${CLAUDE_PLUGIN_ROOT}/scripts/claude-plugin-session-start.mjs"']);
   assert.equal(existsSync(join(ROOT, 'scripts', 'claude-plugin-session-start.mjs')), true);
-});
-
-test('update-system reports managed-by-plugin inside a plugin copy and refuses apply', (t) => {
-  const base = sandbox(t);
-  const copy = pluginCopy(base, ['update-system.mjs', 'path-resolver.mjs', 'VERSION']);
-  const env = childEnv(base);
-
-  const check = spawnSync(process.execPath, [join(copy, 'update-system.mjs'), 'check'], { cwd: copy, env, encoding: 'utf-8' });
-  assert.equal(check.status, 0, check.stderr);
-  const status = JSON.parse(check.stdout.trim());
-  assert.equal(status.status, 'managed-by-plugin');
-
-  const apply = spawnSync(process.execPath, [join(copy, 'update-system.mjs'), 'apply', '--confirm'], { cwd: copy, env, encoding: 'utf-8' });
-  assert.equal(apply.status, 1);
-  assert.match(apply.stderr, /Claude Code plugin/);
 });
 
 // Runs ensureDependencies in its own process, with an install that takes long
@@ -360,7 +345,7 @@ function doctorPluginCopy(t) {
   if (doctorCopy) return doctorCopy;
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'career-ops-plugin-doctor-')));
   process.on('exit', () => rmSync(base, { recursive: true, force: true }));
-  const copy = join(base, 'plugins', 'cache', 'career-ops', 'career-ops', '1.0.0');
+  const copy = join(base, 'plugins', 'cache', 'career-fetch', 'career-fetch', '1.0.0');
   const skip = /^(docs|tests|web|dashboard|fonts|examples)\/|^README\.|^CHANGELOG/;
   const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf-8' }).split('\0').filter((f) => f && !skip.test(f));
   for (const file of files) {

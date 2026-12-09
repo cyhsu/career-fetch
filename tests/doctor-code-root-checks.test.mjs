@@ -1,6 +1,6 @@
 // tests/doctor-code-root-checks.test.mjs — checkDependencies() and
 // checkTrackedBakFiles() must read the CODE checkout, not the resolved data
-// root (career-ops#3867 finding 6).
+// root (career-fetch#3867 finding 6).
 //
 // node_modules and .git belong to wherever doctor.mjs itself lives. Under a
 // split checkout (CAREER_OPS_ROOT/CAREER_OPS_DATA_DIR, or the .career-ops-data

@@ -69,7 +69,7 @@ test('without an override both defaults stay inside the resolved data root', () 
 
 test('a data root the resolver refuses is raised instead of swallowing the plugin into it', () => {
   scratch((dir) => {
-    const inside = join(dir, 'plugins', 'cache', 'mk', 'career-ops', '1.0.0', 'userdata');
+    const inside = join(dir, 'plugins', 'cache', 'mk', 'career-fetch', '1.0.0', 'userdata');
     withEnv({ CLAUDE_CODE_PLUGIN_CACHE_DIR: join(dir, 'plugins'), CAREER_OPS_ROOT: inside }, () => {
       // Falling back here would write the cache and the index into the very
       // folder Claude Code deletes on the next plugin update, which is the

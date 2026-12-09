@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readMemory, rememberFact } from "@/lib/career-ops";
+import { readMemory, rememberFact } from "@/lib/career-fetch";
 import { readJsonObject } from "@/lib/json-body";
 
 export const runtime = "nodejs";

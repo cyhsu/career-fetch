@@ -48,7 +48,7 @@ test("status confirmations recover from busy writes without replaying ambiguous 
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const cdp = await page.context().newCDPSession(page); await cdp.send("Accessibility.enable");
   let saved; let revision = 0;
-  await page.addInitScript(() => { localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" })); localStorage.setItem("career-ops:first-score-seen", "1"); });
+  await page.addInitScript(() => { localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" })); localStorage.setItem("career-fetch:first-score-seen", "1"); });
   await page.route("**/api/**", route => {
     if (route.request().method() === "GET") return route.continue();
     unexpected.push(route.request().url()); return route.abort();

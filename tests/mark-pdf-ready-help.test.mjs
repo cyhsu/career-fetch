@@ -36,7 +36,7 @@ function run({ root, tracker }, args) {
       ...env,
       CAREER_OPS_ROOT: root,
       CAREER_OPS_TRACKER: tracker,
-      // Under tmpdir with the career-ops lock-name prefix, as tests/mark-pdf-ready.test.mjs uses.
+      // Under tmpdir with the career-fetch lock-name prefix, as tests/mark-pdf-ready.test.mjs uses.
       CAREER_OPS_TRACKER_LOCK: join(root, 'career-ops-merge-tracker-test.lock'),
     },
     encoding: 'utf8',

@@ -2,14 +2,14 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { readLockStatus } from "./scheduled-jobs-store.mjs";
 import { externalScheduleStatus, osScheduleStatus, schedulerIsExternal } from "./scheduled-os-schedule.mjs";
 import { scheduledRunnerResourcePath, scheduledStorePath } from "./scheduled-runner-path.mjs";
 
 const execFileAsync = promisify(execFile);
-const TASK_NAME = "career-ops recurring scan";
+const TASK_NAME = "career-fetch recurring scan";
 const LAUNCHD_LABEL = "io.career-ops.scheduled-scan";
 
 export type SchedulerStatus = {

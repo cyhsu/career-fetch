@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-$taskName = 'career-ops recurring scan'
+$taskName = 'career-fetch recurring scan'
 $task = $null
 try {
   $task = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop

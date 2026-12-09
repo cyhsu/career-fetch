@@ -21,7 +21,7 @@ import { canSaveAnswers, mergeDraftedAnswers, sameAnswers } from "@/lib/apply/an
 
 type Q = { question: string; answer: string; maxWords?: number };
 
-const CONFIG_KEY = "career-ops:config";
+const CONFIG_KEY = "career-fetch:config";
 
 /**
  * The CLI the user picked in Config, or null when they have not picked one.

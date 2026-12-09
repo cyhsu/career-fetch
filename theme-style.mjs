@@ -24,7 +24,7 @@
  *
  * `cv.sections` declares the order the CV's sections render in. Both live here
  * for the same reason: config/profile.yml is a user-layer file, so a setting
- * that lives in it survives `update-system.mjs apply`, while the same
+ * that lives in it survives `git pull`, while the same
  * customization made in templates/cv-template.html (a SYSTEM_PATHS file) is
  * reverted by every release.
  *

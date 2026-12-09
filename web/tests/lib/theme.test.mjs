@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { isTheme, storedTheme, THEME_COLORS, THEME_STORAGE_KEY } from "../../src/lib/theme.mjs";
 
 test("theme constants keep the persisted contract stable", () => {
-  assert.equal(THEME_STORAGE_KEY, "career-ops:theme");
+  assert.equal(THEME_STORAGE_KEY, "career-fetch:theme");
   assert.deepEqual(THEME_COLORS, { light: "#f7f6f3", dark: "#0a0a0a" });
 });
 

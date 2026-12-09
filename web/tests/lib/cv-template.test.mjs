@@ -42,7 +42,7 @@ try {
 }
 
 /**
- * A throwaway career-ops checkout: the real cv-templates.mjs, a base template, a
+ * A throwaway career-fetch checkout: the real cv-templates.mjs, a base template, a
  * named one, and a profile.yml selecting the named one. Each call gets its own
  * directory, which also gives cv-templates.mjs a fresh module URL — it caches its
  * default profile path at load, so a shared copy would freeze the first case's env.

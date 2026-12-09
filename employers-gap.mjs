@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @ts-check
 /**
- * employers-gap.mjs: the job boards your career-ops already knows that the
+ * employers-gap.mjs: the job boards your career-fetch already knows that the
  * public employer registry (employers/boards) does not have yet.
  *
  *   node employers-gap.mjs [--include-applied] [--offline] [--list] [--json] [--out <file>]

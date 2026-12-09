@@ -1,6 +1,6 @@
-# Running career-ops on NixOS
+# Running career-fetch on NixOS
 
-career-ops runs on NixOS through the repository's flake dev shell. Most of it is plain Node and works anywhere. The exception is Playwright, which renders PDFs and verifies postings: the browsers it downloads link against library paths that don't exist on NixOS, so they fail to start with errors such as `libglib-2.0.so.0: cannot open shared object file`.
+career-fetch runs on NixOS through the repository's flake dev shell. Most of it is plain Node and works anywhere. The exception is Playwright, which renders PDFs and verifies postings: the browsers it downloads link against library paths that don't exist on NixOS, so they fail to start with errors such as `libglib-2.0.so.0: cannot open shared object file`.
 
 The dev shell replaces those downloads with browsers that nixpkgs builds for NixOS.
 
@@ -49,7 +49,7 @@ direnv reload      # with direnv
 exit; nix develop  # without direnv
 ```
 
-The same applies after a career-ops update, because the updater runs `npm install`. The updater doesn't download a browser on NixOS, so its output includes `playwright install skipped on NixOS`. That line is expected: the dev shell already provides the browsers.
+The same applies after a career-fetch update, because the updater runs `npm install`. The updater doesn't download a browser on NixOS, so its output includes `playwright install skipped on NixOS`. That line is expected: the dev shell already provides the browsers.
 
 ## 3. Configure Playwright MCP
 

@@ -1,6 +1,6 @@
-# career-ops -- Mode Bahasa Indonesia (`modes/id/`)
+# career-fetch -- Mode Bahasa Indonesia (`modes/id/`)
 
-Folder ini berisi terjemahan Bahasa Indonesia dari mode-mode utama career-ops untuk kandidat yang membidik pasar kerja Indonesia (startup tech, perusahaan, dan portal seperti Glints, Jobstreet, Kalibrr, LinkedIn ID).
+Folder ini berisi terjemahan Bahasa Indonesia dari mode-mode utama career-fetch untuk kandidat yang membidik pasar kerja Indonesia (startup tech, perusahaan, dan portal seperti Glints, Jobstreet, Kalibrr, LinkedIn ID).
 
 ## Kapan memakai mode ini?
 
@@ -33,7 +33,7 @@ language:
   modes_dir: modes/id
 ```
 
-Router career-ops membaca `language.modes_dir` dari `config/profile.yml` di setiap sesi dan memuat sendiri mode dari `modes/id/`. Kamu tidak perlu mengingatkan agen.
+Router career-fetch membaca `language.modes_dir` dari `config/profile.yml` di setiap sesi dan memuat sendiri mode dari `modes/id/`. Kamu tidak perlu mengingatkan agen.
 
 ## Mode apa saja yang diterjemahkan?
 

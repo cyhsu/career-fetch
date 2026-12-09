@@ -81,7 +81,7 @@ export function parseProfileArchetypes(text) {
  * any other read failure throws, so an unreadable profile is reported rather
  * than shown as a profile with no archetypes.
  *
- * @param {string} dataRoot career-ops home, i.e. careerOpsRoot()
+ * @param {string} dataRoot career-fetch home, i.e. careerOpsRoot()
  */
 export function readProfileArchetypes(dataRoot) {
   let text;

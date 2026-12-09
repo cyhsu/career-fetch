@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
+import { isTracked } from './helpers.mjs';
 import {
   EXIT_EVERY_TARGET_FAILED,
   everyTargetFailed,
@@ -89,7 +90,6 @@ test('every standalone scanner calls the shared rule and documents exit 2', () =
   assert.doesNotMatch(seek, /errors === searches\.length\) process\.exitCode = 1/, 'SEEK no longer exits 1 on total failure');
 });
 
-test('lib/scan-exit.mjs ships to updated installs', () => {
-  const manifest = readFileSync(new URL('../lib/update-manifest.mjs', import.meta.url), 'utf8');
-  assert.match(manifest, /'lib\/scan-exit\.mjs',/);
+test('lib/scan-exit.mjs is committed, so every clone has it', () => {
+  assert.ok(isTracked('lib/scan-exit.mjs'));
 });

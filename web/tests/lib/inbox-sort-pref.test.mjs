@@ -28,14 +28,14 @@ const throwing = {
 
 test("the default stays Best fit", () => {
   assert.equal(DEFAULT_INBOX_SORT, "fit");
-  assert.equal(INBOX_SORT_STORAGE_KEY, "career-ops:inbox-sort");
+  assert.equal(INBOX_SORT_STORAGE_KEY, "career-fetch:inbox-sort");
 });
 
 test("a saved Newest choice reads back after a reload", () => {
   const storage = memoryStorage();
   assert.equal(readInboxSort(storage), "fit");
   assert.equal(writeInboxSort(storage, "newest"), true);
-  assert.equal(storage.data.get("career-ops:inbox-sort"), "newest");
+  assert.equal(storage.data.get("career-fetch:inbox-sort"), "newest");
   assert.equal(readInboxSort(storage), "newest");
   assert.equal(writeInboxSort(storage, "fit"), true);
   assert.equal(readInboxSort(storage), "fit");

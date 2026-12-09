@@ -277,7 +277,7 @@ const refusedVerdict = (onboardingNeeded) => JSON.stringify({
 test("doctor relays the refusal of a data root inside a plugin install, which it reports by exiting 1 (#7952)", async () => {
   // Given a data root that careerOpsRoot() refuses, and a doctor that reports it
   const cfg = mkdtempSync(join(tmpdir(), "co-core-routes-cfg-"));
-  const refused = join(cfg, "plugins", "cache", "career-ops");
+  const refused = join(cfg, "plugins", "cache", "career-fetch");
   mkdirSync(refused, { recursive: true });
   const saved = { root: process.env.CAREER_OPS_ROOT, cfg: process.env.CLAUDE_CONFIG_DIR };
   process.env.CAREER_OPS_ROOT = refused;

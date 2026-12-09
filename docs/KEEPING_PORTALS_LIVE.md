@@ -12,7 +12,7 @@ appended to `portals.yml`, without you having to remember to do it by hand. This
 page shows the house rule that automates that, and how to check the file afterwards.
 
 > `portals.yml` is a **user-layer** file. Whatever you configure here survives
-> `node update-system.mjs`. Nothing on this page requires editing a system file.
+> `git pull`. Nothing on this page requires editing a system file.
 
 ---
 
@@ -112,10 +112,10 @@ same `portals.yml` and the same scripts are behind all of them.
 
 | CLI | Invoke | Example prompt |
 | --- | --- | --- |
-| Claude Code | `claude` (then `/career-ops`) | "Validate my `portals.yml` and tell me which entries are broken." |
-| OpenCode | `opencode` (then `/career-ops`) | "Add Acme Corp to my portals and validate it." |
-| Codex | `codex` (plain text) | "Run career-ops: add Acme Corp to portals.yml and validate." |
-| Antigravity CLI | `agy` (then `/career-ops`) | "Check my portals.yml for dead boards." |
+| Claude Code | `claude` (then `/career-fetch`) | "Validate my `portals.yml` and tell me which entries are broken." |
+| OpenCode | `opencode` (then `/career-fetch`) | "Add Acme Corp to my portals and validate it." |
+| Codex | `codex` (plain text) | "Run career-fetch: add Acme Corp to portals.yml and validate." |
+| Antigravity CLI | `agy` (then `/career-fetch`) | "Check my portals.yml for dead boards." |
 | Qwen | `qwen` | "Validate portals.yml and report broken companies." |
 | Copilot CLI | `copilot -p "…"` | `copilot -p "Validate portals.yml in this repo"` |
 

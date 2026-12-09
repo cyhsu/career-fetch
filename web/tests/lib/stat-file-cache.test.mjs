@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import "../helpers/web-ts-alias-loader.mjs";
 
-const { readApplications, readTrackerShape, readScanDates, readInbox } = await import("../../src/lib/career-ops.ts");
+const { readApplications, readTrackerShape, readScanDates, readInbox } = await import("../../src/lib/career-fetch.ts");
 const { assembleDedupContext } = await import("../../src/lib/core/discover.ts");
 const { cachedFileValue } = await import("../../src/lib/stat-file-cache.mjs");
 

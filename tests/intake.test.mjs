@@ -3,13 +3,13 @@
 // Covers the deterministic half (intake.mjs): source classification, the
 // PDF extraction ladder's degrade path, the idempotency delta, the CLI's
 // scan/--commit round-trip on an isolated temp documents/ dir, and the
-// three-place registration contract (DATA_CONTRACT / .gitignore /
-// update-system manifest — same cross-check pattern as offer-prep).
+// registration contract (DATA_CONTRACT / .gitignore / lib/user-layer.mjs /
+// committed files — same cross-check pattern as offer-prep).
 import { chmodSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
-import { pass, fail, warn, run, lastRunFailure, NODE, ROOT } from './helpers.mjs';
+import { pass, fail, warn, run, lastRunFailure, NODE, ROOT, isTracked } from './helpers.mjs';
 
 console.log('\nintake.mjs — multi-source profile intake (#1723)');
 
@@ -469,8 +469,7 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
 {
   const dataContractDoc = readFileSync(join(ROOT, 'DATA_CONTRACT.md'), 'utf-8');
   const gitignoreDoc = readFileSync(join(ROOT, '.gitignore'), 'utf-8');
-  const updaterSrc = readFileSync(join(ROOT, 'update-system.mjs'), 'utf-8');
-  const manifestSrc = readFileSync(join(ROOT, 'lib', 'update-manifest.mjs'), 'utf-8');
+  const { USER_PATHS } = await import(new URL('../lib/user-layer.mjs', import.meta.url).href);
   const agentsDoc = readFileSync(join(ROOT, 'AGENTS.md'), 'utf-8');
   if (
     dataContractDoc.includes('documents/*')
@@ -481,14 +480,14 @@ if (process.platform !== 'win32' && process.getuid?.() !== 0) {
     && gitignoreDoc.includes('!documents/.gitkeep')
     && gitignoreDoc.includes('!documents/README.md')
     && gitignoreDoc.includes('data/intake-state.json')
-    && updaterSrc.includes("'documents/'")
-    && manifestSrc.includes("'modes/intake.md'")
-    && manifestSrc.includes("'intake.mjs'")
+    && USER_PATHS.includes('documents/')
+    && isTracked('modes/intake.md')
+    && isTracked('intake.mjs')
     && agentsDoc.includes('`intake`')
   ) {
-    pass('intake registered in data contract, gitignore, updater manifest, and AGENTS.md routing');
+    pass('intake registered in data contract, gitignore, lib/user-layer.mjs, git, and AGENTS.md routing');
   } else {
-    fail('intake missing from data contract / gitignore / update-system paths / AGENTS.md');
+    fail('intake missing from data contract / gitignore / lib/user-layer.mjs / git / AGENTS.md');
   }
 
   // documents/ holds the master CV, diplomas and reference letters — the

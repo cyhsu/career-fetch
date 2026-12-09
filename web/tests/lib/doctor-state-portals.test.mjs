@@ -13,8 +13,8 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import "../helpers/web-ts-alias-loader.mjs";
 
-const skipTs = !process.features?.typescript && "this Node cannot import career-ops.ts (no type stripping)";
-const { doctorState } = skipTs ? {} : await import("@/lib/career-ops");
+const skipTs = !process.features?.typescript && "this Node cannot import career-fetch.ts (no type stripping)";
+const { doctorState } = skipTs ? {} : await import("@/lib/career-fetch");
 
 function makeRoot() {
   const root = mkdtempSync(join(tmpdir(), "co-doctor-portals-"));

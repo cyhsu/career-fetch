@@ -483,7 +483,7 @@ function printSummary(report) {
   };
 
   console.log(`\n${'='.repeat(86)}`);
-  console.log('  Closing soon \u2014 career-ops');
+  console.log('  Closing soon \u2014 career-fetch');
   console.log(`  As of ${metadata.today} \u00b7 window ${metadata.within} day(s) \u00b7 status: ${metadata.statuses.join(', ')}`);
   console.log(`${'='.repeat(86)}\n`);
 

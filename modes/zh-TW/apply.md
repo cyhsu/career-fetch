@@ -10,7 +10,7 @@
 
 只在本專案目錄內工作。執行 `node apply-scope.mjs root`，只讀取或搜尋它輸出的目錄。這份清單包括本專案目錄，以及設定了 `CAREER_OPS_ROOT` 或 `CAREER_OPS_DATA_DIR` 時的資料根目錄。
 
-不要搜尋使用者的家目錄。不要 grep 或開啟另一份 career-ops 安裝。
+不要搜尋使用者的家目錄。不要 grep 或開啟另一份 career-fetch 安裝。
 
 在本專案啟動的 Playwright 瀏覽器中開啟表單。執行 `node apply-scope.mjs launch-options`，把輸出的物件傳給 `chromium.launch`。不要呼叫 `chromium.connect` 或 `connectOverCDP`。不要讀取 `DevToolsActivePort`。不要傳入遠端偵錯連接埠或 Chrome 使用者資料目錄。
 
@@ -301,7 +301,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 2. **先前的維度 H / Application Answers**：如果已有草稿或最終回答，以它為基礎進一步完善
 3. **「我選擇了你」的語氣**：與 auto-pipeline 使用同一套框架
 4. **細節決定成敗**：引用畫面上 JD 中的某個具體內容
-5. **career-ops 成果佐證**：如果表單有「其他資訊」之類的欄位，寫進去
+5. **career-fetch 成果佐證**：如果表單有「其他資訊」之類的欄位，寫進去
 6. **招募方視角的顧慮**：用 `modes/heuristics/recruiter-side.md` 判斷這個問題想消除的是哪種疑慮（動機、技術棧契合、實際安排、薪資、工作許可、到職時間、職級），並直接回應這種疑慮。
 7. **資訊揭露的分寸**：被問到實際安排類問題時如實回答，但不要在無關的動機／契合類回答中主動透露敏感或只該給 HR 的細節。
 
@@ -387,7 +387,7 @@ node application-answers.mjs --report reports/NNN-company-role-date.md --input a
 1. 使用規範的 CLI 將狀態更新為 Applied：`node set-status.mjs --report <report#> Applied`（絕不手動編輯表格）。如果求職者不是今天送出的，加上 `--on YYYY-MM-DD` 寫明實際送出日期：status-log 記錄的應該是事情發生的時間，而不是輸入的時間。
 2. 產生追蹤計畫：執行 `node followup-seed.mjs {num} --json`（`{num}` 是 tracker 的列號）。如果求職者不是今天投遞的，傳入 `--date YYYY-MM-DD` 寫明實際送出日期。這個命令是冪等的，重複執行是安全的。（`--on` 和 `--date` 是同一個概念，即實際送出日期，只是兩個腳本的參數名稱不同；兩邊傳同一個值。）如果 `config/profile.yml` 設定了 `follow_ups.enabled: false`，跳過這一步。
 3. 用最終的欄位值更新報告的 `## Application Answers` 區段，並標註 `**State:** submitted`。維度 H 保留為評估時的草稿，不做修改。
-4. 建議下一步行動：執行 `contacto` 模式（支援時用 `/career-ops contacto`）聯繫 LinkedIn 上的招募負責人。這是第一次聯繫，不是追蹤，所以即使 `follow_ups.enabled` 為 `false` 也要建議。
+4. 建議下一步行動：執行 `contacto` 模式（支援時用 `/career-fetch contacto`）聯繫 LinkedIn 上的招募負責人。這是第一次聯繫，不是追蹤，所以即使 `follow_ups.enabled` 為 `false` 也要建議。
 
 **在某個 ATS 廠商處確認出現了履歷被竄改的問題？檢查流程中的其他應徵（#1870）。** 如果求職者確認 ATS 悄悄丟棄或更動了他送出的履歷內容（見下文 SuccessFactors 系列的問題），不要把它當作個案。`data/applications.md` 中的 tracker 列沒有規範的 ATS 廠商欄位，所以不要在 tracker 文字裡 grep 廠商名稱，那樣會悄悄漏掉很多列。應該根據每一列關聯報告的 `**URL:**` 欄位判斷廠商：
 - 對於特徵明顯的廠商（Greenhouse、Lever、Ashby、Workday、iCIMS），依 `analyze-patterns.mjs` 中 `detectVendor()` 的方式比對 URL 的主機名稱。重複使用這個函式／規則，而不是自己重新推導，這樣兩邊才能保持一致。
@@ -473,6 +473,6 @@ node application-answers.mjs --report reports/NNN-company-role-date.md --input a
 
 ### SuccessFactors 系列 — 上傳的履歷可能與系統儲存的檔案悄悄不一致（#1870）
 
-- **現象：** 有些 ATS 入口網站（已確認 SuccessFactors 系列，可能還有其他）只在第一次上傳時解析並儲存履歷，之後重新上傳或編輯檔案時，不一定會重新解析。入口網站內部的紀錄可能悄悄偏離求職者以為自己送出的檔案，尤其是在最初建檔之後才新增的工作經歷。沒有報錯，沒有提醒，也不會向求職者顯示差異；只有當下游有人（例如在電話中讀回已存檔案的招募人員）注意到缺漏時，問題才會浮現。這與 #1560（career-ops 讀取招募頁）和 #1741（復原卡住的 pipeline）不同：這是雇主自己的系統損壞了送出的內容。
+- **現象：** 有些 ATS 入口網站（已確認 SuccessFactors 系列，可能還有其他）只在第一次上傳時解析並儲存履歷，之後重新上傳或編輯檔案時，不一定會重新解析。入口網站內部的紀錄可能悄悄偏離求職者以為自己送出的檔案，尤其是在最初建檔之後才新增的工作經歷。沒有報錯，沒有提醒，也不會向求職者顯示差異；只有當下游有人（例如在電話中讀回已存檔案的招募人員）注意到缺漏時，問題才會浮現。這與 #1560（career-fetch 讀取招募頁）和 #1741（復原卡住的 pipeline）不同：這是雇主自己的系統損壞了送出的內容。
 - **助理：** 透過這類入口網站送出之後，如果入口網站提供「預覽我的檔案」、「查看已送出的履歷」或「檢查應徵」之類的步驟，把它當作**必做的檢查**告訴求職者，再結束應徵流程；不要只確認上傳成功就停下。如果求職者之後確認某個廠商出現了截斷或不一致，在報告中標註出來，並提醒他抽查經過同一廠商、仍在進行中的其他應徵（見上文步驟 9 的檢查方法）：確認了一次，就表示該廠商其他進行中的應徵也更可能出現同樣的問題。
 - **求職者：** 如果有檔案／履歷預覽步驟，使用它，並與自己實際的工作經歷比對，確認無誤後再認為應徵完成。如果沒有預覽步驟，目前就無法核實入口網站實際儲存了什麼：把這當作一個已知的盲點，而不是認為沒有消息就是沒問題。

@@ -189,10 +189,10 @@ test("layoutSankey positions nodes and draws a path per live link", () => {
 // ── readStatusLog(): the ledger read behind the Sankey ──────────────────────
 // A missing data/status-log.tsv is normal and charts from the snapshot; any
 // other read failure must surface instead of passing for an empty log. It lives
-// in career-ops.ts, reached through the shared @/ alias hook, with
+// in career-fetch.ts, reached through the shared @/ alias hook, with
 // CAREER_OPS_ROOT pointed at a scratch data root.
-const skipTs = !process.features?.typescript && "this Node cannot import career-ops.ts (no type stripping)";
-const { readStatusLog, readApplicationStatusLog } = skipTs ? {} : await import("@/lib/career-ops");
+const skipTs = !process.features?.typescript && "this Node cannot import career-fetch.ts (no type stripping)";
+const { readStatusLog, readApplicationStatusLog } = skipTs ? {} : await import("@/lib/career-fetch");
 
 function withDataRoot(setup, fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sankey-status-log-"));

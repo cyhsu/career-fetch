@@ -55,7 +55,7 @@ export function useJobs() {
   return c;
 }
 
-const JOBS_KEY = "career-ops:jobs";
+const JOBS_KEY = "career-fetch:jobs";
 
 function maxParallelRuns(): number {
   try {

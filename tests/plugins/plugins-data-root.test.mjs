@@ -769,7 +769,7 @@ test('a checkout root named plugins.local keeps its bundled plugins bundled', ()
   // fail same-version bundled changes instead of repinning them.
   const parent = makeSandbox('co-test-pl-root-');
   try {
-    const root = join(parent, 'plugins.local', 'career-ops');
+    const root = join(parent, 'plugins.local', 'career-fetch');
     const { manifest } = writePlugin(join(root, 'plugins'), 'bundled-inside-pl-root');
 
     assert.equal(pluginSource(manifest, root), 'bundled');

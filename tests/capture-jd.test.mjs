@@ -454,7 +454,7 @@ test('invalid capture URLs are refused before any filesystem or Git activity', a
 
 test('outer URL whitespace is trimmed while valid raw URL identity is preserved', async () => {
   const root = scratch();
-  const rawUrl = 'HTTPS://Acme.Test:443/jobs/a%2fb?source=career-ops#Here';
+  const rawUrl = 'HTTPS://Acme.Test:443/jobs/a%2fb?source=career-fetch#Here';
   const result = await captureJd({ url: `  ${rawUrl} \t`, text: 'JD', dataRoot: root, date: '2026-11-12' });
 
   assert.equal(result.ok, true);

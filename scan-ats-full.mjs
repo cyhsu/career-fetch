@@ -1386,7 +1386,7 @@ export function retryGateDecision(jobs, domainFilter, wasDeferred) {
 // employment_type_filter for scan:full, built from the same predicate scan.mjs
 // uses so both scanners read the type one way. `dropped` counts every posting
 // the filter removed; `droppedUnknown` is the part of it whose type was missing,
-// unrecognized or unreadable by career-ops (only possible with include_unknown: false). A malformed
+// unrecognized or unreadable by career-fetch (only possible with include_unknown: false). A malformed
 // block throws, as buildEmploymentTypeFilter does.
 export function buildEmploymentTypeGate(block, saved = {}) {
   const predicate = buildEmploymentTypeFilter(block);
@@ -3045,7 +3045,7 @@ async function main() {
     log('\n(dry run — run without --dry-run to save results)');
     return;
   }
-  log(`\n→ Run /career-ops pipeline to evaluate new offers.`);
+  log(`\n→ Run /career-fetch pipeline to evaluate new offers.`);
 }
 
 // Only run main() when invoked directly, not when imported by tests.

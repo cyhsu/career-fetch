@@ -13,10 +13,10 @@ import (
 	"github.com/charmbracelet/lipgloss/table"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/santifer/career-ops/dashboard/internal/data"
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
-	"github.com/santifer/career-ops/dashboard/internal/model"
-	"github.com/santifer/career-ops/dashboard/internal/theme"
+	"github.com/cyhsu/career-fetch/dashboard/internal/data"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/theme"
 )
 
 // ViewerClosedMsg is emitted when the viewer is dismissed.
@@ -672,7 +672,7 @@ const osc8Close = "\x1b]8;;\x07"
 const upperHex = "0123456789ABCDEF"
 
 // reOSC8 matches one OSC 8 sequence, terminated by BEL or ST (pipeline.go's
-// manifesto link uses ST). Group 2 is the URI; an empty URI closes the link.
+// brand link uses ST). Group 2 is the URI; an empty URI closes the link.
 var reOSC8 = regexp.MustCompile("\x1b\\]8;([^;\x07\x1b]*);([^\x07\x1b]*)(?:\x07|\x1b\\\\)")
 
 // hyperlink wraps already-styled text in an OSC 8 hyperlink to target. When

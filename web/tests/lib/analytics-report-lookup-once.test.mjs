@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import "../helpers/web-ts-alias-loader.mjs";
 
-const skipTs = !process.features?.typescript && "this Node cannot import career-ops.ts (no type stripping)";
-const careerOps = skipTs ? {} : await import("@/lib/career-ops");
+const skipTs = !process.features?.typescript && "this Node cannot import career-fetch.ts (no type stripping)";
+const careerOps = skipTs ? {} : await import("@/lib/career-fetch");
 const analytics = skipTs ? {} : await import("@/lib/analytics-data");
 
 const ROWS = 40;

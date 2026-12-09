@@ -34,11 +34,11 @@ test("portals page and API routes resolve portals.yml through portalsConfigPath"
   }
 });
 
-const skipTs = !process.features?.typescript && "this Node cannot import career-ops.ts (no type stripping)";
+const skipTs = !process.features?.typescript && "this Node cannot import career-fetch.ts (no type stripping)";
 const mods = skipTs
   ? {}
   : {
-      ...(await import("@/lib/career-ops")),
+      ...(await import("@/lib/career-fetch")),
       ...(await import("@/lib/portals-config.mjs")),
       ...(await import("@/lib/core/portals")),
     };

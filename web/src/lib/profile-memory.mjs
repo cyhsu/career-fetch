@@ -3,12 +3,12 @@
  *
  * Lives in a plain .mjs, taking the root as a parameter, for the same reason
  * pdf-paths.mjs does. web/tests runs bare `node --test`, which cannot resolve
- * career-ops.ts through the `@/` alias, and this is logic that has to be
- * asserted on as a VALUE. career-ops.ts keeps readMemory() as its entry point
+ * career-fetch.ts through the `@/` alias, and this is logic that has to be
+ * asserted on as a VALUE. career-fetch.ts keeps readMemory() as its entry point
  * and calls in here with careerOpsRoot().
  *
  * The marker constants are exported rather than duplicated. rememberFact() in
- * career-ops.ts is the only WRITER of the managed block and needs them to know
+ * career-fetch.ts is the only WRITER of the managed block and needs them to know
  * where to append and how to dedupe: one definition, two consumers.
  */
 import fs from "node:fs";
@@ -50,7 +50,7 @@ export function profilePath(root) {
  * user, and the consumer is a prompt, so a line this function invented would
  * read there as something the user wrote.
  *
- * @param {string} root career-ops home, i.e. careerOpsRoot()
+ * @param {string} root career-fetch home, i.e. careerOpsRoot()
  * @returns {string}
  */
 export function readProfileMemory(root) {

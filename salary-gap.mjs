@@ -52,8 +52,8 @@
  * `--posting-location` vs `--posting-location-file` (#4696 CodeRabbit CWE-78
  * finding): the posting location is the JD's own verbatim text — untrusted,
  * external, JD-author-controlled. `modes/oferta.md` Signal 17 and
- * `batch/batch-prompt.md`'s batch-worker equivalent (which runs with
- * `--dangerously-skip-permissions`) both call this script from an agent-
+ * `batch/batch-prompt.md`'s batch-worker equivalent (which runs unattended)
+ * both call this script from an agent-
  * constructed Bash command. Interpolating that JD text directly into a
  * double-quoted `--posting-location "<JD location>"` argument lets a crafted
  * location containing `$(...)` or backticks execute as a shell command

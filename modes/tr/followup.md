@@ -6,7 +6,7 @@
 
 Aktif başvurular için takip ritmini (cadence) izle. Gecikmiş (overdue) takipleri işaretle, notlardan kişileri çıkar ve rapor bağlamını kullanarak kişiselleştirilmiş Takip / Durum Kontrolü e-posta/LinkedIn taslakları oluştur.
 
-**Bu modun kapsamında değil:** bir işe alım uzmanı/görüşmeci belirli bir arama saatini onaylayıp sonra aramadığında aynı gün yapılan takip. Bu, geçen süreye dayalı bir takvim durumu değildir; bunun yerine `modes/email.md` içindeki `confirmed_time_noshow` varyantına (`/career-ops email noshow`) bak.
+**Bu modun kapsamında değil:** bir işe alım uzmanı/görüşmeci belirli bir arama saatini onaylayıp sonra aramadığında aynı gün yapılan takip. Bu, geçen süreye dayalı bir takvim durumu değildir; bunun yerine `modes/email.md` içindeki `confirmed_time_noshow` varyantına (`/career-fetch email noshow`) bak.
 
 ## Girdiler
 
@@ -38,7 +38,7 @@ JSON çıktısını ayrıştır. Şunları içerir:
 | `cadenceConfig` | Ritim kuralları (başvuruldu: 7 gün, yanıtlandı/değerlendirme: 3 gün, mülakat: 1 gün) |
 
 Eğer eyleme dönüştürülebilir giriş yoksa, kullanıcıya şunu söyle:
-> "Takip edilecek aktif başvuru yok. Önce `/career-ops` ile bazı rollere başvurun ve beklemeye geçtiklerinde tekrar gelin."
+> "Takip edilecek aktif başvuru yok. Önce `/career-fetch` ile bazı rollere başvurun ve beklemeye geçtiklerinde tekrar gelin."
 
 **Kalibrasyon çapraz kontrolü:** `node funnel-velocity.mjs --summary`, süreçteki hangi başvuruların tipik ilk yanıt penceresini aştığını bildirir (`waiting` bloğu). Bu satırlar doğal takip adaylarıdır; beklemenin kendisini bir karar olarak ele almak yerine onları bu ritim görünümüne aktar (pencerenin ötesindeki sessizlik yaygındır, ret değildir). Kullanıcı burada bir durum değişikliği bildirdiğinde ("yanıt verdiler", "reddedildi"), bunu `node set-status.mjs --report <report#> <state>` üzerinden yönlendir ve kullanıcı olayın gerçek gününü söylediğinde `--on YYYY-MM-DD` ver.
 
@@ -132,7 +132,7 @@ Yalnızca her **gecikmiş (overdue)** veya **acil (urgent)** giriş için:
 
 `contacto` çerçevesini yeniden kullan: 3 cümle, maksimum 300 karakter.
 - Şirkete özel kanca (hook) → kanıt noktası → yumuşak istek
-- Önce doğru kişiyi bulması için kullanıcıya `/career-ops contacto {company}` komutunu çalıştırmasını öner
+- Önce doğru kişiyi bulması için kullanıcıya `/career-fetch contacto {company}` komutunu çalıştırmasını öner
 
 ### İkinci Takip (followupCount == 1)
 
@@ -148,7 +148,7 @@ Takip betiği yalnızca `Applied` satırlarını, aşağıdaki takip tablosundak
 Soğuk bir satır için başka bir takip taslağı OLUŞTURMA. Bunun yerine şunu öner:
 > "Bu başvuruya yanıt alınamayan {N} adet takip yapıldı. Şunları düşünebilirsiniz:
 > - Rol dolmuş gibi görünüyorsa durumu `Discarded` olarak güncellemek
-> - `/career-ops contacto` üzerinden farklı bir kişi denemek
+> - `/career-fetch contacto` üzerinden farklı bir kişi denemek
 > - `Applied` durumunda bırakıp ancak önceliğini düşürmek"
 
 ### Şirket geçmişi bağlamı (isteğe bağlı)
@@ -162,7 +162,7 @@ Her taslak için şunu göster:
 ```
 ## Takip: {Company} — {Role} (#{num})
 
-**Kime:** {e-posta veya "Kişi bulunamadı — önce `/career-ops contacto` çalıştırın"}
+**Kime:** {e-posta veya "Kişi bulunamadı — önce `/career-fetch contacto` çalıştırın"}
 **Konu:** {konu satırı}
 **Başvurudan itibaren geçen gün:** {N}
 **Gönderilen takipler:** {N}

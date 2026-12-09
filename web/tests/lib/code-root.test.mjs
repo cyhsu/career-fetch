@@ -50,9 +50,9 @@ test("blank CAREER_OPS_CODE_ROOT falls back like an unset var", () => {
 // The helpers above kept passing while rootScript() joined their absolute result
 // onto the checkout again (`<checkout>/<checkout>/doctor.mjs`), so it is tested
 // here as a route runs it: real process.cwd() and process.env. It lives in
-// career-ops.ts, reached through the shared @/ alias hook.
-const skipTs = !process.features?.typescript && "this Node cannot import career-ops.ts (no type stripping)";
-const { rootScript } = skipTs ? {} : await import("@/lib/career-ops");
+// career-fetch.ts, reached through the shared @/ alias hook.
+const skipTs = !process.features?.typescript && "this Node cannot import career-fetch.ts (no type stripping)";
+const { rootScript } = skipTs ? {} : await import("@/lib/career-fetch");
 
 function tmpdir(prefix) {
   // realpath: macOS symlinks /var → /private/var, and process.cwd() reports the

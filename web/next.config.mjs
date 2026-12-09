@@ -1,4 +1,4 @@
-// Next sends anonymous usage telemetry unless this is set, and career-ops
+// Next sends anonymous usage telemetry unless this is set, and career-fetch
 // promises none. server.mjs sets it for dev and start; this covers `next build`,
 // which npm runs directly and which loads this file before it records anything.
 process.env.NEXT_TELEMETRY_DISABLED = "1";

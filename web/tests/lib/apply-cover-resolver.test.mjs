@@ -29,7 +29,7 @@
  * present when this suite runs. Same reasoning as apply-cv-resolver.test.mjs;
  * see that file's header.
  *
- * resolveTailoredCover() is TypeScript that reaches web/src/lib/career-ops via
+ * resolveTailoredCover() is TypeScript that reaches web/src/lib/career-fetch via
  * the `@/` path alias (Next's tsconfig paths). Node 22 type-strips .ts on
  * import, but it does NOT understand that alias — `npm test` here is plain
  * `node --test`, with no webpack/SWC in the loop. The tiny inline loader below
@@ -77,9 +77,9 @@ const { resolveTailoredCover } = await import('../../src/lib/apply/cover.ts');
 const { matchesTailoredCover } = await import('../../src/lib/apply/cv-match.mjs');
 
 /**
- * Provision a throwaway career-ops root with an output/ dir, redirected via the
+ * Provision a throwaway career-fetch root with an output/ dir, redirected via the
  * same CAREER_OPS_ROOT override careerOpsRoot() reads (see
- * web/src/lib/career-ops.ts) — no monkeypatching fs needed.
+ * web/src/lib/career-fetch.ts) — no monkeypatching fs needed.
  *
  * `rows` (optional) are written as data/applications.md in the legacy fixed
  * column order parseApplications falls back to, so the applicationNumber path

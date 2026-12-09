@@ -32,7 +32,7 @@
 // Only /robots.txt still answered 200. It is not known whether a
 // residential egress outside North America is challenged too.
 //
-// career-ops does not solve or route around a challenge (CONTRIBUTING,
+// career-fetch does not solve or route around a challenge (CONTRIBUTING,
 // Source Indexing Policy rule 6), so a challenged page 1 THROWS with an
 // error that names the challenge. It never returns [], which would read
 // downstream as a healthy board with no jobs. The error keeps the HTTP
@@ -372,7 +372,7 @@ async function fetchSearchPage(ctx, url, retryPolicy) {
     if (!byHeader && !byBody) throw err;
     const signal = byHeader ? `cf-mitigated: ${cfMitigated}` : 'challenge page';
     const named = new Error(
-      `themuse: Cloudflare challenge (HTTP ${status}, ${signal}) on the /search page. The Muse is challenging non-browser requests from this IP address, and career-ops does not solve challenges. See the availability note for The Muse in docs/SUPPORTED_JOB_BOARDS.md.`,
+      `themuse: Cloudflare challenge (HTTP ${status}, ${signal}) on the /search page. The Muse is challenging non-browser requests from this IP address, and career-fetch does not solve challenges. See the availability note for The Muse in docs/SUPPORTED_JOB_BOARDS.md.`,
       { cause: err },
     );
     // The URL goes on its own field, not in the message: it carries the

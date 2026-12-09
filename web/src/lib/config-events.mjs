@@ -1,5 +1,5 @@
-export const CONFIG_KEY = "career-ops:config";
-export const CONFIG_EVENT = "career-ops:config-changed";
+export const CONFIG_KEY = "career-fetch:config";
+export const CONFIG_EVENT = "career-fetch:config-changed";
 
 /**
  * @param {Pick<Storage, "setItem">} storage

@@ -349,7 +349,7 @@ try {
   // its relative() output doesn't start with '..', so only a real isAbsolute()
   // check (not a hand-rolled regex) classifies it as outside output/.
   check('Windows UNC path is correctly rejected as outside output/',
-    pathIsInside('\\\\server\\share\\cv.pdf', 'C:\\career-ops\\output', win32Path) === false);
+    pathIsInside('\\\\server\\share\\cv.pdf', 'C:\\career-fetch\\output', win32Path) === false);
 
   check('A UNC path actually inside a UNC output/ is still correctly accepted',
     pathIsInside('\\\\server\\share\\output\\cv.pdf', '\\\\server\\share\\output', win32Path) === true);

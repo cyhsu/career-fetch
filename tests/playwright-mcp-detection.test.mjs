@@ -725,7 +725,7 @@ try {
   //     a half-written install can leave it behind, so doctor has to survive
   //     it. Destructuring the entry threw a TypeError - `= {}` defaults only
   //     for `undefined`, never for `null` - which killed the run before the
-  //     report printed, turning one unconfigured plugin into "career-ops is
+  //     report printed, turning one unconfigured plugin into "career-fetch is
   //     broken here". The assertion is that doctor still WARNS: a crash and a
   //     clean miss both leave playwright_mcp false, so only checking the flag
   //     would pass on the bug.

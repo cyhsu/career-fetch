@@ -11,7 +11,7 @@ scoped commit. Do not hand-edit `data/pipeline.md` for this.
 
 ## When this mode applies
 
-- The user says "capture this", "add it to the pipeline", "send it to career-ops",
+- The user says "capture this", "add it to the pipeline", "send it to career-fetch",
   "queue this one", or pastes a URL and explicitly asks for it to be recorded
   **without** being evaluated.
 - A Chrome-extension capture has failed and the user is doing the same thing from

@@ -52,7 +52,7 @@
  *
  *   <body text, any number of lines>
  *
- * The contacts path is always data/contacts.tsv under the resolved career-ops
+ * The contacts path is always data/contacts.tsv under the resolved career-fetch
  * data root, matching contacts.mjs.
  */
 

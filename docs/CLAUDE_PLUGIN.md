@@ -1,41 +1,41 @@
-# Running career-ops as a Claude Code plugin
+# Running career-fetch as a Claude Code plugin
 
-career-ops ships a Claude Code plugin manifest (`.claude-plugin/`), so you can install it once and use it from any folder: the Claude Code CLI, or the Code tab of the Claude desktop app. You don't need to open the career-ops checkout as your project.
+career-fetch ships a Claude Code plugin manifest (`.claude-plugin/`), so you can install it once and use it from any folder: the Claude Code CLI, or the Code tab of the Claude desktop app. You don't need to open the career-fetch checkout as your project.
 
-If you already work inside a career-ops checkout, you don't need the plugin: the checkout's own `.claude/skills/career-ops` gives you `/career-ops` there.
+If you already work inside a career-fetch checkout, you don't need the plugin: the checkout's own `.claude/skills/career-fetch` gives you `/career-fetch` there.
 
 ## Install
 
 **From the Claude desktop app (Customize):**
 
 1. Open **Customize → Plugins**.
-2. Select **Add → Add marketplace** and enter `career-ops-hq/career-ops`.
-3. Open **Discover**, find **career-ops**, and select **Add**.
+2. Select **Add → Add marketplace** and enter `cyhsu/career-fetch`.
+3. Open **Discover**, find **career-fetch**, and select **Add**.
 
 The plugin is saved to your claude.ai account. The Code tab downloads it as a synced plugin the next time a session starts.
 
 **From a Claude Code session:**
 
 ```text
-/plugin marketplace add career-ops-hq/career-ops
-/plugin install career-ops@career-ops
+/plugin marketplace add cyhsu/career-fetch
+/plugin install career-fetch@career-fetch
 ```
 
-For a fork, replace `career-ops-hq/career-ops` with your fork's `owner/repo`.
+For a fork, replace `cyhsu/career-fetch` with your fork's `owner/repo`. The plugin pins nothing to a moving branch you did not choose: Claude Code installs the marketplace's current commit, and you update it yourself with `/plugin marketplace update career-fetch`.
 
-Then start a new session. The first start takes a few seconds longer while the plugin installs its Node packages. Run `/career-ops:career-ops` to open the command menu, or paste a job URL. On a fresh setup the agent walks you through onboarding.
+Then start a new session. The first start takes a few seconds longer while the plugin installs its Node packages. Run `/career-fetch:career-fetch` to open the command menu, or paste a job URL. On a fresh setup the agent walks you through onboarding.
 
 ## Where your files live
 
 | What | Where | Survives a plugin update? |
 |------|-------|---------------------------|
-| career-ops code | `~/.claude/plugins/cache/career-ops/career-ops/<version>/` (Customize installs: `~/.claude/plugins/synced/`) | No, it is replaced |
-| Node packages | `${CLAUDE_PLUGIN_DATA}/node_modules`: `~/.claude/plugins/data/career-ops-career-ops/` for a `/plugin` install, `~/.claude/plugins/data/career-ops-synced/` for a Customize install | Yes |
+| career-fetch code | `~/.claude/plugins/cache/career-fetch/career-fetch/<version>/` (Customize installs: `~/.claude/plugins/synced/`) | No, it is replaced |
+| Node packages | `${CLAUDE_PLUGIN_DATA}/node_modules`: `~/.claude/plugins/data/career-fetch-career-fetch/` for a `/plugin` install, `~/.claude/plugins/data/career-fetch-synced/` for a Customize install | Yes |
 | Your CV, profile, tracker, reports, local plugins (`plugins.local/`), integrity lock (`plugins.lock`) | `~/career-ops-data` | Yes, Claude Code never touches it |
 
-Claude Code replaces the code folder on every plugin update, so career-ops never keeps your files there. `path-resolver.mjs` detects a plugin install and uses `~/career-ops-data` when nothing else names a data folder.
+Claude Code replaces the code folder on every plugin update, so career-fetch never keeps your files there. `path-resolver.mjs` detects a plugin install and uses `~/career-ops-data` when nothing else names a data folder. (The folder, the `CAREER_OPS_*` variables and the `.career-ops-data` marker keep their career-ops names so an existing data folder keeps working.)
 
-To use another folder, set `CAREER_OPS_ROOT` (or `CAREER_OPS_DATA_DIR`) to an absolute path in `~/.claude/settings.json`. A folder inside `~/.claude/plugins/` is refused: career-ops scripts stop with an error that names the variable, and `node doctor.mjs` reports it.
+To use another folder, set `CAREER_OPS_ROOT` (or `CAREER_OPS_DATA_DIR`) to an absolute path in `~/.claude/settings.json`. A folder inside `~/.claude/plugins/` is refused: career-fetch scripts stop with an error that names the variable, and `node doctor.mjs` reports it.
 
 ```json
 {
@@ -45,9 +45,9 @@ To use another folder, set `CAREER_OPS_ROOT` (or `CAREER_OPS_DATA_DIR`) to an ab
 }
 ```
 
-That setting applies to every Claude Code session, including one you open in a career-ops checkout, where it moves the checkout's data root too.
+That setting applies to every Claude Code session, including one you open in a career-fetch checkout, where it moves the checkout's data root too.
 
-To keep using the files in a checkout you already have, point `CAREER_OPS_ROOT` at that checkout. Alternatively, add the checkout itself as a local marketplace (`/plugin marketplace add ~/career-ops`). Claude Code then loads the plugin in place from the checkout, nothing is copied, and the checkout keeps its own data and `node_modules`.
+To keep using the files in a checkout you already have, point `CAREER_OPS_ROOT` at that checkout. Alternatively, add the checkout itself as a local marketplace (`/plugin marketplace add ~/career-fetch`). Claude Code then loads the plugin in place from the checkout, nothing is copied, and the checkout keeps its own data and `node_modules`.
 
 Uninstalling the plugin deletes the Node packages folder, not `~/career-ops-data`.
 
@@ -60,19 +60,19 @@ Uninstalling the plugin deletes the Node packages folder, not `~/career-ops-data
 
 For a checkout loaded in place, the hook does nothing. Its packages and data are yours to manage.
 
-The hook skips Playwright's browser download because it takes minutes. `node doctor.mjs` reports when Chromium is missing. Install it from the plugin's code folder with `npx playwright install chromium`; Chromium is shared per user, so an existing career-ops checkout may already have it.
+The hook skips Playwright's browser download because it takes minutes. `node doctor.mjs` reports when Chromium is missing. Install it from the plugin's code folder with `npx --no-install playwright install chromium`; Chromium is shared per user, so an existing career-fetch checkout may already have it.
 
 ## Updating
 
-Claude updates the plugin, not `update-system.mjs`. Inside a plugin install, `node update-system.mjs check` reports `managed-by-plugin`, and `apply` and `rollback` refuse.
+career-fetch never updates itself. Claude Code updates the plugin, and only when you ask it to or turn on auto-update:
 
 - **Customize installs:** open the marketplace under **Customize → Plugins** and turn on **Sync automatically**, or select **Check for updates** to pull now.
-- **`/plugin` installs:** open `/plugin`, find career-ops under **Installed** and update it, or turn on auto-update for its marketplace on the **Marketplaces** tab.
+- **`/plugin` installs:** open `/plugin`, find career-fetch under **Installed** and update it, or turn on auto-update for its marketplace on the **Marketplaces** tab.
 
 The manifest pins `version`, so an install stays on that version until `version` changes. If you ship changes from a fork, bump `version` in `.claude-plugin/plugin.json`, then copy that file verbatim to `.codex-plugin/plugin.json` and `.github/plugin/plugin.json`.
 
 ## Known limits
 
-- **Two skills inside a checkout.** In a session opened in a career-ops checkout with the plugin enabled, both `/career-ops` (the checkout's) and `/career-ops:career-ops` (the plugin's) appear. They read different data roots unless `CAREER_OPS_ROOT` is set, so pick one.
+- **Two skills inside a checkout.** In a session opened in a career-fetch checkout with the plugin enabled, both `/career-fetch` (the checkout's) and `/career-fetch:career-fetch` (the plugin's) appear. They read different data roots unless `CAREER_OPS_ROOT` is set, so pick one.
 - **Windows.** The hook links `node_modules` with a directory junction. This hasn't been verified on Windows yet.
-- **Chat and Cowork.** A Customize install also appears in Chat and Cowork, but career-ops only runs in Claude Code. Chat has no access to your files, and Cowork's shell can't install the plugin's packages. For Cowork, mount a checkout instead: see [COWORK.md](COWORK.md).
+- **Chat and Cowork.** A Customize install also appears in Chat and Cowork, but career-fetch only runs in Claude Code. Chat has no access to your files, and Cowork's shell can't install the plugin's packages. For Cowork, mount a checkout instead: see [COWORK.md](COWORK.md).

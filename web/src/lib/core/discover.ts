@@ -1,5 +1,5 @@
 import path from "node:path";
-import { careerOpsRoot, readInbox, readApplications } from "@/lib/career-ops";
+import { careerOpsRoot, readInbox, readApplications } from "@/lib/career-fetch";
 import { cachedFileValue } from "@/lib/stat-file-cache.mjs";
 import { canon } from "@/lib/explore-ai";
 

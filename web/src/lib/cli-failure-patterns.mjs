@@ -17,4 +17,4 @@ export const KEY_FAILURE_RE = /(?:invalid|missing|expired|rejected|revoked|denie
 /** Hint only. A missing CLI or key is a sign-in failure. "proxy not configured" is not. */
 export const NOT_CONFIGURED_RE = /\bno\s+(?:cli|api[ -]?key|credentials?)\s+configured\b|\b(?:cli|api[ -]?key|credentials?)\s+not\s+configured\b/i;
 
-export const CLAUDE_CODE_TIP = " (career-ops is best on Claude Code.)";
+export const CLAUDE_CODE_TIP = " (career-fetch is best on Claude Code.)";

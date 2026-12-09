@@ -4,7 +4,7 @@
 set -eu
 
 LABEL=io.career-ops.scheduled-scan
-MARKER='# career-ops recurring scan'
+MARKER='# career-fetch recurring scan'
 
 if [ "$(id -u)" -eq 0 ]; then
   echo "must not run as root: the scan schedule belongs to the current user" >&2

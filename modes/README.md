@@ -1,6 +1,6 @@
 # modes/
 
-The "brain" of career-ops: Markdown prompt files executed by whatever AI
+The "brain" of career-fetch: Markdown prompt files executed by whatever AI
 coding CLI you use.
 
 ## Purpose
@@ -56,7 +56,6 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 | `expand.md` | `expand` | Discover competencies missing from the CV (confirm-before-write) |
 | `agent-inbox.md` | `agent-inbox` (alias `inbox`) | Queue requests for the next session |
 | `retro.md` | `retro` | Turn this session's corrections into proposed rules for `_custom.md` / `_profile.md` |
-| `update.md` | `update` | Interactive system update |
 
 ## Shared context and user customization
 
@@ -67,7 +66,6 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 | `_custom.template.md` | Seed for your `modes/_custom.md` (house rules, procedural preferences) |
 | `_brief.template.md` | Seed for your `modes/_brief.md` (compact context for `triage`) |
 | `_writing.md` | Shared writing guidance (Voice DNA, writing style, ATS rules) loaded by modes that write candidate-facing prose |
-| `_community-asks.md` | The one-time star and manifesto asks, and the Hired Wall offer at a hire |
 | `_files.md` | The main scripts and data files with what each does, and the `jds/` capture filenames |
 | `_headless.md` | Headless command per CLI, headless worker permissions, report-number reservation for fan-outs |
 | `_markets.md` | The market mode sets and how a `language.modes_dir` list works |
@@ -77,7 +75,7 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 AGENTS.md is loaded into every session and stays under 40,000 characters, so reference only one workflow needs lives in these `_`-prefixed files and AGENTS.md points to them.
 
 Your copies (`_profile.md`, `_custom.md`, `_brief.md`) are user-layer files: gitignored
-and never touched by `update-system.mjs` (see
+and never committed (see
 [DATA_CONTRACT.md](../DATA_CONTRACT.md)).
 
 ## Subdirectories

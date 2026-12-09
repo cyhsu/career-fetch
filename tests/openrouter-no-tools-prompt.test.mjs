@@ -88,7 +88,7 @@ test('the system prompt drops the tool instructions and says there are no tools 
     }
     const note = prompt.indexOf('you have no tools');
     assert.notEqual(note, -1, 'the system prompt has no no-tools note');
-    assert.ok(note < prompt.indexOf('# System Context -- career-ops'), 'the no-tools note comes after modes/_shared.md');
+    assert.ok(note < prompt.indexOf('# System Context -- career-fetch'), 'the no-tools note comes after modes/_shared.md');
     assert.match(prompt, /\*\*RULE: NEVER hardcode metrics from proof points\.\*\* Take them from the CV below\./);
   });
 });

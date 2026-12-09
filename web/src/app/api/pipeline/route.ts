@@ -1,4 +1,4 @@
-import { pipelineSummary, withCloseDates } from "@/lib/career-ops";
+import { pipelineSummary, withCloseDates } from "@/lib/career-fetch";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic"; // always read fresh local files

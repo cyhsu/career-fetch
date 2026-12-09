@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const skip = process.platform === "win32";
 const repo = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.."));
-const MARKER = "# career-ops recurring scan";
+const MARKER = "# career-fetch recurring scan";
 const LABEL = "io.career-ops.scheduled-scan";
 
 // Files the installer and uninstaller need, copied into a temp root so the tests never touch the real checkout.

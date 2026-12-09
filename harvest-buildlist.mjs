@@ -36,7 +36,7 @@
  * testing. Each link on the page is read back to its board by parseBoardUrl
  * (seeds/employers-import.mjs), the reverse of the builders in
  * lib/ats-board-url.mjs that discover-ats and the employer registry use, so a
- * board found here is in exactly the canonical form the rest of career-ops
+ * board found here is in exactly the canonical form the rest of career-fetch
  * uses: EU Greenhouse and Lever boards keep their region, Ashby ids keep their
  * case, Workday boards keep their three coordinates. Gem, iCIMS, Personio and
  * Teamtailor, which scan.mjs reads, are read by a small table below, keyed on
@@ -251,7 +251,7 @@ Options:
   --include-tracked   Keep companies portals.yml already tracks
                       (default: they are skipped, so the file is safe to paste)
   --portals-file <f>  portals.yml to dedup against (default: portals.yml in the
-                      career-ops data root)
+                      career-fetch data root)
   --resume            Skip companies already in the --out file's progress file
                       (needs --out)
   --summary           Human-readable table instead of YAML
@@ -522,7 +522,7 @@ export function titleCaseSlug(slug) {
  *
  * robotsAllows fails closed and caches the policy per origin, so the whole run
  * reads robots.txt once. The page itself goes through the shared provider
- * transport (career-ops UA, timeout, body cap, private-address guard, no
+ * transport (career-fetch UA, timeout, body cap, private-address guard, no
  * redirects followed), retried on a 429 or 5xx with the shared policy, which
  * waits out a Retry-After.
  *
@@ -572,7 +572,7 @@ export function retryPolicy(minGapMs) {
 
 const HTTP_CTX = makeHttpCtx();
 
-/** The Crawl-delay BuildList's robots.txt states for career-ops, in seconds, or null. */
+/** The Crawl-delay BuildList's robots.txt states for career-fetch, in seconds, or null. */
 async function readCrawlDelay() {
   const robots = await robotsAllows(SITEMAP_URL);
   return robots.allowed && Number.isFinite(robots.crawlDelay) ? robots.crawlDelay : null;
@@ -877,7 +877,7 @@ export function renderPortalsYaml(result, opts = {}) {
     const noRoles = un.filter(c => c.profile?.openRoles === 0).length;
     lines.push(`  # -- ${un.length} companies had no recognized ATS board --`);
     lines.push(`  # ${noRoles} of them list no open roles at all; the rest use a custom careers`);
-    lines.push('  # site or an ATS career-ops has no provider for. Re-run later to pick up changes.');
+    lines.push('  # site or an ATS career-fetch has no provider for. Re-run later to pick up changes.');
     for (const c of un) lines.push(`  #   ${oneLine(c.name)} (/${oneLine(c.buildlistSlug)}) — ${oneLine(c.reason)}`);
   }
 
@@ -937,7 +937,7 @@ export function renderSummary(result) {
 
   const out = [
     '='.repeat(78),
-    '  BuildList harvest — career-ops',
+    '  BuildList harvest — career-fetch',
     `  resolved: ${result.resolved.length} | manual coordinate: ${(result.hintOnly || []).length} | no board: ${result.unresolved.length} | errors: ${result.errors.length} | roster: ${result.total}`,
     '='.repeat(78),
     '',

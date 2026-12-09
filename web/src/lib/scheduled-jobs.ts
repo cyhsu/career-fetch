@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { DEFAULT_FILTERS, parseExplorePatch, type ExploreFilters } from "@/lib/explore";
 import {
   isSafeScheduledId,

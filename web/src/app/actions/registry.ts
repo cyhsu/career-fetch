@@ -8,7 +8,7 @@
 // side-effects. Resolution of "all the Anthropic ones" happens here, off the
 // client pipeline snapshot — the model never sees or invents URLs.
 
-import type { Application, InboxJob } from "@/lib/career-ops";
+import type { Application, InboxJob } from "@/lib/career-fetch";
 import type { Job } from "@/components/jobs/job-store";
 import { normalizeTextKey } from "@/lib/core/normalize-text-key.mjs";
 import { normalizeMemoryFact } from "@/lib/memory-fact.mjs";

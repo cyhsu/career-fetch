@@ -39,10 +39,9 @@ const AUTO_APPROVE = [
  *  added to an allowed file must fail too. Changing a line here is a
  *  permission change: it needs the same review as the spawner itself. */
 const KNOWN = new Map([
-  // pdf worker under claude -p — the gap #2876 tracks; the fix is the harness rendering the PDF, not a flag.
-  ['batch-tailor.mjs', { '--dangerously-skip-permissions': 1 }],
-  // evaluate worker under claude -p and grok -p — tracked in #2876.
-  ['batch/batch-runner.sh', { '--dangerously-skip-permissions': 1, '--always-approve': 1 }],
+  // batch-tailor.mjs and batch/batch-runner.sh used to be listed here. They now
+  // launch claude -p with the scoped grant in lib/headless-permissions.mjs, so
+  // no spawner in this repo passes a blanket flag. Keep it that way.
   // Not a spawner: names the Codex flags in order to refuse them.
   ['web/src/lib/cli-fencing.mjs', { '--dangerously-bypass-approvals-and-sandbox': 1, '--yolo': 1, '--full-auto': 1 }],
 ]);
@@ -112,11 +111,14 @@ function discover() {
 
 const hits = discover();
 
-test('the scan sees the spawners it is meant to see', () => {
-  // Without this, a walk that silently skipped batch/ (or a regex that stopped
-  // matching) would pass by finding nothing at all.
-  assert.ok(hits.has('batch-tailor.mjs'),
-    `batch-tailor.mjs not discovered — found: ${[...hits.keys()].join(', ') || '(none)'}`);
+test('the scan sees the files it is meant to see', () => {
+  // Without this, a walk that silently skipped web/ (or a regex that stopped
+  // matching) would pass by finding nothing at all. cli-fencing.mjs names the
+  // Codex flags in order to refuse them, so the walk must always find it.
+  assert.ok(!existsSync(join(ROOT, 'web')) || hits.has('web/src/lib/cli-fencing.mjs'),
+    `web/src/lib/cli-fencing.mjs not discovered — found: ${[...hits.keys()].join(', ') || '(none)'}`);
+  assert.ok(codeFiles().some((f) => relative(ROOT, f).split(sep).join('/') === 'batch/batch-runner.sh'),
+    'batch/batch-runner.sh is not in the scanned set — the walk skips batch/');
 });
 
 test('no file outside KNOWN passes a blanket auto-approve flag', () => {

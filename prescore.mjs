@@ -752,7 +752,7 @@ export function scoreRequirements(jdText, cvText) {
 // ── Domain ───────────────────────────────────────────────────────────
 
 /**
- * Occupations that are clearly not the software/AI work career-ops targets.
+ * Occupations that are clearly not the software/AI work career-fetch targets.
  *
  * Deliberately short, and matched against the TITLE ONLY. Body text is never
  * used: a posting that mentions "accounting software" is a software job, and a

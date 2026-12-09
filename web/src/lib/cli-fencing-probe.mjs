@@ -429,8 +429,8 @@ export function assertPiVersionSupported(binPath) {
   throw new Error(
     version === null
       ? `Could not read the version of Pi at ${binPath} (\`pi --version\` printed no version number). ` +
-          `career-ops needs Pi ${PI_MIN_VERSION} or later.`
-      : `Pi ${version} is too old for career-ops, which needs Pi ${PI_MIN_VERSION} or later. ` +
+          `career-fetch needs Pi ${PI_MIN_VERSION} or later.`
+      : `Pi ${version} is too old for career-fetch, which needs Pi ${PI_MIN_VERSION} or later. ` +
           "Update Pi (`pi update`) and run this again.",
   );
 }

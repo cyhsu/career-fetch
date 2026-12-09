@@ -40,7 +40,7 @@ export const NODE = process.execPath;
 process.env.CAREER_OPS_TRACKER = '';
 
 // The same discipline for browser auto-detection (lib/browser-launch.mjs). A
-// developer's data-root .env may switch it on so career-ops runs on an OS the
+// developer's data-root .env may switch it on so career-fetch runs on an OS the
 // bundled Chromium has dropped — correct for their own use, wrong for the
 // suite, where doctor's bundled-Chromium checks would then probe that system
 // browser instead and the result would vary by machine. Blanked rather than
@@ -315,7 +315,7 @@ function recordFailure(entry) {
  * Record and print one passing test assertion.
  *
  * The suite uses these small counters instead of a framework so it can run in
- * any freshly cloned career-ops checkout with only Node.js available.
+ * any freshly cloned career-fetch checkout with only Node.js available.
  *
  * @param {string} msg - Human-readable success message for the terminal log.
  * @returns {void}
@@ -1015,7 +1015,7 @@ export function formatRunFailure(maxChars = 2000) {
 /**
  * Check whether a repo-relative file exists.
  *
- * @param {string} path - Path relative to the career-ops repository root.
+ * @param {string} path - Path relative to the career-fetch repository root.
  * @returns {boolean} True when the file exists.
  */
 export function fileExists(path) { return existsSync(join(ROOT, path)); }
@@ -1783,7 +1783,7 @@ export async function captureConsoleErrors(fn) {
  *   temp dir names the suite that made it.
  * @param {boolean} [options.includeRoot=false] - Add `root` to the returned ctx.
  *   `addPaths` resolves paths against it to decide what is a directory; without
- *   it the guard would lstat the real career-ops checkout instead of the
+ *   it the guard would lstat the real career-fetch checkout instead of the
  *   fixture. `isTracked` never reads it.
  * @returns {{dir: string, g: Function, ctx: {git: Function, root?: string}}}
  */
@@ -2175,5 +2175,35 @@ function reportFailures() {
     }
   } catch (err) {
     console.log(`  (could not write the failure recap: ${err?.message ?? err})`);
+  }
+}
+
+/**
+ * Stage what batch/batch-runner.sh reads its worker permissions from into a
+ * scratch checkout. The runner refuses to launch a worker without them
+ * (lib/headless-permissions.mjs), so every fixture that copies the runner into
+ * a temp project and expects a worker to start needs this too.
+ * @param {string} destRoot - the scratch checkout root (parent of batch/).
+ */
+export function stageHeadlessPermissions(destRoot) {
+  mkdirSync(join(destRoot, 'lib'), { recursive: true });
+  for (const f of ['headless-permissions.mjs', 'is-main-module.mjs']) {
+    cpSync(join(ROOT, 'lib', f), join(destRoot, 'lib', f));
+  }
+}
+
+/**
+ * True when `rel` is in this checkout's git index. A clone gets exactly what
+ * is committed, so a module that a tracked script imports but that was never
+ * `git add`ed would leave that script unable to load on every other machine.
+ * This replaces the old "is it in the updater's SYSTEM_PATHS" checks.
+ * @param {string} rel - repo-relative path with forward slashes.
+ */
+export function isTracked(rel) {
+  try {
+    execFileSync('git', ['-C', ROOT, 'ls-files', '--error-unmatch', '--', rel], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
   }
 }

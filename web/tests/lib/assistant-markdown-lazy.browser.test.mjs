@@ -36,7 +36,7 @@ test("Assistant markdown loads only once the console opens", { skip: liveServerS
   scripts = [];
   await page.getByRole("button", { name: "Ask the assistant", exact: true }).click();
   const panel = page.getByRole("region", { name: "Assistant", exact: true });
-  const greeting = panel.locator(".report-prose p", { hasText: "I'm your career-ops assistant" });
+  const greeting = panel.locator(".report-prose p", { hasText: "I'm your career-fetch assistant" });
   await greeting.waitFor({ state: "visible" });
   assert.match(await greeting.innerText(), /What would you like to do\?$/);
   assert.ok((await Promise.all(scripts)).some(hasParser), "opening the assistant loads the markdown parser");

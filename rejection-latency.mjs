@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * rejection-latency.mjs — Post-Interview Response-Latency Signal for career-ops
+ * rejection-latency.mjs — Post-Interview Response-Latency Signal for career-fetch
  *
  * Cross-references data/active-interviews.md (interview round dates) with
  * data/applications.md (tracker status) and flags companies whose
@@ -168,7 +168,7 @@ function isoDay(date) {
 //
 // So two distinct Hindi employers differing only in vowel signs keyed the same,
 // and one employer spelled identically on both sides could key differently from
-// itself. career-ops ships modes/hi and modes/ar as supported markets.
+// itself. career-fetch ships modes/hi and modes/ar as supported markets.
 //
 // normalizeTextKey is the version that has been paid for. It keeps \p{M}, and
 // it strips the U+0307 that lowercasing a Turkish dotted İ leaves behind
@@ -470,7 +470,7 @@ function readNormalized(path) {
 // --- Summary mode ---
 function printSummary(result, meta) {
   console.log(`\n${'='.repeat(78)}`);
-  console.log('  Rejection Latency — career-ops');
+  console.log('  Rejection Latency — career-fetch');
   console.log(`  as of: ${meta.today} | courtesy: ${meta.courtesyDays}d`);
   console.log(`${'='.repeat(78)}\n`);
 

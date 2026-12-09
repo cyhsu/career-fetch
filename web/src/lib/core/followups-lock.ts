@@ -48,7 +48,7 @@ const modCache = new Map<string, CoreWithFollowupsLock>();
 /** Thrown when the engine checkout has no `followup-seed.mjs`. */
 export class FollowupsSeederMissingError extends Error {
   constructor(file: string) {
-    super(`follow-ups lock unavailable: ${file} not found; set CAREER_OPS_CODE_ROOT to the career-ops checkout`);
+    super(`follow-ups lock unavailable: ${file} not found; set CAREER_OPS_CODE_ROOT to the career-fetch checkout`);
     this.name = "FollowupsSeederMissingError";
   }
 }

@@ -1,7 +1,7 @@
 import { recentLogs } from "./logbuf";
 import { scrub } from "./scrub.mjs";
 
-const REPO = "career-ops-hq/career-ops";
+const REPO = "cyhsu/career-fetch";
 
 /** Structural fingerprint from /api/report/shape — shapes/counts, never contents. */
 export type Shape = {
@@ -62,7 +62,7 @@ export async function collect(): Promise<Diag> {
   }
   let cli = "";
   try {
-    cli = JSON.parse(localStorage.getItem("career-ops:config") || "{}").cliId || "";
+    cli = JSON.parse(localStorage.getItem("career-fetch:config") || "{}").cliId || "";
   } catch {
     /* none */
   }

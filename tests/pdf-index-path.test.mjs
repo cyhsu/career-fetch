@@ -73,7 +73,7 @@ withPdfIndexEnv('/elsewhere/custom-index.tsv', () => {
 
 // THE REGRESSION (#2471). Given a tracker redirected into an isolated
 // workspace, When resolving the manifest with no override, Then it must be that
-// workspace's own manifest — never the career-ops install directory's, which is
+// workspace's own manifest — never the career-fetch install directory's, which is
 // how an isolated run came to read real user data.
 //
 // Asserted as exact equality rather than a prefix match: a prefix would also

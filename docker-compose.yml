@@ -1,10 +1,10 @@
 services:
-  career-ops:
+  career-fetch:
     build:
       context: .
       dockerfile: Dockerfile
-    image: career-ops:local
-    container_name: career-ops
+    image: career-fetch:local
+    container_name: career-fetch
     working_dir: /app
     # Long-running shell so `docker compose exec` is instant.
     command: ["tail", "-f", "/dev/null"]

@@ -18,7 +18,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
 )
 
 // PipelineSkipMsg asks main.go to skip one Inbox row through inbox-skip.mjs,

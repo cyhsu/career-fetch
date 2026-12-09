@@ -13,7 +13,7 @@ import path from "node:path";
 export const SERVICE = Object.freeze({
   launchdLabel: "io.career-ops.web",
   systemdUnit: "career-ops-web.service",
-  taskName: "career-ops web",
+  taskName: "career-fetch web",
 });
 
 // launchd, systemd and Task Scheduler all restart a crashed service immediately
@@ -197,7 +197,7 @@ const systemdQuote = (s) =>
 export function renderSystemdUnit({ node, args, workDir }) {
   const exec = [node, ...args].map(systemdQuote).join(" ");
   return `[Unit]
-Description=career-ops web dashboard (loopback only unless CAREER_OPS_WEB_ALLOWED_HOSTS is set)
+Description=career-fetch web dashboard (loopback only unless CAREER_OPS_WEB_ALLOWED_HOSTS is set)
 
 [Service]
 Type=simple
@@ -236,7 +236,7 @@ export function renderTaskXml({ node, args, workDir, user }) {
   return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>career-ops web dashboard. Starts at logon, runs as the current user, restarts on failure.</Description>
+    <Description>career-fetch web dashboard. Starts at logon, runs as the current user, restarts on failure.</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger>

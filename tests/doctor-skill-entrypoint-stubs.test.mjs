@@ -1,11 +1,11 @@
 // tests/doctor-skill-entrypoint-stubs.test.mjs — doctor.mjs's skill-entrypoint
-// stub warning (career-ops#4589).
+// stub warning (career-fetch#4589).
 //
 // A checkout without symlink support (core.symlinks=false) writes each per-CLI
 // SKILL.md entrypoint as a regular file holding only the symlink target text.
-// update-system.mjs apply repairs that, but returns early on an install that is
-// already up to date, so a fresh Windows clone never reaches the repair and the
-// CLI just loads an empty skill. This pins the doctor check that says so.
+// Nothing repairs that on its own, so a fresh Windows clone just loads an empty
+// skill. This pins the doctor check that says so and prints the one-line repair
+// (lib/skill-entrypoints.mjs materializeSkillEntrypoints).
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
 import { execFileSync, execSync } from 'child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, symlinkSync, rmSync } from 'fs';
@@ -15,9 +15,9 @@ import { dirname, join } from 'path';
 console.log('\ndoctor.mjs — skill entrypoint stubs');
 
 const DOCTOR = join(ROOT, 'doctor.mjs');
-const POINTER = '../../../.agents/skills/career-ops/SKILL.md';
-const CLAUDE = '.claude/skills/career-ops/SKILL.md';
-const OPENCODE = '.opencode/skills/career-ops/SKILL.md';
+const POINTER = '../../../.agents/skills/career-fetch/SKILL.md';
+const CLAUDE = '.claude/skills/career-fetch/SKILL.md';
+const GROK = '.grok/skills/career-fetch/SKILL.md';
 
 function runDoctor(cwd) {
   try {
@@ -57,18 +57,18 @@ function skillWarning(state) {
     } else {
       fail(`stub was not surfaced: ${JSON.stringify(state.warnings)}`);
     }
-    if (warning && /materializeSkillEntrypoints/.test(warning) && /update-system\.mjs["']? apply/.test(warning)) {
-      pass('the warning names both remedies');
+    if (warning && /materializeSkillEntrypoints/.test(warning)) {
+      pass('the warning names the remedy');
     } else {
       fail(`remedy missing from warning: ${JSON.stringify(warning)}`);
     }
-    if (warning && warning.indexOf('materializeSkillEntrypoints') < warning.indexOf('update-system.mjs')) {
-      pass('direct materialization is listed before apply, which no-ops on an up-to-date clone');
+    if (warning && !/update-system/.test(warning)) {
+      pass('the warning does not point at an updater this repo does not have');
     } else {
-      fail(`apply listed before materialization: ${JSON.stringify(warning)}`);
+      fail(`the warning still names update-system.mjs: ${JSON.stringify(warning)}`);
     }
-    if (warning && warning.includes(join(dir, 'update-system.mjs')) && warning.includes(join(dir, 'scaffolder', 'bin', 'skill-entrypoints.mjs'))) {
-      pass('both commands are built from the checked root, not the current directory');
+    if (warning && warning.includes(join(dir, 'lib', 'skill-entrypoints.mjs'))) {
+      pass('the command is built from the checked root, not the current directory');
     } else {
       fail(`remedy commands are not rooted at the checked checkout: ${JSON.stringify(warning)}`);
     }
@@ -88,16 +88,16 @@ function skillWarning(state) {
 //     shell, so each case names its own: sh/PowerShell must not expand $HOME or
 //     $(...) or break on a quote; cmd must not trip on & or ^ (and a path with %
 //     cannot be made literal there, so doctor prints no cmd form for it).
-const CANONICAL = '---\nname: career-ops\n---\nrouter body\n';
+const CANONICAL = '---\nname: career-fetch\n---\nrouter body\n';
 
 function repairCase(label, dirPrefix, pickCommand, run) {
   const dir = mkdtempSync(join(tmpdir(), dirPrefix));
   const elsewhere = mkdtempSync(join(tmpdir(), 'co-skill-elsewhere-'));
   try {
-    put(dir, '.agents/skills/career-ops/SKILL.md', CANONICAL);
-    const mod = join(dir, 'scaffolder', 'bin', 'skill-entrypoints.mjs');
+    put(dir, '.agents/skills/career-fetch/SKILL.md', CANONICAL);
+    const mod = join(dir, 'lib', 'skill-entrypoints.mjs');
     mkdirSync(dirname(mod), { recursive: true });
-    copyFileSync(join(ROOT, 'scaffolder', 'bin', 'skill-entrypoints.mjs'), mod);
+    copyFileSync(join(ROOT, 'lib', 'skill-entrypoints.mjs'), mod);
     const stub = put(dir, CLAUDE, POINTER);
     const state = runDoctor(dir);
     const warning = state._error ? null : skillWarning(state);
@@ -158,7 +158,7 @@ if (process.platform !== 'win32') {
 {
   const dir = mkdtempSync(join(tmpdir(), 'co-skill-stub-2-'));
   try {
-    put(dir, CLAUDE, '---\nname: career-ops\n---\nrouter body\n');
+    put(dir, CLAUDE, '---\nname: career-fetch\n---\nrouter body\n');
     const state = runDoctor(dir);
     if (state._error) fail(`real file run: doctor crashed: ${state._error}`);
     else if (!skillWarning(state)) pass('an entrypoint holding real skill content raises no warning');
@@ -174,9 +174,9 @@ if (process.platform !== 'win32') {
   const dir = mkdtempSync(join(tmpdir(), 'co-skill-stub-3-'));
   try {
     put(dir, CLAUDE, `${POINTER}\n`);
-    put(dir, OPENCODE, POINTER);
+    put(dir, GROK, POINTER);
     const warning = skillWarning(runDoctor(dir));
-    if (warning && warning.includes(CLAUDE) && warning.includes(OPENCODE) && /^2 CLI skill entrypoints are/.test(warning)) {
+    if (warning && warning.includes(CLAUDE) && warning.includes(GROK) && /^2 CLI skill entrypoints are/.test(warning)) {
       pass('every stub is listed and counted, tolerating a trailing newline');
     } else {
       fail(`multi-stub warning wrong: ${JSON.stringify(warning)}`);
@@ -190,7 +190,7 @@ if (process.platform !== 'win32') {
 {
   const dir = mkdtempSync(join(tmpdir(), 'co-skill-stub-4-'));
   try {
-    put(dir, '.agents/skills/career-ops/SKILL.md', 'router body\n');
+    put(dir, '.agents/skills/career-fetch/SKILL.md', 'router body\n');
     const link = join(dir, ...CLAUDE.split('/'));
     mkdirSync(dirname(link), { recursive: true });
     let linked = true;

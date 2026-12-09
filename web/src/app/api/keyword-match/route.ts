@@ -1,7 +1,7 @@
 import { coreProfileEnv } from "@/lib/core/profile-path.mjs";
 import { execFile } from "node:child_process";
 import fs from "node:fs";
-import { careerOpsRoot, rootScript, findReportFile, pdfPathStatusForReport } from "@/lib/career-ops";
+import { careerOpsRoot, rootScript, findReportFile, pdfPathStatusForReport } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { tailoredCvForKeywordMatch } from "@/lib/keyword-match-cv.mjs";
 

@@ -3,10 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { codexStreamArgs, isFatalClaudeStderr, isFatalCodexStderr, isFatalKimiStderr, kimiStreamArgs, parseClaudeEvent, parseCodexEvent, parseGrokEvent, parseKimiEvent } from "./run-cli-support.mjs";
 import { installedCliIds, pickUsableCli } from "./cli-pick.mjs";
-import { careerOpsRoot } from "./career-ops";
+import { careerOpsRoot } from "./career-fetch";
 import { readRememberedCli } from "./remembered-cli.mjs";
 
-// Server-only (node imports). The agnostic runtimes career-ops can delegate to
+// Server-only (node imports). The agnostic runtimes career-fetch can delegate to
 // in headless mode (AGENTS.md). Install URLs from career-ops-docs.
 export type CliSpec = {
   id: string;

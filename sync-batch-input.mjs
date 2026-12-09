@@ -390,7 +390,7 @@ if (isMainModule(import.meta.url)) {
     const abs = resolve(fallbackPath);
     const rel = relative(root, abs);
     if (rel.startsWith('..') || isAbsolute(rel)) {
-      console.error(`Invalid ${flag}: path must stay inside the career-ops root (${abs})`);
+      console.error(`Invalid ${flag}: path must stay inside the career-fetch root (${abs})`);
       process.exit(1);
     }
     return abs;

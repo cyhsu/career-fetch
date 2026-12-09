@@ -10,7 +10,7 @@ import { scoreNum, scoreTone } from "@/lib/format";
 import { companyPresentation } from "@/lib/company-presentation.mjs";
 import { statusWriteError } from "@/lib/home/status-result.mjs";
 import { appliedWriteAllowed } from "@/lib/applied-confirm.mjs";
-import type { Application, AwaitingAge } from "@/lib/career-ops";
+import type { Application, AwaitingAge } from "@/lib/career-fetch";
 import { ageLabels } from "@/lib/home/awaiting-age.mjs";
 import type { CardReason } from "@/lib/machine-summary.mjs";
 import { useT } from "@/components/i18n-provider";

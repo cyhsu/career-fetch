@@ -39,7 +39,7 @@ you want to assert.
 ```
 npm test          # node --test "tests/**/*.test.mjs"
 npm run typecheck # tsc --noEmit
-npm run dev       # the app, reading the sibling career-ops files
+npm run dev       # the app, reading the sibling career-fetch files
 ```
 
 Point `CAREER_OPS_ROOT` at a scratch directory when you need data to test against;

@@ -3,7 +3,7 @@
  *
  * This executes the real web writer (pipeline.ts) and canonical scan.mjs
  * writers against a disposable data root. The only source substitution is
- * Next's @/lib/career-ops alias, which Node's test runner cannot resolve.
+ * Next's @/lib/career-fetch alias, which Node's test runner cannot resolve.
  * Any referenced sibling writer-result helper is staged unchanged beside the
  * temporary .mts module to preserve relative ESM imports.
  * No dashboard, ATS network request, LLM, or real user data is involved.
@@ -68,7 +68,7 @@ test('Explore add preserves a valid posting date in pipeline and scan history', 
   fs.copyFileSync(todayPath, path.join(tmp, 'lib', 'local-today.mjs'));
 
   const original = fs.readFileSync(sourcePath, 'utf8');
-  const alias = 'import { careerOpsRoot, portalsConfigPath, rootScript } from "@/lib/career-ops";';
+  const alias = 'import { careerOpsRoot, portalsConfigPath, rootScript } from "@/lib/career-fetch";';
   const profileAlias = 'import { coreProfileEnv } from "@/lib/core/profile-path.mjs";';
   const codeRootAlias = 'import { resolveCodeRoot } from "@/lib/core/code-root.mjs";';
   for (const a of [alias, codeRootAlias, profileAlias]) {

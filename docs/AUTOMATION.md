@@ -1,6 +1,6 @@
 # Automation: recurring scans, a zero-token triage, and a follow-up sweep
 
-`career-ops` offers to scan for you on a schedule ("just say *scan every 3 days*"),
+`career-fetch` offers to scan for you on a schedule ("just say *scan every 3 days*"),
 but the actual scheduling is left to your operating system. This page ships the
 recipes: how to run the scanner unattended, a cheap zero-token **triage** pass
 that turns a pile of freshly-scanned URLs into a short "worth a look" list —
@@ -29,7 +29,7 @@ Four independent pieces, smallest first. You can use any of them on their own.
 > machine — none of your data is uploaded. The scan does reach out to *public*
 > job-board APIs to read listings (the same zero-key reads the manual scan makes),
 > but it sends none of your personal data with them, and the triage only reads your
-> local files. Evaluating a shortlisted role later (`/career-ops pipeline`) is the
+> local files. Evaluating a shortlisted role later (`/career-fetch pipeline`) is the
 > only step that spends tokens.
 
 > Companion page: [Keeping portals.yml live](KEEPING_PORTALS_LIVE.md) covers the
@@ -126,9 +126,9 @@ replace the `StartCalendarInterval` block with an interval in seconds:
 #### Windows — Task Scheduler
 
 ```powershell
-$action  = New-ScheduledTaskAction -Execute "node.exe" -Argument "scan.mjs" -WorkingDirectory "C:\path\to\career-ops"
+$action  = New-ScheduledTaskAction -Execute "node.exe" -Argument "scan.mjs" -WorkingDirectory "C:\path\to\career-fetch"
 $trigger = New-ScheduledTaskTrigger -Daily -At 9am
-Register-ScheduledTask -TaskName "career-ops scan" -Action $action -Trigger $trigger -Description "Recurring career-ops job scan"
+Register-ScheduledTask -TaskName "career-fetch scan" -Action $action -Trigger $trigger -Description "Recurring career-fetch job scan"
 ```
 
 ### B. Scheduled scans page (web UI)
@@ -255,7 +255,7 @@ Leave data/pipeline.md unchanged — this only reads it and writes data/shortlis
 Open `data/shortlist.md`, then run a real evaluation only on the "Worth a look" rows:
 
 ```text
-/career-ops pipeline
+/career-fetch pipeline
 ```
 
 That keeps the expensive step — token-spending evaluation — pointed only at postings
@@ -472,7 +472,7 @@ and the next run starts from board 0, and that progress is lost.
 
 ---
 
-## How this fits the rest of career-ops
+## How this fits the rest of career-fetch
 
 - **Zero-token by default.** Scheduling and triage cost nothing; only the eval you
   choose to run spends tokens.

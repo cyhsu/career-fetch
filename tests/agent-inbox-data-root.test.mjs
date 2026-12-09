@@ -130,7 +130,7 @@ test('CAREER_OPS_INBOX wins over CAREER_OPS_DATA_DIR and resolves against the cw
 
 test('plugin install copy: the queue goes to ~/career-ops-data and the copy is left alone', (t) => {
   const plugins = tmp(t, 'inbox-plugins-');
-  const copy = codeRoot(join(plugins, 'cache', 'career-ops', 'career-ops', '1.0.0'), 'node_modules\n');
+  const copy = codeRoot(join(plugins, 'cache', 'career-fetch', 'career-fetch', '1.0.0'), 'node_modules\n');
   const home = tmp(t, 'inbox-home-');
   // SKILL.md runs every script from the plugin copy, so the copy is the cwd.
   run(copy, copy, {

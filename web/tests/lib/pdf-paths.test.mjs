@@ -21,7 +21,7 @@ test("slugify: trims leading/trailing hyphens", () => {
   assert.equal(slugify("  -Weird Name!- "), "weird-name");
 });
 
-// Given a career-ops root with a report on disk and a profile.yml naming the candidate
+// Given a career-fetch root with a report on disk and a profile.yml naming the candidate
 function makeRoot({ profileYaml } = {}) {
   const root = mkdtempSync(join(tmpdir(), "co-pdfpaths-"));
   mkdirSync(join(root, "config"), { recursive: true });

@@ -21,8 +21,8 @@ test("the analytics page does not go through pipelineSummary()", () => {
   assert.match(src, /readApplications\s*\(/);
 });
 
-const skipTs = !process.features?.typescript && "this Node cannot import career-ops.ts (no type stripping)";
-const mods = skipTs ? {} : await import("@/lib/career-ops");
+const skipTs = !process.features?.typescript && "this Node cannot import career-fetch.ts (no type stripping)";
+const mods = skipTs ? {} : await import("@/lib/career-fetch");
 
 test("readApplications() leaves scan-history.tsv unread; pipelineSummary() reads it", { skip: skipTs }, () => {
   const root = mkdtempSync(join(tmpdir(), "co-analytics-scan-history-"));

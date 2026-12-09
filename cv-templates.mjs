@@ -129,7 +129,7 @@ function entryFor(parsed, path, pack, layer) {
 // recurses; a link pointing at its own ancestor is read once as a directory
 // and contributes whatever template files sit at its top level.
 //
-// The deciding cost is silent invisibility. career-ops sanctions a symlinked
+// The deciding cost is silent invisibility. career-fetch sanctions a symlinked
 // user layer (#524), so a pack maintained outside the repo is a supported
 // setup, and skipping it would drop the template from the registry with
 // nothing said — the same failure this file refuses to accept for name

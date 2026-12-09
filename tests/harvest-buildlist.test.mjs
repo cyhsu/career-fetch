@@ -280,7 +280,7 @@ try {
       delay: 0, crawlDelayImpl: quiet,
       fetchImpl: async (url) => {
         if (url.endsWith('.xml')) return sitemapOf(['globex', 'initech']);
-        if (url.endsWith('/globex')) throw new Error('robots.txt disallows /globex for career-ops\u001b[0m');
+        if (url.endsWith('/globex')) throw new Error('robots.txt disallows /globex for career-fetch\u001b[0m');
         return page('Initech', '<a href="https://jobs.lever.co/initech">Apply</a>');
       },
     });

@@ -13,10 +13,10 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/santifer/career-ops/dashboard/internal/data"
-	"github.com/santifer/career-ops/dashboard/internal/i18n"
-	"github.com/santifer/career-ops/dashboard/internal/model"
-	"github.com/santifer/career-ops/dashboard/internal/theme"
+	"github.com/cyhsu/career-fetch/dashboard/internal/data"
+	"github.com/cyhsu/career-fetch/dashboard/internal/i18n"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/theme"
 )
 
 // PipelineClosedMsg is emitted when the pipeline screen is dismissed.
@@ -55,10 +55,10 @@ type PipelineClipboardResultMsg struct {
 }
 
 // noPDFFlash is shown by `d` and `y` when no CV PDF matches the application.
-const noPDFFlash = "No CV PDF found for this application — generate one with /career-ops pdf"
+const noPDFFlash = "No CV PDF found for this application — generate one with /career-fetch pdf"
 
-// PipelineOpenFailedMsg reports that an external open (job URL, manifesto or
-// CV PDF) failed. The dashboard runs under an alt-screen, so the failure has to
+// PipelineOpenFailedMsg reports that an external open (job URL, project page
+// or CV PDF) failed. The dashboard runs under an alt-screen, so the failure has to
 // travel back to the pipeline screen as a flash: anything written to stderr is
 // never seen. Target is the URL or path that could not be opened.
 type PipelineOpenFailedMsg struct {
@@ -167,7 +167,7 @@ type reportSummary struct {
 	comp      string
 }
 
-const storyTemplateURL = "https://github.com/career-ops-hq/career-ops/issues/new?template=i-got-hired.yml"
+const storyTemplateURL = "https://github.com/cyhsu/career-fetch/issues/new?template=i-got-hired.yml"
 
 // Sort modes
 const (
@@ -840,7 +840,7 @@ func (m PipelineModel) handleKey(msg tea.KeyMsg) (PipelineModel, tea.Cmd) {
 
 	case "m":
 		return m, func() tea.Msg {
-			return PipelineOpenURLMsg{URL: "https://career-ops.org/manifesto?utm_source=dashboard-shortcut"}
+			return PipelineOpenURLMsg{URL: "https://github.com/cyhsu/career-fetch#readme"}
 		}
 
 	case "d":
@@ -887,7 +887,7 @@ func (m PipelineModel) handleKey(msg tea.KeyMsg) (PipelineModel, tea.Cmd) {
 				}
 			}
 			if !found || entry.HTMLPath == "" {
-				m.flash = "No source HTML found for this application — run /career-ops pdf first"
+				m.flash = "No source HTML found for this application — run /career-fetch pdf first"
 				return m, nil
 			}
 			if _, err := os.Stat(filepath.Join(workspaceRoot, filepath.FromSlash(entry.HTMLPath))); err != nil {
@@ -2773,12 +2773,12 @@ func (m PipelineModel) renderHelp() string {
 		}, "", ""))
 	}
 
-	// The manifesto segment is an OSC 8 hyperlink (utm_source=dashboard);
-	// terminals without support show the same text, just not clickable. The
-	// gap math uses the plain text so the escapes never skew the layout.
-	const brandPlain = "built on the CareerOps Manifesto · career-ops by santifer.io"
-	manifestoLink := "\x1b]8;;https://career-ops.org/manifesto?utm_source=dashboard\x1b\\built on the CareerOps Manifesto\x1b]8;;\x1b\\"
-	brand := lipgloss.NewStyle().Foreground(m.theme.Overlay).Render(manifestoLink + " · career-ops by santifer.io")
+	// The brand is an OSC 8 hyperlink to the project README; terminals without
+	// support show the same text, just not clickable. The gap math uses the
+	// plain text so the escapes never skew the layout.
+	const brandPlain = "career-fetch"
+	brandLink := "\x1b]8;;https://github.com/cyhsu/career-fetch#readme\x1b\\career-fetch\x1b]8;;\x1b\\"
+	brand := lipgloss.NewStyle().Foreground(m.theme.Overlay).Render(brandLink)
 
 	// The footer offers the same keys as the `?` list, in the same order, with
 	// the key list and quit always kept.

@@ -3,7 +3,7 @@
 // evaluations.
 //
 // Hosts that title sessions automatically name them after the invocation, so a
-// week of `/career-ops <url>` runs leaves a sidebar of identical "Career ops
+// week of `/career-fetch <url>` runs leaves a sidebar of identical "Career ops
 // LinkedIn job" titles. The router tells an interactive single-posting mode to
 // rename the session `{Role}, {Company}` once the JD is read. A scan or a single
 // evaluation also shows its stage, and a scan a `{remaining}/{found}` counter.
@@ -24,9 +24,9 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf-8').replace(/\r\n/g, 
 const check = (label, cond) => (cond ? pass(label) : fail(label));
 // Spelled in pieces: the HOL plugin scanner (hol-plugin-scanner.yml) reads
 // "eval" followed by " (" in one literal as a call to eval.
-const FETCHING_TITLE = '`Career-ops eval' + ' (fetching)`';
+const FETCHING_TITLE = '`career-fetch eval' + ' (fetching)`';
 
-const skill = read('.agents/skills/career-ops/SKILL.md');
+const skill = read('.agents/skills/career-fetch/SKILL.md');
 const section = skill.split('## Session Title (host-optional, #5303)')[1]?.split('\n---')[0] ?? '';
 
 check('router has a Session Title section', section.length > 0);
@@ -73,8 +73,8 @@ for (const title of [FETCHING_TITLE,'`{Role}, {Company} (evaluating)`', '`{Role}
   'end on plain `{Role}, {Company}`', '`{Role}, {Company} (on hold)`']) {
   check(`single evaluation title ${title}`, single.includes(title));
 }
-for (const title of ['`Career-ops scan (scanning)`', '`{remaining}/{found}`', '`Career-ops scan (checking, 5/15)`',
-  '`Career-ops scan (evaluating, 3/15)`', '`Career-ops scan (none left, 0/15)`', '`Career-ops scan (3/15)`']) {
+for (const title of ['`career-fetch scan (scanning)`', '`{remaining}/{found}`', '`career-fetch scan (checking, 5/15)`',
+  '`career-fetch scan (evaluating, 3/15)`', '`career-fetch scan (none left, 0/15)`', '`career-fetch scan (3/15)`']) {
   check(`scan title ${title}`, scan.includes(title));
 }
 const foundRule = scan.match(/^  - `found` .*$/m)?.[0] ?? '';

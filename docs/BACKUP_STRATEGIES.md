@@ -1,8 +1,8 @@
-# Backing up your career-ops data
+# Backing up your career-fetch data
 
 Your CV, tracker, reports, generated PDFs and `portals.yml` live only on the machine
-you run career-ops on. They are git-ignored on purpose, so pushing the project does not
-save them, and `node update-system.mjs` does not either. If the laptop dies, or a
+you run career-fetch on. They are git-ignored on purpose, so pushing the project does not
+save them, and `git pull` does not either. If the laptop dies, or a
 [web session's VM expires](SETUP.md#browser-only--claude-code-on-the-web), they are gone.
 
 There is no single right backup tool, so this page covers three patterns. All three
@@ -15,13 +15,13 @@ start from the same step: put your data in its own folder.
 
 ## Step 0: move your data into its own folder (data root)
 
-By default your files sit inside the checkout, mixed in with code. career-ops can read
+By default your files sit inside the checkout, mixed in with code. career-fetch can read
 and write all of them from a separate folder instead (see
 [External Data Directory](../README.md#external-data-directory-optional) and
 [`DATA_CONTRACT.md`](../DATA_CONTRACT.md#custom-data-directory)). Code, `modes/` and
 `node_modules/` stay in the checkout; everything in the User Layer moves, with one
 exception: `config/local-paths.txt`, if you have one, stays in the checkout because
-`update-system.mjs` reads it from there. It is not in the data root, so keep a copy of it
+`lib/user-layer.mjs` reads it from there. It is not in the data root, so keep a copy of it
 with your backup.
 
 The same applies to any agent-tool files that are still in the checkout rather than the data
@@ -34,7 +34,7 @@ below have to know which files under the checkout are yours.
 Use a folder **outside** the checkout, for example `~/career-data`:
 
 ```bash
-cd ~/career-ops
+cd ~/career-fetch
 dest="$HOME/career-data"
 
 (
@@ -58,14 +58,14 @@ dest="$HOME/career-data"
   # Those are system files; put them back in the checkout.
   git ls-files --deleted -z | xargs -0 git checkout --
 
-  # Only now point career-ops at the new folder (the marker file is git-ignored).
+  # Only now point career-fetch at the new folder (the marker file is git-ignored).
   echo "$dest" > .career-ops-data
   node doctor.mjs
   git status
 }
 ```
 
-If the block stops, career-ops still reads from the checkout, because the marker file was
+If the block stops, career-fetch still reads from the checkout, because the marker file was
 not written. Move back anything it already moved into `~/career-data`, fix the cause, and
 run it again.
 
@@ -82,7 +82,7 @@ mode picks it up.
 
 ## The built-in script: `node backup.mjs`
 
-For a plain copy to a folder, career-ops ships a script. You choose where it goes: any
+For a plain copy to a folder, career-fetch ships a script. You choose where it goes: any
 folder with `--dest`, or a cloud drive with `--provider` (Google Drive, Dropbox, OneDrive or
 iCloud Drive; it copies into `Backups/career-ops` underneath the drive folder). It skips
 unchanged files and never deletes anything in the backup:
@@ -93,7 +93,7 @@ node backup.mjs --dest ~/Backups/career-ops             # run it
 node backup.mjs --provider google-drive                 # or a signed-in cloud drive (creates Backups/career-ops in it)
 ```
 
-It copies what the updater treats as yours (`USER_PATHS` in `update-system.mjs`). The files that hold other people's contact details (`data/Connections.csv`, `data/contacts.tsv`, `data/reply-candidates.json`, `output/contacts.vcf` (and any other `.vcf` file)) are
+It copies what career-fetch treats as yours (`USER_PATHS` in `lib/user-layer.mjs`). The files that hold other people's contact details (`data/Connections.csv`, `data/contacts.tsv`, `data/reply-candidates.json`, `output/contacts.vcf` (and any other `.vcf` file)) are
 left out unless you add `--include-contacts`, which is refused with `--provider` or with a `--dest` inside a provider folder at its default location (a sync client would upload them). If you want that anyway, add `--allow-synced-contacts` to say the contact files may be uploaded; the run still prints a warning. A synced folder moved elsewhere is not detected, so keep contact exports out of any synced folder. The backup includes your agent-tool settings (`.claude/`, `opencode.json`, `plugins.local/`), which can
 hold API tokens, so back up to a place only you can read. When the destination is inside a recognized
 sync folder (including every `--provider` destination) these are left out and the run says so. Claude Code's auto-memory for the
@@ -117,12 +117,12 @@ git init -b main
 git add -A
 # Check what you staged for API keys and tokens. No output means nothing was found.
 git grep --cached -nE 'sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|PRIVATE KEY-----'
-git commit -m "career-ops data"
+git commit -m "career-fetch data"
 gh repo create career-data --private --source . --push
 gh repo view career-data --json visibility -q .visibility   # must print PRIVATE
 ```
 
-The data folder is its own repository, so career-ops's `.gitignore` does not apply to it
+The data folder is its own repository, so career-fetch's `.gitignore` does not apply to it
 and `git add -A` picks up everything. That is the reason for Step 0: if you instead make a
 second repository over the checkout, the project's `.gitignore` silently skips `cv.md`,
 `data/` and `reports/`, and the backup looks fine but holds none of your data.
@@ -144,14 +144,14 @@ it as `\%`:
 **On a new machine** (or at the start of a cloud session):
 
 ```bash
-git clone https://github.com/career-ops-hq/career-ops.git ~/career-ops
+git clone https://github.com/cyhsu/career-fetch.git ~/career-fetch
 gh repo clone career-data ~/career-data
-cd ~/career-ops && npm install && npx playwright install chromium
+cd ~/career-fetch && npm install && npx playwright install chromium
 echo "$HOME/career-data" > .career-ops-data
 node doctor.mjs
 ```
 
-The code is a fresh clone, so `node update-system.mjs` keeps working normally. Your data
+The code is a fresh clone, so `git pull` keeps working normally. Your data
 never passes through it.
 
 In a [web session](SETUP.md#browser-only--claude-code-on-the-web), the VM starts fresh
@@ -210,7 +210,7 @@ the backup cannot be read.
 
 - **Restore once before you rely on it.** Restore into a scratch folder, point
   `CAREER_OPS_ROOT` at it, and run `node doctor.mjs`.
-- **Nothing personal in the checkout.** After Step 0, `git status` in `~/career-ops`
+- **Nothing personal in the checkout.** After Step 0, `git status` in `~/career-fetch`
   should show no personal files, and nothing you push from the checkout contains them.
-- **Updates are unaffected.** `node update-system.mjs` only touches the System Layer in the
+- **Updates are unaffected.** `git pull` only touches the System Layer in the
   checkout. Your data root is outside it.

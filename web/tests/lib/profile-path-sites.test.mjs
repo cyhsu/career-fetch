@@ -20,7 +20,7 @@ import path from "node:path";
 import * as yaml from "js-yaml";
 import "../helpers/web-ts-alias-loader.mjs";
 
-const { readLanguageConfig, doctorState } = await import("../../src/lib/career-ops.ts");
+const { readLanguageConfig, doctorState } = await import("../../src/lib/career-fetch.ts");
 const { seedExploreFilters } = await import("../../src/lib/core/portals.ts");
 const { loadProfileTargets, readScanTimeoutMs } = await import("../../src/lib/core/scan.ts");
 const { POST: updateProfile } = await import("../../src/app/api/profile/route.ts");

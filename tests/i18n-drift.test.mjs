@@ -408,9 +408,9 @@ test('CLI help works without a modes directory, while a normal run reports the m
 test('leaves market sets out of discovery and refuses to score one', (t) => {
   const root = fixture(t, {
     'modes/pipeline.md': '# Pipeline\n## Steps',
-    'modes/sg/README.md': '# career-ops -- Singapore market mode (`modes/sg/`)',
+    'modes/sg/README.md': '# career-fetch -- Singapore market mode (`modes/sg/`)',
     'modes/sg/pipeline.md': '# Pipeline (Singapore)',
-    'modes/de/README.md': '# career-ops — Deutsche Modi (`modes/de/`)',
+    'modes/de/README.md': '# career-fetch — Deutsche Modi (`modes/de/`)',
     'modes/de/pipeline.md': '# Pipeline\n## Schritte',
   });
   assert.deepEqual(discoverLangs(root), ['de']);

@@ -2,22 +2,17 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSy
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'path';
 import { tmpdir } from 'os';
 import { fail, pass, rmSync, ROOT, run } from './helpers.mjs';
+import { CANONICAL_SKILL_PATH, SKILL_ENTRYPOINTS } from '../lib/skill-entrypoints.mjs';
 
 console.log('\nSkill project-root resolution (#3332)');
 
+// The canonical skill, every CLI entrypoint that links to it, and the
+// Antigravity directory plugin's own copy.
 const entrypoints = [
-  '.agents',
-  '.antigravitycli',
-  '.claude',
-  '.grok',
-  '.kimi',
-  '.opencode',
-  '.qwen',
-  'claude-directory',
-  'openai-directory',
-  'cursor-directory',
-  'antigravity-directory',
-].map(dir => join(dir, 'skills', 'career-ops', 'SKILL.md'));
+  CANONICAL_SKILL_PATH,
+  ...SKILL_ENTRYPOINTS.map(e => e.path),
+  'antigravity-directory/skills/career-fetch/SKILL.md',
+];
 
 function findProjectRoot(skillPath) {
   let current = dirname(skillPath);
@@ -104,11 +99,11 @@ if (failures.length === 0) {
 }
 
 const fixtureRoot = mkdtempSync(join(tmpdir(), 'career-ops-materialized-symlink-'));
-const fixtureTarget = join(fixtureRoot, '.agents', 'skills', 'career-ops', 'SKILL.md');
-const fixturePointer = join(fixtureRoot, '.claude', 'skills', 'career-ops', 'SKILL.md');
-const fixtureTargetRelative = '.agents/skills/career-ops/SKILL.md';
-const fixturePointerRelative = '.claude/skills/career-ops/SKILL.md';
-const pointerTarget = '../../../.agents/skills/career-ops/SKILL.md';
+const fixtureTarget = join(fixtureRoot, '.agents', 'skills', 'career-fetch', 'SKILL.md');
+const fixturePointer = join(fixtureRoot, '.claude', 'skills', 'career-fetch', 'SKILL.md');
+const fixtureTargetRelative = '.agents/skills/career-fetch/SKILL.md';
+const fixturePointerRelative = '.claude/skills/career-fetch/SKILL.md';
+const pointerTarget = '../../../.agents/skills/career-fetch/SKILL.md';
 
 try {
   mkdirSync(dirname(fixtureTarget), { recursive: true });

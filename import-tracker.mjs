@@ -10,7 +10,7 @@
  * Rows the tracker already holds (same posting URL, or same company and role)
  * are skipped, so running it twice adds nothing the second time. Stages that
  * mean "not applied yet" (Bookmarked, Wishlist, Saved) are left out: in
- * career-ops those postings belong in the pipeline, where they get evaluated.
+ * career-fetch those postings belong in the pipeline, where they get evaluated.
  *
  * Dry run by default. Nothing is written unless `--confirm` is passed.
  *

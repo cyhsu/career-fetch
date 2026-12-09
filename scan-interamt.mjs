@@ -459,7 +459,7 @@ async function main() {
     }
   }
 
-  console.log('\n→ Run /career-ops pipeline to evaluate new offers.');
+  console.log('\n→ Run /career-fetch pipeline to evaluate new offers.');
 
   // A run that read no keyword at all is an outage: exit 2 like scan.mjs (#5720).
   exitIfEveryTargetFailed({ attempted: keywords.length, read: keywordsRead, unit: 'Interamt search', thing: 'search' });

@@ -58,7 +58,7 @@ test('it reaches its checks instead of throwing at module scope', () => {
   try {
     const r = runAgainst(dir);
     assert.ok(!looksLikeCrash(r.all), `crashed instead of running:\n${r.all.slice(0, 400)}`);
-    assert.match(r.stdout, /career-ops sync check/, 'no report header — the run never reached its checks');
+    assert.match(r.stdout, /career-fetch sync check/, 'no report header — the run never reached its checks');
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 10 });
   }
@@ -115,7 +115,7 @@ test('the shipped prompt files raise no hardcoded-metric warning', () => {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-sync-check-'));
   try {
     const r = runAgainst(dir);
-    assert.match(r.stdout, /career-ops sync check/);
+    assert.match(r.stdout, /career-fetch sync check/);
     assert.doesNotMatch(r.stdout, /Possible hardcoded metric/);
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 10 });
@@ -271,7 +271,7 @@ test('directories at the CV and profile paths are reported together', () => {
     mkdirSync(join(dir, 'config', 'profile.yml'), { recursive: true });
     const result = runAgainst(dir);
     assert.equal(result.status, 1, describeSpawn(result));
-    assert.match(result.stdout, /career-ops sync check/);
+    assert.match(result.stdout, /career-fetch sync check/);
     assert.match(result.stdout, /cv\.md.*not a regular file/);
     assert.match(result.stdout, /config\/profile\.yml.*not a regular file/);
     assert.ok(!looksLikeCrash(result.all), describeSpawn(result));

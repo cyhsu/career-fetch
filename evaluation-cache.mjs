@@ -204,7 +204,7 @@ const USAGE = `Usage: node evaluation-cache.mjs --identity FILE --liveness FILE 
 Read local reports and print strictly allowlisted public job facts as JSON.
 --identity FILE  #1030 listing-fingerprint record (JSON)
 --liveness FILE  Current {url, listing_fingerprint, result, checked_at} (JSON)
---reports DIR    Defaults to reports/ under the resolved career-ops data root
+--reports DIR    Defaults to reports/ under the resolved career-fetch data root
 --invalidate     Record confirmed expired liveness in existing report metadata
 --help, -h       Show help
 

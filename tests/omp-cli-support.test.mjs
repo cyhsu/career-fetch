@@ -5,33 +5,11 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { AGENT_CLIS } from '../lib/agent-cli.mjs';
-import { SYSTEM_PATHS } from '../lib/update-manifest.mjs';
 import { CLI_CANDIDATES, detectCli } from '../rank-pipeline.mjs';
 
 console.log('\n🧪 Testing Oh My Pi (omp) CLI support (#4158)...');
 
 const DOCTOR = join(ROOT, 'doctor.mjs');
-
-// 1. .omp/AGENTS.md content & manifest registration
-{
-  const ompAgentsPath = join(ROOT, '.omp', 'AGENTS.md');
-  if (existsSync(ompAgentsPath)) {
-    const content = readFileSync(ompAgentsPath, 'utf8');
-    if (content.trim() === '@../AGENTS.md') {
-      pass('.omp/AGENTS.md exists and imports @../AGENTS.md');
-    } else {
-      fail(`.omp/AGENTS.md content mismatch: ${JSON.stringify(content)}`);
-    }
-  } else {
-    fail('.omp/AGENTS.md does not exist');
-  }
-
-  if (SYSTEM_PATHS.includes('.omp/AGENTS.md')) {
-    pass('.omp/AGENTS.md is registered in SYSTEM_PATHS');
-  } else {
-    fail('.omp/AGENTS.md missing from SYSTEM_PATHS');
-  }
-}
 
 // 2. AGENT_CLIS includes omp
 {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * contact-lookup.mjs — Saved-Contact Company Lookup for career-ops (#4691)
+ * contact-lookup.mjs — Saved-Contact Company Lookup for career-fetch (#4691)
  *
  * `contacto` finds ONE fresh outreach target per application via WebSearch —
  * but if the candidate already has a saved contact at the SAME company in

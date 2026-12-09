@@ -53,7 +53,7 @@ const REAL_PROFILE = [
 ].join("\n");
 
 const DRIVER = `
-const { rememberFact } = await import("@/lib/career-ops.ts");
+const { rememberFact } = await import("@/lib/career-fetch.ts");
 console.log(JSON.stringify({ result: rememberFact("a fact worth keeping") }));
 `;
 

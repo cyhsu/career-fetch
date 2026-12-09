@@ -1,6 +1,6 @@
 import path from "node:path";
 import * as yaml from "js-yaml";
-import { careerOpsRoot, portalsConfigPath } from "@/lib/career-ops";
+import { careerOpsRoot, portalsConfigPath } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { atomicWriteWithBackup } from "@/lib/core/safe-write";
 import { loadPortalsDocument, mergePortalFilters, patchPortalFiltersText, PortalsConfigError } from "@/lib/portals-config.mjs";

@@ -88,7 +88,7 @@ export function QuickEvaluate() {
       if (data.duplicate) say(t("Already in your pipeline — nothing changed."), true);
       else say(data.hasText ? t("Added to pipeline — not evaluated, job description saved.") : t("Added to pipeline — not evaluated."), true);
     } catch {
-      say(t("Could not reach career-ops to add it to the pipeline."));
+      say(t("Could not reach career-fetch to add it to the pipeline."));
     } finally {
       setCapturing(false);
     }

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/santifer/career-ops/dashboard/internal/model"
+	"github.com/cyhsu/career-fetch/dashboard/internal/model"
 )
 
 // pendingRepairs remembers Applied saves that returned a partial-success error,
@@ -111,7 +111,7 @@ func CheckoutScriptPath(name string) (string, error) {
 			return filepath.Abs(script)
 		}
 	}
-	return "", fmt.Errorf("dashboard actions need %s in the career-ops checkout", name)
+	return "", fmt.Errorf("dashboard actions need %s in the career-fetch checkout", name)
 }
 
 // runStatusWriter runs set-status.mjs against the row named by the first of

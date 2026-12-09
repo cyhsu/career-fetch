@@ -15,7 +15,7 @@ const CAPTCHA = ['radware captcha page', 'botmanager_support', 'validate.perfdri
 
 // Keep this recipe self-contained: users copy this file to local/, where core
 // module-relative imports would no longer resolve. The local-parser provider
-// launches scripts with the career-ops checkout as cwd.
+// launches scripts with the career-fetch checkout as cwd.
 
 // The path spelled as given and with its symlinks resolved, so a cwd reached
 // through a link (macOS's /var -> /private/var) still matches.
@@ -134,7 +134,7 @@ function inputFiles(paths) {
     const canonical = canonicalize(candidate);
     const rel = relative(root, canonical);
     if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
-      throw new Error(`input is outside the career-ops data root: ${source}`);
+      throw new Error(`input is outside the career-fetch data root: ${source}`);
     }
     return canonical;
   };

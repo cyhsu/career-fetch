@@ -10,7 +10,7 @@ export const EVALUATION_OPTIONS = Object.freeze([
 ]);
 export const FULL_EVALUATION = Object.freeze(EVALUATION_OPTIONS.map((option) => option.id));
 export const ESSENTIAL_EVALUATION = Object.freeze(["summary"]);
-export const EVALUATION_STORAGE_KEY = "career-ops:evaluation-sections";
+export const EVALUATION_STORAGE_KEY = "career-fetch:evaluation-sections";
 
 /** Undefined preserves the existing full-evaluation API contract. Invalid input never spends tokens. */
 export function parseEvaluationOptions(value) {

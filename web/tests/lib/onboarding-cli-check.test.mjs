@@ -36,7 +36,7 @@ for (const rel of ["onboarding-banner.tsx", "home/onboarding-progress.tsx"]) {
 
   test(`${rel} no longer trusts the saved cliId on its own`, () => {
     assert.doesNotMatch(src, /setCli\(!!readSavedCliId\(\)\)/, "the saved id alone stays truthy after its CLI is uninstalled");
-    assert.doesNotMatch(src, /localStorage\.getItem\("career-ops:config"\)/, "read the config through lib/saved-cli");
+    assert.doesNotMatch(src, /localStorage\.getItem\("career-fetch:config"\)/, "read the config through lib/saved-cli");
   });
 
   test(`${rel} ignores a resolution that lands after unmount`, () => {

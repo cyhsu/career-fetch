@@ -1,4 +1,4 @@
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { ChatError, listChats, readChat, saveChat, deleteChat } from "@/lib/assistant-chat-store.mjs";
 import { MAX_CHAT_BYTES } from "@/lib/assistant-history.mjs";
 

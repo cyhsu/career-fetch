@@ -1,5 +1,5 @@
 import path from "node:path";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { atomicWrite } from "@/lib/core/safe-write";
 import { readJsonObject } from "@/lib/json-body";
 import { MAX_APPEARANCE_BYTES, normalizeAppearance } from "@/lib/appearance-schema.mjs";

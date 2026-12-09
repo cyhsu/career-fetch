@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
-import { rootScript } from "@/lib/career-ops";
+import { rootScript } from "@/lib/career-fetch";
 import { isRealISODate } from "@/lib/followups";
 import { parseFollowupId } from "@/lib/followup-id.mjs";
 import { FollowupsBusyError, followupsLogPath, followupsWriteError, withLogLock } from "@/lib/followups-server";

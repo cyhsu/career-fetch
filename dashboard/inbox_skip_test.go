@@ -12,7 +12,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/santifer/career-ops/dashboard/internal/ui/screens"
+	"github.com/cyhsu/career-fetch/dashboard/internal/ui/screens"
 )
 
 // `x` on the Inbox (#5269) runs inbox-skip.mjs for the selected row, and `u`

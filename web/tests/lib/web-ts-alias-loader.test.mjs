@@ -96,9 +96,9 @@ test("with the loader, a TS module reached through @/ loads", { skip: skipTs }, 
 
 test("an extensionless @/ specifier resolves .ts", { skip: skipTs }, () => {
   const r = run(`${IMPORT_LOADER}
-    const m = await import("@/lib/career-ops");
+    const m = await import("@/lib/career-fetch");
     console.log(typeof m.careerOpsRoot);`);
-  assert.equal(r.ok, true, `expected @/lib/career-ops to resolve to the .ts file:\n${r.err}`);
+  assert.equal(r.ok, true, `expected @/lib/career-fetch to resolve to the .ts file:\n${r.err}`);
   assert.equal(r.out, "function");
 });
 
@@ -109,7 +109,7 @@ test("the @/ alias resolves from a cwd outside web/", { skip: skipTs }, () => {
   // and a file anchor are indistinguishable. From the repo root they are not:
   // there is no src/ beside this repo's package.json at all.
   const r = run(`${IMPORT_LOADER}
-    const m = await import("@/lib/career-ops");
+    const m = await import("@/lib/career-fetch");
     console.log(process.cwd() !== ${JSON.stringify(WEB)}, typeof m.careerOpsRoot);`, [], REPO_ROOT);
   assert.equal(r.ok, true, `@/ must resolve from the repo root too:\n${r.err}`);
   // The first flag proves the child really ran somewhere else, so a silently
@@ -142,7 +142,7 @@ test("importing the loader twice still resolves, and leaves its flag set", { ski
   // and the flag it reads is set in this realm whether or not the loader realm
   // registered again on its own.
   const r = run(`${IMPORT_LOADER}${IMPORT_LOADER}
-    const m = await import("@/lib/career-ops");
+    const m = await import("@/lib/career-fetch");
     console.log(globalThis.__careerOpsWebAliasRegistered === true, typeof m.careerOpsRoot);`);
   assert.equal(r.ok, true, `a second import must not break resolution:\n${r.err}`);
   assert.equal(r.out, "true function");
@@ -183,7 +183,7 @@ test("the .ts skip gate keys on the signal that actually predicts the failure", 
   assert.equal(gate.ok, true, `expected the probe to run:\n${gate.err}`);
   assert.notEqual(gate.out, "false", `the gate must skip where types cannot be stripped; got ${gate.out}`);
 
-  const r = run(`${IMPORT_LOADER} await import("@/lib/career-ops");`, OFF);
+  const r = run(`${IMPORT_LOADER} await import("@/lib/career-fetch");`, OFF);
   assert.equal(r.ok, false, "a .ts import must fail where types cannot be stripped");
   assert.match(r.err, /ERR_UNKNOWN_FILE_EXTENSION/, "and fail for that reason, before resolve() matters");
 });

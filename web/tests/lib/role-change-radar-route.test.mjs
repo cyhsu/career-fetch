@@ -34,7 +34,7 @@ async function post(input) {
 for (const reportFile of ['reports/007-fictional-labs-2026-01-01.md', 'reports/archive/007-fictional-labs-2026-01-01.md']) {
   test(`Radar resolves and compares the archived report at ${reportFile}`, async t => {
     const root = fixture(t, reportFile, true);
-    const { readReport } = await import('@/lib/career-ops.ts');
+    const { readReport } = await import('@/lib/career-fetch.ts');
     assert.equal(readReport('7').file, path.basename(reportFile));
     const state = await post({ action: 'load' });
     assert.equal(state.baseline.text, description);

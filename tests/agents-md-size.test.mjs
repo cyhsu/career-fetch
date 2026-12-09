@@ -4,8 +4,7 @@
 // reads its first mode file. Claude Code warns at startup once the file passes
 // 40,000 characters, and the file had grown to 104,000 with no test to stop it.
 // Reference that one workflow needs (the script table, the onboarding steps,
-// the tracker TSV format, the market sets, the community asks, headless
-// workers) now lives in `modes/_*.md` files that AGENTS.md points to.
+// the tracker TSV format, the market sets, headless workers) now lives in `modes/_*.md` files that AGENTS.md points to.
 //
 // The moved sections keep their headings in AGENTS.md as pointers, because
 // translated mode files and script comments cite them by name.
@@ -14,7 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, sep } from 'node:path';
-import { SYSTEM_PATHS } from '../lib/update-manifest.mjs';
+import { isTracked } from './helpers.mjs';
 import { trackedFiles } from '../lib/mjs-files.mjs';
 import { listTree } from '../lib/walk-tree.mjs';
 
@@ -33,8 +32,6 @@ const MOVED = [
   ['## Offer Verification -- MANDATORY', 'modes/_offer-verification.md'],
   ['### LinkedIn JD loading guard (#4121)', 'modes/_offer-verification.md'],
   ['### Aggregator Listings -- Confirm at the Employer', 'modes/_offer-verification.md'],
-  ['## Community asks', 'modes/_community-asks.md'],
-  ['### Celebrating a hire (the Hired Wall)', 'modes/_community-asks.md'],
   ['## Headless / Batch Mode', 'modes/_headless.md'],
 ];
 
@@ -72,24 +69,24 @@ test('each moved section keeps its heading and points at the file that holds it'
   }
 });
 
-test('every modes/_*.md file AGENTS.md points to exists and ships with updates', () => {
+test('every modes/_*.md file AGENTS.md points to exists and is committed', () => {
   const pointed = [...new Set([...agents.matchAll(/`(modes\/_[a-z-]+\.md)`/g)].map((m) => m[1]))]
     // User-layer files: created per install, never shipped.
     .filter((f) => !['modes/_profile.md', 'modes/_custom.md', 'modes/_brief.md'].includes(f));
   for (const [, file] of MOVED) assert.ok(pointed.includes(file), `AGENTS.md never names ${file}`);
   for (const file of pointed) {
     assert.ok(existsSync(join(ROOT, file)), `AGENTS.md points at ${file}, which does not exist`);
-    assert.ok(SYSTEM_PATHS.includes(file), `${file} is missing from SYSTEM_PATHS in lib/update-manifest.mjs, so updates would not ship it`);
+    assert.ok(isTracked(file), `${file} is not committed, so a clone would not have it`);
   }
 });
 
 test('the router sends a first run to the onboarding steps', () => {
-  const router = read('.agents/skills/career-ops/SKILL.md');
+  const router = read('.agents/skills/career-fetch/SKILL.md');
   assert.match(router, /onboardingNeeded[^\n]*`modes\/_onboarding\.md`/);
 });
 
 test('the router stops on dataRootError before it reads the onboarding steps', () => {
-  const router = read('.agents/skills/career-ops/SKILL.md');
+  const router = read('.agents/skills/career-fetch/SKILL.md');
   assert.match(router, /reports `dataRootError`, stop[^\n]*`modes\/_onboarding\.md`/);
 });
 

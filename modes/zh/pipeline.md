@@ -1,12 +1,12 @@
 # 模式: pipeline — 待处理 URL 收件箱 (第二大脑)
 
-批量处理收件箱里的职位 URL，默认收件箱是 `data/pipeline.md`。候选人可以随时往里面追加链接，然后运行 `/career-ops pipeline` 一次性处理全部待处理项。
+批量处理收件箱里的职位 URL，默认收件箱是 `data/pipeline.md`。候选人可以随时往里面追加链接，然后运行 `/career-fetch pipeline` 一次性处理全部待处理项。
 
 ## 使用哪个收件箱
 
 在存活检查之前先确定收件箱文件，本模式里所有搜索和编辑都只针对这个文件。下文中的 `{INBOX}` 均指它。
 
-1. 用户在请求中点名的文件就是收件箱（`/career-ops pipeline data/pipeline.bridge.md`，或"对 data/pipeline.bridge.md 运行 pipeline 模式"）。
+1. 用户在请求中点名的文件就是收件箱（`/career-fetch pipeline data/pipeline.bridge.md`，或"对 data/pipeline.bridge.md 运行 pipeline 模式"）。
 2. 否则，收件箱就是 `scan.mjs` 写入的那个文件。直接问它，让本模式和扫描器用同一种方式解析路径：
 
    ```bash
@@ -56,9 +56,9 @@
 
    **选择简历输出格式：** 这一步就是 `modes/auto-pipeline.md` → Step 3，不是另一条规则。读取 `config/profile.yml` → `cv.output_format` 并据此分流：`"latex"` → `modes/latex.md`，`"text"` → `modes/text.md`，其他情况（默认）→ `modes/pdf.md`。`latex` 和 `text` 路径无论得分多少都不会生成 HTML 或 PDF，在 tracker 和汇总表中把 PDF 标为 ❌。下面的 PDF 关卡只收窄默认路径，不能用来覆盖候选人配置的格式。
 
-   **关于 PDF 关卡（可配置，仅限默认路径）：** 读取 `config/profile.yml` → `auto_pdf_score_threshold`。如果该配置项不存在，默认阈值为 `3.0`（本模式原有的关卡）。如果评估得分低于阈值，跳过 PDF 生成：照常写报告，在报告头部标明 `**PDF:** not generated — run /career-ops pdf {company-slug} to create on demand`，并在 tracker 中把 PDF 标为 ❌。如果得分达到或超过阈值，照常生成 PDF。
+   **关于 PDF 关卡（可配置，仅限默认路径）：** 读取 `config/profile.yml` → `auto_pdf_score_threshold`。如果该配置项不存在，默认阈值为 `3.0`（本模式原有的关卡）。如果评估得分低于阈值，跳过 PDF 生成：照常写报告，在报告头部标明 `**PDF:** not generated — run /career-fetch pdf {company-slug} to create on demand`，并在 tracker 中把 PDF 标为 ❌。如果得分达到或超过阈值，照常生成 PDF。
 
-   **如何调整：** 每生成一份定制 PDF 大约需要 30 到 60 秒（启动 Playwright 加渲染 HTML），而且生成的文件常常用不上：大多数岗位得分在 2.x/3.x，根本走不到投递那一步。调高 `auto_pdf_score_threshold`（例如 `4.0`），对边缘岗位只写报告，需要时再用 `/career-ops pdf {slug}` 单独生成 PDF；设为 `0` 则为每个岗位都生成。两种路径（路径 A `/career-ops pipeline` 和路径 B `batch/batch-runner.sh`）读取的是同一个配置项，所以无论哪条路径处理某个岗位，行为都完全相同。
+   **如何调整：** 每生成一份定制 PDF 大约需要 30 到 60 秒（启动 Playwright 加渲染 HTML），而且生成的文件常常用不上：大多数岗位得分在 2.x/3.x，根本走不到投递那一步。调高 `auto_pdf_score_threshold`（例如 `4.0`），对边缘岗位只写报告，需要时再用 `/career-fetch pdf {slug}` 单独生成 PDF；设为 `0` 则为每个岗位都生成。两种路径（路径 A `/career-fetch pipeline` 和路径 B `batch/batch-runner.sh`）读取的是同一个配置项，所以无论哪条路径处理某个岗位，行为都完全相同。
 3. **是否并发取决于提取工具。** 如果通过检查的 URL 要用基于浏览器的 Playwright/MCP（`browser_navigate` + `browser_snapshot`）提取，**逐个处理**：多个 worker 绝不能共用一个浏览器会话，否则导航和快照会互相串扰，评估到错误的岗位。只有当所有 worker 都使用隔离的 CLI 提取器或非浏览器回退方式，**并且**编排者能保证进程和会话状态相互独立时，3 个及以上的 URL 才可以用 `run_in_background` 并行处理，每个 worker 最多处理一个 URL。每个 worker 都是**单次 worker**：只评估自己的那一个 URL，**不得**再派生子 agent 或调用其他技能；它的公司和薪酬调研在内部完成，并且有明确范围（见 `modes/_shared.md` → Subagent delegation）。拿不准时，走逐个处理的路径。
 4. **处理完毕后**，输出汇总表：
 

@@ -1,6 +1,6 @@
 // Pure status helpers for the macOS (launchd) and Linux (cron) scan schedule.
 // The install scripts write CRON_MARKER on the crontab line they own.
-export const CRON_MARKER = "# career-ops recurring scan";
+export const CRON_MARKER = "# career-fetch recurring scan";
 
 const EMPTY_TASK = { exists: false, enabled: false, status: null, nextRun: null, lastRun: null };
 

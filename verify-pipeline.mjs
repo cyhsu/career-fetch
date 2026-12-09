@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-pipeline.mjs — Health check for career-ops pipeline integrity
+ * verify-pipeline.mjs — Health check for career-fetch pipeline integrity
  *
  * Checks:
  * 1. All statuses are canonical (per states.yml)
@@ -25,7 +25,7 @@
  * Every error/warning is followed by a one-line `→ fix:` hint (#5796), printed
  * once per kind. Pass --no-hints for the bare, hint-free output.
  *
- * Run: node career-ops/verify-pipeline.mjs [--no-hints]
+ * Run: node career-fetch/verify-pipeline.mjs [--no-hints]
  */
 
 import { readFileSync, readdirSync, existsSync, mkdirSync, unlinkSync, statSync } from 'fs';

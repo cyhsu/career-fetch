@@ -95,7 +95,7 @@ test('actual isolated CLI delegates native Ashby normalization once and records 
   assert.equal(packet.transport.requests[0].requestURL, API); assert.equal(packet.transport.requests[0].finalURL, API);
   assert.equal(packet.transport.requests[0].httpStatus, 200);
   assert.equal(packet.transport.requests[0].accept, 'application/json');
-  assert.match(packet.transport.requests[0].userAgent, /career-ops\/1\.0/);
+  assert.match(packet.transport.requests[0].userAgent, /career-fetch\/1\.0/);
   assert.equal(packet.textCap, 20_000); assert.ok(!('open' in packet)); assert.ok(!('isListed' in packet));
 });
 

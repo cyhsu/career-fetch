@@ -78,13 +78,13 @@ try {
   } else {
     fail(`opencode.ai request has no session id: ${JSON.stringify(h['x-opencode-session'])} (exit ${go.code})\n${go.out.slice(-300)}`);
   }
-  if (h['user-agent'] === `career-ops/${version}`) pass(`opencode.ai gets the User-Agent career-ops/${version}`);
+  if (h['user-agent'] === `career-fetch/${version}`) pass(`opencode.ai gets the User-Agent career-fetch/${version}`);
   else fail(`opencode.ai User-Agent: ${JSON.stringify(h['user-agent'])}`);
   if (go.code === 0) pass('the tailoring run completes');
   else fail(`tailoring against opencode.ai exited ${go.code}\n${go.out.slice(-300)}`);
 
   const other = await run({ url: base });
-  if (other.headers && !('x-opencode-session' in other.headers) && other.headers['user-agent'] !== `career-ops/${version}`) {
+  if (other.headers && !('x-opencode-session' in other.headers) && other.headers['user-agent'] !== `career-fetch/${version}`) {
     pass('any other host gets no extra headers');
   } else {
     fail(`other host headers: ${JSON.stringify(other.headers)} (exit ${other.code})`);

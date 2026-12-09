@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSync, writeFil
 import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { pass, fail, rmSync, ROOT, NODE } from './helpers.mjs';
+import { pass, fail, rmSync, ROOT, NODE, isTracked } from './helpers.mjs';
 import {
   readThresholds, findLatestScan, daysBetween, searchArgs, countNewMergedPrs, judge, runCli,
   DEFAULTS, QUERY_LIMIT,
@@ -344,7 +344,7 @@ try {
       && documented?.[3] === String(DEFAULTS.maxAgeDays),
       'config/profile.example.yml documents the same defaults the script uses (off, 5 PRs, 30 days)');
 
-    check(read('lib/update-manifest.mjs').includes("  'evidence-freshness.mjs',\n"), 'evidence-freshness.mjs is in lib/update-manifest.mjs SYSTEM_PATHS');
+    check(isTracked('evidence-freshness.mjs'), 'evidence-freshness.mjs is committed, so every clone has it');
   }
 } finally {
   for (const root of roots) rmSync(root, { recursive: true, force: true });

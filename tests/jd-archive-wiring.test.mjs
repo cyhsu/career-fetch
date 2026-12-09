@@ -17,7 +17,7 @@
  * Run: node test-all.mjs --only jd-archive-wiring
  */
 
-import { pass, fail, ROOT } from './helpers.mjs';
+import { pass, fail, ROOT, isTracked } from './helpers.mjs';
 import { FROZEN_EVALUATION_MODES, discoverEvaluationModes, readModeText } from './evaluation-mode-parity-helpers.mjs';
 import { hasEmbeddedJdArchive } from '../check-jd-archive.mjs';
 import { readFileSync } from 'fs';
@@ -32,12 +32,10 @@ console.log('\nJD-archive validator wiring + read-only boundary (#2789)');
 try {
   const jdArchiveSrc = readFile('check-jd-archive.mjs');
 
-  const manifestSrc = readFile('lib/update-manifest.mjs');
-  const jdArchiveSysBlock = (manifestSrc.match(/SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\]/) || [, ''])[1];
-  if (jdArchiveSysBlock.includes("'check-jd-archive.mjs'")) {
-    pass('check-jd-archive.mjs is in SYSTEM_PATHS (lib/update-manifest.mjs: shipped + updatable)');
+  if (isTracked('check-jd-archive.mjs')) {
+    pass('check-jd-archive.mjs is committed');
   } else {
-    fail('check-jd-archive.mjs is NOT in SYSTEM_PATHS — updates would never deliver it');
+    fail('check-jd-archive.mjs is not committed — a clone would never get it');
   }
 
   const pkg = JSON.parse(readFile('package.json'));

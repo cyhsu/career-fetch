@@ -367,7 +367,7 @@ function positionalOperand(args) {
 }
 
 function printSummary(r) {
-  console.log(`\n${'='.repeat(70)}\n  Panelist roles - career-ops\n${'='.repeat(70)}\n`);
+  console.log(`\n${'='.repeat(70)}\n  Panelist roles - career-fetch\n${'='.repeat(70)}\n`);
   if (r.panelists.length === 0) console.log('  No panelists found.');
   for (const p of r.panelists) {
     const who = p.name ?? '(name not given)';

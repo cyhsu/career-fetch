@@ -122,7 +122,7 @@ function readExact(file) {
 
 function readTemplate(codeRoot) {
   const tpl = readExact(templatePath(codeRoot));
-  if (tpl === null || !tpl.trim()) throw new Error("modes/_profile.template.md is missing from the career-ops checkout");
+  if (tpl === null || !tpl.trim()) throw new Error("modes/_profile.template.md is missing from the career-fetch checkout");
   return tpl;
 }
 
@@ -131,7 +131,7 @@ function readTemplate(codeRoot) {
  * either cannot be read: with no template every section compares as "filled",
  * and an unreadable profile compares as "missing".
  *
- * @param {string} dataRoot career-ops home, i.e. careerOpsRoot()
+ * @param {string} dataRoot career-fetch home, i.e. careerOpsRoot()
  * @param {string} codeRoot engine checkout, i.e. resolveCodeRoot()
  */
 export function readPersonalizationState(dataRoot, codeRoot, core) {

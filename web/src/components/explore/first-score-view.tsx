@@ -10,7 +10,7 @@ import { useJobs, type Job } from "@/components/jobs/job-store";
 import { useT } from "@/components/i18n-provider";
 import type { T } from "@/lib/i18n";
 
-const SEEN_KEY = "career-ops:first-score-seen";
+const SEEN_KEY = "career-fetch:first-score-seen";
 
 // THE AHA — fires once, the first time an evaluation completes. The maintainer's
 // north star: the WHY is the hero (a sentence that clearly read THIS CV and reasoned

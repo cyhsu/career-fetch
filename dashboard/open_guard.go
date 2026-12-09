@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/santifer/career-ops/dashboard/internal/data"
+	"github.com/cyhsu/career-fetch/dashboard/internal/data"
 )
 
 func hasControlChars(s string) bool {

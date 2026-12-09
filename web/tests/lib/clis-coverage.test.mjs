@@ -30,7 +30,7 @@ function knownBins(src) {
  *  as interactive-only (Cursor) is correctly absent from KNOWN — the web
  *  UI drives workers headlessly and has nothing to offer them. */
 function documentedHeadlessBins(md) {
-  return new Set([...md.matchAll(/Headless\/Batch:\s*`([A-Za-z0-9_-]+)/g)].map((m) => m[1]));
+  return new Set([...md.matchAll(/Headless(?:, read-only)?:\s*`([A-Za-z0-9_-]+)/g)].map((m) => m[1]));
 }
 
 const src = readFileSync(CLIS_TS, "utf8");
@@ -40,7 +40,7 @@ test("the fixtures this guard reads still look like themselves", () => {
   // If either file is refactored past these regexes, the checks below would
   // pass vacuously over empty sets. Fail loudly instead.
   assert.ok(knownBins(src).size >= 7, "KNOWN parsed as near-empty — has clis.ts changed shape?");
-  assert.ok(documentedHeadlessBins(md).size >= 5, "no headless rows parsed — has the docs table changed shape?");
+  assert.ok(documentedHeadlessBins(md).size >= 4, "no headless rows parsed — has the docs table changed shape?");
 });
 
 test("every documented headless CLI is selectable in the web UI", () => {
@@ -62,10 +62,16 @@ test("Grok Build CLI is wired up", () => {
   assert.match(src, /bin:\s*"grok"/, "the grok entry must spawn the `grok` binary");
 });
 
-test("Kimi Code CLI is wired up and documented", () => {
+// Kimi is still selectable in the experimental web UI, with its own fencing,
+// but it is not one of the four CLIs career-fetch supports, so the docs only
+// mention it under "The web UI".
+test("Kimi Code CLI is wired up in the web UI", () => {
   assert.match(src, /id:\s*"kimi"/, "KNOWN is missing the kimi entry");
   assert.match(src, /bin:\s*"kimi"/, "the kimi entry must spawn the `kimi` binary");
-  assert.match(md, /\| Kimi Code CLI \|[^\n]*`kimi -p/, "docs/SUPPORTED_CLIS.md must document the kimi -p invocation");
+});
+
+test("the docs say the web UI lists CLIs beyond the supported four", () => {
+  assert.match(md, /## The web UI/, "docs/SUPPORTED_CLIS.md must explain the web UI's extra CLIs");
 });
 
 test("no CLI is listed twice", () => {

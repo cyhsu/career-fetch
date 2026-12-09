@@ -113,7 +113,7 @@ export async function postingPdfText(bytes, { expectedText = '', title = '', com
 
 const HELP_TEXT = `
 ╔══════════════════════════════════════════════════════════════════╗
-║           career-ops — Job Posting Archiver                     ║
+║           career-fetch — Job Posting Archiver                     ║
 ╚══════════════════════════════════════════════════════════════════╝
 
   Save a live job posting as PDF before it disappears.

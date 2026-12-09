@@ -2,7 +2,7 @@
  * upload-name.mjs — the file name an employer sees for the tailored CV
  * (#6399).
  *
- * The PDF on disk is named for career-ops, and the manifest and matchers
+ * The PDF on disk is named for career-fetch, and the manifest and matchers
  * depend on that pattern, so it never changes. What changes is the name the
  * employer sees, `First-Last-Role-CV.pdf`:
  *   - the web apply flow: fillSession hands Playwright a file payload (name +

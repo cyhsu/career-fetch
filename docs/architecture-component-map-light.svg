@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="336" viewBox="0 0 760 336" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-labelledby="component-map-title">
-  <title id="component-map-title">Component map: an AI coding CLI (or a script) reads the prompt files in modes/*.md, the brain: scoring, evaluation, apply, scan and interview prompts, with _shared.md as the scoring core. They drive five areas: scan (scan.mjs, providers/), evaluate (modes/oferta.md plus the eval scripts), generate (PDFs, CVs, cover letters), track (data/, reports/) and update (update-system.mjs).</title>
+  <title id="component-map-title">Component map: an AI coding CLI (or a script) reads the prompt files in modes/*.md, the brain: scoring, evaluation, apply, scan and interview prompts, with _shared.md as the scoring core. They drive five areas: scan (scan.mjs, providers/), evaluate (modes/oferta.md plus the eval scripts), generate (PDFs, CVs, cover letters), track (data/, reports/) and apply (prepare-application.mjs drafts; you click Submit).</title>
   <rect width="760" height="336" rx="12" fill="#ffffff"/>
   <rect x="210" y="16" width="340" height="56" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
   <clipPath id="cm-cli"><rect x="210" y="16" width="340" height="56" rx="10"/></clipPath>
@@ -32,6 +32,7 @@
   <text x="528" y="280" text-anchor="middle" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#59636e">data/</text>
   <text x="528" y="299" text-anchor="middle" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#59636e">reports/</text>
   <rect x="606" y="228" width="140" height="92" rx="10" fill="#fdf1e7" stroke="#DD7627"/>
-  <text x="676" y="256" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">update</text>
-  <text x="676" y="280" text-anchor="middle" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#59636e">update-system.mjs</text>
+  <text x="676" y="256" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">apply</text>
+  <text x="676" y="280" text-anchor="middle" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#59636e">prepare-application</text>
+  <text x="676" y="299" text-anchor="middle" font-size="12" fill="#59636e">you click Submit</text>
 </svg>

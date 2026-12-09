@@ -305,7 +305,7 @@ async function cmdRun(args) {
       // Only postings: an interview event in scan-history would read as a
       // scanned job everywhere scan-history is counted.
       if (manifest.jobPostings) await appendToScanHistory(jobs, localToday(), 'added');
-      console.log(`→ Appended ${jobs.length} to ${PIPELINE_LABEL}. Run /career-ops pipeline to evaluate.`);
+      console.log(`→ Appended ${jobs.length} to ${PIPELINE_LABEL}. Run /career-fetch pipeline to evaluate.`);
     }
     return;
   }
@@ -335,7 +335,7 @@ async function cmdRun(args) {
   }
 
   if (hook === 'notify') {
-    const message = positional.slice(hookArgStart).join(' ') || '(career-ops notification)';
+    const message = positional.slice(hookArgStart).join(' ') || '(career-fetch notification)';
     const results = filterResultsForId(await runHook('notify', { message }, { root: ROOT, dataRoot: DATA_ROOT, dryRun, pluginId: id }), id);
     exitIfPluginDidNotRun(results, id, 'notify');
     let failed = false;
@@ -405,7 +405,7 @@ function resolvePluginArg(token) {
  *
  * The trigger is a YAML typo — the most likely reason a hand-edited config does
  * not parse, and precisely when the file is most in need of not being replaced.
- * config/plugins.yml is a USER path in update-system.mjs, so there is no copy to
+ * config/plugins.yml is a USER path in lib/user-layer.mjs, so there is no copy to
  * restore from.
  *
  * @param {string|null} raw - File contents, or null when the file does not exist.
@@ -489,7 +489,7 @@ export function setPluginEnabled(root, id, on, settings) {
   const prev = (cfg.plugins[id] && typeof cfg.plugins[id] === 'object') ? cfg.plugins[id] : {};
   cfg.plugins[id] = { ...prev, ...(settings || {}), enabled: on };
   mkdirSync(path.join(root, 'config'), { recursive: true });
-  const text = '# career-ops plugin activation — see config/plugins.example.yml\n' + yaml.dump(cfg);
+  const text = '# career-fetch plugin activation — see config/plugins.example.yml\n' + yaml.dump(cfg);
   // Node's default mode is 0o666, and the mode passed to writeFileSync is
   // still narrowed by the umask. chmod restores the exact bits, so a 0640
   // config stays 0640 after the rename.
@@ -665,7 +665,7 @@ async function cmdAvailable() {
     const tag = succ ? `  🔁 maintained version: ${succ.name} (install to use it instead)` : '';
     console.log(`  ${m.id}  [${m.hooks.join(', ')}]  — ${m.description}${tag}`);
   }
-  console.log('\n✓ Community plugins approved by career-ops:\n');
+  console.log('\n✓ Community plugins approved by career-fetch:\n');
   if (reg.plugins.length === 0) {
     console.log('  (none yet — publish yours as `career-ops-plugin-<name>` and open a registry PR; see docs/PLUGINS.md)');
   } else {
@@ -708,7 +708,7 @@ function cmdEnable(args) {
   const source = classifySource(m, ROOT, entry);
   if (!confirm) {
     console.log(capabilityCard(m, source));
-    if (source === 'unverified') console.log('\n  ⚠️  UNVERIFIED — not reviewed by career-ops; you are trusting this author.');
+    if (source === 'unverified') console.log('\n  ⚠️  UNVERIFIED — not reviewed by career-fetch; you are trusting this author.');
     console.log(`\n  This grants the capabilities above. To confirm, run:\n    node plugins.mjs enable ${id} --confirm\n`);
     return;
   }
@@ -844,7 +844,7 @@ async function cmdAdd(args) {
     try { parseRepoArg(target); } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
     if (!sha) { console.error('✗ a repo not in the registry requires --sha <40-hex-commit> (we never clone a moving branch).'); process.exit(1); }
     url = target; useSha = sha; approved = false;
-    console.log("⚠️  Not in the career-ops registry — you are installing this author's code with your privileges.");
+    console.log("⚠️  Not in the career-fetch registry — you are installing this author's code with your privileges.");
   }
 
   // A torn lock throws from writeLockEntry after the clone. Checking it first

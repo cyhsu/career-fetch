@@ -1,4 +1,4 @@
-# career-ops -- Danske modes (`modes/da/`)
+# career-fetch -- Danske modes (`modes/da/`)
 
 Denne mappe indeholder de danske oversættelser af de vigtigste career-ops-modes for kandidater, der søger på det danske marked.
 

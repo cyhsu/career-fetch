@@ -17,13 +17,13 @@ const U = "Users";
 const leaks = (out, secret) => assert.ok(!out.includes(secret), `still contains ${secret}: ${out}`);
 
 test("scrub: POSIX home directories become ~", () => {
-  assert.equal(scrub(`/${U}/jdoe/career-ops/cv.md`), "~/career-ops/cv.md");
-  assert.equal(scrub("/home/jdoe/career-ops/cv.md"), "~/career-ops/cv.md");
+  assert.equal(scrub(`/${U}/jdoe/career-fetch/cv.md`), "~/career-fetch/cv.md");
+  assert.equal(scrub("/home/jdoe/career-fetch/cv.md"), "~/career-fetch/cv.md");
 });
 
 test("scrub: Windows home directories become ~, either slash style", () => {
-  assert.equal(scrub("C:\\Users\\jdoe\\career-ops\\cv.md"), "~\\career-ops\\cv.md");
-  assert.equal(scrub(`c:/${U}/jdoe/career-ops/cv.md`), "~/career-ops/cv.md");
+  assert.equal(scrub("C:\\Users\\jdoe\\career-fetch\\cv.md"), "~\\career-fetch\\cv.md");
+  assert.equal(scrub(`c:/${U}/jdoe/career-fetch/cv.md`), "~/career-fetch/cv.md");
   assert.equal(scrub("D:\\users\\jdoe\\x"), "~\\x");
   assert.equal(scrub("open 'C:\\Users\\jdoe\\cv.md' failed"), "open '~\\cv.md' failed");
 });
@@ -107,7 +107,7 @@ test("scrub: ordinary text is left alone", () => {
     "monkey: bananas-and-more",
     "ghp is not a token, nor is ghp_short",
     "xoxo hugs",
-    "C:\\Program Files\\career-ops\\node.exe",
+    "C:\\Program Files\\career-fetch\\node.exe",
     "/users/settings",
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
   ]) {

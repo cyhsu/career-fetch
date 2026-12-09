@@ -669,7 +669,7 @@ export async function main({ argv = [] } = {}) {
     console.log(dryRun ? '\n(dry run — not saved)' : '\nSaved to data/pipeline.md');
   }
 
-  console.log('\n→ Run /career-ops pipeline to evaluate new offers.');
+  console.log('\n→ Run /career-fetch pipeline to evaluate new offers.');
   // One failed keyword stays in the summary above and exits 0, so a scheduled
   // caller does not treat one challenged keyword as a crashed scan. A run that
   // read no search at all is an outage, and exits 2 like scan.mjs (#5720).

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { ROOT, pass, fail, rmSync, getBash } from './helpers.mjs';
+import { ROOT, pass, fail, rmSync, getBash, stageHeadlessPermissions } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 
 console.log('\nDelegated agency confirmation (#4359)');
@@ -240,6 +240,7 @@ schedule
     const batch = join(work, 'batch');
     mkdirSync(batch);
     writeFileSync(join(batch, 'batch-runner.sh'), runner);
+    stageHeadlessPermissions(work);
     const url = 'https://jobs.example.test/a-long-posting-path-that-must-remain-visible/12345';
     const question = 'Which agency did this specific posting come through? Please identify the intermediary for this URL.';
     writeFileSync(join(batch, 'batch-state.tsv'),

@@ -1,6 +1,6 @@
-# career-ops -- Modes francophones (`modes/fr/`)
+# career-fetch -- Modes francophones (`modes/fr/`)
 
-Ce dossier contient les traductions francaises des principaux modes career-ops pour les candidats qui ciblent le marche francophone (France, Belgique, Suisse romande, Luxembourg, Quebec).
+Ce dossier contient les traductions francaises des principaux modes career-fetch pour les candidats qui ciblent le marche francophone (France, Belgique, Suisse romande, Luxembourg, Quebec).
 
 ## Quand utiliser ces modes ?
 
@@ -33,7 +33,7 @@ language:
   modes_dir: modes/fr
 ```
 
-Le routeur career-ops lit `language.modes_dir` dans `config/profile.yml` a chaque session et charge lui-meme les modes de `modes/fr/`. Inutile de le rappeler a l'agent.
+Le routeur career-fetch lit `language.modes_dir` dans `config/profile.yml` a chaque session et charge lui-meme les modes de `modes/fr/`. Inutile de le rappeler a l'agent.
 
 ## Quels modes sont traduits ?
 

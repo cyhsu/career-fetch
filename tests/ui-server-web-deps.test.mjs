@@ -36,7 +36,7 @@ function launcherTree({ rootPackages = ['js-yaml', 'undici'], webPackages = ['ne
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
     cpSync(join(ROOT, rel), join(dir, rel));
   }
-  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'career-ops', dependencies: { 'js-yaml': '^5.0.0', undici: '^8.0.0' } }));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'career-fetch', dependencies: { 'js-yaml': '^5.0.0', undici: '^8.0.0' } }));
   writeFileSync(join(dir, 'web', 'package.json'), JSON.stringify({ name: 'web', dependencies: { next: '^15.0.0' } }));
   for (const name of rootPackages) installPackage(dir, name);
   for (const name of webPackages) installPackage(join(dir, 'web'), name);
@@ -84,7 +84,7 @@ test('missing root packages are named, with the install command, before any URL'
   try {
     const run = await launch(dir);
     assert.equal(run.status, 1, describeSpawn(run));
-    assert.match(run.stderr, /career-ops dependencies are not installed \(missing: js-yaml\)/);
+    assert.match(run.stderr, /career-fetch dependencies are not installed \(missing: js-yaml\)/);
     assert.match(run.stderr, /^ {2}npm install$/m);
     assert.doesNotMatch(run.stderr, /npm --prefix web ci/);
     assert.doesNotMatch(run.stdout, /Web UI:/);

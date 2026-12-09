@@ -236,7 +236,7 @@ eq('trimTitle: balanced parentheses kept', trimTitle('Director (Privacy)'), 'Dir
 // 13. Static guarantees: offline, no profile lookup, no writes
 {
   const src = readFileSync(SCRIPT, 'utf-8').split('\n').filter((l) => !/^\s*(\*|\/\/)/.test(l)).join('\n');
-  eq('source: no network or process spawning', /\b(fetch|https?\.request|XMLHttpRequest|child_process|net\.connect)\b|from 'https?'/.test(src), false);
+  eq('source: no network or process spawning', /(?<![\w-])(fetch|https?\.request|XMLHttpRequest|child_process|net\.connect)\b|from 'https?'/.test(src), false);
   eq('source: no file writes', /\b(writeFile|writeFileSync|appendFile|appendFileSync|mkdirSync|renameSync|createWriteStream)\b/.test(src), false);
   eq('source: no tracker or data-root access', /applications\.md|resolveTrackerPath|rawTrackerPath|data\//.test(src), false);
 }

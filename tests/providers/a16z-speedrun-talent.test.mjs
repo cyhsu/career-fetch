@@ -124,12 +124,12 @@ try {
   const jobs = await provider.fetch({ name: 'a16z speedrun talent network', max_pages: 5, q: 'engineer' }, ctx);
   const urlsOk = calls.length === 2
     && calls.every((u) => u.startsWith('https://speedrun-talent-network.com/api/v1/jobs?'))
-    && calls.every((u) => new URL(u).searchParams.get('source') === 'career-ops')
+    && calls.every((u) => new URL(u).searchParams.get('source') === 'career-fetch')
     && calls.every((u) => new URL(u).searchParams.get('q') === 'engineer')
     && new URL(calls[0]).searchParams.get('page') === '0'
     && new URL(calls[1]).searchParams.get('page') === '1';
   if (urlsOk && jobs.length === 52 && jobs[0].title === 'Role 0' && jobs[51].title === 'Role 51') {
-    pass('fetch() paginates 0-based with source=career-ops + q passthrough, stops after total_pages, drops invalid rows');
+    pass('fetch() paginates 0-based with source=career-fetch + q passthrough, stops after total_pages, drops invalid rows');
   } else {
     fail(`fetch() = ${JSON.stringify({ calls, count: jobs.length })}`);
   }
@@ -568,7 +568,7 @@ try {
   const q0 = filterCalls[0] ? new URL(filterCalls[0]).searchParams : null;
   const got = q0 ? Object.fromEntries(q0) : null;
   if (got && JSON.stringify(got) === JSON.stringify({
-    page: '0', source: 'career-ops', q: 'engineer', scope: 'everywhere', fn: 'engineering', wp: 'remote', sen: 'senior,staff,_', posted: '7d',
+    page: '0', source: 'career-fetch', q: 'engineer', scope: 'everywhere', fn: 'engineering', wp: 'remote', sen: 'senior,staff,_', posted: '7d',
     sort: 'new', comp: '150000', remote: '1', ai: '1', loc: 'remote,berlin', stealth: 'hide',
   })) pass('fetch() passes documented filters to the feed query: lists joined, flags as 1, blank and false skipped, page, source and q kept');
   else fail(`filters query = ${JSON.stringify(got)}`);
@@ -684,8 +684,8 @@ try {
     pass('fetch() sets no description for a closed role or a blank description_text');
   else fail(`descriptions = ${JSON.stringify([byTitle.D1.description, byTitle.D4.description, byTitle.D5.description])}`);
   if (withDetails.detailCalls.length === 8 && !('description' in byTitle.D8) && byTitle.D8.url === srUrl(8)
-      && withDetails.detailCalls.every((u) => new URL(u).searchParams.get('source') === 'career-ops' && new URL(u).origin === 'https://speedrun-talent-network.com'))
-    pass('fetch() reads at most detailLimit details, with source=career-ops, on the feed host');
+      && withDetails.detailCalls.every((u) => new URL(u).searchParams.get('source') === 'career-fetch' && new URL(u).origin === 'https://speedrun-talent-network.com'))
+    pass('fetch() reads at most detailLimit details, with source=career-fetch, on the feed host');
   else fail(`detailLimit calls = ${withDetails.detailCalls.length}`);
   if (withDetails.peak === 5 && withDetails.rows.length === 12) pass('fetch() reads details five at a time');
   else fail(`detail concurrency peak = ${withDetails.peak}`);

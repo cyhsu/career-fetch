@@ -4,7 +4,7 @@
 
 `upskill` finds the gaps; `project` judges an idea you already have. Nothing in between proposes WHAT to build. This mode closes that gap for a single JD: it runs the JD through `upskill.mjs --url-text` to get the skills it asks for that `cv.md`/`config/profile.yml` don't already cover, then proposes concrete, small, buildable project ideas that would produce real evidence for those gaps - pre-scored against `project`'s own 6-dimension matrix so the candidate can pick one and start.
 
-This mode never claims a project exists. Every idea here is UNBUILT. Nothing is written to `cv.md`, `article-digest.md`, or `config/profile.yml` - a proposal becomes a CV line only after it is actually built and run through `/career-ops add`.
+This mode never claims a project exists. Every idea here is UNBUILT. Nothing is written to `cv.md`, `article-digest.md`, or `config/profile.yml` - a proposal becomes a CV line only after it is actually built and run through `/career-fetch add`.
 
 ## Inputs
 
@@ -80,4 +80,4 @@ For each certification or course:
 - **Paid version** (exam / verified certificate + link, `"availability or link not verified"` with provider name if known when unconfirmed, or `"none"` only when confirmed unavailable)
 - **Why it helps** (recruiter/HM signal for target roles)
 
-Close with: "Pick a project and run `/career-ops project` on it for the full write-up, run `/career-ops training` on a certification to check its ROI and timebox, or start building - bring anything real back through `/career-ops add`."
+Close with: "Pick a project and run `/career-fetch project` on it for the full write-up, run `/career-fetch training` on a certification to check its ROI and timebox, or start building - bring anything real back through `/career-fetch add`."

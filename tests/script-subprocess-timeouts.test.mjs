@@ -1,11 +1,10 @@
-// tests/script-subprocess-timeouts.test.mjs — the two blocking subprocess calls
-// that had no bound, and the diagnosis a bound makes possible.
+// tests/script-subprocess-timeouts.test.mjs — a blocking subprocess call that
+// had no bound, and the diagnosis a bound makes possible.
 //
-// `github-evidence.mjs` shells out to `gh` and `hired-share.mjs` asks the OS to
-// open a browser. Both modules degrade by design when their tool is missing or
-// fails — gh missing is exit 3, a failed query is exit 2, the opener returns
-// false — so an unbounded wait was the one outcome neither could describe: a
-// stalled socket or a wedged `gh` hung the run with no output at all.
+// `github-evidence.mjs` shells out to `gh`. It degrades by design when gh is
+// missing or fails — gh missing is exit 3, a failed query is exit 2 — so an
+// unbounded wait was the one outcome it could not describe: a stalled socket or
+// a wedged `gh` hung the run with no output at all.
 //
 // A bound alone is not the fix. `checkGh` reads a null exit status as "gh was
 // not found on PATH", and a timeout kill produces exactly that status, so
@@ -16,7 +15,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultGhRunner, checkGh, GH_TIMEOUT_MS } from '../github-evidence.mjs';
-import { openInBrowser, OPENER_TIMEOUT_MS } from '../hired-share.mjs';
 
 /** A recorded spawnSync stand-in. */
 function fakeSpawn(result) {
@@ -64,22 +62,4 @@ test('a timed-out gh is diagnosed as a timeout, never as "not installed"', () =>
       : { status: 0, stdout: 'gh version 2', stderr: '', notFound: false, timedOut: false })),
     (error) => error.constructor.name === 'GhQueryError' && /timed out/i.test(error.message),
   );
-});
-
-test('the browser opener is bounded, hidden on Windows, and fails quietly', () => {
-  const calls = [];
-  const exec = (cmd, args, options) => {
-    calls.push({ cmd, args, options });
-    return Buffer.alloc(0);
-  };
-  assert.equal(openInBrowser('https://example.com/x', exec), true);
-  const { options } = calls[0];
-  assert.ok(Number.isFinite(options.timeout) && options.timeout > 0, 'the opener must be given a finite timeout');
-  assert.equal(options.timeout, OPENER_TIMEOUT_MS);
-  assert.equal(options.windowsHide, true, 'cmd /c start must not flash a console window');
-  assert.equal(options.stdio, 'ignore');
-
-  // A wedged or absent opener is "could not open", which already has a message.
-  const throwing = () => { throw Object.assign(new Error('spawn ETIMEDOUT'), { code: 'ETIMEDOUT' }); };
-  assert.equal(openInBrowser('https://example.com/x', throwing), false, 'a timed-out opener must report failure, not throw');
 });

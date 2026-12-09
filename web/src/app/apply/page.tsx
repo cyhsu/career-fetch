@@ -17,7 +17,7 @@ export default async function ApplyPage() {
           <h1 className="font-display text-2xl tracking-tight text-landing">{t("Apply")}</h1>
         </div>
         <p className="mt-1.5 max-w-xl text-sm text-muted">
-          {t("career-ops reads the real application form on your machine and re-renders it here in plain language, pre-filled from your CV. You verify every answer — then it fills the real form behind the scenes and you submit it yourself. It never submits for you.")}
+          {t("career-fetch reads the real application form on your machine and re-renders it here in plain language, pre-filled from your CV. You verify every answer — then it fills the real form behind the scenes and you submit it yourself. It never submits for you.")}
         </p>
         <div className="mt-6">
           <ApplyView />

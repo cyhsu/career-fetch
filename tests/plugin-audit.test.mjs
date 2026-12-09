@@ -476,7 +476,7 @@ test('a bare import without semicolons is not swallowed by the next statement', 
 
 // A relative specifier is resolved against the importing file. One that leaves
 // the plugin directory reaches code the integrity lock never pinned (the
-// plugin sits at plugins.local/<id>/, so ../../lib is career-ops internals),
+// plugin sits at plugins.local/<id>/, so ../../lib is career-fetch internals),
 // and one through node_modules or .git reaches directories the lock skips: a
 // file that appears there after install runs unnoticed. Node decodes
 // percent-escapes in an ES module specifier, so ./%2e%2e/ is ../ and

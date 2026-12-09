@@ -51,7 +51,7 @@ const cleanStatus = (s) =>
  * The report number and path come from the Report cell's markdown link. The
  * path is normalized to be root-relative: trackers at `data/applications.md`
  * carry `../reports/...` links (relative to the tracker file, see #760), which
- * would be misleading when printed from the career-ops root.
+ * would be misleading when printed from the career-fetch root.
  *
  * @param {string} text - Full contents of applications.md.
  * @returns {Array<{trackerNum:number,date:string,company:string,role:string,score:string,status:string,reportNum:string|null,reportPath:string|null}>}
@@ -121,7 +121,7 @@ export function parsePdfIndex(text) {
  * cannot fail a batch.
  *
  * @param {Map<string,string>} pdfIndex - parsePdfIndex() output.
- * @param {string} dataRoot - The career-ops data root, getCareerOpsRoot().
+ * @param {string} dataRoot - The career-fetch data root, getCareerOpsRoot().
  * @param {(message: string) => void} [warn]
  * @returns {Map<string,string>} The rows whose file exists.
  */

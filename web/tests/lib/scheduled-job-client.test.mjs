@@ -59,7 +59,7 @@ test("scheduler payload and overlay focus helpers fail closed and wrap", () => {
 });
 
 test("runner and scheduler-status derive the same default and custom lock path", () => {
-  const root = path.resolve("career-ops");
+  const root = path.resolve("career-fetch");
   const defaultStore = scheduledStorePath(root, null);
   assert.equal(scheduledRunnerResourcePath(defaultStore), `${defaultStore}.runner`);
   const configuredStore = path.resolve("profile", "scheduled-jobs.json");
@@ -68,7 +68,7 @@ test("runner and scheduler-status derive the same default and custom lock path",
   assert.equal(scheduledRunnerResourcePath(customStore), `${configuredStore}.runner`);
 });
 
-test("relative configured store paths resolve against the supplied career-ops root", () => {
+test("relative configured store paths resolve against the supplied career-fetch root", () => {
   // os.tmpdir(), which reads TEMP on Windows. Falling back to the working
   // directory when TEMP is unset, as it is on macOS and Linux, put both of
   // these in the repository root whenever test-all.mjs ran this file.

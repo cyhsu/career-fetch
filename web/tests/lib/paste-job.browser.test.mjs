@@ -55,8 +55,8 @@ test("Paste text: keyboard tabs, validation with focus, Add to pipeline and Eval
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
-    localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" }));
-    localStorage.setItem("career-ops:first-score-seen", "1");
+    localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" }));
+    localStorage.setItem("career-fetch:first-score-seen", "1");
   });
   const runs = [];
   const captures = [];
@@ -184,8 +184,8 @@ test("Choose file: keyboard opens the picker, the text lands in the box for revi
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
-    localStorage.setItem("career-ops:config", JSON.stringify({ cliId: "fixture-cli" }));
-    localStorage.setItem("career-ops:first-score-seen", "1");
+    localStorage.setItem("career-fetch:config", JSON.stringify({ cliId: "fixture-cli" }));
+    localStorage.setItem("career-fetch:first-score-seen", "1");
   });
   const extracts = [];
   page.on("request", (request) => {

@@ -61,7 +61,7 @@ export function FontSettings() {
   return (
     <div className="mx-auto max-w-2xl px-6 pb-16">
       <h2 className="font-display text-xl tracking-tight text-landing">Appearance</h2>
-      <p className="mt-1 text-sm text-muted">Fonts, text size and page width. Saved in your career-ops data folder (config/ui-appearance.json), so they follow you across browsers.</p>
+      <p className="mt-1 text-sm text-muted">Fonts, text size and page width. Saved in your career-fetch data folder (config/ui-appearance.json), so they follow you across browsers.</p>
       {status === "error" && (
         <p role="alert" className="mt-3 rounded-md border border-red-500/40 p-3 text-sm text-red-500">
           {message} Changes are switched off so the file is not overwritten.

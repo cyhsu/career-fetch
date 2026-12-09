@@ -5,7 +5,7 @@ import {
   parseAllowedHosts,
   parseAllowedOrigins,
 } from "@/lib/origin-guard.mjs";
-import { careerOpsRoot } from "@/lib/career-ops";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { dataRootGate, refusalPage } from "@/lib/data-root-gate.mjs";
 
 // Single choke point over everything the dashboard serves. Every request is

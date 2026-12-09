@@ -6,9 +6,8 @@
 // it: an entry in the `scripts` list in test-all.mjs, or a suite under tests/
 // that spawns `<script> --self-test`. Forgetting that entry costs nothing
 // visible. linkedin-join.mjs (43 checks) and validate-profile.mjs (14 checks)
-// both shipped that way and were never run by CI, the same shape
-// tests/root-tests-registration.test.mjs guards for root *-tests.mjs suites
-// and that #3303 found for a root *.test.mjs.
+// both shipped that way and were never run by CI, the same shape #3303 found
+// for a root *.test.mjs.
 //
 // The rule, kept deliberately narrow so a mention can never read as a run:
 //
@@ -43,8 +42,7 @@ const SELF_TEST_FLAG = /['"`]--self-test['"`]/;
  * launch call quoted inside a block comment is not read as code. String and
  * regex literals are copied through untouched: `'https://…'` is not a comment
  * opener, and `/['"]x['"]/` does not open a string. A `/` starts a regex only
- * where a value cannot just have ended, the same rule
- * tests/root-tests-registration.test.mjs uses.
+ * where a value cannot just have ended.
  */
 function stripComments(src) {
   let out = '';

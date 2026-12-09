@@ -1,4 +1,4 @@
-# career-ops -- 한국어 모드 (`modes/ko/`)
+# career-fetch -- 한국어 모드 (`modes/ko/`)
 
 이 디렉터리는 한국어권 후보자와 한국 채용 시장을 대상으로 career-ops의 주요 모드를 한국어로 번역한 파일을 담고 있습니다.
 
@@ -33,7 +33,7 @@ language:
   modes_dir: modes/ko
 ```
 
-career-ops 라우터는 매 세션마다 `config/profile.yml`의 `language.modes_dir`를 읽고 `modes/ko/`의 모드를 직접 불러옵니다. 에이전트에게 따로 알려줄 필요가 없습니다.
+career-fetch 라우터는 매 세션마다 `config/profile.yml`의 `language.modes_dir`를 읽고 `modes/ko/`의 모드를 직접 불러옵니다. 에이전트에게 따로 알려줄 필요가 없습니다.
 
 ## 어떤 모드가 번역되어 있나요?
 

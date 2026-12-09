@@ -30,7 +30,7 @@ export function AppShell({ children, followupsEnabled }: { children: React.React
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     try {
-      setCollapsed(localStorage.getItem("career-ops:sidebar") === "hidden");
+      setCollapsed(localStorage.getItem("career-fetch:sidebar") === "hidden");
     } catch {
       /* ignore */
     }
@@ -39,7 +39,7 @@ export function AppShell({ children, followupsEnabled }: { children: React.React
     const next = !collapsed;
     setCollapsed(next);
     try {
-      localStorage.setItem("career-ops:sidebar", next ? "hidden" : "shown");
+      localStorage.setItem("career-fetch:sidebar", next ? "hidden" : "shown");
     } catch {
       /* ignore */
     }
@@ -61,7 +61,7 @@ export function AppShell({ children, followupsEnabled }: { children: React.React
           <Link href="/" className="mb-8 flex items-center gap-2.5 px-1">
             <CoMark size={32} />
             <span className={`${instrumentSerif.className} relative -top-px text-2xl font-normal tracking-tight text-landing`}>
-              career-ops
+              career-fetch
             </span>
           </Link>
           <div className="mb-4 flex items-center gap-1 px-1">

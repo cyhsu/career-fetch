@@ -21,7 +21,7 @@ export async function ScoreMethodology() {
   return (
     <details className="group mt-10 overflow-hidden rounded-2xl border border-border bg-surface/30">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3.5 text-sm font-medium transition-colors hover:bg-surface-hover">
-        {rich(t("How career-ops scored this, and why it is for <b>you</b>"), {
+        {rich(t("How career-fetch scored this, and why it is for <b>you</b>"), {
           b: (c) => <span className="text-landing">{c}</span>,
         })}
         <ChevronDown className="ml-auto size-4 text-faint transition-transform group-open:rotate-180" />
@@ -64,7 +64,7 @@ export async function ScoreMethodology() {
           </ul>
         </div>
         <a
-          href="https://career-ops.org/methodology"
+          href="https://github.com/cyhsu/career-fetch/blob/main/modes/_shared.md#scoring-system"
           target="_blank"
           rel="noreferrer"
           aria-label={t("Full methodology (opens in a new tab)")}

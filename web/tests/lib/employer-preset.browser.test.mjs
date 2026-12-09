@@ -187,7 +187,7 @@ test(
       resolve();
       release = null;
       await page.getByText(message, { exact: true }).waitFor();
-      await page.waitForFunction(() => sessionStorage.getItem("career-ops:explore-results") === null);
+      await page.waitForFunction(() => sessionStorage.getItem("career-fetch:explore-results") === null);
       assert.equal(
         await focusBefore.evaluate(
           (element) => element === document.activeElement,

@@ -1,13 +1,13 @@
 // tests/skill-standalone-install.test.mjs — a skill installed on its own must
-// lead the user to career-ops instead of stopping in silence.
+// lead the user to career-fetch instead of stopping in silence.
 //
-// Skill catalogs (`npx skills add career-ops-hq/career-ops`) copy only
-// .agents/skills/career-ops/SKILL.md. Nothing around it holds AGENTS.md or
+// Skill catalogs copy only
+// .agents/skills/career-fetch/SKILL.md. Nothing around it holds AGENTS.md or
 // modes/, so Project Root Resolution finds no PROJECT_ROOT. The router used to
 // say only "stop and locate the checkout", which left a user who had pasted a
 // job URL with no next step. It now carries a "Skill installed without
-// career-ops" branch: look for an existing install, offer `init` with the
-// user's yes, then pick up the original request.
+// career-fetch" branch: look for an existing install, offer `git clone` and
+// `npm ci --ignore-scripts` with the user's yes, then pick up the original request.
 //
 // HERMETIC: copies SKILL.md alone into a temp directory, the way a catalog does.
 import { test } from 'node:test';
@@ -16,13 +16,13 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SKILL_ENTRYPOINTS } from '../scaffolder/bin/skill-entrypoints.mjs';
+import { SKILL_ENTRYPOINTS } from '../lib/skill-entrypoints.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const SOURCE = join(ROOT, '.agents', 'skills', 'career-ops', 'SKILL.md');
-const ENTRYPOINTS = ['.agents', '.antigravitycli', '.claude', '.grok', '.kimi', '.opencode', '.qwen']
-  .map((dir) => join(ROOT, dir, 'skills', 'career-ops', 'SKILL.md'));
-const HEADING = '### Skill installed without career-ops';
+const SOURCE = join(ROOT, '.agents', 'skills', 'career-fetch', 'SKILL.md');
+const ENTRYPOINTS = ['.agents', '.antigravitycli', '.claude', '.grok']
+  .map((dir) => join(ROOT, dir, 'skills', 'career-fetch', 'SKILL.md'));
+const HEADING = '### Skill installed without career-fetch';
 
 function findProjectRoot(skillPath) {
   let current = dirname(skillPath);
@@ -54,11 +54,11 @@ function standaloneBranch(text) {
 test('a catalog-style install has only SKILL.md and no PROJECT_ROOT', () => {
   const dir = mkdtempSync(join(tmpdir(), 'co-skill-only-'));
   try {
-    const skillDir = join(dir, '.claude', 'skills', 'career-ops');
+    const skillDir = join(dir, '.claude', 'skills', 'career-fetch');
     mkdirSync(skillDir, { recursive: true });
     copyFileSync(SOURCE, join(skillDir, 'SKILL.md'));
     assert.deepEqual(readdirSync(skillDir), ['SKILL.md']);
-    assert.equal(findProjectRoot(join(skillDir, 'SKILL.md')), null, 'a temp dir should not resolve to a career-ops checkout');
+    assert.equal(findProjectRoot(join(skillDir, 'SKILL.md')), null, 'a temp dir should not resolve to a career-fetch checkout');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -66,28 +66,28 @@ test('a catalog-style install has only SKILL.md and no PROJECT_ROOT', () => {
 
 test('the missing-sentinel rule points at the standalone branch', () => {
   const text = readFileSync(SOURCE, 'utf8');
-  assert.match(text, /If those two sentinels cannot be found[^\n]*Skill installed without career-ops/);
+  assert.match(text, /If those two sentinels cannot be found[^\n]*Skill installed without career-fetch/);
   assert.ok(text.includes(HEADING), `SKILL.md has no "${HEADING}" section`);
 });
 
-test('the standalone branch looks for an install, asks before init and resumes the request', () => {
+test('the standalone branch looks for an install, asks before installing and resumes the request', () => {
   const branch = standaloneBranch(readFileSync(SOURCE, 'utf8'));
-  for (const place of ['CAREER_OPS_ROOT', './career-ops', '~/career-ops']) {
+  for (const place of ['CAREER_OPS_ROOT', './career-fetch', '~/career-fetch']) {
     assert.ok(branch.includes(place), `standalone branch does not look in ${place}`);
   }
-  // Pinned to the release (the Claude plugin directory blocks an unpinned npx); release-please bumps it.
-  const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-  assert.ok(branch.includes(`npx @santifer/career-ops@${version} init`), `standalone branch does not name the init command pinned to ${version}`);
-  assert.doesNotMatch(branch, /npx @santifer\/career-ops init/, 'standalone branch has an unpinned init command');
+  // Installs this repository from source with the committed lockfile and no
+  // install hooks: never the upstream npm scaffolder, which fetches upstream code.
+  assert.ok(branch.includes('`git clone https://github.com/cyhsu/career-fetch.git career-fetch`'), 'standalone branch does not clone this repository');
+  assert.ok(branch.includes('`npm ci --ignore-scripts`'), 'standalone branch does not install from the lockfile without install hooks');
+  assert.doesNotMatch(branch, /npx|@santifer\/career-ops|career-ops-hq/, 'standalone branch still points at the upstream installer or repository');
   assert.match(branch, /Ask before running it/, 'standalone branch must ask before installing');
   assert.match(branch, /original request/, 'standalone branch must pick the user\'s request back up');
-  assert.match(branch, /https:\/\/github\.com\/career-ops-hq\/career-ops(?![\w-])/, 'standalone branch must link the canonical repo');
-  assert.doesNotMatch(branch, /github\.com\/santifer\//, 'standalone branch links the old repo path');
+  assert.match(branch, /`\/plugin marketplace add cyhsu\/career-fetch`/, 'standalone branch must offer the Claude Code plugin from this repository');
 });
 
 test('every SKILL.md entrypoint carries the same standalone branch', () => {
   const expected = standaloneBranch(readFileSync(SOURCE, 'utf8'));
   for (const entry of ENTRYPOINTS) {
-    assert.equal(standaloneBranch(readEntrypoint(entry)), expected, `${entry} differs from .agents/skills/career-ops/SKILL.md`);
+    assert.equal(standaloneBranch(readEntrypoint(entry)), expected, `${entry} differs from .agents/skills/career-fetch/SKILL.md`);
   }
 });
