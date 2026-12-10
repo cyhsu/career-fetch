@@ -186,8 +186,8 @@ export function prepareService({ webDir, runtime, env, fs, fingerprint, runNpm, 
 
   let installed = false;
   if (readStamp(fs, installStamp) !== installKey || !fs.existsSync(path.join(webDir, "node_modules"))) {
-    log("Installing dependencies (npm ci)...");
-    step("npm ci", ["ci"]);
+    log("Installing dependencies (npm ci --ignore-scripts)...");
+    step("npm ci", ["ci", "--ignore-scripts"]);
     writeStamp(fs, installStamp, installKey);
     installed = true;
   }

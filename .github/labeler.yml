@@ -81,11 +81,6 @@
           - modes/zh/**
           - modes/zh-TW/**
 
-"📊 dashboard":
-  - changed-files:
-      - any-glob-to-any-file:
-          - dashboard/**
-
 "📦 dependencies":
   - changed-files:
       - any-glob-to-any-file:
@@ -94,8 +89,6 @@
           # exact versions. tests/labeler-globs.test.mjs checks this list.
           - package.json
           - package-lock.json
-          - dashboard/go.mod
-          - dashboard/go.sum
           - web/package.json
           - web/package-lock.json
 

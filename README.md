@@ -77,7 +77,7 @@ It reformulates your CV; it must never fabricate it. A check in code stops a PDF
 | **Portal Scanner**       | 180+ companies pre-configured (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + custom web-search queries across Ashby, Greenhouse, Lever, Wellfound |
 | **Funded Company Discovery** | Review-first `npm run company:funded` script surfaces recently funded companies and source diagnostics from structured public feeds without editing your data |
 | **Batch Processing**     | Parallel evaluation with headless Claude Code workers (`claude -p`), each limited to the named career-fetch scripts                                                             |
-| **Dashboard TUI**        | Terminal UI to browse, filter, and sort your pipeline                                                                                    |
+| **Web UI**               | Local browser app (127.0.0.1 only) to browse the pipeline, change statuses, triage the inbox and generate PDFs                            |
 | **Pipeline Integrity**   | Automated merge, dedup, status normalization, health checks                                                                              |
 | **Interview Suite**      | Time-blocked prep plans, practice sessions with feedback, post-interview debriefs ([`interview/`](modes/interview/README.md)), and a company red-flag detector ([`interview-redflag`](modes/interview-redflag.md)) |
 | **Offer Stage**          | Contract reading companion -- clause walk plus a lawyer question list ([`offer-prep`](modes/offer-prep.md)) -- and a desired/advertised/actual salary-gap analyzer (`salary-gap.mjs`) |
@@ -275,18 +275,16 @@ node scan.mjs --verify          # zero-token discovery + Playwright liveness che
 
 The verification is sequential and only runs against new offers (after dedup), so the cost stays bounded.
 
-## Dashboard TUI
+## Web UI
 
-The built-in terminal dashboard lets you browse your pipeline visually:
+A local web app for browsing your pipeline, changing statuses, triaging the inbox and generating CVs. It reads and writes the same files as the CLI, listens only on 127.0.0.1, and sends your data nowhere.
 
 ```bash
-npm run serve:dashboard   # launch the TUI
-npm run build:dashboard   # optional: build the standalone binary
+npm --prefix web ci --ignore-scripts   # once
+npm run ui                             # start it and open the browser
 ```
 
-Features: 10 filter tabs, 8 sort modes, grouped/flat view, lazy-loaded previews, inline status changes.
-
-There is also an **experimental web UI** (alpha and opt-in: nothing runs unless you start it): see [`web/README.md`](web/README.md).
+`npm run ui` runs the development server, which compiles each page on first visit; for day-to-day use, install it as a login service (`node web/scripts/web-service.mjs install`), which serves a production build. It is alpha and opt-in: nothing runs unless you start it. Details, flags and the login-service option are in [`web/README.md`](web/README.md) and [`docs/WEB_UI.md`](docs/WEB_UI.md).
 
 ## Project Structure
 
@@ -317,7 +315,6 @@ career-fetch/
 ├── batch/
 │   ├── batch-prompt.md          # Self-contained worker prompt
 │   └── batch-runner.sh          # Orchestrator script
-├── dashboard/                   # Go TUI pipeline viewer
 ├── data/                        # Your tracking data (gitignored)
 ├── reports/                     # Evaluation reports (gitignored)
 ├── output/                      # Generated PDFs (gitignored)
@@ -348,14 +345,13 @@ Once resolved, all user files are resolved and written relative to that folder, 
 - **PDFs under a tracker override:** `generate-pdf.mjs` resolves `CAREER_OPS_TRACKER` before it derives the workspace, so with the override set the workspace is the folder that holds that tracker (or the folder above it, when the tracker sits in a `data/` folder). The CV's HTML and every PDF must then sit inside that workspace, and the manifest moves to its `data/pdf-index.tsv`. Cover letters still target `{DATA_ROOT}/output/`, so they are refused when that folder falls outside the tracker's workspace.
 - **Code layer stays put:** `node_modules/`, `providers/`, `modes/` and the scripts themselves always resolve against the repository, never the data root.
 
-The Go dashboard TUI, Node.js scripts, and AI agent modes all automatically respect this resolution hierarchy.
+The web UI, Node.js scripts, and AI agent modes all automatically respect this resolution hierarchy.
 
 ## Tech Stack
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat&logo=playwright&logoColor=white)
-![Go](https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white)
-![Bubble Tea](https://img.shields.io/badge/Bubble_Tea-FF75B5?style=flat&logo=go&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat&logo=next.js&logoColor=white)
 
 Supported CLIs: Claude Code, Codex, Antigravity CLI, Grok Build CLI.
 

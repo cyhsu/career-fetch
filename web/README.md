@@ -14,7 +14,7 @@ Requires Node 22.13+ (or 23.4+ on the 23.x line), the same floor as the rest of 
 
 ```bash
 cd web
-npm ci
+npm ci --ignore-scripts
 npm run build
 npm start
 ```
@@ -190,7 +190,7 @@ node web/scripts/web-service.mjs install --dry-run   # print the definition, cha
 
 - **Same bind as `npm start`.** Loopback only. The service adds no network exposure;
   `CAREER_OPS_WEB_ALLOWED_HOSTS` is still the only way to widen it.
-- **Install and build happen only when needed.** The first start runs `npm ci` and
+- **Install and build happen only when needed.** The first start runs `npm ci --ignore-scripts` and
   `npm run build`, which takes a few minutes. Every later start skips each step while
   its inputs are unchanged: the install while `package-lock.json` and the Node version
   are the same, the build while the checkout (its commit and any uncommitted change)

@@ -71,7 +71,7 @@ test('missing web dependencies are named, with the install command, before any U
     assert.equal(run.status, 1, describeSpawn(run));
     assert.match(run.stderr, /Web UI dependencies are not installed/);
     assert.match(run.stderr, /npm --prefix web ci/);
-    assert.doesNotMatch(run.stderr, /npm install/);
+    assert.doesNotMatch(run.stderr, /npm ci --ignore-scripts/);
     assert.doesNotMatch(run.stdout, /Web UI:/);
     assert.doesNotMatch(run.stderr, /Port may be occupied/);
   } finally {
@@ -85,7 +85,7 @@ test('missing root packages are named, with the install command, before any URL'
     const run = await launch(dir);
     assert.equal(run.status, 1, describeSpawn(run));
     assert.match(run.stderr, /career-fetch dependencies are not installed \(missing: js-yaml\)/);
-    assert.match(run.stderr, /^ {2}npm install$/m);
+    assert.match(run.stderr, /^ {2}npm ci --ignore-scripts$/m);
     assert.doesNotMatch(run.stderr, /npm --prefix web ci/);
     assert.doesNotMatch(run.stdout, /Web UI:/);
   } finally {
@@ -99,7 +99,7 @@ test('a checkout with nothing installed gets both install commands in one run', 
     const run = await launch(dir);
     assert.equal(run.status, 1, describeSpawn(run));
     assert.match(run.stderr, /missing: js-yaml, undici/);
-    assert.match(run.stderr, /^ {2}npm install\n {2}npm --prefix web ci$/m);
+    assert.match(run.stderr, /^ {2}npm ci --ignore-scripts\n {2}npm --prefix web ci --ignore-scripts$/m);
     assert.doesNotMatch(run.stdout, /Web UI:/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

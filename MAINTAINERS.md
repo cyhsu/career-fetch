@@ -8,7 +8,7 @@ This file lists who maintains career-fetch and how contributors grow into review
 |------|-----|-------|
 | Lead maintainer | [@cyhsu](https://github.com/cyhsu) | All areas; final say on architecture, scoring, the data contract and the batch worker's permissions |
 
-`.github/CODEOWNERS` routes every owner-reviewed path and every area (`tests/`, `dashboard/`, `providers/`) to the lead maintainer today. When a second person joins, the "Area owners" block at the bottom of `CODEOWNERS` moves to them first.
+`.github/CODEOWNERS` routes every owner-reviewed path and every area (`tests/`, `providers/`) to the lead maintainer today. When a second person joins, the "Area owners" block at the bottom of `CODEOWNERS` moves to them first.
 
 ## The contributor ladder
 

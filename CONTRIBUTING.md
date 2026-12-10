@@ -36,7 +36,7 @@ A large feature PR that skipped the issue may be asked to start with one if it d
 
 What that means for you: open an issue before changing one of these (a typo fix excepted), keep the change small, and say in the PR what an agent or a user will do differently afterwards.
 
-The area owners at the bottom of `CODEOWNERS` (`tests/`, `dashboard/`, `providers/`) are not on this list: those entries route review and need no issue first. `tests/contributing-owner-paths.test.mjs` fails when this list and `CODEOWNERS` disagree.
+The area owners at the bottom of `CODEOWNERS` (`tests/`, `providers/`) are not on this list: those entries route review and need no issue first. `tests/contributing-owner-paths.test.mjs` fails when this list and `CODEOWNERS` disagree.
 
 ## Quick Start
 
@@ -79,8 +79,7 @@ To propose a source: [open a source proposal](https://github.com/cyhsu/career-fe
 - Keep modes language-agnostic when possible (the agent handles many languages)
 - Scripts should handle missing files gracefully (check `existsSync` before `readFileSync`)
 - Scripts the agent calls should print a short summary by default and the full data only behind a flag (`--json`, `--full`), so a session reads less
-- Dashboard changes require a build (`npm run build:dashboard`): test with real data before submitting
-- Changes to `dashboard/` or `templates/states.yml` need `go test ./...` run from `dashboard/`; `node test-all.mjs` does not run it
+- Changes to `web/` or `templates/states.yml` need `npm --prefix web test`; `node test-all.mjs` does not run it
 - Don't commit personal data (cv.md, profile.yml, applications.md, reports/). `lib/user-layer.mjs` lists every user file
 - Add a dependency only after an issue, pin it to an exact version, and commit the updated `package-lock.json`
 - An English doc change and its mechanical updates to the languages that already have that file go in the same PR
@@ -114,14 +113,13 @@ npm run doctor                # Setup validation
 node verify-pipeline.mjs     # Health check
 node cv-sync-check.mjs        # Config check
 
-# Dashboard
-npm run build:dashboard       # go build with platform-correct binary name
-npm run serve:dashboard       # launch the TUI against the repo root
-(cd dashboard && go test ./...)  # Go tests; CI runs them next to test-all
+# Web UI
+npm run ui                    # launch the web UI against the data root
+npm --prefix web test         # web tests
 
 # Tests
 node test-all.mjs             # Full suite — run before pushing/opening a PR
-node test-all.mjs --quick     # Full suite, skipping the dashboard build
+node test-all.mjs --quick     # Full suite, skipping the slow suites
 node test-all.mjs --only providers/themuse   # Run just one provider's test(s)
 node test-all.mjs --quick --jobs 4           # Run at most 4 test files at a time
 ```

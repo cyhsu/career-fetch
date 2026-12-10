@@ -65,8 +65,8 @@ Batch workers (`batch/batch-runner.sh`, `batch-tailor.mjs`) run `claude -p` with
 ### Multi-CLI entry files
 `CLAUDE.md` and `CODEX.md` are thin `@AGENTS.md` wrappers around the canonical `AGENTS.md`. `GEMINI.md` is a legacy no-op guard, so Antigravity does not load the project instructions twice. The `.agents/skills/` entrypoints follow the [open agent skill standard](https://agentskills.io) and route into the same modes.
 
-### Dashboard (optional)
-A standalone Go TUI under `dashboard/` for browsing the pipeline. Isolated from the core — never required.
+### Web UI (optional)
+A local Next.js app under `web/` for browsing the pipeline and changing statuses. It binds 127.0.0.1, reads and writes the same files as the CLI, and is never required.
 
 ## Data flow (a typical run)
 

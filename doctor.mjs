@@ -89,7 +89,7 @@ try {
   const name = /Cannot find package '((?:@[^/'\\:]+\/)?[^/'\\:]+)'/.exec(err?.message)?.[1];
   if (name && !missing.includes(name)) missing.unshift(name);
   if (err?.code !== 'ERR_MODULE_NOT_FOUND' || missing.length === 0) throw err;
-  console.error(`career-fetch dependencies are not installed in ${__dirname} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm install\` in ${__dirname}, then run doctor again.`);
+  console.error(`career-fetch dependencies are not installed in ${__dirname} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm ci --ignore-scripts\` in ${__dirname}, then run doctor again.`);
   process.exit(1);
 }
 
@@ -275,7 +275,7 @@ function checkDependencies() {
     label: `Dependencies missing: ${missing.join(', ')}`,
     fix: isPluginInstallCopy(codeRoot)
       ? 'Start a new Claude Code session: the plugin\'s SessionStart hook installs them and reports any npm error'
-      : 'Run: npm install',
+      : 'Run: npm ci --ignore-scripts',
   };
 }
 
@@ -309,7 +309,7 @@ function checkWebDependencies() {
   return {
     warn: true,
     label: `Web UI dependencies are not installed (${missing.length} missing, including ${missing[0]}), so npm run ui cannot start`,
-    fix: 'Run: npm --prefix web ci',
+    fix: 'Run: npm --prefix web ci --ignore-scripts',
   };
 }
 
@@ -448,7 +448,7 @@ async function checkPlaywright(browserProcessEnv) {
       label: notFound
         ? 'Playwright chromium could not be checked: the playwright package is not installed'
         : `Playwright chromium could not be checked: the playwright package failed to load (${String(err?.message ?? err).split('\n')[0]})`,
-      fix: 'Run: npm install',
+      fix: 'Run: npm ci --ignore-scripts',
     };
   }
   // Validate by launching — chromium.executablePath() points at Chrome for Testing

@@ -4,7 +4,7 @@
 
 - An AI coding CLI: [Claude Code](https://claude.ai/code), Codex, Antigravity CLI or Grok Build CLI (see [Supported CLIs](SUPPORTED_CLIS.md))
 - [Node.js](https://nodejs.org) 22.13+ and `git`. 22.13 is the first release where `node:sqlite`, used by the tracker index (see [tracker](SCRIPTS.md#tracker)), needs no flag
-- (Optional) Go 1.26+ (for the dashboard TUI)
+- (Optional) A LaTeX engine, only for the `latex` / `latex-tex` CV modes: `brew install tectonic` on macOS, or `node install-latex-engine.mjs` on any OS. Tectonic fetches only the TeX packages a CV uses and is the only engine that builds the Chinese/Japanese/Korean template
 
 ## Quick Start
 
@@ -152,9 +152,9 @@ node cv-sync-check.mjs      # Check configuration
 node verify-pipeline.mjs     # Check pipeline integrity
 ```
 
-## Build Dashboard (Optional)
+## Web UI (Optional)
 
 ```bash
-npm run serve:dashboard     # Opens TUI pipeline viewer
-npm run build:dashboard     # Optional: build the standalone binary
+npm --prefix web ci --ignore-scripts   # once
+npm run ui                             # opens http://127.0.0.1:3000
 ```

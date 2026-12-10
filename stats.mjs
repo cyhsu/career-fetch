@@ -162,7 +162,7 @@ export function computeColdAppNums(trackerContent, followupsContent) {
  * recover stages reached before a rejection or withdrawal (#3273).
  *
  * This is the canonical funnel definition for career-fetch going forward;
- * dashboard/web consuming this JSON instead of keeping independent copies is
+ * the web UI consuming this JSON instead of keeping independent copies is
  * a named follow-up in #1604.
  */
 export function computeFunnel(byStatus) {

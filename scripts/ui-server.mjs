@@ -113,7 +113,7 @@ const missingPackages = Object.keys(dependencies).filter((name) => {
 });
 if (missingPackages.length > 0) {
   console.error(`\x1b[31mError:\x1b[0m career-fetch dependencies are not installed (missing: ${missingPackages.join(", ")}).`);
-  installCommands.push("npm install");
+  installCommands.push("npm ci --ignore-scripts");
 }
 
 try {
@@ -121,7 +121,7 @@ try {
 } catch (err) {
   if (err.code !== "MODULE_NOT_FOUND") throw err;
   console.error("\x1b[31mError:\x1b[0m Web UI dependencies are not installed (next was not found from web/).");
-  installCommands.push("npm --prefix web ci");
+  installCommands.push("npm --prefix web ci --ignore-scripts");
 }
 
 if (installCommands.length > 0) {

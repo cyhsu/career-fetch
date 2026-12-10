@@ -71,12 +71,7 @@ Scripts maintain data consistency:
 | `fix-report-links.mjs` | Rewrites Report cells that link to a missing file to `—` (previewable, backed up) |
 | `cv-sync-check.mjs` | Validates setup consistency |
 
-## Dashboard TUI
+## Web UI
 
-The `dashboard/` directory contains a standalone Go TUI application that visualizes the pipeline:
+The `web/` directory contains an optional local Next.js app over the same files (`data/applications.md`, `data/pipeline.md`, `reports/`, `config/`). It binds 127.0.0.1 and writes statuses through `set-status.mjs`. See [`web/README.md`](../web/README.md).
 
-- Filter tabs: Inbox, All, Evaluated, Speculative, Interview, Assessment, Responded, Applied, Top ≥4, Skip, Rejected, Discarded, Other. Inbox lists the Pending rows of `data/pipeline.md`; the dashboard opens on All. Other holds rows whose status does not normalize to a canonical one and is hidden while empty
-- Sort modes (tracker tabs): Score, Date, Company, Status, Location, Pay, Last contact, Posted. The Inbox keeps its own sort: Rank, Posted, Company, Location
-- Grouped/flat view
-- Lazy-loaded report previews
-- Inline status picker
