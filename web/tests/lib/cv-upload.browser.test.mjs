@@ -40,7 +40,7 @@ test("import PDF and TeX, review, back up and persist cv.md without leaving the 
   });
   await page.getByRole("button", { name: "Upload PDF / TeX", exact: true }).click();
   assert.equal(await page.getByLabel("CV Markdown", { exact: true }).isDisabled(), true);
-  await page.getByLabel("Upload CV file").setInputFiles({ name: "resume.pdf", mimeType: "application/pdf", buffer: Buffer.from("fictional PDF; response mocked") });
+  await page.getByLabel("Upload resume file").setInputFiles({ name: "resume.pdf", mimeType: "application/pdf", buffer: Buffer.from("fictional PDF; response mocked") });
   await page.getByLabel("Imported CV Markdown").waitFor();
   assert.equal(fs.readFileSync(cv, "utf8"), initial, "review must not write cv.md");
   await page.getByRole("button", { name: "Close upload", exact: true }).click();
@@ -49,7 +49,7 @@ test("import PDF and TeX, review, back up and persist cv.md without leaving the 
   // TeX also goes through conversion, then the real canonical save endpoint.
   await page.getByRole("button", { name: "Upload PDF / TeX", exact: true }).click();
   const tex = { name: "resume.tex", mimeType: "application/x-tex", buffer: Buffer.from("\\section{Experience} Fictional CV") };
-  await page.getByLabel("Upload CV file").setInputFiles(tex);
+  await page.getByLabel("Upload resume file").setInputFiles(tex);
   await page.getByLabel("Imported CV Markdown").waitFor();
   await page.route("**/api/cv", route => route.request().method() === "POST" ? route.fulfill({ status: 503, json: { error: "Fixture save failed" } }) : route.continue());
   await page.getByRole("button", { name: "Update cv.md", exact: true }).click();
@@ -69,7 +69,7 @@ test("import PDF and TeX, review, back up and persist cv.md without leaving the 
   proposed += "\n\n## Skills\n- TypeScript";
   await page.getByRole("button", { name: "Upload PDF / TeX", exact: true }).click();
   const pdf = { name: "resume.pdf", mimeType: "application/pdf", buffer: Buffer.from("fictional PDF; response mocked") };
-  await page.getByLabel("Upload CV file").setInputFiles(pdf);
+  await page.getByLabel("Upload resume file").setInputFiles(pdf);
   await page.getByLabel("Imported CV Markdown").waitFor();
   await page.getByRole("button", { name: "Update cv.md", exact: true }).click();
   await page.getByRole("button", { name: "Upload PDF / TeX", exact: true }).waitFor();
@@ -78,7 +78,7 @@ test("import PDF and TeX, review, back up and persist cv.md without leaving the 
     failure = kind === "failure";
     incomplete = kind === "incomplete";
     await page.getByRole("button", { name: "Upload PDF / TeX", exact: true }).click();
-    await page.getByLabel("Upload CV file").setInputFiles(pdf);
+    await page.getByLabel("Upload resume file").setInputFiles(pdf);
     await page.getByRole("alert").filter({ hasText: failure ? "Fixture file could not be read" : "Couldn't finish reading" }).waitFor();
     assert.equal(fs.readFileSync(cv, "utf8"), proposed);
     assert.equal(await page.getByRole("button", { name: "Update cv.md", exact: true }).count(), 0);

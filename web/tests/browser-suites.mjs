@@ -81,6 +81,7 @@ const SUITES = {
   "pipeline-return": { url: "PIPELINE_RETURN_TEST_URL", root: "PIPELINE_RETURN_TEST_ROOT", fixture: "pipeline-status" },
   "pipeline-row-rerender": { url: "PIPELINE_ROW_RERENDER_TEST_URL", root: "PIPELINE_ROW_RERENDER_TEST_ROOT", fixture: "pipeline-status" },
   "pipeline-views": { url: "PIPELINE_VIEWS_TEST_URL", root: "PIPELINE_VIEWS_TEST_ROOT", fixture: "pipeline-status" },
+  "product-tour": { url: "PRODUCT_TOUR_TEST_URL", fixture: "blank", tour: "on" },
   "pipeline-window": { url: "PIPELINE_WINDOW_TEST_URL", root: "PIPELINE_WINDOW_TEST_ROOT", fixture: "tracker-window" },
   "report-print": { url: "REPORT_PRINT_TEST_URL", root: "REPORT_PRINT_TEST_ROOT", fixture: "report-print" },
   "skip-link": { url: "SKIP_LINK_TEST_URL", fixture: "blank" },
@@ -118,8 +119,10 @@ const WINDOWS = process.platform === "win32";
 // process group that stop() can signal in one call. Not on Windows: there
 // detached gives the child a console window of its own, one per suite, and
 // there is no process group to signal; stop() kills the tree instead.
-function startServer(root, port, log) {
-  const env = { ...process.env, CAREER_OPS_ROOT: root, NEXT_TELEMETRY_DISABLED: "1" };
+function startServer(root, port, log, tour = "off") {
+  // CAREER_OPS_WEB_TOUR=off: the first-run tour offer would cover every page
+  // these suites click on. product-tour.browser.test.mjs turns it back on.
+  const env = { ...process.env, CAREER_OPS_ROOT: root, NEXT_TELEMETRY_DISABLED: "1", CAREER_OPS_WEB_TOUR: tour };
   for (const name of ["CAREER_OPS_DATA_DIR", "CAREER_OPS_TRACKER", "CAREER_OPS_WEB_ALLOWED_HOSTS", ...SUITE_VARS]) delete env[name];
   const child = spawn(process.execPath, ["server.mjs", "start", "-p", String(port)], {
     cwd: WEB, env, detached: !WINDOWS, windowsHide: true, stdio: ["ignore", log, log],
@@ -218,7 +221,7 @@ async function attempt(name) {
     const url = `http://127.0.0.1:${port}`;
     logPath = path.join(root, "..", `${path.basename(root)}-server.log`);
     const log = fs.openSync(logPath, "w");
-    server = startServer(root, port, log);
+    server = startServer(root, port, log, suite.tour ?? "off");
     fs.closeSync(log);
     await waitReady(url, server);
     // FORCE_COLOR=0: an inherited FORCE_COLOR colors the reporter's summary

@@ -46,7 +46,7 @@ test("visible labels are part of accessible names, and shell content sits in lan
   });
   const norm = (s) => s.toLowerCase().replace(/\s+/g, " ").trim();
 
-  const launcher = page.locator("button", { hasText: /^co\s*Ask\b/ });
+  const launcher = page.locator("button", { hasText: /^cf\s*Ask\b/ });
   const pill = page.getByText("0.0.0-fixture · alpha");
   for (const route of ["/", "/followups"]) {
     await page.goto(`${origin.origin}${route}`);

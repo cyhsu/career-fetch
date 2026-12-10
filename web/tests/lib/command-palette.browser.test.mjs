@@ -34,7 +34,9 @@ test("Ctrl+K jumps to a page or an application from anywhere", { skip: liveServe
   await combobox.waitFor();
   assert.ok(await isFocused(combobox), "Ctrl+K focuses the palette input");
   await page.keyboard.type("alpha");
-  const first = page.getByRole("option").first();
+  // Scoped to the palette's list: the sidebar language picker is a <select>,
+  // and its options are role=option too.
+  const first = page.getByRole("listbox", { name: "Results" }).getByRole("option").first();
   await first.filter({ hasText: "Fixture Alpha" }).waitFor();
   assert.equal(await first.getAttribute("aria-selected"), "true");
   assert.equal(await combobox.getAttribute("aria-activedescendant"), await first.getAttribute("id"));
