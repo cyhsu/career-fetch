@@ -181,7 +181,7 @@ These files contain system logic, scripts, templates, and instructions. They cha
 | `opencode.example.json` | OpenCode project config template (seed for `opencode.json`; ships Playwright MCP registration) |
 | `batch/batch-prompt.md` | Batch worker prompt |
 | `batch/batch-runner.sh` | Batch orchestrator |
-| `dashboard/*` | Go TUI dashboard |
+| `web/*` | Local web UI |
 | `templates/*` | Base templates |
 | `fonts/*` | Self-hosted fonts |
 | `.claude/skills/*` | Skill definitions (Claude Code) |
@@ -221,7 +221,7 @@ By default, a checkout keeps all User Layer files inside the project repository 
 When resolved, all User Layer files/directories (e.g. `cv.md`, `config/profile.yml`, `modes/_profile.md`, `modes/_custom.md`, `data/`, `reports/`, `output/`, `portals.yml`, `batch/tracker-additions/`) will be resolved relative to that path. System Layer files (scripts and the shipped files in `modes/` and `templates/`; the User Layer table above lists the user files that live in those two directories) continue to be resolved relative to the codebase/repository root, keeping code and personal data completely separate. In code, `path-resolver.mjs` exports the two as `getDataRoot()` (also exported under its older name, `getCareerOpsRoot()`) and `getCodeRoot()`; the web UI reaches the code root through `web/src/lib/core/code-root.mjs`.
 
 ### Tracker Path & Writes:
-- **`CAREER_OPS_TRACKER`** can be set to override the applications tracker file path directly (a relative path resolves against the repository root: the CLI scripts use the checkout that holds `path-resolver.mjs`, whatever the working directory; the web UI uses `CAREER_OPS_CODE_ROOT` when set, otherwise the parent of its working directory, which `web/server.mjs` pins to `web/`; the Go dashboard uses the first checkout above its working directory, otherwise the one above its binary).
+- **`CAREER_OPS_TRACKER`** can be set to override the applications tracker file path directly (a relative path resolves against the repository root: the CLI scripts use the checkout that holds `path-resolver.mjs`, whatever the working directory; the web UI uses `CAREER_OPS_CODE_ROOT` when set, otherwise the parent of its working directory, which `web/server.mjs` pins to `web/`).
 - **`CAREER_OPS_BLACKLIST`** overrides the `data/blacklist.md` path read by `discover-new-companies.mjs` and `discover-ats.mjs` (the same pattern as their `CAREER_OPS_PORTALS` / `CAREER_OPS_SCAN_HISTORY` overrides); unset, they read `{DATA_ROOT}/data/blacklist.md`.
 - **Read Resolution:** If no tracker override is set, reading resolves to `{DATA_ROOT}/data/applications.md` if it exists; otherwise falls back to `{DATA_ROOT}/applications.md`.
 - **Write Resolution:** Writes, merges included, go to the tracker that read resolution finds. Only when that file does not exist is it created: at the `CAREER_OPS_TRACKER` path when that is set, otherwise at `{DATA_ROOT}/data/applications.md`.

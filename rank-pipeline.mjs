@@ -138,7 +138,6 @@ const VALUE_FLAGS = ['--limit', '--url', '--cli', '--model'];
  * Exit statuses besides 0 (done, or nothing to rank) and 1 (error). With
  * --url, NOT_PENDING means no unranked `- [ ] ` row has that URL as its first
  * cell: it was ranked or skipped meanwhile, or its URL is not the first cell.
- * The dashboard's Inbox switches on it (dashboard/inbox_exit_codes_test.go).
  */
 export const RANK_EXIT = Object.freeze({ NOT_PENDING: 4 });
 

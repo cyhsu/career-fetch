@@ -1,7 +1,7 @@
 /**
  * handoff-gate.mjs — whether the employer window may open.
  *
- * The person reviews answers on the CareerOps page first. A required
+ * The person reviews answers on the career-fetch page first. A required
  * sponsorship, work-authorization, or compensation question the profile can
  * answer must already have a value. A résumé field this page claimed to fill
  * must have a real file. Citizenship, gender, race, disability, and veteran

@@ -1,8 +1,7 @@
 # Career-Ops: Canonical Discard Reasons
 # Source of truth for the Machine Summary `discard_reasons` vocabulary (#2785).
 # Writers: batch/batch-prompt.md (and modes/oferta.md, which defers to it).
-# Readers: analyze-patterns.mjs, dashboard discard picker
-# (dashboard/internal/ui/screens/pipeline.go `canonicalDiscardReasons`).
+# Readers: analyze-patterns.mjs.
 #
 # Rule: each `discard_reasons` item is one of these ids. When none fits,
 # write a short free-text reason instead. analyze-patterns.mjs counts

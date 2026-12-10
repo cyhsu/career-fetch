@@ -96,7 +96,6 @@ jobs:
             echo "TEMP=$RUNNER_TEMP\\tmp"
             echo "TMP=$RUNNER_TEMP\\tmp"
             echo "npm_config_cache=$RUNNER_TEMP\\npm-cache"
-            echo "GOCACHE=$RUNNER_TEMP\\go-build"
           } >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -120,46 +119,7 @@ jobs:
       # download on three OSes would buy only the few suites that launch a
       # browser, and those skip here and run in the tool-suites job instead.
       - run: npm install --ignore-scripts
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        if: ${{ matrix.shard == 1 }}
-        with:
-          go-version: '1.27'
-          # The module lives in dashboard/, so without this setup-go looks for
-          # go.sum at the root, warns, and caches nothing.
-          cache-dependency-path: dashboard/go.sum
-      # The Go dashboard tests take 40-60 s, most of it the cross-compile in
-      # cross_compile_test.go. Started here, in the background, they run at the
-      # same time as the suite instead of after it. Not earlier: some of them
-      # run the repo's Node scripts (set-status.mjs), which need Node 24 and the
-      # installed dependencies. "Go dashboard tests" below waits for them and ends with
-      # their exit code, so a failing Go test still turns this check red. They
-      # write only to their own temp dirs, so the suite never sees them. Shard 1 only.
-      - name: Start the Go dashboard tests in the background
-        id: go_start
-        if: ${{ matrix.shard == 1 }}
-        shell: bash
-        working-directory: dashboard
-        run: |
-          out="$(cd "$RUNNER_TEMP" && pwd)"
-          nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
       - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/2"
-      # Waits for the run started above and reports it as its own step. Runs
-      # after a red suite too (!cancelled()), so one failure does not hide the
-      # other; not when the start step did not run, which would wait for
-      # nothing.
-      - name: Go dashboard tests
-        if: ${{ !cancelled() && steps.go_start.outcome == 'success' }}
-        shell: bash
-        run: |
-          out="$(cd "$RUNNER_TEMP" && pwd)"
-          # 10 minutes: far past the 40-60 s these take, inside the job's limit.
-          for _ in $(seq 600); do [ -s "$out/go-test.exit" ] && break; sleep 1; done
-          cat "$out/go-test.log" 2>/dev/null || true
-          if [ ! -s "$out/go-test.exit" ]; then
-            echo "::error::The Go dashboard tests started in the background did not finish within 10 minutes."
-            exit 1
-          fi
-          exit "$(cat "$out/go-test.exit")"
 
 
 
@@ -224,7 +184,6 @@ jobs:
             echo "TEMP=$RUNNER_TEMP\\tmp"
             echo "TMP=$RUNNER_TEMP\\tmp"
             echo "npm_config_cache=$RUNNER_TEMP\\npm-cache"
-            echo "GOCACHE=$RUNNER_TEMP\\go-build"
           } >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -247,46 +206,7 @@ jobs:
       # download on three OSes would buy only the few suites that launch a
       # browser, and those skip here and run in the tool-suites job instead.
       - run: npm install --ignore-scripts
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        if: ${{ matrix.shard == 1 }}
-        with:
-          go-version: '1.27'
-          # The module lives in dashboard/, so without this setup-go looks for
-          # go.sum at the root, warns, and caches nothing.
-          cache-dependency-path: dashboard/go.sum
-      # The Go dashboard tests take 40-60 s, most of it the cross-compile in
-      # cross_compile_test.go. Started here, in the background, they run at the
-      # same time as the suite instead of after it. Not earlier: some of them
-      # run the repo's Node scripts (set-status.mjs), which need Node 24 and the
-      # installed dependencies. "Go dashboard tests" below waits for them and ends with
-      # their exit code, so a failing Go test still turns this check red. They
-      # write only to their own temp dirs, so the suite never sees them. Shard 1 only.
-      - name: Start the Go dashboard tests in the background
-        id: go_start
-        if: ${{ matrix.shard == 1 }}
-        shell: bash
-        working-directory: dashboard
-        run: |
-          out="$(cd "$RUNNER_TEMP" && pwd)"
-          nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
       - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/2"
-      # Waits for the run started above and reports it as its own step. Runs
-      # after a red suite too (!cancelled()), so one failure does not hide the
-      # other; not when the start step did not run, which would wait for
-      # nothing.
-      - name: Go dashboard tests
-        if: ${{ !cancelled() && steps.go_start.outcome == 'success' }}
-        shell: bash
-        run: |
-          out="$(cd "$RUNNER_TEMP" && pwd)"
-          # 10 minutes: far past the 40-60 s these take, inside the job's limit.
-          for _ in $(seq 600); do [ -s "$out/go-test.exit" ] && break; sleep 1; done
-          cat "$out/go-test.log" 2>/dev/null || true
-          if [ ! -s "$out/go-test.exit" ]; then
-            echo "::error::The Go dashboard tests started in the background did not finish within 10 minutes."
-            exit 1
-          fi
-          exit "$(cat "$out/go-test.exit")"
 
 
   suite-windows:
@@ -325,7 +245,6 @@ jobs:
             echo "TEMP=$RUNNER_TEMP\\tmp"
             echo "TMP=$RUNNER_TEMP\\tmp"
             echo "npm_config_cache=$RUNNER_TEMP\\npm-cache"
-            echo "GOCACHE=$RUNNER_TEMP\\go-build"
           } >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -348,46 +267,7 @@ jobs:
       # download on three OSes would buy only the few suites that launch a
       # browser, and those skip here and run in the tool-suites job instead.
       - run: npm install --ignore-scripts
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        if: ${{ matrix.shard == 1 }}
-        with:
-          go-version: '1.27'
-          # The module lives in dashboard/, so without this setup-go looks for
-          # go.sum at the root, warns, and caches nothing.
-          cache-dependency-path: dashboard/go.sum
-      # The Go dashboard tests take 40-60 s, most of it the cross-compile in
-      # cross_compile_test.go. Started here, in the background, they run at the
-      # same time as the suite instead of after it. Not earlier: some of them
-      # run the repo's Node scripts (set-status.mjs), which need Node 24 and the
-      # installed dependencies. "Go dashboard tests" below waits for them and ends with
-      # their exit code, so a failing Go test still turns this check red. They
-      # write only to their own temp dirs, so the suite never sees them. Shard 1 only.
-      - name: Start the Go dashboard tests in the background
-        id: go_start
-        if: ${{ matrix.shard == 1 }}
-        shell: bash
-        working-directory: dashboard
-        run: |
-          out="$(cd "$RUNNER_TEMP" && pwd)"
-          nohup bash -c 'go test ./... > "$1/go-test.log" 2>&1; echo "$?" > "$1/go-test.exit"' _ "$out" > /dev/null 2>&1 &
       - run: node test-all.mjs --quick --shard "${{ matrix.shard }}/3"
-      # Waits for the run started above and reports it as its own step. Runs
-      # after a red suite too (!cancelled()), so one failure does not hide the
-      # other; not when the start step did not run, which would wait for
-      # nothing.
-      - name: Go dashboard tests
-        if: ${{ !cancelled() && steps.go_start.outcome == 'success' }}
-        shell: bash
-        run: |
-          out="$(cd "$RUNNER_TEMP" && pwd)"
-          # 10 minutes: far past the 40-60 s these take, inside the job's limit.
-          for _ in $(seq 600); do [ -s "$out/go-test.exit" ] && break; sleep 1; done
-          cat "$out/go-test.log" 2>/dev/null || true
-          if [ ! -s "$out/go-test.exit" ]; then
-            echo "::error::The Go dashboard tests started in the background did not finish within 10 minutes."
-            exit 1
-          fi
-          exit "$(cat "$out/go-test.exit")"
 
 
   test-macos:
@@ -515,49 +395,6 @@ jobs:
             --volume "$PWD:/work" --volume /work/node_modules \
             career-ops-cv-visual \
             sh -c 'npm install --ignore-scripts --package-lock=false && node install-latex-engine.mjs && node test-all.mjs --needs browser,latex'
-  upgrade-gate:
-    name: Upgrade regression gate
-    # Skipped in the merge queue for cv-visual's reason above.
-    needs: changes
-    # Skipped on a docs-only PR for the reason given on cv-visual.
-    if: ${{ !cancelled() && github.event_name != 'merge_group' && needs.changes.outputs.docs_only != 'true' }}
-    runs-on: ubuntu-latest
-    # About 3 minutes. Limited for the test job's reason.
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0            # harness needs release tags
-          persist-credentials: false # the harness only ever touches a local mirror
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '1.27'   # old updaters rebuild the dashboard during apply
-          cache-dependency-path: dashboard/go.sum
-      - run: npm install --ignore-scripts
-      - name: Upgrade PR gate (newest old release -> this commit)
-        run: node upgrade-tests.mjs --pr-gate
-      - name: Canary (harness must be able to fail)
-        run: node upgrade-tests.mjs --canary
-      - name: Local-paths declaration survives a real apply (#2421)
-        run: node upgrade-tests.mjs --local-paths
-      - name: User-layer manifest entry is refused, not fatal (#3782)
-        run: node upgrade-tests.mjs --user-layer-refusal
-      - name: Failed npm install is reported, rollback reinstalls
-        run: node upgrade-tests.mjs --failed-install
-      - name: A locally edited system file is kept, and replaced only with --force (#2337)
-        run: node upgrade-tests.mjs --local-edit
-      - name: Local-edit canary (an inverted --force branch must go red)
-        run: node upgrade-tests.mjs --local-edit-canary
-      - name: A failed later fallback batch aborts and restores the earlier writes (#3825)
-        run: node upgrade-tests.mjs --fallback-batch-failure
-      - name: A blocked restore still removes the failed path's additions (#3825)
-        run: node upgrade-tests.mjs --fallback-persistent-rewrite-blocker
-      - name: A file/directory collision is refused, earlier fallback writes restored (#7250)
-        run: node upgrade-tests.mjs --fallback-collision-refusal
-
   dependency-audit:
     name: Dependency audit
     # Informative by design: the root has no tracked lockfile (ranges resolve

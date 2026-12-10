@@ -38,6 +38,10 @@ const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('career-fetch:t
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await connection();
   const followupsEnabled = readFollowupsEnabled();
+  // CAREER_OPS_WEB_TOUR=off keeps the first-run tour offer from opening on its
+  // own (the browser suites set it, since they test pages, not the tour). The
+  // sidebar's tour button still starts it.
+  const tourAutoOffer = process.env.CAREER_OPS_WEB_TOUR !== "off";
   const locale = await getLocale();
   return (
     <html
@@ -51,7 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <FontApplier />
         <I18nProvider initialLocale={locale}>
           <ThemeProvider>
-            <AppShell followupsEnabled={followupsEnabled}>{children}</AppShell>
+            <AppShell followupsEnabled={followupsEnabled} tourAutoOffer={tourAutoOffer}>{children}</AppShell>
           </ThemeProvider>
         </I18nProvider>
       </body>

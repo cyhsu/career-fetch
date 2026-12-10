@@ -6,7 +6,7 @@ laptops). The image is based on Microsoft's official Playwright image, which
 ships Chromium preinstalled and works on any Linux kernel Docker supports.
 
 The container runs the project's scripts: PDF generation, scanner, liveness
-checker, dashboard (Go), LaTeX, the API-key evaluators (`./cops gemini:eval`)
+checker, LaTeX, the API-key evaluators (`./cops gemini:eval`)
 and the update system. Your project directory is bind-mounted, so reports, CVs,
 profile, tracker, and all generated artifacts live on the host as before.
 
@@ -30,7 +30,7 @@ can't run inside the container at all.
 ```bash
 # from project root
 ./cops up           # builds image (first run takes a few minutes) and starts container
-./cops doctor       # confirms node + playwright + chromium + go are present
+./cops doctor       # confirms node + playwright + chromium are present
 ```
 
 That's it. Container stays running in the background. Re-runs are instant.
@@ -54,7 +54,6 @@ The `./cops` wrapper forwards any command into the container.
 | Rollback | `./cops rollback` |
 | Interactive shell | `./cops shell` |
 | Raw node script | `./cops node check-liveness.mjs <url>` |
-| Build dashboard | `./cops bash -c 'cd dashboard && go build -buildvcs=false -o career-dashboard . && ./career-dashboard --path ..'` |
 
 Unknown subcommands fall through to `docker compose exec` so anything works:
 
@@ -76,7 +75,7 @@ Unknown subcommands fall through to `docker compose exec` so anything works:
 ## How it works
 
 - `Dockerfile` — installs Node, Playwright/Chromium (preinstalled in base image),
-  Go (for the dashboard), LaTeX (for `generate-latex.mjs`), and project deps.
+  LaTeX (for `generate-latex.mjs`), and project deps.
 - `docker-compose.yml` — bind-mounts the project at `/app` so host edits appear
   inside the container immediately. `node_modules` lives in a named volume to
   avoid host/container ABI mismatches. Docker fills that volume from the image

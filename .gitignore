@@ -245,8 +245,6 @@ opencode.json
 # personal server credentials (e.g. a plugin's API token) once a user adds
 # an MCP server, same risk class as .env.
 .mcp.json
-career-dashboard
-career-dashboard.exe
 # Root and web lockfiles are COMMITTED: they pin every transitive dependency,
 # so an install reproduces exactly what was reviewed. Only stray nested ones
 # (a provider fixture, a scratch install) stay out.

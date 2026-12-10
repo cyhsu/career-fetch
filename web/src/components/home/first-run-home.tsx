@@ -27,7 +27,7 @@ export function FirstRunHome() {
             <span className="text-faint">//</span> {t("local-first · your machine")}
           </p>
           <h1 className={`${instrumentSerif.className} mt-3 text-4xl leading-[1.05] text-landing md:text-5xl`}>
-            {t("Drop your CV. See who's hiring you in 60 seconds.")}
+            {t("Drop your resume. See who's hiring you in 60 seconds.")}
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
             {rich(
@@ -42,7 +42,7 @@ export function FirstRunHome() {
               },
             )}
           </p>
-          <div className="mt-7">
+          <div className="mt-7" data-tour="resume">
             <CvIngest />
           </div>
         </div>

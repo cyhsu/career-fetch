@@ -31,8 +31,8 @@ export function translateNavLabel(t: T, label: string): string {
       return t("Portals");
     case "Analytics":
       return t("Analytics");
-    case "CV":
-      return t("CV");
+    case "Resume":
+      return t("Resume");
     case "New application":
       return t("New application");
     case "Documents":

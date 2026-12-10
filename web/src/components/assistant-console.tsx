@@ -923,6 +923,7 @@ export function AssistantConsole() {
       {!open && (
         <button
           ref={openerRef}
+          data-tour="ask"
           onClick={(e) => openAssistant(e.currentTarget)}
           onPointerEnter={loadMarkdown}
           onFocus={loadMarkdown}

@@ -1,6 +1,6 @@
-# Career-ops Web UI Launcher Documentation
+# career-fetch Web UI Launcher
 
-Career-ops includes a local-first web interface located in the `web/` directory. The `npm run ui` launcher script (`scripts/ui-server.mjs`) provides a zero-setup daemon to start the local Next.js server, verify environment readiness, canonically resolve the career-fetch data root, and open the dashboard in your default browser.
+career-fetch includes a local-first web interface located in the `web/` directory. The `npm run ui` launcher script (`scripts/ui-server.mjs`) provides a zero-setup daemon to start the local Next.js server, verify environment readiness, canonically resolve the career-fetch data root, and open the dashboard in your default browser.
 
 ---
 
@@ -9,8 +9,8 @@ Career-ops includes a local-first web interface located in the `web/` directory.
 The web UI needs the main career-fetch packages and its own. Install both once, from the career-fetch folder:
 
 ```bash
-npm install
-npm --prefix web ci
+npm ci --ignore-scripts
+npm --prefix web ci --ignore-scripts
 ```
 
 Then launch the local web server and open the browser dashboard:

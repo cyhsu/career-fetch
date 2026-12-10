@@ -93,8 +93,8 @@ function runDoctor(dir) {
     } else {
       fail(`doctor exited ${res.status} with dependencies missing`);
     }
-    if (/dependencies are not installed/.test(res.stderr) && res.stderr.includes('npm install') && res.stderr.includes('js-yaml')) {
-      pass('doctor names the missing packages and the npm install fix');
+    if (/dependencies are not installed/.test(res.stderr) && res.stderr.includes('npm ci --ignore-scripts') && res.stderr.includes('js-yaml')) {
+      pass('doctor names the missing packages and the npm ci fix');
     } else {
       fail(`doctor's message lacks the missing packages or the fix: ${JSON.stringify(res.stderr.slice(0, 300))}`);
     }

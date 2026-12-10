@@ -57,7 +57,7 @@ const BAKEOFF_FILE = join(RESULTS_DIR, 'claude-bakeoff.md');
 
 /** Tracked paths never copied into a sandbox: the labels (evals/), and large
  *  trees an evaluation never reads. */
-const SANDBOX_EXCLUDE = ['evals/', 'web/', 'dashboard/', 'tests/', 'test-fixtures/', '.github/', 'fonts/'];
+const SANDBOX_EXCLUDE = ['evals/', 'web/', 'tests/', 'test-fixtures/', '.github/', 'fonts/'];
 const SANDBOX_EXCLUDE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf', '.svg', '.ico', '.woff', '.woff2', '.ttf']);
 
 /** The six archetypes of modes/_shared.md § Archetype Detection, with the short

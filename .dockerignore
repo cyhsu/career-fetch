@@ -45,5 +45,3 @@ templates/cover-*.html
 
 # Build output
 web/.next
-dashboard/career-dashboard
-dashboard/career-dashboard.exe

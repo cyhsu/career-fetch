@@ -4,11 +4,11 @@
  * test-all.mjs — Comprehensive test suite for career-fetch
  *
  * Run before merging any PR or pushing changes.
- * Tests: syntax, scripts, dashboard, data contract, personal data, paths.
+ * Tests: syntax, scripts, data contract, personal data, paths.
  *
  * Usage:
  *   node test-all.mjs                        # Run all tests
- *   node test-all.mjs --quick                # Skip dashboard build (faster)
+ *   node test-all.mjs --quick                # Skip the slow suites (faster)
  *   node test-all.mjs --only <substring>      # Run ONLY discovered tests/**\/*.test.mjs
  *                                             # files whose path contains <substring>
  *                                             # (e.g. --only providers/themuse).
@@ -41,7 +41,7 @@
  *   about what failed.
  *
  *   LOUD WARNING: `--only` and `--needs` run ONLY discovered tests/ files —
- *   every inline core section above (syntax, scripts, dashboard, data
+ *   every inline core section above (syntax, scripts, data
  *   contract, personal data, paths, etc.) is SKIPPED. A green `--only` run
  *   is NOT a green suite. Always run the full suite (no flags) before pushing.
  *
@@ -671,7 +671,7 @@ const KNOWN_FLAGS = new Set([...FLAGS_WITH_VALUE, '--quick', '--help']);
 const USAGE = [
   'Usage:',
   '  node test-all.mjs                       Run all tests',
-  '  node test-all.mjs --quick               Skip the dashboard build',
+  '  node test-all.mjs --quick               Skip the slow suites (PDF text checks)',
   '  node test-all.mjs --only <substring>    Run only the discovered tests/**/*.test.mjs whose path matches',
   '  node test-all.mjs --needs <tool,...>    Run only the suites that declare one of these tools',
   '  node test-all.mjs --jobs <N>            At most N discovered suites at a time',
@@ -2443,46 +2443,6 @@ try {
   }
 } catch (e) {
   fail(`archive-posting egress guard tests crashed: ${e.message}`);
-}
-
-// ── 4. DASHBOARD BUILD ──────────────────────────────────────────
-
-if (!QUICK) {
-  console.log('\n4. Dashboard build');
-  let hasGo = false;
-  try {
-    execSync('go version', { stdio: 'ignore' });
-    hasGo = true;
-  } catch {}
-  if (!hasGo) {
-    warn('Dashboard build skipped — go compiler not in env');
-  } else {
-    const isWindows = process.platform === 'win32';
-    const dashboardBuildTmp = mkdtempSync(join(tmpdir(), 'career-dashboard-build-'));
-    const outPath = join(dashboardBuildTmp, isWindows ? 'career-dashboard-test.exe' : 'career-dashboard-test');
-    const goEnv = { ...process.env };
-    if (isWindows && !goEnv.GOCACHE) {
-      goEnv.GOCACHE = join(tmpdir(), 'career-ops-go-build-cache');
-    }
-    if (goEnv.GOCACHE) {
-      try { mkdirSync(goEnv.GOCACHE, { recursive: true }); } catch (e) {}
-    }
-    const goBuild = run('go', ['build', '-o', outPath, '.'], {
-      cwd: join(ROOT, 'dashboard'),
-      env: goEnv,
-      stdio: ['pipe', 'pipe', 'pipe'],
-      timeout: 60000,
-    });
-    if (goBuild !== null) {
-      pass('Dashboard compiles');
-      try { rmSync(outPath, { force: true }); } catch (e) {}
-    } else {
-      fail('Dashboard build failed');
-    }
-    try { rmSync(dashboardBuildTmp, { recursive: true, force: true }); } catch (e) {}
-  }
-} else {
-  console.log('\n4. Dashboard build (skipped --quick)');
 }
 
 // ── 5. DATA CONTRACT ────────────────────────────────────────────
@@ -6088,171 +6048,6 @@ try {
     fail(`tracker writers bypass shared transaction scope: ${unsafeWriters.join(', ')}`);
   }
 
-  // The dashboard must use the same canonical writer as the CLI. Keep this
-  // boundary check beside the root-writer contract so a future UI refactor
-  // cannot silently reintroduce a direct tracker mutation that skips the
-  // shared lock, lifecycle ledger, or follow-up transaction.
-  const dashboardWriter = readFile('dashboard/internal/data/status_writer.go');
-  const runWriterStart = dashboardWriter.indexOf('func runStatusWriter(');
-  const runWriterBody = runWriterStart === -1 ? '' : dashboardWriter.slice(runWriterStart);
-  // The row selector moved out of the writer into career.go's
-  // trackerIdentities, which names a row by its report link or, for a row with
-  // no report, by its tracker # — so check the flags there, not a literal in
-  // the writer. The selector must still be one of those two: a write that named
-  // a row any other way would be matching on something the tracker does not
-  // guarantee.
-  //
-  // Read the argv slice, not the whole function: `includes('ids[0].flag')` over
-  // the body also matches the parameter list, so an argv that hardcoded a flag
-  // and ignored the one it was handed would still have passed. And every
-  // selector-returning line must RESOLVE — an unparseable one fails the guard
-  // instead of being skipped, because a skipped bad branch beside a good one
-  // reads as a pass (#7331 review).
-  const dashboardSelector = readFile('dashboard/internal/data/career.go');
-  const selectorStart = dashboardSelector.indexOf('func trackerIdentities(');
-  // A function with nothing after it ends at EOF, not at index -1, which would
-  // silently drop its last character.
-  const selectorEnd = dashboardSelector.indexOf('\nfunc ', selectorStart + 1);
-  const selectorBody = selectorStart === -1
-    ? ''
-    : dashboardSelector.slice(selectorStart, selectorEnd === -1 ? undefined : selectorEnd);
-  // EVERY flag-shaped literal in the function, however it is written: a regex
-  // keyed to one return shape skips a branch spelled differently, and a skipped
-  // bad branch beside a good one reads as a pass.
-  const selectorSource = selectorBody.replace(/^\s*\/\/.*$/gm, '');
-  const selectorFlags = [...selectorSource.matchAll(/"(--[a-z-]+)"/g)].map((m) => m[1]);
-  // A flag-shaped literal ANYWHERE in the function is not the flag that gets
-  // sent: that is whatever sits in the first field of each trackerIdentity
-  // construction, and an expression there can rewrite a literal which still
-  // reads as correct — `strings.Replace("--row", "row", "report", 1)` keeps the
-  // `--row` the check above wants and sends `--report` (#7331 review). So read
-  // that field and require a BARE literal: an expression the guard cannot
-  // resolve fails it, rather than passing on the literal inside it.
-  // Keyed fields are a legitimate spelling and carry no order (`{value: v,
-  // flag: "--row"}` is the same selector), so find the named field wherever it
-  // sits and fall back to the first positional field.
-  const identityField = (construction, name, position) => {
-    const fields = construction.split(',').map((f) => f.trim());
-    const keyed = fields.find((f) => new RegExp(`^${name}\\s*:`).test(f));
-    if (keyed !== undefined) return keyed.replace(new RegExp(`^${name}\\s*:\\s*`), '');
-    // A positional construction cannot mix in keys: Go rejects that outright.
-    if (fields.some((f) => /^[a-z]\w*\s*:/.test(f))) return null;
-    return fields[position] ?? null;
-  };
-  const identityFlagField = (construction) => {
-    const flag = identityField(construction, 'flag', 0);
-    const bare = flag === null ? null : flag.match(/^"(--[a-z-]+)"$/);
-    return bare ? bare[1] : null;
-  };
-  const selectorIdentities = [...selectorSource.matchAll(/trackerIdentity\{([^}]*)\}/g)]
-    .map((m) => ({
-      flag: identityFlagField(m[1]),
-      value: identityField(m[1], 'value', 1),
-    }));
-  const selectorFlagFields = selectorIdentities.map((id) => id.flag);
-  // Presence of both flags is not enough: branches that SWAP their flag
-  // literals while keeping their values pass every presence check, and then a
-  // report linked as #7 on tracker row #32 sends `--row 7`, which the CLI
-  // accepts as a tracker selector (#7331 review). So pair each flag with the
-  // field it must carry.
-  // Matched as a whole field reference, not a substring: `app.ReportNumber`
-  // CONTAINS `Number`, so a substring test would accept
-  // `trackerIdentity{"--row", app.ReportNumber}` — a one-sided swap, which is
-  // the half of the swap the two-sided check would miss (#7331 review).
-  const selectorPairs = {
-    '--report-link': /\bapp\.ReportNumber\b/,
-    '--row': /\bapp\.Number\b/,
-  };
-  const mispaired = selectorIdentities
-    .filter(({ flag, value }) => flag !== null
-      && (value === null || !(selectorPairs[flag] ?? /(?!)/).test(value)))
-    .map(({ flag }) => flag);
-  const argsStart = runWriterBody.indexOf('args := []string{');
-  const argvLiteral = argsStart === -1
-    ? ''
-    : runWriterBody.slice(argsStart, runWriterBody.indexOf('}', argsStart) + 1);
-  // Presence of each token is not enough: the two checks below are independent,
-  // so `{script, ids[0].value, ids[0].flag, status, ...}` passes both while
-  // sending the status as the selector value (#7331 review). The flag must be
-  // the element immediately before its value — an argv the guard cannot split
-  // into elements resolves to none and fails closed.
-  const selectorArgvAdjacent = (literal) => {
-    const open = literal.indexOf('{');
-    if (open === -1 || !literal.endsWith('}')) return false;
-    const elements = literal.slice(open + 1, -1).split(',').map((f) => f.trim());
-    const flagAt = elements.indexOf('ids[0].flag');
-    return flagAt !== -1 && elements[flagAt + 1] === 'ids[0].value';
-  };
-  const delegatesToCanonicalWriter = runWriterBody.includes('set-status.mjs')
-    && runWriterBody.includes('exec.CommandContext')
-    && argvLiteral.includes('ids[0].flag')
-    && argvLiteral.includes('ids[0].value')
-    && selectorArgvAdjacent(argvLiteral)
-    && !/"--(?:row|report|report-link)"/.test(argvLiteral)
-    && selectorFlags.every((flag) => flag === '--report-link' || flag === '--row')
-    // Every identity the selector builds must name its flag with a literal the
-    // guard can read, and there must be at least the two.
-    && selectorFlagFields.length >= 2
-    && selectorFlagFields.every((flag) => flag === '--report-link' || flag === '--row')
-    // Both must survive: losing --row is the bug #7331 fixed, and losing
-    // --report-link would renumber every existing row's writes.
-    && selectorFlagFields.includes('--report-link')
-    && selectorFlagFields.includes('--row')
-    && mispaired.length === 0
-    && !/writeFile(?:Atomic|Sync)\s*\(/.test(runWriterBody);
-  if (delegatesToCanonicalWriter) {
-    pass('dashboard status writer delegates tracker mutations to set-status.mjs transaction scope');
-  } else {
-    fail('dashboard status writer bypasses the shared set-status transaction scope');
-  }
-
-  // The guard above is only as good as that flag-field read, and its failure
-  // mode is silent: a selector it cannot resolve would pass on a literal that
-  // merely sits nearby. So check the read itself against the shapes that
-  // motivated it — each one sends a flag the repo does not accept while leaving
-  // an acceptable literal in the text (#7331 review).
-  const resolvableFlagFields = [
-    ['a bare literal', '"--row", strconv.Itoa(app.Number)', '--row'],
-    ['keyed fields', 'flag: "--report-link", value: app.ReportNumber', '--report-link'],
-    ['keyed fields in the other order', 'value: strconv.Itoa(app.Number), flag: "--row"', '--row'],
-    ['rewritten at runtime', 'strings.Replace("--row", "row", "report", 1), strconv.Itoa(app.Number)', null],
-    ['built from a variable', 'rowFlag, strconv.Itoa(app.Number)', null],
-    ['concatenated', '"--" + "report", strconv.Itoa(app.Number)', null],
-    ['parenthesized', '("--report"), strconv.Itoa(app.Number)', null],
-  ];
-  // Pairing is checked on the same principle: each shape below sends a flag the
-  // repo does not accept while leaving an acceptable literal in the text.
-  const pairedValues = [
-    ['the row value', '--row', 'strconv.Itoa(app.Number)', true],
-    ['the report value', '--report-link', 'app.ReportNumber', true],
-    ['the report field under --row', '--row', 'app.ReportNumber', false],
-    ['the row field under --report-link', '--report-link', 'strconv.Itoa(app.Number)', false],
-    ['a value that names neither field', '--row', 'app.Company', false],
-  ];
-  const pairingMisreads = pairedValues
-    .filter(([, flag, value, want]) => (selectorPairs[flag] ?? /(?!)/).test(value) !== want)
-    .map(([name]) => name);
-  // Arrangement is checked on the same principle: each shape below contains
-  // both selector tokens, so the presence checks accept every one of them.
-  const argvArrangements = [
-    ['the flag before its value', 'args := []string{script, ids[0].flag, ids[0].value, status, "--json"}', true],
-    ['the flag and its value swapped', 'args := []string{script, ids[0].value, ids[0].flag, status, "--json"}', false],
-    ['the status between the two', 'args := []string{script, ids[0].flag, status, ids[0].value, "--json"}', false],
-    ['the value as the last element', 'args := []string{script, ids[0].flag, status, "--json", ids[0].value}', false],
-    ['an unsplittable argv', 'args := []string{script, ids[0].flag, ids[0].value', false],
-  ];
-  const argvMisreads = argvArrangements
-    .filter(([, literal, want]) => selectorArgvAdjacent(literal) !== want)
-    .map(([name]) => name);
-  const flagFieldMisreads = resolvableFlagFields
-    .filter(([, construction, want]) => identityFlagField(construction) !== want)
-    .map(([name]) => name);
-  const guardSelfCheck = [...flagFieldMisreads, ...pairingMisreads, ...argvMisreads];
-  if (guardSelfCheck.length === 0) {
-    pass('dashboard selector guard resolves every tracker-identity flag and value, or fails closed');
-  } else {
-    fail(`dashboard selector guard misreads a tracker identity: ${guardSelfCheck.join(', ')}`);
-  }
 
 } catch (e) {
   fail(`tracker writer lock contract tests crashed: ${e.message}`);
@@ -12583,52 +12378,6 @@ try {
   fail(`non-Latin via guard tests crashed: ${e.message}`);
 }
 
-// ── GO STATUS LITERALS MUST BE states.yml ALIASES (#2704) ─────────
-// The Go dashboard's NormalizeStatus grew its own, larger alias table: it knew
-// every Turkish spelling while states.yml did not, so ONE tracker row
-// normalized three different ways — the TUI read `Mülakat` as interview, the
-// core left it as `mülakat` (matching no ACTIONABLE/ADVANCED set, so the row
-// vanished from the funnel), and the web rejected it on writeback. We ship
-// modes/tr/, so this was live for Turkish users.
-//
-// Guard the direction that actually drifts: every status literal Go matches on
-// must be resolvable through states.yml. Go may still hold MORE matching logic
-// (it uses substring Contains for some), but it must not know a spelling the
-// source of truth has never heard of.
-console.log('\n🧪 Testing Go status literals against states.yml (#2704)...');
-try {
-  const { loadCanonicalStates } = await import(pathToFileURL(join(ROOT, 'tracker-utils.mjs')).href);
-  const states = loadCanonicalStates(join(ROOT, 'templates', 'states.yml'));
-  const known = new Set();
-  for (const st of states) {
-    known.add(st.id.toLowerCase());
-    if (st.label) known.add(st.label.toLowerCase());
-    for (const a of st.aliases) known.add(String(a).toLowerCase());
-  }
-
-  const goPath = join(ROOT, 'dashboard', 'internal', 'data', 'career.go');
-  if (!existsSync(goPath)) {
-    pass('dashboard/internal/data/career.go absent — Go status guard skipped');
-  } else {
-    const go = readFileSync(goPath, 'utf-8');
-    const fnStart = go.indexOf('func NormalizeStatus');
-    const body = fnStart === -1 ? '' : go.slice(fnStart, go.indexOf('\nfunc ', fnStart + 1));
-    // Only the literals used for status matching (== or Contains), not any
-    // other string in the function.
-    const literals = [...body.matchAll(/(?:s == |Contains\(s, )"([^"]+)"/g)].map((m) => m[1].toLowerCase());
-    const unknown = [...new Set(literals)].filter((l) => !known.has(l));
-    if (literals.length === 0) {
-      fail('could not extract any status literals from Go NormalizeStatus — the guard is not actually checking anything (#2704)');
-    } else if (unknown.length === 0) {
-      pass(`every Go status literal (${new Set(literals).size}) resolves through states.yml (#2704)`);
-    } else {
-      fail(`Go NormalizeStatus knows spellings states.yml does not — add them to templates/states.yml: ${unknown.join(', ')}`);
-    }
-  }
-} catch (e) {
-  fail(`Go status literal guard crashed: ${e.message}`);
-}
-
 // ── TURKISH DOTTED-CAPITAL CASING (#2704 review) ──────────────────
 // JS lowercases `İ` (U+0130) to `i` + COMBINING DOT ABOVE (U+0307) and the mark
 // survives, so `TEKLİF` became `tekli\u0307f` and matched no alias. Uppercase
@@ -16748,28 +16497,20 @@ try {
   // changed is the cell, which merge-tracker now writes as `[label](href)`.
   //
   // This belongs in the freeze section for the reason the section exists: the
-  // cell is read by three surfaces outside merge-tracker — the shared Node row
-  // parser, the Go dashboard (tier 0 of its JobURL chain since #3452), and,
+  // cell is read outside merge-tracker by the shared Node row parser and,
   // were the web ever to start reading it, the web. A reader that has not
   // learned the link form does not fail loudly; `normalizeUrl('[l](u)')` is '',
   // and '' means "no URL", so the row silently loses its exact-match dedup
-  // tier. Freezing the writer AND both readers here makes any future change to
+  // tier. Freezing the writer AND its readers here makes any future change to
   // the form edit this assertion.
   const mergeSrc = readFileSync(join(ROOT, 'merge-tracker.mjs'), 'utf-8');
   const parseSrc = readFileSync(join(ROOT, 'tracker-parse.mjs'), 'utf-8');
-  const goCareerSrc = readFileSync(join(ROOT, 'dashboard', 'internal', 'data', 'career.go'), 'utf-8');
   const historySeedsSrc = readFileSync(join(ROOT, 'history-ats-seeds.mjs'), 'utf-8');
   const urlCellReaders = [
     ["tracker-parse.mjs exports the shared extractor", /export function extractCellUrl\(/.test(parseSrc)],
     ["merge-tracker.mjs writes the cell through formatUrlCell", /put\('url', formatUrlCell\(/.test(mergeSrc)],
     ["merge-tracker.mjs reads the href before keying", /url: COLMAP\.url != null \? extractCellUrl\(/.test(mergeSrc)],
     ["tracker-parse.mjs returns the href on parsed rows", /url: extractCellUrl\(at\('url'\)\)/.test(parseSrc)],
-    // JobURL goes through trackerPostingURL, which reads the cell with
-    // extractCellURL and then drops a "—"/"N/A"/local:jds/ value that names no
-    // posting: kept, it switched off every JobURL enrichment tier.
-    ["the Go dashboard extracts the href", /func extractCellURL\(/.test(goCareerSrc)
-      && /JobURL:\s+trackerPostingURL\(at\("url"\)\)/.test(goCareerSrc)
-      && /func trackerPostingURL\(cell string\) string \{\s*value := extractCellURL\(cell\)/.test(goCareerSrc)],
     // history-ats-seeds reads the cell directly rather than through
     // parseTrackerRow, so it is listed on its own.
     ["history-ats-seeds.mjs extracts the href", /extractCellUrl\(cells\[columns\.url\]\)/.test(historySeedsSrc)],

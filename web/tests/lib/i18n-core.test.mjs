@@ -4,7 +4,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { interpolate, intlLocale, isLocale, makeT, normalizeLocale, translate } from "../../src/lib/i18n/core.mjs";
+import { interpolate, intlLocale, isLocale, makeT, normalizeLocale, pickAcceptLanguage, translate } from "../../src/lib/i18n/core.mjs";
 
 test("English is the source: t() returns the key untouched", () => {
   const t = makeT("en");
@@ -47,9 +47,26 @@ test("locale normalisation accepts BCP-47 tags and rejects unsupported locales",
   assert.equal(normalizeLocale("<script>", "en"), "en");
   assert.equal(isLocale("en"), true);
   assert.equal(isLocale("fr"), false);
+  assert.equal(isLocale("zh-TW"), true);
+  assert.equal(normalizeLocale("zh-TW"), "zh-TW");
+  assert.equal(normalizeLocale("zh_hk"), "zh-TW");
+  assert.equal(normalizeLocale("zh-Hant"), "zh-TW");
+  assert.equal(normalizeLocale("zh-CN"), "en", "Simplified Chinese is not served Traditional");
 });
 
 test("translate() and intlLocale() agree with makeT", () => {
   assert.equal(translate("en", "Save"), makeT("en")("Save"));
   assert.equal(intlLocale("en"), "en-US");
+  assert.equal(intlLocale("zh-TW"), "zh-TW");
+});
+
+test("the browser's Accept-Language picks the first language the UI has", () => {
+  assert.equal(pickAcceptLanguage("zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7"), "zh-TW");
+  assert.equal(pickAcceptLanguage("zh-Hant-TW"), "zh-TW");
+  assert.equal(pickAcceptLanguage("en-US,en;q=0.9,zh-TW;q=0.8"), "en");
+  assert.equal(pickAcceptLanguage("zh-CN,zh;q=0.9,en;q=0.8"), "en", "Simplified Chinese gets English, not Traditional");
+  assert.equal(pickAcceptLanguage("en;q=0.5,zh-TW;q=0.9"), "zh-TW", "q-values outrank list order");
+  assert.equal(pickAcceptLanguage("fr-FR,de"), "en");
+  assert.equal(pickAcceptLanguage(""), "en");
+  assert.equal(pickAcceptLanguage(undefined), "en");
 });

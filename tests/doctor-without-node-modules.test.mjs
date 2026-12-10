@@ -59,7 +59,7 @@ for (const args of [[], ['--json']]) {
     assert.equal(run.status, 1, run.output);
     assert.doesNotMatch(run.output, /ENOENT|ERR_MODULE_NOT_FOUND/);
     assert.match(run.output, /dependencies are not installed in .* \(missing: [\w@\/.-]+\)/);
-    assert.match(run.output, /Fix: run `npm install`/);
+    assert.match(run.output, /Fix: run `npm ci --ignore-scripts`/);
   });
 }
 

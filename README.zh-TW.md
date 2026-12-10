@@ -77,7 +77,7 @@ claude   # 或 codex / agy / grok
 | **求職平台掃描器**       | 預先設定 100+ 家企業（Anthropic、OpenAI、ElevenLabs、Retool、n8n…）+ 跨 Ashby、Greenhouse、Lever、Wellfound 的自訂網頁搜尋查詢             |
 | **已募資企業探索**       | 以審閱為先的 `company:funded` 指令從結構化的公開資料來源列出近期獲得募資的企業與來源診斷，不更動你的資料                                    |
 | **批次處理**             | 用無頭 Claude Code worker（`claude -p`）並行評估，每個 worker 只能執行指定的 career-fetch 腳本                                                                                  |
-| **Dashboard TUI**        | 在終端機裡瀏覽、篩選和排序你的流程                                                                                                        |
+| **Web UI**               | 本機瀏覽器介面（只綁定 127.0.0.1），可瀏覽流程、改狀態、處理 Inbox、產生 PDF                                                               |
 | **流程完整性**           | 自動合併、去重、狀態正規化、健康檢查                                                                                                      |
 | **面試套件**             | 按時間區塊安排的準備計畫、附回饋的練習、面試後檢討（[`interview/`](modes/interview/README.md)），以及企業警訊偵測器（[`interview-redflag`](modes/interview-redflag.md)） |
 | **Offer 階段**           | 合約閱讀助手：逐條款解讀加上給律師的問題清單（[`offer-prep`](modes/offer-prep.md)），以及期望／公告／實際薪資差距分析器（`salary-gap.mjs`）   |
@@ -268,18 +268,16 @@ node scan.mjs --verify          # zero-token discovery + Playwright liveness che
 
 驗證是循序執行的，而且只針對新職缺（去重之後），所以成本是有上限的。
 
-## 儀表板 TUI
+## Web UI
 
-內建的終端機儀表板讓你以視覺化方式瀏覽你的流程：
+本機網頁介面，可以瀏覽流程、修改應徵狀態、處理 Inbox、產生 CV。它讀寫的檔案跟 CLI 相同，只綁定 127.0.0.1，不會把資料送到任何地方。
 
 ```bash
-npm run serve:dashboard   # launch the TUI
-npm run build:dashboard   # optional: build the standalone binary
+npm --prefix web ci --ignore-scripts   # 只需一次
+npm run ui                             # 啟動並打開瀏覽器
 ```
 
-功能：10 個篩選分頁、8 種排序模式、分組／平鋪檢視、延遲載入預覽、行內狀態修改。
-
-還有一個**實驗性的 Web UI**（alpha 版，選用：除非你主動啟動，否則不會執行任何東西）：見 [`web/README.md`](web/README.md)。
+`npm run ui` 跑的是開發伺服器，每頁第一次打開時才編譯；日常使用建議裝成開機服務（`node web/scripts/web-service.mjs install`），它跑的是正式建置版。目前是 alpha 版，選用：除非你主動啟動，否則不會執行任何東西。參數和開機自動啟動的設定見 [`web/README.md`](web/README.md) 與 [`docs/WEB_UI.md`](docs/WEB_UI.md)。
 
 ## 專案結構
 
@@ -309,7 +307,6 @@ career-fetch/
 ├── batch/
 │   ├── batch-prompt.md          # Self-contained worker prompt
 │   └── batch-runner.sh          # Orchestrator script
-├── dashboard/                   # Go TUI pipeline viewer
 ├── data/                        # Your tracking data (gitignored)
 ├── reports/                     # Evaluation reports (gitignored)
 ├── output/                      # Generated PDFs (gitignored)
@@ -340,14 +337,13 @@ career-fetch/
 - **追蹤檔覆寫下的 PDF：** `generate-pdf.mjs` 會先解析 `CAREER_OPS_TRACKER`，再推導工作區，所以設定了覆寫時，工作區就是存放該追蹤檔的資料夾（如果追蹤檔位於 `data/` 資料夾中，則是它的上一層資料夾）。這時履歷的 HTML 和每個 PDF 都必須位於該工作區內，清單也會移到它的 `data/pdf-index.tsv`。求職信仍以 `{DATA_ROOT}/output/` 為目標，所以當該資料夾不在追蹤檔的工作區內時，求職信會被拒絕寫入。
 - **程式碼層維持不動：** `node_modules/`、`providers/`、`modes/` 以及腳本本身一律相對於儲存庫解析，從不相對於資料根目錄。
 
-Go 版儀表板 TUI、Node.js 腳本和 AI 代理模式都會自動遵循這個解析層級。
+Web UI、Node.js 腳本和 AI 代理模式都會自動遵循這個解析層級。
 
 ## 技術堆疊
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat&logo=playwright&logoColor=white)
-![Go](https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white)
-![Bubble Tea](https://img.shields.io/badge/Bubble_Tea-FF75B5?style=flat&logo=go&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat&logo=next.js&logoColor=white)
 
 支援的 CLI：Claude Code、Codex、Antigravity CLI、Grok Build CLI。
 

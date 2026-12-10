@@ -1659,13 +1659,12 @@ describe('#3516: tracker URL cell as a markdown link', () => {
     assert.equal(parseTrackerRow(lines.find(l => l.startsWith('| 2 ')), cols)?.url, HREF);
   });
 
-  // One table, two readers: asserted here against Node's extractCellUrl and in
-  // dashboard/internal/data/career_test.go against the Go port. merge-tracker
-  // keys on the Node reading and the dashboard shows the Go one. test-fixtures/
-  // is in SYSTEM_PATHS but not BOOTSTRAP_PATHS, so a bootstrap-only install has
-  // this suite without the table; the Go half fails hard if it is missing.
+  // The shared URL-cell table, asserted against extractCellUrl, which
+  // merge-tracker keys on. test-fixtures/ is in SYSTEM_PATHS but not
+  // BOOTSTRAP_PATHS, so a bootstrap-only install has this suite without the
+  // table and skips it.
   const PARITY_FIXTURE = join(ROOT, 'test-fixtures', 'url-cell-parity.json');
-  test('#3516: Node reader matches the shared URL-cell parity table (also asserted against the Go reader)',
+  test('#3516: Node reader matches the shared URL-cell parity table ',
     existsSync(PARITY_FIXTURE) ? {} : { skip: 'test-fixtures/ not present (bootstrap-only install)' },
     () => {
       const { cases } = JSON.parse(readFileSync(PARITY_FIXTURE, 'utf-8'));

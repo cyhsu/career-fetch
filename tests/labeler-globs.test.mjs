@@ -5,7 +5,7 @@
 // what lib/mode-sets.mjs and the tracked manifests already say. Both copies had
 // drifted: i18n named five of twenty translation directories, and dependencies
 // named a root package-lock.json that has been gitignored since d01925e9 while
-// missing web/, scaffolder/ and dashboard/ (a Dependabot web bump, #6648, went
+// missing web/ and scaffolder/ (a Dependabot web bump, #6648, went
 // out without the 📦 label).
 import { pass, fail, warn, ROOT } from './helpers.mjs';
 import assert from 'node:assert';
@@ -48,7 +48,7 @@ ok('the dependencies label names exactly the tracked manifests and lockfiles', (
     warn('not a git checkout: skipped the dependencies-label check against tracked files');
     return;
   }
-  const manifest = /(^|\/)(package\.json|package-lock\.json|go\.mod|go\.sum)$/;
+  const manifest = /(^|\/)(package\.json|package-lock\.json)$/;
   // Fixtures and test trees carry manifests of their own that no dependency
   // bump touches; only a root or first-level project counts.
   const tracked = git.stdout.split('\0')

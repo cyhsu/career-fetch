@@ -7,7 +7,7 @@ This file is the single source of project rules. `CLAUDE.md` and `CODEX.md` impo
 Two layers (full list in `DATA_CONTRACT.md`):
 
 - **User Layer (the user's own; personalization goes HERE):** `cv.md`, `config/profile.yml`, `config/cv-facts.json`, `modes/_profile.md`, `modes/_custom.md`, `modes/_brief.md`, `voice-dna.md`, `writing-samples/*`, `article-digest.md`, `portals.yml`, `data/*`, `documents/*`, `jds/*`, `reports/*`, `output/*`, `interview-prep/*`, `batch/tracker-additions/*`, `.claude/settings.local.json`
-- **System Layer (the project's code and rules; DON'T put user data here):** `modes/_shared.md` and every other file in `modes/` except the three user files above, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`, `*.mjs` scripts, `dashboard/*`, `templates/*`, `batch/*` (except `batch/tracker-additions/`), `.claude/settings.json`
+- **System Layer (the project's code and rules; DON'T put user data here):** `modes/_shared.md` and every other file in `modes/` except the three user files above, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`, `*.mjs` scripts, `web/*`, `templates/*`, `batch/*` (except `batch/tracker-additions/`), `.claude/settings.json`
 
 `lib/user-layer.mjs` holds the machine-readable list; `backup.mjs`, `doctor.mjs` and the CI privacy guard read it.
 
