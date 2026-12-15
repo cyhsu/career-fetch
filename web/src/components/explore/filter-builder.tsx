@@ -5,9 +5,6 @@ import { X, Ban, Clock, MapPin, ChevronDown, SlidersHorizontal } from "lucide-re
 import { cn } from "@/lib/cn";
 import { ATS_LABEL, ATS_SOURCES, cleanChips, type AtsSource, type ExploreFilters } from "@/lib/explore";
 import { commitsOnPaste, commitsOnType, splitChipText } from "@/lib/chip-text.mjs";
-
-import { CHINA_PRESET, CHINA_SOURCES, EMPLOYER_LABEL } from "@/lib/employer-preset.mjs";
-import type { EmployerSource } from "@/lib/explore";
 import { useT } from "@/components/i18n-provider";
 import type { T } from "@/lib/i18n";
 
@@ -150,7 +147,6 @@ export function FilterBuilder({
   seededFrom?: string[];
   disabled?: boolean;
 }) {
-  const employer = filters.preset === CHINA_PRESET;
   const [advanced, setAdvanced] = useState(false);
   const t = useT();
   const set = (patch: Partial<ExploreFilters>) => onChange({ ...filters, ...patch });
@@ -163,34 +159,19 @@ export function FilterBuilder({
   return (
     <fieldset disabled={disabled} className="space-y-4">
       <style>{STYLE}</style>
-      <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium">{t("Discovery sources")}</legend>
-        <div className="flex flex-wrap gap-4 text-sm">
-          <label className="inline-flex items-center gap-2"><input type="radio" name="explore-preset" checked={!employer} onChange={() => set({ preset: undefined })} />{t("Public ATS network")}</label>
-          <label className="inline-flex items-center gap-2"><input type="radio" name="explore-preset" checked={employer} onChange={() => set({ preset: CHINA_PRESET, employers: [...CHINA_SOURCES] as EmployerSource[] })} />{t("China employer preset")}</label>
-        </div>
-      </fieldset>
-      {employer && <fieldset aria-describedby="employer-scope employer-selection">
-        <legend className="mb-2 text-[13px] font-medium">{t("Employers")}</legend>
-        <div className="flex flex-wrap gap-4">{CHINA_SOURCES.map(id => <label key={id} className="inline-flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={filters.employers?.includes(id as EmployerSource) ?? false} onChange={e => set({ employers: e.target.checked ? [...(filters.employers ?? []), id as EmployerSource] : (filters.employers ?? []).filter(x => x !== id) })} />{EMPLOYER_LABEL[id as keyof typeof EMPLOYER_LABEL]}
-        </label>)}</div>
-        <p id="employer-selection" className="mt-2 text-xs text-muted">{filters.employers?.length ? t("Only selected employers will be scanned.") : t("Select at least one employer to start a scan.")}</p>
-        <p id="employer-scope" className="mt-2 text-xs text-muted">{t("Employer selection does not guarantee mainland-China, technical or experienced-hire eligibility. Check the original JD. Role and location terms are optional; unknown locations may remain, and remote titles may match. Locations are term filters, not eligibility checks. No posting-date cutoff applies. Other ATS filters are inactive for this preset. Coverage is limited to 10 pages per employer; limits or source problems are reported as incomplete.")}</p>
-      </fieldset>}
 
       <div>
-        <Label hint={filters.positive.length === 0 ? (employer ? t("empty = all titles") : t("empty = every fresh posting")) : undefined}>{t("Roles to find")}</Label>
+        <Label hint={filters.positive.length === 0 ? t("empty = every fresh posting") : undefined}>{t("Roles to find")}</Label>
         <KeywordField ariaLabel={t("Roles to find")} values={filters.positive} tone="inc" placeholder={t("AI platform, ML infrastructure, staff engineer…")} onChange={(v) => set({ positive: v })} />
-        {!employer && seededFrom.length > 0 && filters.positive.length > 0 && (
+        {seededFrom.length > 0 && filters.positive.length > 0 && (
           <p className="mt-1 text-[11px] text-faint">{t("Seeded from your {sources} — edit freely.", { sources: seededFrom.join(" + ") })}</p>
         )}
       </div>
 
-      {!employer && <div>
+      <div>
         <Label>{t("Exclude")}</Label>
         <KeywordField ariaLabel={t("Exclude")} values={filters.negative} tone="exc" placeholder={t("manager, sales, contract…")} onChange={(v) => set({ negative: v })} />
-      </div>}
+      </div>
 
       <div>
         <Label hint={t("matches any city, region, country, or Remote")}>
@@ -209,7 +190,7 @@ export function FilterBuilder({
         <QuoteHint id={QUOTE_HINT_CITY} />
       </div>
 
-      {!employer && <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
         <div className="min-w-[18rem]">
           <Label hint={t("postings published in this window")}>
             <span className="inline-flex items-center gap-1.5">
@@ -254,9 +235,9 @@ export function FilterBuilder({
             })}
           </div>
         </div>
-      </div>}
+      </div>
 
-      {!employer && <button
+      <button
         type="button"
         onClick={() => setAdvanced((v) => !v)}
         className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-foreground transition-colors max-sm:min-h-[44px]"
@@ -264,9 +245,9 @@ export function FilterBuilder({
         <SlidersHorizontal className="size-3.5" />
         {t("More location controls & scan depth")}
         <ChevronDown className={cn("size-3.5 transition-transform", advanced && "rotate-180")} />
-      </button>}
+      </button>
 
-      {!employer && advanced && (
+      {advanced && (
         <div className="space-y-3 rounded-xl border border-border bg-surface/30 p-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>

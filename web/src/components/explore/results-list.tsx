@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, Plus, ArrowUpDown, ChevronDown, Check, LayoutGrid, List } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { DiscoveredOffer } from "@/lib/explore";
-import { CHINA_SOURCES } from "@/lib/employer-preset.mjs";
 import {
   DEFAULT_SORT,
   FIT_BANDS,
@@ -74,7 +73,6 @@ export function ResultsList({ offers }: { offers: EnrichedOffer[] }) {
   const { companiesScanned, partial, error, addToPipeline, added, mode, running } = useExplore();
   const t = useT();
   const isAi = mode === "ai";
-  const employer = offers.some(o => CHINA_SOURCES.includes(o.source));
   const [q, setQ] = useState("");
   const [sortSpec, setSortSpec] = useState<SortSpec[]>(() => [...DEFAULT_SORT]);
   const [hiddenBands, setHiddenBands] = useState<ReadonlySet<FitBand>>(() => new Set());
@@ -120,16 +118,14 @@ export function ResultsList({ offers }: { offers: EnrichedOffer[] }) {
       <div className="flex flex-wrap items-center gap-3">
         <div>
           <p className="text-sm text-foreground">
-            <span className="font-semibold">{offers.length}</span> {isAi ? t.n(offers.length, "candidate", "candidates") : employer ? t.n(offers.length, "match", "matches") : t.n(offers.length, "fresh role", "fresh roles")}
+            <span className="font-semibold">{offers.length}</span> {isAi ? t.n(offers.length, "candidate", "candidates") : t.n(offers.length, "fresh role", "fresh roles")}
             {view.length !== offers.length && <span className="text-faint"> · {t("{n} shown", { n: view.length })}</span>}
             <CostBadge kind={isAi ? "spend" : "free-network"} size="xs" className="ml-2 align-middle" />
           </p>
           <p className="text-[12px] text-faint">
             {isAi
               ? t("found by AI on the open web · unverified until you evaluate")
-              : employer
-                ? t("From selected employer sites · check the original JD · 0 tokens spent")
-                : `${companiesScanned > 0 ? t("{n} companies scanned", { n: companiesScanned.toLocaleString(intlLocale(t.locale)) }) + " · " : ""}${t("0 tokens spent")}${partial ? " · " + t("some boards were unreachable (normal for public directories)") : ""}`}
+              : `${companiesScanned > 0 ? t("{n} companies scanned", { n: companiesScanned.toLocaleString(intlLocale(t.locale)) }) + " · " : ""}${t("0 tokens spent")}${partial ? " · " + t("some boards were unreachable (normal for public directories)") : ""}`}
           </p>
           {!isAi && error && <p className="text-[12px] text-amber-800 dark:text-amber-300">{renderExploreMsg(t, error)}</p>}
         </div>
