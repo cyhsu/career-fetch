@@ -27,7 +27,7 @@ function letter(fields, { cv = 'Jane Doe builds systems.\n', inputs } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-cover-voice-'));
   try {
     mkdirSync(join(dir, 'output'));
-    writeFileSync(join(dir, 'cv.md'), cv);
+    writeFileSync(join(dir, 'resume.md'), cv);
     const payload = {
       candidate: { name: 'Jane Doe' },
       letter: { role_title: 'Engineer', opening: 'Opening.', profile_intro: 'Profile.', ...fields },

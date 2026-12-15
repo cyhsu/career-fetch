@@ -55,7 +55,7 @@ De øvrige modene (`scan`, `batch`, `pdf`, `tracker`, `auto-pipeline`, `deep`, `
 
 Bevisst ikke oversatt, fordi det er standard tech-ordforråd:
 
-- `cv.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
+- `resume.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
 - Verktøynavn (`Playwright`, `WebSearch`, `WebFetch`, `Read`, `Write`, `Edit`, `Bash`)
 - Statusverdier i trackeren (`Evaluated`, `Applied`, `Interview`, `Offer`, `Rejected`)
 - Kodeutdrag, stier, kommandoer

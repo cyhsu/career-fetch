@@ -679,7 +679,7 @@ test('a checkout parked among the fixture states is not an allowlisted state', (
   const probeName = basename(probe);
   try {
     writeFileSync(join(probe, '.git'), 'gitdir: /nowhere\n');
-    writeFileSync(join(probe, 'cv.md'), '# not ours\n');
+    writeFileSync(join(probe, 'resume.md'), '# not ours\n');
 
     const listed = execFileSync(
       process.execPath,

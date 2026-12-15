@@ -49,7 +49,7 @@
  * CONTRACT: payload JSON in, payload JSON out on stdout, findings on stderr.
  * Zero-LLM, deterministic, offline, and read-only with respect to user-layer
  * files — it consumes a payload and emits a new one, and never writes back to
- * `cv.md` or `config/profile.yml`. Same family as `jd-skill-gap.mjs` and
+ * `resume.md` or `config/profile.yml`. Same family as `jd-skill-gap.mjs` and
  * `verify-cv-facts.mjs`. The input object is never mutated.
  *
  * Usage:
@@ -745,7 +745,7 @@ Applies ONE safe transform and reports THREE lints on a build-cv-html.mjs payloa
              — reported only, because each needs a decision only you can make
 
 The transformed payload goes to STDOUT; findings go to STDERR (JSON by default,
-a human summary with --summary). Read-only: nothing is written back to cv.md or
+a human summary with --summary). Read-only: nothing is written back to resume.md or
 config/profile.yml. Exits 0 whenever the transform succeeded, findings or not.`;
 
 if (isMainModule(import.meta.url)) {

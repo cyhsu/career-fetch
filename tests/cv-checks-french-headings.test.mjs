@@ -1,12 +1,12 @@
-// tests/cv-checks-french-headings.test.mjs — a French cv.md must expose its
-// Experience and Skills sections to the checks that read cv.md, the way a
+// tests/cv-checks-french-headings.test.mjs — a French resume.md must expose its
+// Experience and Skills sections to the checks that read resume.md, the way a
 // Polish, Portuguese or Italian one does (tests/cv-markdown-pl-pt-it-headings).
 //
 // SECTION_ALIASES already reads most French titles, but three common ones
 // still fell through:
 //   - `## Expériences` (the bare plural) was not an Experience heading, so
 //     doctor warned and cv-title-check / verify-cv-structure reported "did not
-//     run" for such a cv.md;
+//     run" for such a resume.md;
 //   - `## Compétences` was not a skills heading for jd-skill-gap, unlike the
 //     English "Competencies", the Spanish "Competencias", the Portuguese
 //     "Competências" and the Italian "Competenze", so every skill a French CV
@@ -48,7 +48,7 @@ test('unrelated French headings are still not Experience', () => {
 });
 
 for (const heading of ['## Compétences', '## COMPÉTENCES', '## Competences', '## Compétences clés', '## Compétences techniques']) {
-  test(`a French cv.md exposes "${heading}" to the skill-gap classifier`, () => {
+  test(`a French resume.md exposes "${heading}" to the skill-gap classifier`, () => {
     const cv = [
       '## Expérience professionnelle', '', '### Exemple SA — Paris', '', '**Ingénieur backend**', '2020', '',
       heading, '', '- Go', '- Kafka', '- Rust',

@@ -50,7 +50,7 @@ const profileBody = (tag) => `candidate:\n  full_name: ${tag}\n  email: ${tag.to
 writeFileSync(profileA, profileBody('Alpha'), 'utf-8');
 writeFileSync(profileB, profileBody('Bravo'), 'utf-8');
 writeFileSync(profileE, profileBody('Echo'), 'utf-8');
-writeFileSync(join(dataRoot, 'cv.md'), '# Alpha Person\n\n## Skills\nNode.js\n', 'utf-8');
+writeFileSync(join(dataRoot, 'resume.md'), '# Alpha Person\n\n## Skills\nNode.js\n', 'utf-8');
 writeFileSync(join(dataRoot, 'data', 'applications.md'),
   '# Applications Tracker\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n' +
   '|---|------|---------|------|-------|--------|-----|--------|-------|\n', 'utf-8');
@@ -256,14 +256,14 @@ try {
   const cvRoot = join(scratch, 'cv-root');
   mkdirSync(join(cvRoot, 'config'), { recursive: true });
   writeFileSync(join(cvRoot, 'config', 'profile.yml'), profileBody('Delta'), 'utf-8');
-  writeFileSync(join(cvRoot, 'cv.md'),
+  writeFileSync(join(cvRoot, 'resume.md'),
     '# CV -- Delta Person\n\n## Work Experience\n\n### Acme Widgets -- Austin, TX\n\n**Staff Engineer**\n2020-2024\n\n- Built the widget pipeline\n', 'utf-8');
   const ats = spawnSync(NODE, [join(ROOT, 'scripts', 'export-ats-text.mjs'), '--section', 'experience'], {
     cwd: decoyCwd, encoding: 'utf-8', timeout: 60_000,
     env: { ...process.env, CAREER_OPS_ROOT: cvRoot, CAREER_OPS_DATA_DIR: '', CAREER_OPS_PROFILE: '', CAREER_OPS_CV: '' },
   });
   ats.status === 0 && /Acme Widgets/.test(ats.stdout)
-    ? pass('fallbacks: scripts/export-ats-text.mjs reads cv.md from the data root along with the profile, from any cwd')
+    ? pass('fallbacks: scripts/export-ats-text.mjs reads resume.md from the data root along with the profile, from any cwd')
     : failOnce(`fallbacks: scripts/export-ats-text.mjs run outside the data root exited ${ats.status} and printed ${JSON.stringify(ats.stdout.slice(0, 120))} without the CV's experience (stderr: ${JSON.stringify(ats.stderr.slice(0, 120))})`);
 
   // 5c. export-ats-text names the file it looked for, and its help text says where

@@ -8,7 +8,7 @@ import { OnboardingProgress } from "@/components/home/onboarding-progress";
 import { useT } from "@/components/i18n-provider";
 import { rich } from "@/lib/i18n/rich";
 
-// The first-run takeover: when cv.md is missing, the CV-upload hero IS the home.
+// The first-run takeover: when resume.md is missing, the CV-upload hero IS the home.
 // One input, value-coming framing (not a form), the same product chrome (HeroGlow
 // + dot-bg) so it feels like the app, not a gate. The whole aha (CV → free matches
 // → first score) flows from here.

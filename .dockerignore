@@ -20,7 +20,7 @@ writing-samples
 # User Layer (DATA_CONTRACT.md). The Dockerfile copies only package.json and
 # the project is bind-mounted at runtime, so none of this belongs in the
 # build context, which is sent to the Docker daemon on every build.
-cv.md
+resume.md
 article-digest.md
 voice-dna.md
 portals.yml

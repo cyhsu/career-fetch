@@ -38,12 +38,12 @@ Offer को user के archetypes में classify करें (`modes/_pro
 
 ## Block B -- CV के साथ Match
 
-एक table, offer की हर अहम requirement के लिए एक row, primary files से exact evidence के साथ (पहले `cv.md`, फिर `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
+एक table, offer की हर अहम requirement के लिए एक row, primary files से exact evidence के साथ (पहले `resume.md`, फिर `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **दो passes:** पहले केवल offer से `Requirement`, `JD signal` और `Importance` भरें, `cv.md` पढ़ने **से पहले**; फिर `Match` और `Evidence / gap`। दूसरे pass में Importance कभी नहीं बदलती।
+- **दो passes:** पहले केवल offer से `Requirement`, `JD signal` और `Importance` भरें, `resume.md` पढ़ने **से पहले**; फिर `Match` और `Evidence / gap`। दूसरे pass में Importance कभी नहीं बदलती।
 - **Importance** = band + evidence tier: `critical (stated)`, `high (structural)`, `meaningful (inferred)`। `inferred` row कभी `critical` या `high` नहीं होती।
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, केवल primary files से।
 - अधिकतम 12 rows; हर `critical` और `high` row फिर भी रहती है। Sort: Importance घटते क्रम में, एक band के अंदर unmet पहले।

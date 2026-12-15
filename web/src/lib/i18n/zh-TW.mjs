@@ -6,7 +6,7 @@
 // tests/lib/i18n-zh-tw.test.mjs checks that every translation keeps the same
 // placeholders and tags as its key.
 //
-// "Resume" is translated 履歷; "cv.md" stays as the file name.
+// "Resume" is translated 履歷; "resume.md" stays as the file name.
 
 /** @type {Record<string, string>} */
 export const ZH_TW = {
@@ -106,8 +106,8 @@ export const ZH_TW = {
   "Start over": "重新開始",
   "Nothing is saved until you click Save.": "按下儲存之前，不會存任何東西。",
   "Upload resume file": "上傳履歷檔案",
-  "Paste your resume here — or drop a PDF, TeX or Markdown file below. We'll convert it to cv.md.":
-    "在這裡貼上你的履歷，或把 PDF、TeX、Markdown 檔拖到下方，我們會把它轉成 cv.md。",
+  "Paste your resume here — or drop a PDF, TeX or Markdown file below. We'll convert it to resume.md.":
+    "在這裡貼上你的履歷，或把 PDF、TeX、Markdown 檔拖到下方，我們會把它轉成 resume.md。",
   "Here's your resume — review and save": "這是你的履歷，確認後儲存",
 
   // ── Canonical tracker statuses (display only; the tracker keeps English) ──

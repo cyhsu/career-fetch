@@ -239,7 +239,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
     if (!plan.post) {
       setSaveErr(
         plan.reason === "conflict"
-          ? t("cv.md changed somewhere else. Load the current file, then save again if you still want to replace it.")
+          ? t("resume.md changed somewhere else. Load the current file, then save again if you still want to replace it.")
           : t("The current CV was not read. Load it before saving."),
       );
       setPhase("review");
@@ -304,7 +304,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
             onKeyDown={(e) => {
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && paste.trim()) ingestText(paste.trim());
             }}
-            placeholder={t("Paste your resume here — or drop a PDF, TeX or Markdown file below. We'll convert it to cv.md.")}
+            placeholder={t("Paste your resume here — or drop a PDF, TeX or Markdown file below. We'll convert it to resume.md.")}
             className="h-32 w-full resize-none bg-transparent text-[14px] leading-relaxed outline-none placeholder:text-faint"
           />
           <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-3">
@@ -458,7 +458,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
           className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm transition hover:brightness-110 disabled:opacity-60"
         >
           {phase === "saving" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-          {phase === "saving" ? t("Saving…") : variant === "editor" ? t("Update cv.md") : t("Save & find my matches")}
+          {phase === "saving" ? t("Saving…") : variant === "editor" ? t("Update resume.md") : t("Save & find my matches")}
         </button>
         <button
           type="button"
@@ -469,7 +469,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
           <RotateCcw className="size-3.5" /> {t("Start over")}
         </button>
         <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-faint">
-          <Lock className="size-3" /> {variant === "editor" ? t("Save updates cv.md and backs up the previous version") : t("Nothing is saved until you click Save.")}
+          <Lock className="size-3" /> {variant === "editor" ? t("Save updates resume.md and backs up the previous version") : t("Nothing is saved until you click Save.")}
         </span>
       </div>
     </div>

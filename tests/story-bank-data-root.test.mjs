@@ -10,10 +10,10 @@
 //
 // The negotiation-roi case is the sharp one. Both roots were already defined in
 // that file, and its v1 SAFETY GATE compares the two files — a claim survives
-// only if its number also appears verbatim in cv.md:
+// only if its number also appears verbatim in resume.md:
 //
 //   const STORY_BANK_PATH = join(CAREER_OPS, ...)   // CODE root
-//   const CV_PATH         = join(DATA_ROOT, 'cv.md') // DATA root
+//   const CV_PATH         = join(DATA_ROOT, 'resume.md') // DATA root
 //
 // Two halves of one comparison, pointed at two different installs. For any
 // configured data root the gate read a story bank that is not there, found no
@@ -38,7 +38,7 @@ import { trackedFiles } from '../lib/mjs-files.mjs';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 // `###` headings are what match-star parses; the number is repeated verbatim in
-// cv.md so negotiation-roi's gate has something that legitimately survives it.
+// resume.md so negotiation-roi's gate has something that legitimately survives it.
 const STORY_BANK = [
   '# Story Bank',
   '',
@@ -58,7 +58,7 @@ function fixture() {
   const decoyCwd = mkdtempSync(join(tmpdir(), 'career-ops-storydecoy-'));
   mkdirSync(join(dataRoot, 'interview-prep'), { recursive: true });
   writeFileSync(join(dataRoot, 'interview-prep', 'story-bank.md'), STORY_BANK);
-  writeFileSync(join(dataRoot, 'cv.md'), CV);
+  writeFileSync(join(dataRoot, 'resume.md'), CV);
   return { dataRoot, decoyCwd };
 }
 
@@ -84,7 +84,7 @@ test('match-star reads the data root story bank', () => {
   } finally { cleanup(f); }
 });
 
-test('story-provenance-check reads the data root story bank and cv.md', () => {
+test('story-provenance-check reads the data root story bank and resume.md', () => {
   const f = fixture();
   try {
     const r = run('story-provenance-check.mjs', ['--summary'], f);
@@ -98,7 +98,7 @@ test('story-provenance-check reads the data root story bank and cv.md', () => {
 
 test("negotiation-roi's safety gate reads both files from the SAME root", () => {
   // The regression that matters. The gate keeps a claim only when its number
-  // also appears verbatim in cv.md; with the two files on different roots it
+  // also appears verbatim in resume.md; with the two files on different roots it
   // could never match, whatever the user wrote.
   const f = fixture();
   try {
@@ -138,10 +138,10 @@ test('--story-bank and --cv still override', () => {
   const other = mkdtempSync(join(tmpdir(), 'career-ops-storyalt-'));
   try {
     writeFileSync(join(other, 'sb.md'), STORY_BANK);
-    writeFileSync(join(other, 'cv.md'), CV);
+    writeFileSync(join(other, 'resume.md'), CV);
     const r = spawnSync(process.execPath, [
       join(ROOT, 'story-provenance-check.mjs'), '--summary',
-      '--story-bank', join(other, 'sb.md'), '--cv', join(other, 'cv.md'),
+      '--story-bank', join(other, 'sb.md'), '--cv', join(other, 'resume.md'),
     ], {
       cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: f.dataRoot, CAREER_OPS_DATA_DIR: '' },
@@ -170,13 +170,13 @@ function offRootBases(src) {
   return [...names];
 }
 
-/** Code lines that resolve story-bank.md or cv.md somewhere other than the data root. */
+/** Code lines that resolve story-bank.md or resume.md somewhere other than the data root. */
 function offDataRootPaths(src) {
   const bases = offRootBases(src).map((n) => n.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).join('|');
   const ONTO_BASE = new RegExp(`(?:^|[^\\w$.])(?:path\\.)?(?:join|resolve)\\(\\s*(?:${bases})\\s*,`);
-  const CWD_RESOLVE = /(?:^|[^\w$.])(?:path\.)?resolve\(\s*['"`](?:\.\/)?(?:interview-prep|cv\.md)/;
-  const BARE_LITERAL = /=\s*['"`](?:\.\/)?(?:interview-prep|cv\.md)/;
-  return src.split('\n').filter((line) => /story-bank\.md|['"`]cv\.md['"`]/.test(line) && !isComment(line)
+  const CWD_RESOLVE = /(?:^|[^\w$.])(?:path\.)?resolve\(\s*['"`](?:\.\/)?(?:interview-prep|resume\.md)/;
+  const BARE_LITERAL = /=\s*['"`](?:\.\/)?(?:interview-prep|resume\.md)/;
+  return src.split('\n').filter((line) => /story-bank\.md|['"`]resume\.md['"`]/.test(line) && !isComment(line)
     && (ONTO_BASE.test(line) || CWD_RESOLVE.test(line) || BARE_LITERAL.test(line)));
 }
 
@@ -187,7 +187,7 @@ test('the off-root detector catches each spelling and passes the data root', () 
   assert.equal(flagged("const P = join(process.cwd(), 'interview-prep', 'story-bank.md');"), 1);
   assert.equal(flagged("const P = path.resolve('interview-prep/story-bank.md');"), 1);
   assert.equal(flagged("const P = 'interview-prep/story-bank.md';"), 1);
-  assert.equal(flagged("const CV = join(__dirname, 'cv.md');"), 1);
+  assert.equal(flagged("const CV = join(__dirname, 'resume.md');"), 1);
   assert.equal(flagged("const P = join(DATA_ROOT, 'interview-prep', 'story-bank.md');"), 0);
   assert.equal(flagged("const P = join(getCareerOpsRoot(), 'interview-prep', 'story-bank.md');"), 0);
   assert.equal(flagged("// join(__dirname, 'interview-prep', 'story-bank.md') was the bug"), 0);
@@ -209,5 +209,5 @@ test('no reader of story-bank.md resolves it from the code root or the cwd', () 
   for (const { file, src } of readers) {
     for (const line of offDataRootPaths(src)) offenders.push(`${file}: ${line.trim().slice(0, 76)}`);
   }
-  assert.deepEqual(offenders, [], `story-bank/cv.md resolved off the data root:\n${offenders.join('\n')}`);
+  assert.deepEqual(offenders, [], `story-bank/resume.md resolved off the data root:\n${offenders.join('\n')}`);
 });

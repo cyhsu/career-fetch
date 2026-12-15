@@ -4,7 +4,7 @@ import { metricClaims } from '../verify-cv-facts.mjs';
 console.log('\nA number about the addressed employer is not a candidate claim');
 
 // A cover letter cites what the employer did ("your team ran four regional
-// sessions in July"). cv.md can never contain that figure, so the gate blocked
+// sessions in July"). resume.md can never contain that figure, so the gate blocked
 // every letter that showed it had read about the company. The exemption keys on
 // the nearest subject pronoun before the number being second person.
 const exempt = [

@@ -63,7 +63,7 @@ test("a linked documents directory resolves to the physical save location", (t) 
   const aliasDir = path.join(root, "shared-documents");
   fs.mkdirSync(targetDir);
   fs.symlinkSync(targetDir, aliasDir, "junction");
-  const filename = "cv.md";
+  const filename = "resume.md";
   const target = path.join(fs.realpathSync.native(targetDir), filename);
 
   assert.equal(resolveUserFileWriteTarget(path.join(aliasDir, filename)), target);
@@ -73,8 +73,8 @@ test("a linked documents directory resolves to the physical save location", (t) 
 
 test("saving a CV updates the shared file without replacing its link", async (t) => {
   const { folder, root } = fixture(t);
-  const alias = path.join(root, "cv.md");
-  const target = path.join(folder, "shared-cv.md");
+  const alias = path.join(root, "resume.md");
+  const target = path.join(folder, "shared-resume.md");
   const original = "# Fictional candidate\n";
   fs.writeFileSync(target, original);
   if (!link(t, target, alias)) return;
@@ -87,7 +87,7 @@ test("saving a CV updates the shared file without replacing its link", async (t)
   assert.deepEqual(await saved.json(), { ok: true, backedUp: true });
   assert.ok(fs.lstatSync(alias).isSymbolicLink(), "save replaced the shared CV link");
   assert.equal(fs.readFileSync(target, "utf8"), updated);
-  const backups = fs.readdirSync(folder).filter((name) => name.startsWith("shared-cv.md.bak-"));
+  const backups = fs.readdirSync(folder).filter((name) => name.startsWith("shared-resume.md.bak-"));
   assert.equal(backups.length, 1);
   assert.equal(fs.readFileSync(path.join(folder, backups[0]), "utf8"), original);
 
@@ -126,8 +126,8 @@ test("saving a selected profile preserves the link and updates the shared config
 
 test("a first CV save through a dangling file link creates its target", async (t) => {
   const { folder, root } = fixture(t);
-  const alias = path.join(root, "cv.md");
-  const target = path.join(folder, "future-cv.md");
+  const alias = path.join(root, "resume.md");
+  const target = path.join(folder, "future-resume.md");
   if (!link(t, path.relative(root, target), alias)) return;
   const created = "# Fictional candidate\n";
   const reply = await saveCv(request("cv", {

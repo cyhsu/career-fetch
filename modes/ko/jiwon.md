@@ -44,7 +44,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 ## Step 3 -- 역할 변경 감지
 
-이 단계는 양식이 여전히 report의 공고일 때만 적용됩니다: 같은 고용주이고 같은 공고여야 합니다 (`modes/apply.md` → Step 5 → **Posting identity**). 직함은 따지지 않습니다. 직함이 그대로이고 회사와 일치하는 report가 하나뿐이어도 모든 양식에서 이를 확인하세요: 다른 공고도 같은 직함을 쓸 수 있으며, 그 경우 report를 사용하면 안 됩니다. 회사와 일치하는 report가 여러 개라면, 먼저 URL이나 req ID가 이 공고인 report를 고르고, 불분명하면 후보자에게 물어보세요. 다른 고용주이거나 같은 고용주의 다른 공고라면 역할 변경이 아닙니다: report의 답변을 거기에 맞춰 조정하지 마세요. 대신 **Evaluate as new** (새 공고로 평가: auto-pipeline, 별도 report) 또는 **Draft without saving** (어떤 report에도 저장하지 않고 답변 초안만 작성)을 선택하세요. **Draft without saving**에서는 일치한 report와 그 답변, 맞춤 CV를 제쳐 두고, 보이는 공고와 `cv.md`, 프로필만으로 작성하세요. report를 읽는 아래 단계는 적용되지 않습니다.
+이 단계는 양식이 여전히 report의 공고일 때만 적용됩니다: 같은 고용주이고 같은 공고여야 합니다 (`modes/apply.md` → Step 5 → **Posting identity**). 직함은 따지지 않습니다. 직함이 그대로이고 회사와 일치하는 report가 하나뿐이어도 모든 양식에서 이를 확인하세요: 다른 공고도 같은 직함을 쓸 수 있으며, 그 경우 report를 사용하면 안 됩니다. 회사와 일치하는 report가 여러 개라면, 먼저 URL이나 req ID가 이 공고인 report를 고르고, 불분명하면 후보자에게 물어보세요. 다른 고용주이거나 같은 고용주의 다른 공고라면 역할 변경이 아닙니다: report의 답변을 거기에 맞춰 조정하지 마세요. 대신 **Evaluate as new** (새 공고로 평가: auto-pipeline, 별도 report) 또는 **Draft without saving** (어떤 report에도 저장하지 않고 답변 초안만 작성)을 선택하세요. **Draft without saving**에서는 일치한 report와 그 답변, 맞춤 CV를 제쳐 두고, 보이는 공고와 `resume.md`, 프로필만으로 작성하세요. report를 읽는 아래 단계는 적용되지 않습니다.
 
 화면의 역할이 평가한 역할과 다르면:
 - **후보자에게 알림**: "역할이 [X]에서 [Y]로 바뀐 것 같습니다. 새 역할로 다시 평가할까요, 아니면 새 title에 맞춰 답변만 조정할까요?"
@@ -56,7 +56,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 ## Step 4 -- 지원서 질문 분석
 
-**Draft without saving**에서는 이 단계에서 일치한 report, 그 `## Application Answers`, 블록 H를 쓰지 않습니다: 모든 질문을 새 질문으로 보고 보이는 공고, `cv.md`, 프로필로 작업하세요.
+**Draft without saving**에서는 이 단계에서 일치한 report, 그 `## Application Answers`, 블록 H를 쓰지 않습니다: 모든 질문을 새 질문으로 보고 보이는 공고, `resume.md`, 프로필로 작업하세요.
 
 화면에 보이는 모든 질문을 식별합니다.
 - 자유 입력 필드 (커버레터, "왜 이 역할인가요", 지원 동기 등)
@@ -67,11 +67,11 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 각 질문을 분류합니다.
 - **이미 `## Application Answers` 또는 블록 H에서 답변한 질문** -> 기존 답변을 가져와 조정
-- **새 질문** -> report + `cv.md`를 바탕으로 답변 생성
+- **새 질문** -> report + `resume.md`를 바탕으로 답변 생성
 
 ## Step 5 -- 답변 생성
 
-**Draft without saving**에서는 이 단계에서 일치한 report, 그 `## Application Answers`, 블록 H를 쓰지 않습니다: 모든 질문을 새 질문으로 보고 보이는 공고, `cv.md`, 프로필로 작업하세요.
+**Draft without saving**에서는 이 단계에서 일치한 report, 그 `## Application Answers`, 블록 H를 쓰지 않습니다: 모든 질문을 새 질문으로 보고 보이는 공고, `resume.md`, 프로필로 작업하세요.
 
 각 질문에 대해 다음 구조로 답변을 만듭니다.
 
@@ -87,7 +87,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 - **근무 가능 지역 / 출근 가능 여부** -> 실제 가능한 지역과 출근 빈도를 명확히 작성
 - **비자 / 근무 자격** -> 사실에 맞게 간결히 답변
 - **언어 능력** -> 실제 수준에 맞춰 작성. 필요하면 CEFR 또는 비즈니스/실무 가능 수준으로 표현
-- **포트폴리오 / GitHub / 블로그** -> `profile.yml`, `cv.md`, `article-digest.md`에 있는 검증된 링크만 사용
+- **포트폴리오 / GitHub / 블로그** -> `profile.yml`, `resume.md`, `article-digest.md`에 있는 검증된 링크만 사용
 
 **출력 형식:**
 

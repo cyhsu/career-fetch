@@ -51,7 +51,7 @@ Formu gönderme. Submit, Send veya Apply düğmesinden önce dur. Ancak aday for
 
 ## Adım 3 — Rol Değişikliğini Tespit Et
 
-Bu adım yalnızca form hâlâ raporun ilanıysa geçerlidir: aynı işveren ve aynı ilan (`modes/apply.md` → Step 5 → **Posting identity**); başlık sayılmaz. Bunu her formda kontrol et; başlık değişmemiş ve şirketle tek bir rapor eşleşmiş olsa bile: başka bir ilan aynı başlığı taşıyabilir ve o durumda rapor kullanılmamalıdır. Şirketle birden çok rapor eşleşirse önce URL'si veya req ID'si bu ilan olan raporu al, belirsizse adaya sor. Başka bir işveren ya da aynı işverenin başka bir ilanı rol değişikliği değildir: raporun yanıtlarını asla ona uyarlama. Bunun yerine **Evaluate as new** (yeni bir ilan olarak değerlendir: auto-pipeline, kendi raporu) ya da **Draft without saving** (yanıtları hiçbir rapora kaydetmeden taslak olarak hazırla) seç. **Draft without saving** seçildiğinde eşleşen raporu, yanıtlarını ve uyarlanmış CV'sini bir kenara bırak; yalnızca görünen ilandan, `cv.md`'den ve profilden yaz. Raporu okuyan aşağıdaki adımlar o zaman uygulanmaz.
+Bu adım yalnızca form hâlâ raporun ilanıysa geçerlidir: aynı işveren ve aynı ilan (`modes/apply.md` → Step 5 → **Posting identity**); başlık sayılmaz. Bunu her formda kontrol et; başlık değişmemiş ve şirketle tek bir rapor eşleşmiş olsa bile: başka bir ilan aynı başlığı taşıyabilir ve o durumda rapor kullanılmamalıdır. Şirketle birden çok rapor eşleşirse önce URL'si veya req ID'si bu ilan olan raporu al, belirsizse adaya sor. Başka bir işveren ya da aynı işverenin başka bir ilanı rol değişikliği değildir: raporun yanıtlarını asla ona uyarlama. Bunun yerine **Evaluate as new** (yeni bir ilan olarak değerlendir: auto-pipeline, kendi raporu) ya da **Draft without saving** (yanıtları hiçbir rapora kaydetmeden taslak olarak hazırla) seç. **Draft without saving** seçildiğinde eşleşen raporu, yanıtlarını ve uyarlanmış CV'sini bir kenara bırak; yalnızca görünen ilandan, `resume.md`'den ve profilden yaz. Raporu okuyan aşağıdaki adımlar o zaman uygulanmaz.
 
 Ekrandaki rol önceki değerlendirmedekinden farklıysa:
 - **Adayı uyar:** "Rol [X]'den [Y]'ye değişmiş görünüyor. Yeniden değerlendireyim mi, yoksa yanıtları yeni başlığa uyarlayayım mı?"
@@ -63,7 +63,7 @@ Ekrandaki rol önceki değerlendirmedekinden farklıysa:
 
 ## Adım 4 — Form Alanlarını Analiz Et
 
-**Draft without saving** seçildiğinde bu adım ne eşleşen raporu ne onun `## Application Answers` bölümünü ne de Blok H'yi kullanır: her soruyu yeni say ve görünen ilandan, `cv.md`'den ve profilden çalış.
+**Draft without saving** seçildiğinde bu adım ne eşleşen raporu ne onun `## Application Answers` bölümünü ne de Blok H'yi kullanır: her soruyu yeni say ve görünen ilandan, `resume.md`'den ve profilden çalış.
 
 Görünen tüm alanları tespit et:
 - Serbest metin (ön yazı, "neden bu rol?", motivasyon vb.)
@@ -74,11 +74,11 @@ Görünen tüm alanları tespit et:
 
 Her soruyu sınıflandır:
 - **Blok H'de veya `## Application Answers` bölümünde zaten yanıtlanmış** → mevcut yanıtı uyarla
-- **Yeni soru** → rapor + `cv.md`'den yanıt üret
+- **Yeni soru** → rapor + `resume.md`'den yanıt üret
 
 ## Adım 5 — Yanıtları Üret
 
-**Draft without saving** seçildiğinde bu adım ne eşleşen raporu ne onun `## Application Answers` bölümünü ne de Blok H'yi kullanır: her soruyu yeni say ve görünen ilandan, `cv.md`'den ve profilden çalış.
+**Draft without saving** seçildiğinde bu adım ne eşleşen raporu ne onun `## Application Answers` bölümünü ne de Blok H'yi kullanır: her soruyu yeni say ve görünen ilandan, `resume.md`'den ve profilden çalış.
 
 Her soru için yanıtı şu şemaya göre oluştur:
 

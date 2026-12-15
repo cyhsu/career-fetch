@@ -1006,7 +1006,7 @@ function crashedBeforeRunning(failure) {
 }
 
 const scripts = [
-  { name: 'cv-sync-check.mjs', expectExit: 1, allowFail: true }, // fails without cv.md (normal in repo)
+  { name: 'cv-sync-check.mjs', expectExit: 1, allowFail: true }, // fails without resume.md (normal in repo)
   { name: 'verify-pipeline.mjs', expectExit: 0 },
   // --dry-run: these scripts resolve ROOT from import.meta.url and write
   // data/applications.md (or data/pipeline.md) in place. On a provisioned working
@@ -1263,7 +1263,7 @@ try {
       // is fine". A script that dies with an uncaught exception did not run at
       // all, and reporting that as the expected failure is how #3440 sat in
       // main: cv-sync-check.mjs threw a ReferenceError at module scope, exited
-      // 1 like a missing cv.md, and the suite printed the reassuring warning
+      // 1 like a missing resume.md, and the suite printed the reassuring warning
       // for a script that never reached a single check.
       fail(`${name} crashed before running — allowFail covers an expected exit, not an uncaught error${formatRunFailure()}`);
     } else {
@@ -1404,10 +1404,10 @@ try {
     hiddenScriptMetric,
     '<html><body><script>const claim = "500 users";</script\t\n bar><p>Generated CV</p></body></html>'
   );
-  // The metric must be one NO real cv.md can support. verify-cv-facts.mjs
+  // The metric must be one NO real resume.md can support. verify-cv-facts.mjs
   // validates against the LIVE source files, so a plausible fixture number
   // silently inverts this assertion for any user whose CV happens to contain
-  // it: on a checkout whose cv.md read "~500 active users/month", the old
+  // it: on a checkout whose resume.md read "~500 active users/month", the old
   // "500 users" fixture was genuinely SUPPORTED, verify-cv-facts correctly
   // declined to flag it, and this test reported that correct behaviour as a
   // miss. The test passed or failed depending on whose CV was checked out.
@@ -1415,10 +1415,10 @@ try {
     visibleMetric,
     '<html><body><p>Improved onboarding for 918273645 users.</p></body></html>'
   );
-  // The suite pins CAREER_OPS_ROOT at a temp dir with no cv.md. Without a
+  // The suite pins CAREER_OPS_ROOT at a temp dir with no resume.md. Without a
   // source file the script exits 1 and says so, and a check that only looks
   // at the status reports that as "script contents were visible".
-  writeFileSync(join(tmp, 'cv.md'), '# Jordan Example\n\n- Led a team of 4 engineers.\n');
+  writeFileSync(join(tmp, 'resume.md'), '# Jordan Example\n\n- Led a team of 4 engineers.\n');
   const factEnv = { ...process.env, CAREER_OPS_ROOT: tmp, CAREER_OPS_DATA_DIR: '' };
 
   const hiddenResult = run(NODE, ['verify-cv-facts.mjs', hiddenScriptMetric], {
@@ -2860,7 +2860,7 @@ if (generatePdfScript.includes('--allow-reorder')) {
 try {
   const { validateCvSectionOrder } = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
   const cvMarkdown = '# Education\ntext\n# Work Experience\ntext\n# Projects\ntext';
-  // Education first, then Projects, then Experience last: diverges from cv.md
+  // Education first, then Projects, then Experience last: diverges from resume.md
   // (which puts Education before Experience before Projects) AND from the
   // canonical modes/pdf.md tailoring order (#3640, which puts Experience
   // before Projects before Education) — genuinely scrambled rather than the
@@ -2882,7 +2882,7 @@ try {
   if (threw) {
     pass('validateCvSectionOrder throws on a genuinely scrambled CV by default (--allow-reorder unset)');
   } else {
-    fail('validateCvSectionOrder should throw by default when section order diverges from cv.md AND the canonical modes/pdf.md order');
+    fail('validateCvSectionOrder should throw by default when section order diverges from resume.md AND the canonical modes/pdf.md order');
   }
 
   const originalWarn = console.warn;
@@ -3298,7 +3298,7 @@ if (machineSummaryFenceCount >= 2) {
 
 // SECTION_ALIASES held English titles only, so a CV rendered in one of the
 // shipped non-English modes produced zero sections comparable against the
-// English cv.md: validateCvSectionOrder() saw fewer than two comparable
+// English resume.md: validateCvSectionOrder() saw fewer than two comparable
 // sections and early-returned, and the guard silently did nothing. Polish
 // (modes/pl) is covered here — a Polish CV that hoisted Education above
 // Doświadczenie zawodowe used to render without complaint while the identical
@@ -3306,7 +3306,7 @@ if (machineSummaryFenceCount >= 2) {
 
 console.log('\n7e. CV section order check is language-aware');
 
-// The table moved to lib/cv-section-aliases.mjs so the cv.md checks read the
+// The table moved to lib/cv-section-aliases.mjs so the resume.md checks read the
 // same names; generate-pdf.mjs imports it from there.
 const sectionAliasesSource = readFile('lib/cv-section-aliases.mjs');
 
@@ -3373,8 +3373,8 @@ if (pdfModule) {
   }
   if (keysOk) pass(`sectionKey resolves all ${keyCases.length} PL/EN/ZH heading spellings`);
 
-  // Hermetic cv.md stand-in: passed in directly, so the test does not depend on
-  // a cv.md existing in the checkout (it is gitignored).
+  // Hermetic resume.md stand-in: passed in directly, so the test does not depend on
+  // a resume.md existing in the checkout (it is gitignored).
   const cvMd = [
     '# CV', '## Professional Summary', '## Work Experience',
     '## Education', '## Certifications', '## Skills',
@@ -3411,9 +3411,9 @@ if (pdfModule) {
   }
 
   if (!throws(plCorrect)) {
-    pass('Polish CV in cv.md order is accepted');
+    pass('Polish CV in resume.md order is accepted');
   } else {
-    fail('Polish CV in cv.md order was wrongly rejected');
+    fail('Polish CV in resume.md order was wrongly rejected');
   }
 
   if (throws(enMisordered)) {
@@ -3429,9 +3429,9 @@ if (pdfModule) {
   }
 
   if (!throws(zhCorrect)) {
-    pass('Simplified Chinese CV in cv.md order is accepted');
+    pass('Simplified Chinese CV in resume.md order is accepted');
   } else {
-    fail('Simplified Chinese CV in cv.md order was wrongly rejected');
+    fail('Simplified Chinese CV in resume.md order was wrongly rejected');
   }
 
   // --allow-reorder must keep downgrading the divergence to a warning now that
@@ -3635,7 +3635,7 @@ if (
   emailMode.includes('candidate.wechat') &&
   emailMode.includes('data/pdf-index.tsv') &&
   emailMode.includes('voice-dna.md') &&
-  emailMode.includes('cv.md') &&
+  emailMode.includes('resume.md') &&
   emailMode.includes('article-digest.md') &&
   emailMode.includes('config/profile.yml') &&
   emailMode.includes('modes/_profile.md')
@@ -9979,11 +9979,11 @@ try {
   if (articleDigestHasEntry(added.articleDigest, 'fraud shield')) pass('articleDigestHasEntry matches normalized heading');
   else fail('articleDigestHasEntry failed to match');
 
-  // guardrails: cv add against a missing cv.md throws; empty payload throws
+  // guardrails: cv add against a missing resume.md throws; empty payload throws
   let threwNoCv = false;
   try { applyAdd({ cv: { section: 'Projects', dedupKey: 'X', entry: '- x' } }, { cvText: null }); } catch { threwNoCv = true; }
-  if (threwNoCv) pass('applyAdd refuses to add to a missing cv.md');
-  else fail('applyAdd should throw when cv.md is absent');
+  if (threwNoCv) pass('applyAdd refuses to add to a missing resume.md');
+  else fail('applyAdd should throw when resume.md is absent');
 
   let threwEmpty = false;
   try { applyAdd({}, { cvText: sampleCv }); } catch { threwEmpty = true; }
@@ -10015,7 +10015,7 @@ try {
   // idempotent. Exercised against isolated fixture files via env overrides.
   const cliTmp = mkdtempSync(join(tmpdir(), 'career-ops-add-cli-'));
   try {
-    const cvPath = join(cliTmp, 'cv.md');
+    const cvPath = join(cliTmp, 'resume.md');
     const adPath = join(cliTmp, 'article-digest.md');
     writeFileSync(cvPath, '# CV\n\n## Projects\n\n- **Existing** (OSS) -- here\n');
     const payloadPath = join(cliTmp, 'payload-with-dash.json');
@@ -10065,7 +10065,7 @@ try {
     const realOut = JSON.parse(execFileSync(NODE, [join(ROOT, 'add-entry.mjs'), payloadPath], { env, encoding: 'utf-8' }));
     if (realOut.cv.status === 'added' && realOut.articleDigest.status === 'created' &&
         readFileSync(cvPath, 'utf-8').includes('- **CliProj**') && readFileSync(adPath, 'utf-8').includes('## CliProj')) {
-      pass('add-entry CLI real run writes cv.md + creates article-digest.md');
+      pass('add-entry CLI real run writes resume.md + creates article-digest.md');
     } else {
       fail(`add-entry CLI real run => ${JSON.stringify(realOut)}`);
     }
@@ -10085,7 +10085,7 @@ try {
   {
     const jpTmp = mkdtempSync(join(tmpdir(), 'career-ops-add-jp-'));
     try {
-      const cvPath = join(jpTmp, 'cv.md');
+      const cvPath = join(jpTmp, 'resume.md');
       writeFileSync(cvPath, '# CV\n\n## \u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\n\n- \u65E2\u5B58\n\n## \u8077\u52D9\u7D4C\u6B74\n\n- \u65E2\u5B58\n');
       const payloadPath = join(jpTmp, 'p.json');
       writeFileSync(payloadPath, JSON.stringify({ cv: {
@@ -13511,7 +13511,7 @@ try {
   const ready = mkdtempSync(join(tmpdir(), 'co-ready-'));
   mkdirSync(join(ready, 'config'), { recursive: true });
   mkdirSync(join(ready, 'modes'), { recursive: true });
-  for (const f of ['cv.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml']) {
+  for (const f of ['resume.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml']) {
     writeFileSync(join(ready, f), 'x');
   }
   const r = JSON.parse(run(NODE, ['doctor.mjs', '--json', '--target', ready]) || '{}');
@@ -13527,7 +13527,7 @@ try {
   const autoCopy = mkdtempSync(join(tmpdir(), 'co-autocopy-'));
   mkdirSync(join(autoCopy, 'config'), { recursive: true });
   mkdirSync(join(autoCopy, 'modes'), { recursive: true });
-  for (const f of ['cv.md', 'config/profile.yml', 'portals.yml']) {
+  for (const f of ['resume.md', 'config/profile.yml', 'portals.yml']) {
     writeFileSync(join(autoCopy, f), 'x');
   }
   writeFileSync(join(autoCopy, 'modes/_profile.template.md'), '# profile template\n');
@@ -13565,7 +13565,7 @@ try {
     /"autoCopied"\s*:\s*\[\.\.\.\]/.test(onboardingDoc) &&
     claudeWrapperLines[0] === '@AGENTS.md' &&
     claudeWrapperLines.length <= 8 &&
-    !/Does\s+`cv\.md`\s+exist\?/i.test(claudeDoc)
+    !/Does\s+`resume\.md`\s+exist\?/i.test(claudeDoc)
   ) {
     pass('AGENTS.md delegates onboarding state and autoCopied to doctor --json; CLAUDE.md stays thin');
   } else {
@@ -14466,8 +14466,8 @@ try {
 
   // Traversal outside fonts/ must never be inlined — neither via ".."
   // segments nor via absolute names (resolve() returns those verbatim).
-  const traversal = await inlineLocalFonts(`<style>src: url('./fonts/../cv.md');</style>`);
-  if (traversal.includes(`url('./fonts/../cv.md')`)) {
+  const traversal = await inlineLocalFonts(`<style>src: url('./fonts/../resume.md');</style>`);
+  if (traversal.includes(`url('./fonts/../resume.md')`)) {
     pass('path traversal outside fonts/ is not inlined');
   } else {
     fail('path traversal escaped the fonts/ directory');
@@ -16855,13 +16855,13 @@ try {
   //
   //   the gate      — importance may only create obligations from JD-stated or
   //                   JD-structural evidence, never a market-weight guess
-  //   the two-pass  — importance is fixed from the JD BEFORE cv.md is read, so
+  //   the two-pass  — importance is fixed from the JD BEFORE resume.md is read, so
   //                   rule            a written "Strong" cannot anchor it
   const blockBPromises = [
     ['inferred cap', /can \*\*never\*\* be `critical` or `high`/],
     ['gate statement', /never from a market-weight guess/],
     ['hard_stops exclusion', /`inferred` row never contributes to `hard_stops`/],
-    ['two-pass rule', /before reading `cv\.md`/],
+    ['two-pass rule', /before reading `resume\.md`/],
     ['no revision after pass 2', /never revised in pass 2/],
     ['verbatim quote for stated', /\*\*verbatim\*\* JD quote/],
     ['score neutrality', /does \*\*not\*\* affect the 1-5 global score/],
@@ -16879,7 +16879,7 @@ try {
   const batchGatePromises = [
     ['inferred cap', /can \*\*never\*\* be `critical` or `high`/],
     ['gate statement', /never from a market-weight guess/],
-    ['two-pass rule', /before reading `cv\.md`/],
+    ['two-pass rule', /before reading `resume\.md`/],
   ];
   const brokenBatchPromises = batchGatePromises.filter(([, re]) => !re.test(batchPromptSrc)).map(([name]) => name);
   if (brokenBatchPromises.length === 0) {
@@ -16890,27 +16890,27 @@ try {
 
   // 55.4d The two-pass rule is only real if nothing loads candidate evidence
   // BEFORE Block B's first pass. batch-prompt.md's Step 2 preamble used to open
-  // with "Read `cv.md`, `article-digest.md`, ..." for every block at once, which
+  // with "Read `resume.md`, `article-digest.md`, ..." for every block at once, which
   // made the rule unachievable on the batch path however carefully Block B
   // worded it — the ordering was lost two sections earlier. Asserted on the
   // preamble's text because that is where the regression would reappear: any
   // future edit that hoists the CV read back up to Step 2 silently re-anchors
   // every batch evaluation's importance column.
   const step2Preamble = batchPromptSrc.match(/### Step 2 — Evaluate A-G[\s\S]*?\n#### Block B /)?.[0] ?? '';
-  const hoistsCvRead = /Read `cv\.md`/.test(step2Preamble);
-  const defersCvRead = /\*\*Do not read `cv\.md` or `article-digest\.md` yet\.\*\*/.test(step2Preamble);
-  const namesLoadPoint = /\*\*Load\*\* `cv\.md` and `article-digest\.md` now/.test(batchPromptSrc);
+  const hoistsCvRead = /Read `resume\.md`/.test(step2Preamble);
+  const defersCvRead = /\*\*Do not read `resume\.md` or `article-digest\.md` yet\.\*\*/.test(step2Preamble);
+  const namesLoadPoint = /\*\*Load\*\* `resume\.md` and `article-digest\.md` now/.test(batchPromptSrc);
   // The Sources of Truth table is the SECOND place the ordering can be lost:
-  // its "When" column said `cv.md` → "Always" under a heading that reads "read
+  // its "When" column said `resume.md` → "Always" under a heading that reads "read
   // before evaluating", which contradicts the deferral in Step 2 just as
   // effectively. Both hoist points are asserted, or fixing one leaves the other.
   const sourcesTable = batchPromptSrc.match(/## Sources of Truth[\s\S]*?\nRules:/)?.[0] ?? '';
-  const cvRow = sourcesTable.match(/^\| CV \| `cv\.md` \|(.*)\|$/m)?.[1] ?? '';
+  const cvRow = sourcesTable.match(/^\| CV \| `resume\.md` \|(.*)\|$/m)?.[1] ?? '';
   const cvRowDefers = /Deferred to Block B pass 2/.test(cvRow);
   if (!step2Preamble) {
     fail('batch/batch-prompt.md Step 2 → Block B region not found — the #2330 two-pass ordering freeze cannot verify');
   } else if (!cvRow) {
-    fail('batch/batch-prompt.md Sources of Truth has no `cv.md` row — the #2330 two-pass ordering freeze cannot verify');
+    fail('batch/batch-prompt.md Sources of Truth has no `resume.md` row — the #2330 two-pass ordering freeze cannot verify');
   } else if (!hoistsCvRead && defersCvRead && namesLoadPoint && cvRowDefers) {
     pass('batch/batch-prompt.md defers the CV read until Block B pass 2 at both hoist points, so the two-pass rule is achievable (#2330)');
   } else {
@@ -16939,7 +16939,7 @@ try {
   // The web's "pdf" agent tailors content and nothing else: it emits the CV
   // through a <<cv-html>> envelope and the BACKEND writes every file. A write
   // grant here would be unscoped, so a prompt injection in a posting or report
-  // (both enter that agent's context) could redirect it at cv.md.
+  // (both enter that agent's context) could redirect it at resume.md.
   //
   // Asserted on VALUES — the built argv and the built prompt. FIVE source-text
   // versions of this guard were defeated by rewriting route.ts around them (see
@@ -17485,7 +17485,7 @@ try {
     const r = JSON.parse(run(NODE, ['doctor.mjs', '--json'], {
       env: { ...process.env, CAREER_OPS_ROOT: tempTarget, CAREER_OPS_DATA_DIR: '' },
     }) || '{}');
-    if (r.onboardingNeeded === true && r.missing.includes('cv.md')) {
+    if (r.onboardingNeeded === true && r.missing.includes('resume.md')) {
       pass('doctor.mjs respects CAREER_OPS_ROOT default root check');
     } else {
       fail(`doctor.mjs with CAREER_OPS_ROOT override failed: ${JSON.stringify(r)}`);
@@ -17495,7 +17495,7 @@ try {
     const rDataDir = JSON.parse(run(NODE, ['doctor.mjs', '--json'], {
       env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: tempTarget },
     }) || '{}');
-    if (rDataDir.onboardingNeeded === true && rDataDir.missing.includes('cv.md')) {
+    if (rDataDir.onboardingNeeded === true && rDataDir.missing.includes('resume.md')) {
       pass('doctor.mjs respects CAREER_OPS_DATA_DIR override check');
     } else {
       fail(`doctor.mjs with CAREER_OPS_DATA_DIR override failed: ${JSON.stringify(rDataDir)}`);
@@ -17766,13 +17766,13 @@ try {
   }
 
   if (
-    titlesMode.includes('cv.md') &&
+    titlesMode.includes('resume.md') &&
     titlesMode.includes('config/profile.yml') &&
     titlesMode.includes('title_filter.positive')
   ) {
-    pass('titles mode reads cv.md, profile archetypes, and the current title_filter.positive');
+    pass('titles mode reads resume.md, profile archetypes, and the current title_filter.positive');
   } else {
-    fail('titles mode missing required inputs (cv.md / config/profile.yml / title_filter.positive)');
+    fail('titles mode missing required inputs (resume.md / config/profile.yml / title_filter.positive)');
   }
 
   if (
@@ -17800,7 +17800,7 @@ try {
   ) {
     pass('titles mode hard-stops on missing config/profile.yml or modes/_profile.md (deal-breakers unavailable)');
   } else {
-    fail('titles mode should hard stop (not best-effort from cv.md) when config/profile.yml or modes/_profile.md is missing');
+    fail('titles mode should hard stop (not best-effort from resume.md) when config/profile.yml or modes/_profile.md is missing');
   }
 
   if (titlesMode.includes('#1353')) {
@@ -17822,20 +17822,20 @@ try {
     titlesMode.includes('onboarding') &&
     titlesMode.includes('templates/portals.example.yml')
   ) {
-    pass('titles mode handles missing cv.md (onboarding) and missing portals.yml (create from template)');
+    pass('titles mode handles missing resume.md (onboarding) and missing portals.yml (create from template)');
   } else {
-    fail('titles mode missing error handling for absent cv.md / portals.yml');
+    fail('titles mode missing error handling for absent resume.md / portals.yml');
   }
 
   // A mode that can only ADD keeps whatever the list started as — on day zero
   // that is the template's 37, copied on doctor's instruction. #2751.
   if (
     titlesFlat.includes('may be proposed for removal on exactly one ground') &&
-    titlesFlat.includes('`cv.md` does not support it')
+    titlesFlat.includes('`resume.md` does not support it')
   ) {
     pass('titles mode can retire a keyword, on CV evidence alone');
   } else {
-    fail('titles mode should be able to propose removals, grounded in cv.md');
+    fail('titles mode should be able to propose removals, grounded in resume.md');
   }
 
   // The user-layer guarantee. portals.yml may hold an evening of hand-pruning,
@@ -17851,9 +17851,9 @@ try {
 
   // Emptying `positive` makes the scanner match every posting on every board —
   // strictly worse than the wrong keyword the removal was meant to fix.
-  // The failure mode that makes removal dangerous: reading "cv.md does not
+  // The failure mode that makes removal dangerous: reading "resume.md does not
   // support it" as a string test. On one real setup 39 of 49 curated keywords
-  // are absent from cv.md as strings, and most of them are correct. #2751.
+  // are absent from resume.md as strings, and most of them are correct. #2751.
   if (
     titlesFlat.includes('never that it contains the word') &&
     titlesFlat.includes('plausible candidate for a posting carrying this keyword')
@@ -17913,12 +17913,12 @@ try {
   // The way out of an empty list is the CV this mode already reads; the
   // template is the second option, not the first (#2751).
   if (
-    titlesFlat.includes('derive the list from `cv.md` here rather than sending the user away') &&
+    titlesFlat.includes('derive the list from `resume.md` here rather than sending the user away') &&
     titlesFlat.includes('or start from an example and edit it')
   ) {
-    pass('titles mode answers an empty positive list from cv.md, with the template offered second');
+    pass('titles mode answers an empty positive list from resume.md, with the template offered second');
   } else {
-    fail('titles mode should derive from cv.md on an empty list rather than pointing at the template first');
+    fail('titles mode should derive from resume.md on an empty list rather than pointing at the template first');
   }
 
   if (titlesFlat.includes('ONE diff under separate headings')) {
@@ -18295,7 +18295,7 @@ console.log('\n62. User path drift-guard (no codebase-root path resolution for u
 try {
   const USER_SEGMENTS = [
     'data', 'reports', 'output',
-    'cv.md', 'article-digest.md', 'portals.yml',
+    'resume.md', 'article-digest.md', 'portals.yml',
     'config/profile.yml',
     'applications.md', 'pipeline.md', 'active-interviews.md', 'follow-ups.md',
     'scan-history.tsv', 'scan-runs.tsv', 'salary-observations.tsv',

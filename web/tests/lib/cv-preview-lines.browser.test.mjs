@@ -1,5 +1,5 @@
 // Optional Chrome regression: start the local web server against disposable
-// data containing a fictional cv.md, then
+// data containing a fictional resume.md, then
 // CV_PREVIEW_LINES_TEST_URL=http://127.0.0.1:3000 node --test this-file.mjs.
 // The editor is only filled, never saved, so the data root is not written.
 import assert from "node:assert/strict";

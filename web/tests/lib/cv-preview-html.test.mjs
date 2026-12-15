@@ -18,7 +18,7 @@ test("live preview renders markdown italic and leaves snake_case and paths alone
   const cases = [
     ["Lead developer on the puzzle game _Lantern Grove_.", "Lead developer on the puzzle game <em>Lantern Grove</em>."],
     ["Set max_retry_count in config", "Set max_retry_count in config"],
-    ["See docs/_draft_/cv.md", "See docs/_draft_/cv.md"],
+    ["See docs/_draft_/resume.md", "See docs/_draft_/resume.md"],
     ["**Bold** and _italic_", "<strong>Bold</strong> and <em>italic</em>"],
   ];
   for (const [input, want] of cases) {

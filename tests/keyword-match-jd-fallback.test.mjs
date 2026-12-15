@@ -19,7 +19,7 @@ function check(label, run) {
 }
 
 const dir = mkdtempSync(join(tmpdir(), 'kw-fallback-'));
-const cvPath = join(dir, 'cv.md');
+const cvPath = join(dir, 'resume.md');
 writeFileSync(cvPath, '# Candidate\n\nBuilt Python services and Docker images.\n');
 
 function run(reportText, extraArgs = []) {

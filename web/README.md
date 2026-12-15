@@ -52,7 +52,7 @@ The server binds IPv4 loopback, so reach it as `localhost` or `127.0.0.1`;
   for you.
 - **Today / Analytics / CV / Config** — action queue, funnel + pipeline Sankey,
   CV editing with preview, settings. In **CV**, use **Upload PDF / TeX** to
-  import a replacement, review the converted Markdown, then select **Update cv.md**.
+  import a replacement, review the converted Markdown, then select **Update resume.md**.
   Conversion uses your configured AI CLI; saving backs up the previous CV.
 
 ### Full or focused evaluation

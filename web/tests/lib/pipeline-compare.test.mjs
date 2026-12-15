@@ -9,7 +9,7 @@ test("compareIds keeps up to three distinct application numbers in order", () =>
 });
 
 test("summaryFields reads the first two-column table of the report body", () => {
-  const body = "## A) Role Summary\n\n| Field | Value |\n|---|---|\n| **Remote** | Seattle, WA |\n| **Comp** | $238k-$278k |\n\n## B) CV Match\n\n| JD Requirement | CV Match | Source |\n|---|---|---|\n| SQL | Strong | cv.md |";
+  const body = "## A) Role Summary\n\n| Field | Value |\n|---|---|\n| **Remote** | Seattle, WA |\n| **Comp** | $238k-$278k |\n\n## B) CV Match\n\n| JD Requirement | CV Match | Source |\n|---|---|---|\n| SQL | Strong | resume.md |";
   assert.deepEqual(summaryFields(body), [
     { label: "Remote", value: "Seattle, WA" },
     { label: "Comp", value: "$238k-$278k" },

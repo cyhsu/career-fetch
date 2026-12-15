@@ -31,7 +31,7 @@ test("a fresh visit offers the tour once; it walks nine steps, highlights each t
   const card = page.getByRole("dialog", { name: /^\d\. / });
   const expected = [
     ["1. Connect your AI", "nav:/config"],
-    // The blank fixture already has a cv.md, so the drop box is not on the
+    // The blank fixture already has a resume.md, so the drop box is not on the
     // page and the step falls back to the sidebar's Resume link.
     ["2. Add your resume", ["resume", "nav:/cv"]],
     ["3. Tell it what you want", "ask"],

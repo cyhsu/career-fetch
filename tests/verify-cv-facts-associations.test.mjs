@@ -74,7 +74,7 @@ const ROWS = [
 const tmp = mkdtempSync(join(tmpdir(), 'cv-associations-'));
 process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
 function check(change = {}, sourceText = CV, config = {}) {
-  const source = join(tmp, 'cv.md'), input = join(tmp, 'input.json'), output = join(tmp, 'cv.html');
+  const source = join(tmp, 'resume.md'), input = join(tmp, 'input.json'), output = join(tmp, 'cv.html');
   const configPath = join(tmp, 'policy.json');
   writeFileSync(source, sourceText);
   writeFileSync(configPath, JSON.stringify(config));

@@ -1,5 +1,5 @@
 <!--
-Source-of-truth fixture for tests/cv-quality-gates-i18n.test.mjs — the cv.md a
+Source-of-truth fixture for tests/cv-quality-gates-i18n.test.mjs — the resume.md a
 German CV is checked against. Every count in cv-payload-de.json must be
 evidenced here, in German, so the truthful CV passes; the test also inflates one
 of these numbers and asserts the gate blocks it.

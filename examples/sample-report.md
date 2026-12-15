@@ -47,7 +47,7 @@ Work authorization: the role is US-remote and the candidate is US-based, so spon
 - **Mitigation:** say plainly that these two stacks are new, then walk through the latency budget from the fraud pipeline as the same problem. Don't claim the stack on the CV. Cover-letter phrase: "I've kept real-time inference at 50ms p99 and would apply that discipline to LLM serving."
 
 **Mentoring.** Meaningful importance, ⚠️ Partial. Not a hard blocker: leading a team of 3 engineers is adjacent experience, but the CV doesn't say the candidate mentored anyone.
-- **Mitigation:** the candidate confirms whether they mentored anyone on that team. If so, add it to `cv.md` in their own words. If not, describe it as team leadership.
+- **Mitigation:** the candidate confirms whether they mentored anyone on that team. If so, add it to `resume.md` in their own words. If not, describe it as team leadership.
 
 **LLM evaluation in a production role.** Nice-to-have, since Block B already rates evaluation ✅ Strong. LLM Eval Toolkit is direct proof.
 - **Mitigation:** lead with the toolkit in the summary and describe its regression testing and CI integration, without implying it ran at TechFin.
@@ -122,14 +122,14 @@ The LinkedIn profile isn't in the primary files, so check its current text befor
 | 6 | Mentoring two mid-level engineers | Leading the ML platform team (confirm first) | A platform team of 3 engineers | Lead the team | Led the team that built the MLOps tooling | An internal MLOps platform serving 4 engineering teams | Would be explicit about what each engineer should learn from the work |
 | 7 | Production ML systems in Python | Recommendation engine at TechFin | Lending products needed recommendations | Build the engine | Collaborative filtering plus LLM reranking | 18% conversion uplift | The closest LLM work on the CV, so worth leading with in the serving round |
 
-The Reflection column is draft wording for the candidate to confirm: `cv.md` records what happened, not what they learned. Story 6 shows team leadership, not mentoring, so the candidate confirms whether they mentored anyone before using it for that requirement.
+The Reflection column is draft wording for the candidate to confirm: `resume.md` records what happened, not what they learned. Story 6 shows team leadership, not mentoring, so the candidate confirms whether they mentored anyone before using it for that requirement.
 
 **Recommended case study:** LLM Eval Toolkit, for the evaluation-harness requirement. Walk through how a metric becomes a regression test and then a CI check, since that is the gate the JD describes.
 
 **Red-flag questions:**
 - **"Have you run LLMs in production?"** Not with vLLM or TGI. The closest work is LLM reranking in the recommendation engine, and the 50ms p99 fraud pipeline shows the latency discipline. Say so plainly.
 - **"Do you have a team of reports?"** Led a platform team of 3 engineers at TechFin. Don't describe it as more than that.
-- **"What have you been doing since 2024?"** `cv.md` ends in 2024 and doesn't say. The candidate needs to answer this one in their own words before the interview.
+- **"What have you been doing since 2024?"** `resume.md` ends in 2024 and doesn't say. The candidate needs to answer this one in their own words before the interview.
 
 ## G) Posting Legitimacy
 
@@ -187,7 +187,7 @@ Advisory only: this check has no effect on the score, the Assessment tier or the
 
 | Dimension | Status | Source or observation | Unresolved question |
 |-----------|--------|-----------------------|---------------------|
-| CV match | supported | Block B rows quoted from cv.md | — |
+| CV match | supported | Block B rows quoted from resume.md | — |
 | North Star alignment | supported | Archetype matches a primary target in modes/_profile.md | — |
 | Compensation | partial | Base range stated in the JD; equity terms missing | What are the equity terms and vesting schedule? |
 | Cultural signals | partial | Interview stages and on-call note in the JD | What does on-call look like after 90 days? |

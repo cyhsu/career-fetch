@@ -22,7 +22,7 @@ Ces compétences supposent l'existence des fichiers suivants (valeurs par défau
 
 | Fichier | Rôle |
 |---|---|
-| `cv.md` | CV du candidat — source de vérité pour l'expérience et les points de preuve |
+| `resume.md` | CV du candidat — source de vérité pour l'expérience et les points de preuve |
 | `article-digest.md` | Points de preuve condensés issus du portfolio (optionnel) |
 | `config/profile.yml` | Profil du candidat — postes visés, rémunération, narratif |
 | `modes/_profile.md` | Archétypes du candidat, narratif et critères rédhibitoires |

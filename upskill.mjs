@@ -4,7 +4,7 @@
  *
  * Reads the tracker + every linked evaluation report, extracts skill tokens
  * from each report's gaps (Machine Summary hard_stops/soft_gaps + Gap table),
- * removes anything already present in cv.md / config/profile.yml, and emits a
+ * removes anything already present in resume.md / config/profile.yml, and emits a
  * weighted, tiered gap map as JSON for the `upskill` mode to narrate.
  *
  * Weighting: each report contributes (5.0 − score) per skill it names — a
@@ -44,7 +44,7 @@ const APPS_FILE = resolveTrackerPath(CAREER_OPS);
 // directory stays a candidate for a tracker file that is itself a symlink,
 // whose links are written relative to its target.
 const TRACKER_DIR = dirname(resolve(rawTrackerPath(CAREER_OPS)));
-const CV_FILE = join(CAREER_OPS, 'cv.md');
+const CV_FILE = join(CAREER_OPS, 'resume.md');
 const PROFILE_FILE = getProfilePath();
 const STATES_FILE = join(ROOT, 'templates/states.yml');
 
@@ -118,7 +118,7 @@ import { rejectPrivateOrInvalid, validateUrlSecurity as validateResolvedAddresse
 export { extractSkills };
 
 // --- Known-skills text assembly ---
-// The known-skills set is built by running extractSkills() over cv.md and
+// The known-skills set is built by running extractSkills() over resume.md and
 // config/profile.yml. Feeding those files in RAW means every skill named in a
 // COMMENT registers as a skill the user has, and is then suppressed from the
 // gap map — silently, permanently, and with no way to tell "suppressed because
@@ -195,7 +195,7 @@ export function yamlValueText(raw, onParseFailure) {
 }
 
 /**
- * Markdown with HTML comments removed. `cv.md` ships from a template carrying
+ * Markdown with HTML comments removed. `resume.md` ships from a template carrying
  * `<!-- ... -->` guidance, and users leave their own notes in the same form.
  *
  * @param {string} raw
@@ -210,7 +210,7 @@ export function stripMarkdownComments(raw) {
  * aggregate and targeted paths cannot drift — the drift class #1896 exists to
  * prevent.
  *
- * @param {string} cvRaw       raw cv.md (or cv-example.md)
+ * @param {string} cvRaw       raw resume.md (or cv-example.md)
  * @param {string} profileRaw  raw config/profile.yml
  * @param {(err: Error) => void} [onProfileParseFailure]  forwarded to yamlValueText
  * @returns {string}
@@ -246,7 +246,7 @@ function warnProfileUnparseable(err) {
  *
  * `existsSync(p) ? readFileSync(p) : ''` looks safe and is not: existsSync is
  * true for a DIRECTORY, and reading that path throws EISDIR. Aggregate mode had
- * no try/catch around those reads, so a `cv.md/` directory — or any unreadable
+ * no try/catch around those reads, so a `resume.md/` directory — or any unreadable
  * path — killed the run instead of degrading to empty input. The targeted path
  * already swallowed read errors, so the two disagreed about the same files.
  *
@@ -575,7 +575,7 @@ function printSummary(result) {
   }
   if (result.excludedAsKnown.length > 0) {
     console.log('');
-    console.log(`Excluded (already in cv.md/profile): ${result.excludedAsKnown.map(e => e.skill).join(', ')}`);
+    console.log(`Excluded (already in resume.md/profile): ${result.excludedAsKnown.map(e => e.skill).join(', ')}`);
   }
   // Printed, never silent: if one of these is genuinely a tool the user needs
   // rather than an employer they cited, this line is how they find out.
@@ -971,13 +971,13 @@ if (isMain) {
       }
 
       // Assemble the known-skills text (cv + profile), matching aggregate mode.
-      // Targeted mode additionally falls back to cv-example.md when cv.md is absent
+      // Targeted mode additionally falls back to cv-example.md when resume.md is absent
       // so a fresh checkout still produces a meaningful comparison.
       const profileRaw = readOptionalText(PROFILE_FILE);
       let cvRaw = readOptionalText(CV_FILE);
-      // Fall back to the shipped example when cv.md is absent OR unreadable, so a
+      // Fall back to the shipped example when resume.md is absent OR unreadable, so a
       // fresh checkout still produces a meaningful comparison. Keyed on the read
-      // result rather than existsSync: a cv.md that exists but cannot be read is,
+      // result rather than existsSync: a resume.md that exists but cannot be read is,
       // for this purpose, the same as one that is not there.
       if (!cvRaw) cvRaw = readOptionalText(join(CAREER_OPS, 'cv-example.md'));
 

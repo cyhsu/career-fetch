@@ -1,7 +1,7 @@
-// The cover-letter fact gate used to read only cv.md and article-digest.md.
+// The cover-letter fact gate used to read only resume.md and article-digest.md.
 // A plan the candidate typed for this letter, such as reading the last 6
 // months of incident reviews, was reported as an invented metric, and the
-// error told them to paste that plan into cv.md. "first 90 days" already
+// error told them to paste that plan into resume.md. "first 90 days" already
 // passes, because it is a plan horizon, not a past claim.
 //
 // Run:  node --test tests/cover-letter-user-inputs.test.mjs
@@ -192,14 +192,14 @@ test('a first-90-days horizon is still not a claim', () => {
   assert.deepEqual(check(letter(HORIZON)).invented, []);
 });
 
-test('the block message names letter answers and does not send a plan to cv.md', () => {
+test('the block message names letter answers and does not send a plan to resume.md', () => {
   assert.throws(
     () => assertFacts(letter(PLAN), { sourcePaths: [], planTexts: [], configPath: CONFIG, label: 'cover letter' }),
     (err) => {
       assert.match(err.message, /6 months/);
       assert.match(err.message, /answers and inputs supplied for this letter/);
-      assert.match(err.message, /Do not copy that plan into cv\.md/);
-      assert.doesNotMatch(err.message, /Add real evidence to cv\.md/);
+      assert.match(err.message, /Do not copy that plan into resume\.md/);
+      assert.doesNotMatch(err.message, /Add real evidence to resume\.md/);
       return true;
     },
   );
@@ -210,7 +210,7 @@ test('the fact-check CLI names only the files it read', () => {
   try {
     const probe = join(dir, 'probe.html');
     writeFileSync(probe, `<p>${PLAN}</p>`);
-    writeFileSync(join(dir, 'cv.md'), 'Avery Quinn builds ledger services.\n');
+    writeFileSync(join(dir, 'resume.md'), 'Avery Quinn builds ledger services.\n');
     const result = spawnSync(process.execPath, [join(ROOT, 'verify-cv-facts.mjs'), probe, '--config', CONFIG], {
       cwd: dir,
       encoding: 'utf-8',
@@ -220,7 +220,7 @@ test('the fact-check CLI names only the files it read', () => {
     const text = `${result.stdout ?? ''}${result.stderr ?? ''}`;
     assert.equal(result.status, 1, describeSpawn(result, text));
     assert.match(text, /6 months/);
-    assert.match(text, /cv\.md and article-digest\.md/);
+    assert.match(text, /resume\.md and article-digest\.md/);
     assert.doesNotMatch(text, /answers|this letter/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -230,7 +230,7 @@ test('the fact-check CLI names only the files it read', () => {
 function runCover(payload) {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-cover-inputs-'));
   mkdirSync(join(dir, 'output'));
-  writeFileSync(join(dir, 'cv.md'), 'Avery Quinn builds ledger services.\n');
+  writeFileSync(join(dir, 'resume.md'), 'Avery Quinn builds ledger services.\n');
   const payloadPath = join(dir, 'payload.json');
   writeFileSync(payloadPath, JSON.stringify({ ...payload, output_path: 'output/letter.pdf' }));
   const result = spawnSync(process.execPath, [
@@ -295,7 +295,7 @@ test('cover mode tells the agent to pass those answers through as sources', () =
   assert.match(english, /user_inputs/);
   assert.match(turkish, /user_inputs/);
   assert.match(english, /verbatim/);
-  assert.match(english, /do not\s+add\s+(?:a\s+|that\s+)?plan\s+to\s+cv\.md/i);
+  assert.match(english, /do not\s+add\s+(?:a\s+|that\s+)?plan\s+to\s+resume\.md/i);
   assert.match(english, /Step 6 answer D, verbatim/);
   assert.match(turkish, /Adım 6 D yanıtı, olduğu gibi/);
 });

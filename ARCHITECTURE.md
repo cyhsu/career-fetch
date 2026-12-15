@@ -15,7 +15,7 @@ Career-ops is built on three commitments that every design decision serves:
 The single most important architectural rule: **system files** and **user files** are strictly separated.
 
 - **System layer** — the tool itself: `modes/`, scripts (`*.mjs`), templates, the dashboard. These are tracked in git and change only when you `git pull`.
-- **User layer** — your data: `cv.md`, `config/profile.yml`, `modes/_profile.md`, `data/`, `reports/`, `jds/`, etc. Gitignored, so `git pull` **never** touches them. Listed in `USER_PATHS`, in `lib/user-layer.mjs`.
+- **User layer** — your data: `resume.md`, `config/profile.yml`, `modes/_profile.md`, `data/`, `reports/`, `jds/`, etc. Gitignored, so `git pull` **never** touches them. Listed in `USER_PATHS`, in `lib/user-layer.mjs`.
 
 `DATA_CONTRACT.md` is the source of truth for this boundary, and `tests/user-layer-untracked.test.mjs` enforces that no tracked file is a user file.
 
@@ -43,7 +43,7 @@ This was three arrangements until recently — `tests/`, a `test/` directory, an
 Finds jobs from **open, no-auth public sources**. `scan.mjs` is zero-token: it calls public ATS APIs (Greenhouse, Ashby, Lever, BambooHR, Teamtailor, Workday, Breezy) and RSS/JSON boards via per-board modules in `providers/`. Auth-gated/login-required sources are intentionally out of core (they belong in the plugin layer). Results land in `data/pipeline.md`.
 
 ### Evaluation — `modes/oferta.md` + `modes/_shared.md`
-The heart of the tool. `oferta.md` defines the A–H evaluation blocks (H is conditional, on scores of 4.5 and above); `_shared.md` defines the 1–5 scoring system, archetype detection, posting-legitimacy signals, and global rules. The AI reads these plus your `cv.md` and produces a structured report.
+The heart of the tool. `oferta.md` defines the A–H evaluation blocks (H is conditional, on scores of 4.5 and above); `_shared.md` defines the 1–5 scoring system, archetype detection, posting-legitimacy signals, and global rules. The AI reads these plus your `resume.md` and produces a structured report.
 
 **Standalone evaluators** let you run the same scoring without an interactive CLI, against cheaper/local models: `gemini-eval.mjs` (Google free tier), `ollama-eval.mjs` (fully local), and `openai-eval.mjs` (any OpenAI-compatible endpoint).
 
@@ -70,7 +70,7 @@ A local Next.js app under `web/` for browsing the pipeline and changing statuses
 
 ## Data flow (a typical run)
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/architecture-data-flow-dark.svg"><img src="docs/architecture-data-flow-light.svg" alt="Data flow of a typical run: scan (scan.mjs) adds URLs to data/pipeline.md; evaluate (oferta.md with cv.md) writes reports/NNN-*.md and a row in the tracker, data/applications.md, which links the report; then you apply: you review and click Submit yourself." width="760"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/architecture-data-flow-dark.svg"><img src="docs/architecture-data-flow-light.svg" alt="Data flow of a typical run: scan (scan.mjs) adds URLs to data/pipeline.md; evaluate (oferta.md with resume.md) writes reports/NNN-*.md and a row in the tracker, data/applications.md, which links the report; then you apply: you review and click Submit yourself." width="760"></picture></p>
 
 ## Quality gates
 

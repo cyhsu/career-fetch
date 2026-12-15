@@ -98,7 +98,7 @@ export async function POST(req: Request) {
   const needsScript: Record<string, string> = { evaluate: lang.evalModeFile, "fix-portal": "verify-portals.mjs", pdf: "generate-pdf.mjs", cover: "modes/cover.md" };
   const required = needsScript[kind];
   // Scripts and system modes live in the code checkout, which on a split-layout
-  // install is not the data root (cv.md, reports/ and output stay under that).
+  // install is not the data root (resume.md, reports/ and output stay under that).
   const codeRoot = resolveCodeRoot(process.cwd(), process.env);
   // CAREER_OPS_ROOT is runtime user data, not a build input. Tracing this
   // dynamic path would copy the whole web project into every server bundle.
@@ -146,8 +146,8 @@ export async function POST(req: Request) {
   }
 
   // An A–F score is meaningless without a CV to score against — the CLI would
-  // hallucinate a fit narrative and still emit a VERDICT. Require cv.md first.
-  if ((kind === "evaluate" || kind === "pdf" || kind === "cover") && !fs.existsSync(path.join(careerOpsRoot(), "cv.md"))) {
+  // hallucinate a fit narrative and still emit a VERDICT. Require resume.md first.
+  if ((kind === "evaluate" || kind === "pdf" || kind === "cover") && !fs.existsSync(path.join(careerOpsRoot(), "resume.md"))) {
     return new Response(
       JSON.stringify({ error: "Add your CV first so I can score this against you — drop it on the home page." }),
       { status: 400, headers: { "Content-Type": "application/json" } },

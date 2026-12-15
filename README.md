@@ -89,7 +89,7 @@ It reformulates your CV; it must never fabricate it. A check in code stops a PDF
 
 ## How It Works
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads resume.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
 ## Quick Start
 
@@ -190,9 +190,9 @@ All of them share one router, `.agents/skills/career-fetch/SKILL.md`, and the sa
 | --- | --- |
 | [`pdf`](modes/pdf.md) | ATS-optimized CV as a PDF |
 | [`ats`](modes/ats.md) | ATS-friendliness check of a generated CV: score and fixable issues |
-| [`text`](modes/text.md) | Tailored CV as markdown (mirrors `cv.md`, no PDF) |
+| [`text`](modes/text.md) | Tailored CV as markdown (mirrors `resume.md`, no PDF) |
 | [`latex`](modes/latex.md) | Export the CV as LaTeX/Overleaf `.tex` |
-| [`latex-tex`](modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `cv.md` stays the default) |
+| [`latex-tex`](modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `resume.md` stays the default) |
 | [`cover`](modes/cover.md) | Cover letter, from a pasted JD or an evaluated report (`cover {slug}`) |
 | [`email`](modes/email.md) | Formal application email draft. Draft-only: never sends, submits or clicks |
 | [`proposal`](modes/proposal.md) | Job/Upwork proposal as markdown. Draft-only: never submits |
@@ -294,7 +294,7 @@ career-fetch/
 ├── CLAUDE.md                    # Claude Code wrapper (imports AGENTS.md)
 ├── CODEX.md                     # Codex wrapper (imports AGENTS.md)
 ├── GEMINI.md                    # Legacy no-op guard to avoid Antigravity duplicate context
-├── cv.md                        # Your CV (create this)
+├── resume.md                        # Your CV (create this)
 ├── article-digest.md            # Your proof points (optional)
 ├── config/
 │   └── profile.example.yml      # Template for your profile
@@ -325,7 +325,7 @@ career-fetch/
 
 ## External Data Directory (Optional)
 
-By default, user-layer data (such as `cv.md`, `portals.yml`, and `data/` / `reports/` / `output/` folders) lives inside the project root folder. 
+By default, user-layer data (such as `resume.md`, `portals.yml`, and `data/` / `reports/` / `output/` folders) lives inside the project root folder. 
 
 To separate your personal data from the code (making it easier to switch branches, pull updates, or test multiple profiles), you can configure an external data directory using the following precedence:
 
@@ -361,7 +361,7 @@ Supported CLIs: Claude Code, Codex, Antigravity CLI, Grok Build CLI.
 career-fetch is an open-source AI job search that runs locally in your AI coding CLI (Claude Code, Codex, Antigravity or Grok) and leaves every decision to you. It evaluates job offers against your CV, generates ATS-tailored PDFs, finds the right person to contact, and tracks everything in one place. It began as a copy of [career-ops](https://github.com/career-ops-hq/career-ops) and is maintained independently (see [NOTICE](NOTICE)).
 
 **Can the tailored CV invent things?**
-It must not, and the prompts say so: reformulate, never fabricate. `generate-pdf` blocks a CV whose numbers or facts are missing from your sources, unless you pass `--skip-fact-check`. The `pdf` mode also runs `cv-title-check.mjs`, which compares each job title in the tailored CV with the title cv.md gives the same job (matched by company and dates) and asks you to keep or revert any that differ. It warns rather than blocks, because reframing a title is sometimes your call. Nothing judges rewording yet: [#1411](https://github.com/career-ops-hq/career-ops/issues/1411) (fail-closed faithfulness check) tracks that. Until then, read every CV before you send it. The [Legal Disclaimer](LEGAL_DISCLAIMER.md) says the same in longer words.
+It must not, and the prompts say so: reformulate, never fabricate. `generate-pdf` blocks a CV whose numbers or facts are missing from your sources, unless you pass `--skip-fact-check`. The `pdf` mode also runs `cv-title-check.mjs`, which compares each job title in the tailored CV with the title resume.md gives the same job (matched by company and dates) and asks you to keep or revert any that differ. It warns rather than blocks, because reframing a title is sometimes your call. Nothing judges rewording yet: [#1411](https://github.com/career-ops-hq/career-ops/issues/1411) (fail-closed faithfulness check) tracks that. Until then, read every CV before you send it. The [Legal Disclaimer](LEGAL_DISCLAIMER.md) says the same in longer words.
 
 **Can I run career-fetch for free, or on a cheaper / local model?**
 Yes. Antigravity CLI has a free tier ([docs/FREE_TIER.md](docs/FREE_TIER.md)), and the budget guide covers cheaper models and local endpoints. See [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) for the full setup.

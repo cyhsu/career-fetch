@@ -87,10 +87,10 @@ test("Evaluate returns one line when the data folder is missing", async () => {
   }
 });
 
-test("Evaluate reads cv.md from CAREER_OPS_DATA_DIR", async () => {
+test("Evaluate reads resume.md from CAREER_OPS_DATA_DIR", async () => {
   const saved = savedCareerOpsEnv();
   const dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), "career-ops-external-data-"));
-  fs.writeFileSync(path.join(dataRoot, "cv.md"), "# Jane Doe\n\nAnalyst at Example Co.\n");
+  fs.writeFileSync(path.join(dataRoot, "resume.md"), "# Jane Doe\n\nAnalyst at Example Co.\n");
   fs.mkdirSync(path.join(dataRoot, "config"), { recursive: true });
   fs.writeFileSync(path.join(dataRoot, "config", "profile.yml"), "candidate:\n  full_name: Jane Doe\n");
   delete process.env.CAREER_OPS_ROOT;

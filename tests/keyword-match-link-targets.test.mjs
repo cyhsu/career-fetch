@@ -3,7 +3,7 @@
 //
 // htmlToText() drops an HTML CV's hrefs, but a markdown CV was read raw, so
 // "[infrastructure modules](https://github.com/jane/terraform-modules)" made
-// Terraform "present" in cv.md and "missing" in the same CV as HTML: 100%
+// Terraform "present" in resume.md and "missing" in the same CV as HTML: 100%
 // coverage against 50% for one CV. verify-cv-facts.mjs already reads link text
 // only (#6606); the same collapseMarkdownLinks() now runs here.
 //
@@ -47,7 +47,7 @@ const LINKED_MD = '## Experience\n- Wrote the [infrastructure modules](https://g
 const LINKED_HTML = '<h2>Experience</h2><ul><li>Wrote the <a href="https://github.com/jane/terraform-modules">infrastructure modules</a> the team still uses.</li></ul><h2>Skills</h2><p>Go, Docker</p>';
 
 test('a keyword only in a markdown link target is missing, as it is in the same CV as HTML', (t) => {
-  const md = coverage(t, { 'cv.md': LINKED_MD }, 'cv.md');
+  const md = coverage(t, { 'resume.md': LINKED_MD }, 'resume.md');
   const html = coverage(t, { 'cv.html': LINKED_HTML }, 'cv.html');
   assert.deepEqual(md.missing, ['Terraform']);
   assert.deepEqual({ present: md.present, missing: md.missing }, { present: html.present, missing: html.missing });
@@ -55,23 +55,23 @@ test('a keyword only in a markdown link target is missing, as it is in the same 
 
 test('a keyword only in a reference link definition is missing', (t) => {
   const r = coverage(t, {
-    'cv.md': '## Experience\n- Wrote the [infrastructure modules][tf] the team still uses.\n\n[tf]: https://github.com/jane/terraform-modules\n\n## Skills\nGo, Docker\n',
-  }, 'cv.md');
+    'resume.md': '## Experience\n- Wrote the [infrastructure modules][tf] the team still uses.\n\n[tf]: https://github.com/jane/terraform-modules\n\n## Skills\nGo, Docker\n',
+  }, 'resume.md');
   assert.deepEqual(r.missing, ['Terraform']);
 });
 
 test('a keyword in the link text is present', (t) => {
   const r = coverage(t, {
-    'cv.md': '## Experience\n- Wrote the [Terraform modules](https://github.com/jane/infra) the team still uses.\n\n## Skills\nGo, Docker\n',
-  }, 'cv.md');
+    'resume.md': '## Experience\n- Wrote the [Terraform modules](https://github.com/jane/infra) the team still uses.\n\n## Skills\nGo, Docker\n',
+  }, 'resume.md');
   assert.deepEqual(r.missing, []);
 });
 
 // CommonMark also lets a definition put its target on the line after the label.
 test('a keyword only in a reference definition whose target is on the next line is missing', (t) => {
   const r = coverage(t, {
-    'cv.md': '## Experience\n- Wrote the [infrastructure modules][tf] the team still uses.\n\n[tf]:\n  https://github.com/jane/terraform-modules\n\n## Skills\nGo, Docker\n',
-  }, 'cv.md');
+    'resume.md': '## Experience\n- Wrote the [infrastructure modules][tf] the team still uses.\n\n[tf]:\n  https://github.com/jane/terraform-modules\n\n## Skills\nGo, Docker\n',
+  }, 'resume.md');
   assert.deepEqual(r.missing, ['Terraform']);
 });
 
@@ -79,8 +79,8 @@ test('a keyword only in a reference definition whose target is on the next line 
 // ends a line of prose is not a definition, and the line after it is visible.
 test('the line after a bracketed word ending a line of prose is still read', (t) => {
   const r = coverage(t, {
-    'cv.md': '## Experience\n- Ran the payments platform.\n\n## Skills\nInfrastructure [daily]:\nTerraform\n\nLanguages: Go, Docker\n',
-  }, 'cv.md');
+    'resume.md': '## Experience\n- Ran the payments platform.\n\n## Skills\nInfrastructure [daily]:\nTerraform\n\nLanguages: Go, Docker\n',
+  }, 'resume.md');
   assert.deepEqual(r.missing, []);
 });
 
@@ -97,8 +97,8 @@ for (const [label, md, missing] of [
 ]) {
   test(`reference definitions: ${label}`, (t) => {
     const r = coverage(t, {
-      'cv.md': `## Experience\n- Wrote the [infrastructure modules][tf] the team still uses.\n\n${md}\n\n## Skills\nGo, Docker\n`,
-    }, 'cv.md');
+      'resume.md': `## Experience\n- Wrote the [infrastructure modules][tf] the team still uses.\n\n${md}\n\n## Skills\nGo, Docker\n`,
+    }, 'resume.md');
     assert.deepEqual(r.missing, missing);
   });
 }

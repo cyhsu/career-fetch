@@ -149,7 +149,7 @@ try {
   }
 
   // ── stripMarkdownComments ─────────────────────────────────────────────────
-  // cv.md ships from a template full of <!-- guidance -->, and users leave notes
+  // resume.md ships from a template full of <!-- guidance -->, and users leave notes
   // in the same form.
   const md = stripMarkdownComments('# CV\n<!-- removed the CISSP line, was never accurate -->\nPython, AWS\n');
   if (!md.includes('CISSP') && md.includes('Python') && md.includes('AWS')) {

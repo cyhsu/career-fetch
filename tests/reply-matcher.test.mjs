@@ -371,14 +371,14 @@ test('getAppDomains - rejects bare filenames whose extension parses as a TLD', (
     num: 30,
     company: 'Initech',
     role: 'Head of Growth',
-    notes: 'Tailored from cv.md. Proof points pulled from article-digest.md, cover draft saved as cover-letter.pdf. Recruiter is talent@initech-group.example.'
+    notes: 'Tailored from resume.md. Proof points pulled from article-digest.md, cover draft saved as cover-letter.pdf. Recruiter is talent@initech-group.example.'
   };
 
   const domains = getAppDomains(app, []);
 
   assert.ok(hasDomain(domains, 'initech.com'), 'company-domain guess must survive');
   assert.ok(hasDomain(domains, 'initech-group.example'), 'employer contact domain must survive');
-  for (const filename of ['cv.md', 'article-digest.md', 'cover-letter.pdf']) {
+  for (const filename of ['resume.md', 'article-digest.md', 'cover-letter.pdf']) {
     assert.ok(!hasDomain(domains, filename), `expected filename "${filename}" to be dropped`);
   }
 });

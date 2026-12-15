@@ -67,9 +67,9 @@ const cleanup = [];
   const dir = makeWorkspace('intake-corrupt-');
   cleanup.push(dir);
   mkdirSync(join(dir, 'documents'), { recursive: true });
-  writeFileSync(join(dir, 'documents', 'master-cv.md'), '# Master CV\n\nTen years of things.\n');
+  writeFileSync(join(dir, 'documents', 'master-resume.md'), '# Master CV\n\nTen years of things.\n');
   const statePath = join(dir, 'data', 'intake-state.json');
-  const corrupt = '{"ingested": {"documents/master-cv.md": {"hash": "abc';
+  const corrupt = '{"ingested": {"documents/master-resume.md": {"hash": "abc';
   writeFileSync(statePath, corrupt);
 
   const r = runScript('intake.mjs', ['--summary'], dir);
@@ -95,20 +95,20 @@ const cleanup = [];
   const dir = makeWorkspace('intake-healthy-');
   cleanup.push(dir);
   mkdirSync(join(dir, 'documents'), { recursive: true });
-  writeFileSync(join(dir, 'documents', 'master-cv.md'), '# Master CV\n\nTen years of things.\n');
+  writeFileSync(join(dir, 'documents', 'master-resume.md'), '# Master CV\n\nTen years of things.\n');
 
   const first = runScript('intake.mjs', ['--summary'], dir);
-  if (first.code === 0 && /master-cv\.md\s+new\b/.test(first.stdout)) {
+  if (first.code === 0 && /master-resume\.md\s+new\b/.test(first.stdout)) {
     pass('an absent ledger is a first run — the document reads as new');
   } else fail(`first run did not report the document as new: ${first.stdout.slice(0, 300)}${first.stderr.slice(0, 200)}`);
 
-  const committed = runScript('intake.mjs', ['--commit', 'master-cv.md'], dir);
+  const committed = runScript('intake.mjs', ['--commit', 'master-resume.md'], dir);
   if (committed.code === 0) pass('--commit records the reviewed source');
   else fail(`--commit failed: ${committed.stderr.slice(0, 200)}`);
 
   // Guard: the reason the ledger exists at all.
   const second = runScript('intake.mjs', ['--summary'], dir);
-  if (/master-cv\.md\s+ingested\b/.test(second.stdout)) {
+  if (/master-resume\.md\s+ingested\b/.test(second.stdout)) {
     pass('a reviewed document is not proposed again');
   } else fail(`reviewed document came back as unreviewed: ${second.stdout.slice(0, 300)}`);
 
@@ -120,13 +120,13 @@ const cleanup = [];
 // ── intake: an ingested that is present but not an object ──────────────────
 {
   for (const [label, body] of [
-    ['a string', '{"ingested":"documents/cv.md"}'],
-    ['an array', '{"ingested":["documents/cv.md"]}'],
+    ['a string', '{"ingested":"documents/resume.md"}'],
+    ['an array', '{"ingested":["documents/resume.md"]}'],
   ]) {
     const dir = makeWorkspace('intake-inner-');
     cleanup.push(dir);
     mkdirSync(join(dir, 'documents'), { recursive: true });
-    writeFileSync(join(dir, 'documents', 'master-cv.md'), '# Master CV\n\nTen years of things.\n');
+    writeFileSync(join(dir, 'documents', 'master-resume.md'), '# Master CV\n\nTen years of things.\n');
     const statePath = join(dir, 'data', 'intake-state.json');
     writeFileSync(statePath, body);
 
@@ -148,10 +148,10 @@ const cleanup = [];
     const dir = makeWorkspace('intake-noingested-');
     cleanup.push(dir);
     mkdirSync(join(dir, 'documents'), { recursive: true });
-    writeFileSync(join(dir, 'documents', 'master-cv.md'), '# Master CV\n\nthings\n');
+    writeFileSync(join(dir, 'documents', 'master-resume.md'), '# Master CV\n\nthings\n');
     writeFileSync(join(dir, 'data', 'intake-state.json'), '{}');
     const r = runScript('intake.mjs', ['--summary'], dir);
-    if (r.code === 0 && /master-cv\.md\s+new\b/.test(r.stdout)) {
+    if (r.code === 0 && /master-resume\.md\s+new\b/.test(r.stdout)) {
       pass('an absent "ingested" still reads as an empty ledger');
     } else {
       fail(`an absent "ingested" should be an empty ledger: ${r.stdout.slice(0, 200)}`);
@@ -165,7 +165,7 @@ const cleanup = [];
     const dir = makeWorkspace('intake-shape-');
     cleanup.push(dir);
     mkdirSync(join(dir, 'documents'), { recursive: true });
-    writeFileSync(join(dir, 'documents', 'master-cv.md'), '# CV\n\nthings\n');
+    writeFileSync(join(dir, 'documents', 'master-resume.md'), '# CV\n\nthings\n');
     writeFileSync(join(dir, 'data', 'intake-state.json'), body);
     const r = runScript('intake.mjs', ['--summary'], dir);
     if (r.code !== 0 && r.stderr.includes('intake-state.json')) {

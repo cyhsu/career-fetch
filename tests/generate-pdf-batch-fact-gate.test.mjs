@@ -2,10 +2,10 @@
  * generate-pdf --batch runs the fact gate on every manifest entry.
  *
  * The single-file path blocks a CV whose metrics or facts are absent from
- * cv.md, because a programmatic caller "rendered inflated metrics in silence"
+ * resume.md, because a programmatic caller "rendered inflated metrics in silence"
  * when the gate was only an instructed step. The --batch path is that caller,
- * and it read cv.md for the section-order guard and nothing else: a manifest
- * whose CV said "40 engineers" against a cv.md that says 4 rendered and exited 0.
+ * and it read resume.md for the section-order guard and nothing else: a manifest
+ * whose CV said "40 engineers" against a resume.md that says 4 rendered and exited 0.
  *
  * Runs a copy of generate-pdf.mjs in a sandbox workspace with a stubbed
  * Chromium (same arrangement as generate-pdf-batch.test.mjs), so a blocked
@@ -70,7 +70,7 @@ export const chromium = {
 `, 'utf-8');
 
 const cvDoc = (bullet) => `<!doctype html>\n<html>\n  <body>\n    <main><h1>Jordan Example</h1><p>${bullet}</p></main>\n  </body>\n</html>\n`;
-writeFileSync(join(sandbox, 'cv.md'), '# Jordan Example\n\n- Led a team of 4 engineers and cut p95 latency by 30%.\n', 'utf-8');
+writeFileSync(join(sandbox, 'resume.md'), '# Jordan Example\n\n- Led a team of 4 engineers and cut p95 latency by 30%.\n', 'utf-8');
 writeFileSync(join(sandbox, 'honest.html'), cvDoc('Led a team of 4 engineers and cut p95 latency by 30%.'), 'utf-8');
 writeFileSync(join(sandbox, 'inflated.html'), cvDoc('Led a team of 40 engineers and cut p95 latency by 30%.'), 'utf-8');
 writeFileSync(join(sandbox, 'honest-too.html'), cvDoc('Cut p95 latency by 30%.'), 'utf-8');
@@ -85,7 +85,7 @@ function run(args) {
     encoding: 'utf-8',
     timeout: 30_000,
     // Pin the workspace to the sandbox so a developer's own CAREER_OPS_ROOT
-    // cannot hand the gate a different cv.md.
+    // cannot hand the gate a different resume.md.
     env: { ...process.env, CAREER_OPS_ROOT: sandbox, CAREER_OPS_DATA_DIR: '' },
   });
   return { ...result, output: `${result.stdout || ''}${result.stderr || ''}` };

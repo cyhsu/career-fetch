@@ -6,7 +6,7 @@ This file is the single source of project rules. `CLAUDE.md` and `CODEX.md` impo
 
 Two layers (full list in `DATA_CONTRACT.md`):
 
-- **User Layer (the user's own; personalization goes HERE):** `cv.md`, `config/profile.yml`, `config/cv-facts.json`, `modes/_profile.md`, `modes/_custom.md`, `modes/_brief.md`, `voice-dna.md`, `writing-samples/*`, `article-digest.md`, `portals.yml`, `data/*`, `documents/*`, `jds/*`, `reports/*`, `output/*`, `interview-prep/*`, `batch/tracker-additions/*`, `.claude/settings.local.json`
+- **User Layer (the user's own; personalization goes HERE):** `resume.md`, `config/profile.yml`, `config/cv-facts.json`, `modes/_profile.md`, `modes/_custom.md`, `modes/_brief.md`, `voice-dna.md`, `writing-samples/*`, `article-digest.md`, `portals.yml`, `data/*`, `documents/*`, `jds/*`, `reports/*`, `output/*`, `interview-prep/*`, `batch/tracker-additions/*`, `.claude/settings.local.json`
 - **System Layer (the project's code and rules; DON'T put user data here):** `modes/_shared.md` and every other file in `modes/` except the three user files above, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`, `*.mjs` scripts, `web/*`, `templates/*`, `batch/*` (except `batch/tracker-additions/`), `.claude/settings.json`
 
 `lib/user-layer.mjs` holds the machine-readable list; `backup.mjs`, `doctor.mjs` and the CI privacy guard read it.
@@ -23,27 +23,27 @@ Generate user-facing content (CV, cover letters, application emails, form answer
 
 **Primary / user-authored (full trust; the ground truth for facts):**
 
-- `cv.md` (the canonical CV) · `article-digest.md` (optional proof points) · `config/profile.yml` · `modes/_profile.md` · `writing-samples/`
+- `resume.md` (the canonical resume) · `article-digest.md` (optional proof points) · `config/profile.yml` · `modes/_profile.md` · `writing-samples/`
 - `modes/_custom.md` (procedural/style rules only; never introduces factual claims)
 - `voice-dna.md` (voice/style only; never introduces factual claims)
 
 **NEVER hardcode metrics:** read them from these files at evaluation time.
 
-**Derived / accumulated (trust for narrative and phrasing; a number here is NOT a `cv.md` fact):**
+**Derived / accumulated (trust for narrative and phrasing; a number here is NOT a `resume.md` fact):**
 
 - `interview-prep/story-bank.md` and `interview-prep/{company}-{role}.md` (the user's own STAR stories and prep notes; consumed by `interview` and `apply`/`match-star`)
 
-`story-bank.md` accumulates from AI-written prep documents, so a figure invented once to match a JD can return later as a fact. Take narrative structure and phrasing from these files freely. **Any quantified claim, scale figure, or scope-of-responsibility claim originating in a derived file must trace to a primary file above, or carry a confirming provenance marker on that story-bank entry** (`**Provenance:** source: cv.md` or `user-stated YYYY-MM-DD`). The other two markers, `derived-unverified` and `user-cannot-confirm`, confirm nothing; `story-provenance-check.mjs`'s header has the full convention. Treat an unmarked number from story-bank.md as `derived-unverified`, and run `node story-provenance-check.mjs --summary` before using a story-bank figure in generated content.
+`story-bank.md` accumulates from AI-written prep documents, so a figure invented once to match a JD can return later as a fact. Take narrative structure and phrasing from these files freely. **Any quantified claim, scale figure, or scope-of-responsibility claim originating in a derived file must trace to a primary file above, or carry a confirming provenance marker on that story-bank entry** (`**Provenance:** source: resume.md` or `user-stated YYYY-MM-DD`). The other two markers, `derived-unverified` and `user-cannot-confirm`, confirm nothing; `story-provenance-check.mjs`'s header has the full convention. Treat an unmarked number from story-bank.md as `derived-unverified`, and run `node story-provenance-check.mjs --summary` before using a story-bank figure in generated content.
 
 **Confirmation UX invariant (binding on any workflow that surfaces a `derived-unverified` finding to the user):** do not present the number as a confirm-or-deny question. That invites a guess, and a confirmed guess becomes a "verified" fact. State the claim and offer four outcomes: (a) confirm it as stated, (b) provide the correct figure, (c) mark it narrative-only, (d) "I don't know", which sets `user-cannot-confirm` on that entry. That marker is permanent: repeated citation or a later re-scan never turns it into verified, and CV generation, cover letters and interview prep use the story as narrative only.
 
 Everything else is **out of scope for content generation**: auto-memory (see below), any directory outside the career-fetch project, knowledge from other projects on the same machine, and cross-session inferences not written into an in-scope file.
 
-**One narrow exception: `intake`.** Only the `intake` mode may read documents the user drops in `documents/`, and only to propose **source-annotated** additions to the in-scope files above. A proposal restates what the document says, and nothing is written without the user's explicit confirmation. Generated content never draws on `documents/` itself: a confirmed claim is in scope because it now lives in `config/profile.yml` / `cv.md` / `modes/_profile.md`.
+**One narrow exception: `intake`.** Only the `intake` mode may read documents the user drops in `documents/`, and only to propose **source-annotated** additions to the in-scope files above. A proposal restates what the document says, and nothing is written without the user's explicit confirmation. Generated content never draws on `documents/` itself: a confirmed claim is in scope because it now lives in `config/profile.yml` / `resume.md` / `modes/_profile.md`.
 
 **Rule from the original design:** *"Keywords get reformulated, never fabricated."* Reorder, reframe and emphasise, but never invent. If no in-scope file backs a claim, ask the user; if they don't add it, the output goes without it.
 
-**Authorship claims are non-negotiable.** Never claim the user authored a project, repo, library, tool, framework, or open-source artefact unless `cv.md` or `article-digest.md` attributes it to them. The usual fabrication is tool-of-trade conflation: the user uses X, so the output says the user built X.
+**Authorship claims are non-negotiable.** Never claim the user authored a project, repo, library, tool, framework, or open-source artefact unless `resume.md` or `article-digest.md` attributes it to them. The usual fabrication is tool-of-trade conflation: the user uses X, so the output says the user built X.
 
 ### Auto-memory scope (clarification, not exception)
 
@@ -180,14 +180,14 @@ language:
 | Wants a hiring-manager's read on a tailored CV before sending | `pdf --hm-audit`: opt-in, `modes/pdf/hm-audit.md` |
 | Wants an ATS-parseable copy of the tailored CV to paste into a form | `pdf --ats`: opt-in Step 21a |
 | Wants the LaTeX/Overleaf CV path | `latex` |
-| Wants their own hand-tuned `.tex` CV tailored in place (opt-in; cv.md stays the default) | `latex-tex` |
+| Wants their own hand-tuned `.tex` CV tailored in place (opt-in; resume.md stays the default) | `latex-tex` |
 | Wants a tailored CV as markdown, not a PDF | `text` |
 | Wants a cover letter | `cover` |
 | Wants to add a role to the tracker by hand, with no evaluation | `tracker`: a tracker-addition TSV with the `N/A` score sentinel |
 | Wants to discover CV competencies they forgot to write down | `expand` |
 | Evaluates a course/cert | `training` |
 | Evaluates portfolio project | `project` |
-| Wants project or certification ideas that would close a specific JD's skill gaps | `ideas` — runs `upskill.mjs --url-text` for a zero-LLM gap list, proposes small buildable project ideas (scored with `project`'s own matrix) plus free/paid certifications with verified links tied to each gap; never writes `cv.md`/`article-digest.md`/`config/profile.yml` |
+| Wants project or certification ideas that would close a specific JD's skill gaps | `ideas` — runs `upskill.mjs --url-text` for a zero-LLM gap list, proposes small buildable project ideas (scored with `project`'s own matrix) plus free/paid certifications with verified links tied to each gap; never writes `resume.md`/`article-digest.md`/`config/profile.yml` |
 | Asks about application status | `tracker` |
 | Fills out application form | `apply` |
 | Searches for new offers | `scan` |

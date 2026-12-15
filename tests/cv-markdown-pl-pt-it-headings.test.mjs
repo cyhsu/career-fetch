@@ -1,11 +1,11 @@
 // tests/cv-markdown-pl-pt-it-headings.test.mjs — a Polish, Portuguese or
-// Italian cv.md must expose its Experience and Skills sections to the checks
-// that read cv.md.
+// Italian resume.md must expose its Experience and Skills sections to the checks
+// that read resume.md.
 //
 // generate-pdf.mjs's SECTION_ALIASES reads these languages' Experience and
 // Skills titles for modes/pl, modes/pt and modes/it, but lib/cv-markdown.mjs
 // knew English, Spanish and Chinese Experience names only, so cv-title-check
-// and verify-cv-structure reported "did not run" for such a cv.md, and
+// and verify-cv-structure reported "did not run" for such a resume.md, and
 // jd-skill-gap never filled "already in Skills section". The Spanish (#5664)
 // and Chinese (#6925) names closed the same gap for their languages.
 import { test } from 'node:test';
@@ -95,9 +95,9 @@ for (const lang of LANGUAGES) {
     assert.ok(!lines.some((line) => line.includes('Kafka')), 'the skills section is not part of it');
   });
 
-  test(`${lang.name}: cv-title-check compares titles against the cv.md`, () => {
+  test(`${lang.name}: cv-title-check compares titles against the resume.md`, () => {
     const cvEntries = parseCvExperience(cv(lang, lang.skills[0]));
-    assert.equal(cvEntries.length, 1, 'one cv.md entry parsed');
+    assert.equal(cvEntries.length, 1, 'one resume.md entry parsed');
     const result = checkTitles(cvEntries, [{ company: lang.company, title: lang.newTitle, dates: lang.dates }]);
     assert.equal(result.mismatches.length, 1, 'the changed title is reported');
     assert.equal(result.mismatches[0].cvTitle, lang.title);

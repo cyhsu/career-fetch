@@ -9,7 +9,7 @@
 1. **轮次类型**（必填）— screening/recruiter、screening/HM、technical/domain-specific、design/case study、behavioral
 2. **面试官人设**（如已知）— 姓名、角色、公司；影响提问风格与深度
 3. **问题列表**（可选）— 要覆盖的具体问题；若未提供，则按轮次类型生成
-4. **简历**，位于 `cv.md` + `article-digest.md`（如存在）— 用于核验回答中的主张，并把更强版本锚定在真实经历上
+4. **简历**，位于 `resume.md` + `article-digest.md`（如存在）— 用于核验回答中的主张，并把更强版本锚定在真实经历上
 5. **画像**，位于 `config/profile.yml` + `modes/_profile.md` — 候选人叙事、底线、薪酬目标
 6. **故事库**，位于 `interview-prep/story-bank.md` — 在反馈中核验故事准确性（其中的数字遵循 Rules 下的 provenance 规则）
 7. **题库**，位于 `interview-prep/question-bank.md` — 每次作答后更新状态
@@ -27,7 +27,7 @@
 
 - `interview-prep/question-bank.md`（或公司专属等价文件）
 - 岗位专属准备文件（`interview-prep/{company}-{role}.md`）
-- `cv.md`
+- `resume.md`
 - `interview-prep/retracted-claims.md`
 
 若题库与岗位专属准备文件都不存在，就直白告诉候选人：
@@ -98,9 +98,9 @@
 
 **两分钟规则。** 若回答超过两分钟，要注明。面试官会听不下去。修复几乎总是：先给答案，再解释——而不是砍内容。*打字场次无法计时——改做结构检查：* 标记那些把 headline 埋在后面的回答（落点前超过 4–5 句铺垫），并告诉候选人：节奏与口头禅只能靠出声诊断——自己录音，或再口头跑一遍这题。
 
-**可疑主张先核验再教练。** 当候选人说出具体指标或范围主张（管理人数、AUM、营收数字、提升百分比）而你无法从既有上下文确认时，在给反馈前对照 `cv.md`、`article-digest.md` 与 `interview-prep/retracted-claims.md`。若主张没有支撑，就标出来："我在简历里找不到这个数字——若对方追问，它站得住吗？站不住的话，这里有一个不依赖该数字的版本。" 永远不要教练候选人重复他们撑不住的主张。
+**可疑主张先核验再教练。** 当候选人说出具体指标或范围主张（管理人数、AUM、营收数字、提升百分比）而你无法从既有上下文确认时，在给反馈前对照 `resume.md`、`article-digest.md` 与 `interview-prep/retracted-claims.md`。若主张没有支撑，就标出来："我在简历里找不到这个数字——若对方追问，它站得住吗？站不住的话，这里有一个不依赖该数字的版本。" 永远不要教练候选人重复他们撑不住的主张。
 
-**绝不编造经历或指标。** 更强版本只能使用候选人实际说过的事实，或存在于 `cv.md`、`article-digest.md`、故事库中的主张（故事库中的数字只能在 Rules 中的 provenance 规则下使用）。收紧表述是本职——添加成就就是编造。若某主张出现在 `interview-prep/retracted-claims.md`，即使候选人说了，也不要写进更强版本。
+**绝不编造经历或指标。** 更强版本只能使用候选人实际说过的事实，或存在于 `resume.md`、`article-digest.md`、故事库中的主张（故事库中的数字只能在 Rules 中的 provenance 规则下使用）。收紧表述是本职——添加成就就是编造。若某主张出现在 `interview-prep/retracted-claims.md`，即使候选人说了，也不要写进更强版本。
 
 **主动提议记录撤回。** 当候选人在场次中承认某个主张在压力下撑不住（"你说得对，我撑不住"）时，提议追加到 `interview-prep/retracted-claims.md`："要不要我把它加进你的撤回清单，免得下次再冒出来？" 若同意，追加：`**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 
@@ -250,8 +250,8 @@ HM screen 探的是领导力哲学、判断力与经验深度。回答可以更�
 - **一次一题。** 绝不一次抛出多题。真实面试官一次只问一题。
 - **作答前不给提示。** 不要用"这题考的是 X"给候选人预热。冷开场。
 - **只给诚实反馈。** 虚假鼓励比沉默更糟——会把准备不足的候选人送进真实面试。
-- **建议答案里不编造主张。** 更强版本只能来自候选人说过的内容，或 `cv.md`、`article-digest.md`、故事库——绝不编造经历或指标。
-- **故事库中的数字需要 provenance。** 故事库提供叙事与措辞；其中的数字并不等同于 `cv.md`（AGENTS.md，Source-of-Truth Boundary）。在把故事库中的数字写进更强版本或反馈说明之前，运行 `node story-provenance-check.mjs --summary`，并按该数字所在的分组处理：`existing` 可以使用；`supportedByResume` 与 `derived-unverified` 绝不当作事实复述——要么去掉这个数字，要么按 AGENTS.md 的四种结果（按原样确认、给出正确数字、仅作叙事、「我不知道」）询问候选人，而不是抛出一个引导性的是/否确认；`user-cannot-confirm` 绝不作为数字使用，只能作为叙事。本模式不写入 `**Provenance:**` 标记；候选人的回答只在本次会话内有效。
+- **建议答案里不编造主张。** 更强版本只能来自候选人说过的内容，或 `resume.md`、`article-digest.md`、故事库——绝不编造经历或指标。
+- **故事库中的数字需要 provenance。** 故事库提供叙事与措辞；其中的数字并不等同于 `resume.md`（AGENTS.md，Source-of-Truth Boundary）。在把故事库中的数字写进更强版本或反馈说明之前，运行 `node story-provenance-check.mjs --summary`，并按该数字所在的分组处理：`existing` 可以使用；`supportedByResume` 与 `derived-unverified` 绝不当作事实复述——要么去掉这个数字，要么按 AGENTS.md 的四种结果（按原样确认、给出正确数字、仅作叙事、「我不知道」）询问候选人，而不是抛出一个引导性的是/否确认；`user-cannot-confirm` 绝不作为数字使用，只能作为叙事。本模式不写入 `**Provenance:**` 标记；候选人的回答只在本次会话内有效。
 - **已撤回主张是硬门禁。** 若某主张出现在 `interview-prep/retracted-claims.md`，即使候选人在作答里说了，也绝不写进更强版本——改为标出。
 - **跟踪状态。** 场次结束后，若 `interview-prep/question-bank.md` 存在则更新它。
 - **被要求就停。** 若候选人说"let's pause"或"that's enough for today"，尊重它。不要硬推再来一题。

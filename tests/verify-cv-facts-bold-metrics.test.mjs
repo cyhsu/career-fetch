@@ -3,7 +3,7 @@ import { metricClaims, stripMarkup } from '../verify-cv-facts.mjs';
 
 console.log('\nBolded metrics are not invisible to the fact gate (#4085)');
 
-// House style bolds nearly every metric in cv.md/article-digest.md. stripMarkup
+// House style bolds nearly every metric in resume.md/article-digest.md. stripMarkup
 // removed HTML tags and LaTeX commands but left markdown emphasis markers
 // (`**`/`__`/`*`) touching the digits, which severed the number-noun adjacency
 // metricClaims requires — so a bolded metric quoted verbatim from the source

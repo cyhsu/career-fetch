@@ -22,7 +22,7 @@ These skills assume the following files exist (career-fetch defaults):
 
 | File | Purpose |
 |---|---|
-| `cv.md` | Candidate CV — source of truth for experience and proof points |
+| `resume.md` | Candidate CV — source of truth for experience and proof points |
 | `article-digest.md` | Compact proof points from portfolio (optional) |
 | `config/profile.yml` | Candidate profile — target roles, compensation, narrative |
 | `modes/_profile.md` | Candidate archetypes, narrative, and deal-breakers |

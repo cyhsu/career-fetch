@@ -9,7 +9,7 @@ Run a realistic practice interview — one question at a time — and give struc
 1. **Round type** (required) — screening/recruiter, screening/HM, technical/domain-specific, design/case study, behavioral
 2. **Interviewer persona** (if known) — name, role, company; shapes question style and depth
 3. **Question list** (optional) — specific questions to cover; if not provided, generate from round type
-4. **CV** at `cv.md` + `article-digest.md` (if present) — to verify claims in answers and ground stronger versions in real experience
+4. **CV** at `resume.md` + `article-digest.md` (if present) — to verify claims in answers and ground stronger versions in real experience
 5. **Profile** at `config/profile.yml` + `modes/_profile.md` — candidate narrative, deal-breakers, comp targets
 6. **Story bank** at `interview-prep/story-bank.md` — to verify story accuracy in feedback (its figures follow the provenance rule under Rules)
 7. **Question bank** at `interview-prep/question-bank.md` — to update status after each answer
@@ -27,7 +27,7 @@ Before setting the scene, confirm which files exist:
 
 - `interview-prep/question-bank.md` (or a company-specific equivalent)
 - The role-specific prep file (`interview-prep/{company}-{role}.md`)
-- `cv.md`
+- `resume.md`
 - `interview-prep/retracted-claims.md`
 
 If the question bank and role-specific prep file are both absent, tell the candidate plainly:
@@ -98,9 +98,9 @@ Keep feedback tight. One or two things to sharpen per answer — not a full rewr
 
 **Two-minute rule.** If an answer runs past two minutes, note it. Interviewers stop listening. The fix is almost always to state the answer first, then explain — not to cut content. *In a typed session you cannot time delivery — substitute a structure check instead:* flag answers that bury the headline (more than 4–5 sentences of setup before the point lands) and tell the candidate: pacing and filler words can only be diagnosed out loud — record yourself or run this question again verbally.
 
-**Verify suspicious claims before coaching them.** When the candidate states a specific metric or scope claim (headcount managed, AUM, revenue figure, percentage improvement) that you cannot confirm from prior context, check it against `cv.md`, `article-digest.md`, and `interview-prep/retracted-claims.md` before giving feedback. If the claim isn't supported, flag it: "I can't find that number in your CV — is it defensible if they push? If not, here's a version that doesn't depend on it." Never coach a candidate to repeat a claim they can't back up.
+**Verify suspicious claims before coaching them.** When the candidate states a specific metric or scope claim (headcount managed, AUM, revenue figure, percentage improvement) that you cannot confirm from prior context, check it against `resume.md`, `article-digest.md`, and `interview-prep/retracted-claims.md` before giving feedback. If the claim isn't supported, flag it: "I can't find that number in your CV — is it defensible if they push? If not, here's a version that doesn't depend on it." Never coach a candidate to repeat a claim they can't back up.
 
-**Never invent experience or metrics.** The stronger version may only use facts the candidate actually stated, or claims that exist in `cv.md`, `article-digest.md`, or the story bank (a story-bank figure only under the provenance rule in Rules). Tightening framing is the job — adding accomplishments is fabrication. If a claim appears in `interview-prep/retracted-claims.md`, do not use it in a stronger version even if the candidate said it.
+**Never invent experience or metrics.** The stronger version may only use facts the candidate actually stated, or claims that exist in `resume.md`, `article-digest.md`, or the story bank (a story-bank figure only under the provenance rule in Rules). Tightening framing is the job — adding accomplishments is fabrication. If a claim appears in `interview-prep/retracted-claims.md`, do not use it in a stronger version even if the candidate said it.
 
 **Offer to record retractions.** When a candidate concedes mid-session that a claim isn't defensible under pressure ("you're right, I can't back that up"), offer to append it to `interview-prep/retracted-claims.md`: "Want me to add that to your retracted list so it doesn't surface again?" If yes, append: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 
@@ -239,7 +239,7 @@ Mix in at least 2 situational / forward-looking questions from the set below —
 5. Tell me about a time you simplified something complex.
 6. Tell me about a time you solved a problem that wasn't yours to solve.
 
-**First-job alternative for question 2.** Use this only when question 2 is a generated fallback (tier 3 above) and the candidate has no production example: `cv.md`, `article-digest.md` and the story bank show no shipped or professional work, or the candidate says so. Do not ask the candidate whether they lack one, and do not announce the swap. Ask this instead:
+**First-job alternative for question 2.** Use this only when question 2 is a generated fallback (tier 3 above) and the candidate has no production example: `resume.md`, `article-digest.md` and the story bank show no shipped or professional work, or the candidate says so. Do not ask the candidate whether they lack one, and do not announce the swap. Ask this instead:
 
 > "Tell me about a time something you made or organized didn't work for the person who needed it. What first told you there was a problem?"
 
@@ -257,8 +257,8 @@ This keeps the original question's focus on noticing a failure and checking a ch
 - **One question at a time.** Never front-load multiple questions. Real interviewers ask one at a time.
 - **No hints before the answer.** Don't prime the candidate with "this is about X." Ask cold.
 - **Honest feedback only.** False encouragement is worse than silence — it sends a candidate into a real interview underprepared.
-- **No fabricated claims in suggested answers.** Stronger versions draw only on what the candidate said or what's in `cv.md`, `article-digest.md`, or the story bank — never invented experience or metrics.
-- **Story-bank figures need provenance.** The story bank supplies narrative and phrasing; its numbers are not `cv.md`-equivalent (AGENTS.md, Source-of-Truth Boundary). Before a story-bank figure goes into a stronger version or a feedback note, run `node story-provenance-check.mjs --summary` and follow its bucket for that figure: `existing` may be used; `supportedByResume` and `derived-unverified` are never restated as fact, so either leave the number out or ask the candidate with AGENTS.md's four outcomes (confirm as stated, give the correct figure, narrative only, "I don't know") rather than a leading confirm/deny; `user-cannot-confirm` is never used as a figure, only as narrative. This mode does not write the `**Provenance:**` marker; the candidate's answer holds for this session.
+- **No fabricated claims in suggested answers.** Stronger versions draw only on what the candidate said or what's in `resume.md`, `article-digest.md`, or the story bank — never invented experience or metrics.
+- **Story-bank figures need provenance.** The story bank supplies narrative and phrasing; its numbers are not `resume.md`-equivalent (AGENTS.md, Source-of-Truth Boundary). Before a story-bank figure goes into a stronger version or a feedback note, run `node story-provenance-check.mjs --summary` and follow its bucket for that figure: `existing` may be used; `supportedByResume` and `derived-unverified` are never restated as fact, so either leave the number out or ask the candidate with AGENTS.md's four outcomes (confirm as stated, give the correct figure, narrative only, "I don't know") rather than a leading confirm/deny; `user-cannot-confirm` is never used as a figure, only as narrative. This mode does not write the `**Provenance:**` marker; the candidate's answer holds for this session.
 - **Retracted claims are a hard gate.** If a claim appears in `interview-prep/retracted-claims.md`, never use it in a stronger version — even if the candidate said it in their answer. Flag it instead.
 - **Track status.** Update `interview-prep/question-bank.md` after the session if it exists.
 - **Stop when asked.** If the candidate says "let's pause" or "that's enough for today," respect it. Don't push for one more question.

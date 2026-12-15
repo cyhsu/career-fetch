@@ -6,7 +6,7 @@
   "hooks": [
     "export"
   ],
-  "description": "Export your cv.md to a clean, ATS-friendly Word .docx, honoring #### nested sub-roles for fractional, interim, and umbrella engagements.",
+  "description": "Export your resume.md to a clean, ATS-friendly Word .docx, honoring #### nested sub-roles for fractional, interim, and umbrella engagements.",
   "requiredEnv": [],
   "allowedHosts": [],
   "skill": true,

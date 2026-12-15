@@ -18,7 +18,7 @@ Mode tương tác dành cho lúc ứng viên đang điền form ứng tuyển tr
 2. IDENTIFY    → Trích công ty + vai trò từ trang
 3. SEARCH      → Đối chiếu với các báo cáo hiện có trong reports/
 4. LOAD        → Đọc báo cáo đầy đủ + Block H / Application Answers (nếu có), sau khi **Posting identity** được xác nhận
-4b. TAILORED   → Xác định CV đã điều chỉnh cho báo cáo đó; nó, không phải cv.md, là nguồn cho các trường kinh nghiệm
+4b. TAILORED   → Xác định CV đã điều chỉnh cho báo cáo đó; nó, không phải resume.md, là nguồn cho các trường kinh nghiệm
 5. PREFLIGHT   → Xác nhận tin còn mở + form là tin của báo cáo (**Posting identity**: cùng nhà tuyển dụng, cùng tin; chức danh đổi thì sang Bước 3) trước khi soạn
 5b. PRE-SCAN   → Quét trang tìm câu hỏi loại trực tiếp (bằng cấp, kinh nghiệm, quyền làm việc/visa, bảo lãnh, mức lương sàn)
 5e. FIXED TERM → Trước khi soạn, nhắc thông tin thời hạn hợp đồng mà JD nêu tường minh (chỉ nhắc, rồi tiếp tục)
@@ -57,7 +57,7 @@ Trước khi tạo bất kỳ câu trả lời nào, xác minh form vẫn trỏ 
 4. Nếu danh tính không khớp, báo cáo khớp thuộc về một đơn ứng tuyển khác. Dừng trước khi soạn và hỏi:
    "Form có vẻ dành cho [công ty hiển thị] — [vai trò hiển thị], không phải tin trong báo cáo khớp, [công ty báo cáo] — [vai trò báo cáo]. Bạn muốn tôi đánh giá tin này như một tin mới, soạn câu trả lời mà không lưu vào báo cáo nào, hay dừng?"
    - **Evaluate as new** (đánh giá như tin mới): chạy auto-pipeline cho tin hiển thị. Nó ghi báo cáo và dòng tracker riêng; tiếp tục với báo cáo đó.
-   - **Draft without saving** (soạn mà không lưu): gác báo cáo khớp và CV đã điều chỉnh của nó sang một bên trước khi soạn, và chỉ soạn từ tin hiển thị, `cv.md` và hồ sơ của ứng viên. Các block, Block H và CV đã điều chỉnh của báo cáo đó được viết cho tin khác. Bước 8 không ghi `## Application Answers` và Bước 9 không đặt trạng thái nào, vì không có báo cáo nào thuộc về đơn này.
+   - **Draft without saving** (soạn mà không lưu): gác báo cáo khớp và CV đã điều chỉnh của nó sang một bên trước khi soạn, và chỉ soạn từ tin hiển thị, `resume.md` và hồ sơ của ứng viên. Các block, Block H và CV đã điều chỉnh của báo cáo đó được viết cho tin khác. Bước 8 không ghi `## Application Answers` và Bước 9 không đặt trạng thái nào, vì không có báo cáo nào thuộc về đơn này.
    - Không bao giờ điều chỉnh câu trả lời của báo cáo khớp cho tin này: chúng được soạn cho tin khác, và lưu vào đó sẽ ghi đè hồ sơ của đơn mà báo cáo đó thuộc về.
 5. Nếu danh tính khớp nhưng chức danh đổi, Bước 3 quyết định: điều chỉnh câu trả lời theo chức danh mới hay đánh giá lại.
 6. Nếu tin có vẻ đã đóng, từ chối tạo bản cuối trừ khi ứng viên bỏ qua tường minh với lý do đã biết.
@@ -80,7 +80,7 @@ Chức danh không thuộc danh tính. Tin được đổi tên sau khi đánh g
    - **Yêu cầu bằng cấp** ("Bạn có bằng đại học chuyên ngành CNTT hoặc liên quan không?")
    - **Quyền làm việc / bảo lãnh visa** ("Bạn có cần bảo lãnh visa để làm việc tại ... không?")
    - **Mức lương sàn / kỳ vọng** ("Mức lương mong muốn của bạn?")
-2. Đối chiếu các câu hỏi này với tham số của ứng viên, dùng nguồn ở Bước 4b: `config/profile.yml` cho quyền làm việc, bảo lãnh, địa điểm và kỳ vọng lương; CV đã điều chỉnh cho bằng cấp, chứng chỉ và số năm kinh nghiệm, theo thứ tự ưu tiên của Bước 4b: `cv.md` bổ sung một phần mà CV đã điều chỉnh lược bỏ, và không bao giờ ghi đè nội dung nằm trong phần CV đã điều chỉnh có. CV đã điều chỉnh bỏ một khối học vấn không phải bằng chứng ứng viên không có bằng cấp đó.
+2. Đối chiếu các câu hỏi này với tham số của ứng viên, dùng nguồn ở Bước 4b: `config/profile.yml` cho quyền làm việc, bảo lãnh, địa điểm và kỳ vọng lương; CV đã điều chỉnh cho bằng cấp, chứng chỉ và số năm kinh nghiệm, theo thứ tự ưu tiên của Bước 4b: `resume.md` bổ sung một phần mà CV đã điều chỉnh lược bỏ, và không bao giờ ghi đè nội dung nằm trong phần CV đã điều chỉnh có. CV đã điều chỉnh bỏ một khối học vấn không phải bằng chứng ứng viên không có bằng cấp đó.
 3. Nếu phát hiện câu hỏi loại trực tiếp mà hồ sơ ứng viên có khả năng không khớp:
    - Nêu ngay câu hỏi đó cho ứng viên.
    - Hiển thị khối cảnh báo:
@@ -147,7 +147,7 @@ Nếu vai trò trên màn hình khác với vai trò đã đánh giá:
 
 ## Bước 4b — Xác định CV đã điều chỉnh (nguồn sự thật cho các trường kinh nghiệm)
 
-Tài liệu tải lên form là CV đã điều chỉnh mà mode `pdf` tạo cho báo cáo này -- `cv/tailored/vNNN/cv.pdf` của bundle đang hoạt động, hoặc `output/cv-{candidate}-{company}-{YYYY-MM-DD}.pdf`. Nó cố ý không phải `cv.md`: các gạch đầu dòng được chọn lại và sắp xếp lại, framing vai trò được viết lại theo lĩnh vực của nhà tuyển dụng. Người duyệt đọc các trường có cấu trúc cạnh tài liệu đính kèm, nên form điền từ `cv.md` mâu thuẫn với CV đính kèm.
+Tài liệu tải lên form là CV đã điều chỉnh mà mode `pdf` tạo cho báo cáo này -- `cv/tailored/vNNN/cv.pdf` của bundle đang hoạt động, hoặc `output/cv-{candidate}-{company}-{YYYY-MM-DD}.pdf`. Nó cố ý không phải `resume.md`: các gạch đầu dòng được chọn lại và sắp xếp lại, framing vai trò được viết lại theo lĩnh vực của nhà tuyển dụng. Người duyệt đọc các trường có cấu trúc cạnh tài liệu đính kèm, nên form điền từ `resume.md` mâu thuẫn với CV đính kèm.
 
 Xác định CV đã điều chỉnh trước khi soạn hay điền gì, đúng các bước của `modes/apply.md` → "Step 4b" (bundle trước bằng lệnh cố định bên dưới, rồi `data/pdf-index.tsv` chỉ như gợi ý, rồi khớp tên file trong `output/` theo ranh giới token công ty). Nếu `output/` có nhiều hơn một CV cho công ty đó, đừng lấy file mới nhất: hỏi CV nào được tạo cho báo cáo này. `cover-…` không bao giờ là CV.
 
@@ -183,7 +183,7 @@ Xác định MỌI câu hỏi đang hiển thị:
 
 Phân loại từng câu hỏi:
 - **Đã có trong Block H hoặc `## Application Answers`** → điều chỉnh câu trả lời có sẵn
-- **Câu hỏi mới** → tạo câu trả lời từ báo cáo cộng nguồn ở Bước 4b, theo thứ tự ưu tiên của Bước 4b: CV đã điều chỉnh cho những gì nó có, `cv.md` chỉ cho một phần nó bỏ hoàn toàn
+- **Câu hỏi mới** → tạo câu trả lời từ báo cáo cộng nguồn ở Bước 4b, theo thứ tự ưu tiên của Bước 4b: CV đã điều chỉnh cho những gì nó có, `resume.md` chỉ cho một phần nó bỏ hoàn toàn
 
 Với mỗi trường, giữ hợp đồng của form ứng tuyển:
 - `field_type`: `text`, `textarea`, `select`, `radio`, `checkbox`, `number`, `file` hoặc `unknown`
@@ -202,14 +202,14 @@ Với mọi ô văn bản tự do, kiểm tra **ô điều khiển đã render**
 - **Mức lương hiện tại** -> trường nhạy cảm; không điền nếu không có sẵn trong `profile.yml` và không phải trường bắt buộc. Nếu bắt buộc, hỏi ứng viên, không suy đoán.
 - **Thời gian báo trước / ngày có thể bắt đầu** -> ngày thực tế có tính đến thời gian báo trước nghỉ việc (thường 30 hoặc 45 ngày theo hợp đồng; hỏi ứng viên con số thật).
 - **Quyền làm việc / quốc tịch** -> trung thực và ngắn gọn; với công dân Việt Nam ứng tuyển tại Việt Nam: không cần bảo lãnh visa, chỉ khi `profile.yml` xác nhận.
-- **Ngoại ngữ** -> trình độ tiếng Anh/Nhật/Hàn... và chứng chỉ (IELTS, TOEIC, JLPT, TOPIK) **chỉ khi có trong `cv.md`/`profile.yml`**; không tự suy trình độ.
+- **Ngoại ngữ** -> trình độ tiếng Anh/Nhật/Hàn... và chứng chỉ (IELTS, TOEIC, JLPT, TOPIK) **chỉ khi có trong `resume.md`/`profile.yml`**; không tự suy trình độ.
 - **Nơi làm việc / chuyển nơi ở** -> khu vực địa lý chấp nhận được (Hà Nội, TP.HCM, Đà Nẵng, remote) và tần suất đi công tác.
 - **Thông tin cá nhân (ngày sinh, giới tính, tình trạng hôn nhân, địa chỉ thường trú, CCCD)** -> chỉ điền khi trường bắt buộc và dữ liệu đã có trong `profile.yml`; không bao giờ tự thêm hay suy đoán, và nhắc ứng viên tự quyết định có cung cấp CCCD/thông tin nhạy cảm ở bước nộp hồ sơ đầu tiên hay không.
 - **Nguồn biết đến tin** -> chọn đúng nguồn thật (ITviec, TopCV, VietnamWorks, LinkedIn, giới thiệu...), không đoán.
 
 ## Bước 7 — Tạo câu trả lời
 
-Ở nhánh **Draft without saving** (Bước 5), bỏ qua mục 1 và 2 bên dưới cùng CV đã điều chỉnh: chúng đến từ báo cáo khớp, vốn thuộc về tin khác. Tạo câu trả lời từ tin hiển thị, `cv.md` và hồ sơ của ứng viên.
+Ở nhánh **Draft without saving** (Bước 5), bỏ qua mục 1 và 2 bên dưới cùng CV đã điều chỉnh: chúng đến từ báo cáo khớp, vốn thuộc về tin khác. Tạo câu trả lời từ tin hiển thị, `resume.md` và hồ sơ của ứng viên.
 
 Với mỗi câu hỏi, tạo câu trả lời theo:
 

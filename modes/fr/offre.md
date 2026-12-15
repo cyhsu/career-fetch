@@ -38,12 +38,12 @@ Ensuite, executer les verifications **Geo-mismatch**, **Work-authorization** et 
 
 ## Bloc B -- Match avec le CV
 
-Un seul tableau, une ligne par prerequis significatif de l'offre, avec la preuve exacte tiree des fichiers primaires (`cv.md` d'abord, puis `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) :
+Un seul tableau, une ligne par prerequis significatif de l'offre, avec la preuve exacte tiree des fichiers primaires (`resume.md` d'abord, puis `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) :
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **Deux passes :** remplir d'abord `Requirement`, `JD signal` et `Importance` a partir de l'offre seule, **avant** de lire `cv.md` ; ensuite `Match` et `Evidence / gap`. Importance ne change jamais a la deuxieme passe.
+- **Deux passes :** remplir d'abord `Requirement`, `JD signal` et `Importance` a partir de l'offre seule, **avant** de lire `resume.md` ; ensuite `Match` et `Evidence / gap`. Importance ne change jamais a la deuxieme passe.
 - **Importance** = bande + niveau de preuve : `critical (stated)`, `high (structural)`, `meaningful (inferred)`. Une ligne `inferred` n'est jamais `critical` ni `high`.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, uniquement a partir des fichiers primaires.
 - 12 lignes au plus ; toute ligne `critical` et `high` reste malgre tout. Tri : Importance decroissante, et dans une meme bande ce qui n'est pas couvert d'abord.

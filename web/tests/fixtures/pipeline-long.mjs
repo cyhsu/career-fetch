@@ -24,5 +24,5 @@ fs.writeFileSync(path.join(root, "data/applications.md"), `# Fictional browser f
 |---|------|---------|------|-------|--------|-----|--------|-------|
 ${rows.join("\n")}
 `);
-fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 console.log(root);

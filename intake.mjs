@@ -7,7 +7,7 @@
 //
 // Division of labor (mirrors modes/add.md + add-entry.mjs):
 //   - this script: enumeration, text extraction, idempotency bookkeeping —
-//     everything deterministic. It NEVER writes cv.md / config/profile.yml /
+//     everything deterministic. It NEVER writes resume.md / config/profile.yml /
 //     modes/_profile.md; per repo convention those are agent-edited only,
 //     after explicit user confirmation (see modes/intake.md).
 //   - modes/intake.md: semantic mapping (CV → experience/skills, LinkedIn →
@@ -67,7 +67,9 @@ const SNAPSHOT_DIR = join(dirname(STATE_FILE), 'intake-snapshots');
 
 // The four intake folders from the issue spec. Files directly under
 // documents/ are picked up too — the folders are guidance, not a gate.
-export const INTAKE_FOLDERS = ['cv', 'linkedin', 'diplomas', 'references', 'ai-export'];
+export const INTAKE_FOLDERS = ['resume', 'linkedin', 'diplomas', 'references', 'ai-export'];
+// The scan walks all of documents/, so a documents/cv/ folder from before the
+// rename to resume/ is still read; only resume/ is created.
 
 // Extraction ladder for PDFs, in preference order. v1 has a single rung;
 // an OCR rung for scanned PDFs is an explicit later opt-in (see #1723
@@ -328,7 +330,7 @@ function toRelPath(abs) {
  * Snapshot filename for a documents/-relative source path. Pure.
  *
  * A hash, not a slug: slugs collide (`cv/a-b.md` and `cv/a/b.md`; `cv/CV.md`
- * and `cv/cv.md` on a case-insensitive disk), and a source filename can carry
+ * and `cv/resume.md` on a case-insensitive disk), and a source filename can carry
  * the user's name, which then stays out of data/intake-snapshots/ listings.
  */
 export function snapshotFileName(relPath) {
@@ -562,7 +564,7 @@ function printSummary(result) {
   console.log(`documents/: ${result.documentsDir}`);
   console.log(`PDF extractor: ${result.pdfExtractor || 'none — ' + PDF_INSTALL_HINT}`);
   if (!result.sources.length) {
-    console.log('No sources found. Drop files into documents/cv, linkedin/, diplomas/, references/.');
+    console.log('No sources found. Drop files into documents/resume, linkedin/, diplomas/, references/.');
     return;
   }
   const w = Math.max(...result.sources.map((s) => s.path.length), 6);
@@ -636,7 +638,7 @@ function runSelfTest() {
     formatHunks(diffLines('a\n', 'a\nb\n'), 0), '@@ -1,0 +2,1 @@\n+b\n');
   eq('snapshot names are a hash of the path', /^[0-9a-f]{64}\.txt$/.test(snapshotFileName('cv/Jane Doe.md')), true);
   eq('snapshot names keep case-variant paths apart',
-    snapshotFileName('cv/CV.md') !== snapshotFileName('cv/cv.md'), true);
+    snapshotFileName('cv/CV.md') !== snapshotFileName('cv/resume.md'), true);
 
   console.log(`\nself-test: ${passed} passed, ${failed} failed`);
   process.exit(failed > 0 ? 1 : 0);
@@ -659,7 +661,7 @@ function readSourceText(target, flag) {
   if (!existsSync(abs)) { console.error(`Not found: ${target}`); process.exit(1); }
   const cls = classifySource(target);
   let text;
-  // existsSync() only proves the name resolves — a directory called `cv.md`,
+  // existsSync() only proves the name resolves — a directory called `resume.md`,
   // a file the user can't read, or a malformed PDF all throw from here. Fail
   // the way extractAll() does (first line of the message, nonzero) instead of
   // dumping a stack trace at someone who mistyped a path.

@@ -27,7 +27,7 @@ isolated cloud VM; it does not have your machine's files or local configuration.
 
    ```text
    Set up career-fetch in this checkout. Run npm install, then start the first-run
-   onboarding. Keep cv.md, data/, and reports/ out of Git.
+   onboarding. Keep resume.md, data/, and reports/ out of Git.
    ```
 
 career-fetch still uses ordinary workspace files in the cloud checkout, not
@@ -35,11 +35,11 @@ browser storage:
 
 | Path (from the repository root) | What it holds |
 |---|---|
-| `cv.md` | Your master CV |
+| `resume.md` | Your master CV |
 | `data/` | Tracker and other private workflow state |
 | `reports/` | Job evaluations and generated reports |
 
-`cv.md`, runtime content under `data/`, and Markdown files directly under
+`resume.md`, runtime content under `data/`, and Markdown files directly under
 `reports/` are intentionally git-ignored because they contain personal data.
 That also means a normal web-session branch push does **not** persist them to
 GitHub: a new cloud session starts from the repository again, without the
@@ -95,7 +95,7 @@ If you want to contribute to career-fetch, start with a small, focused change. B
 The basic workflow is:
 
 1. Fork the repository and create a branch from `main`.
-2. Make one focused change and keep personal data such as `cv.md`, `profile.yml`, applications, and reports out of the commit.
+2. Make one focused change and keep personal data such as `resume.md`, `profile.yml`, applications, and reports out of the commit.
 3. Run the relevant checks; for a broad validation, use `node test-all.mjs --quick`.
 4. Commit and push your branch to your fork.
 5. Open a pull request against `cyhsu/career-fetch` and explain what changed and why.

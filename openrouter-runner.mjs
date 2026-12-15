@@ -373,7 +373,7 @@ async function cmdModels() {
 // directory __dirname did.
 const DATA_ROOT = getCareerOpsRoot();
 // System-layer files ship with the code and never follow the data root: a data
-// root outside the checkout holds cv.md and modes/_profile.md, but no
+// root outside the checkout holds resume.md and modes/_profile.md, but no
 // modes/_shared.md or modes/oferta.md. Read through readFile() those came back
 // null, fell through to '', and the evaluation ran on a system prompt with no
 // shared rules and no evaluation mode (#5115). Same split as ollama-eval.mjs
@@ -665,7 +665,7 @@ function loadContext() {
   // Opt-in (privacy.redact_contact_info in config/profile.yml): keep name and
   // contact details out of the prompt sent to the model.
   return anonymizeContext({
-    cv:          readFile('cv.md')               ?? 'CV not found.',
+    cv:          readFile('resume.md')               ?? 'CV not found.',
     profile,
     shared:      sharedContent,
     evaluation:  evaluationContent,

@@ -51,7 +51,7 @@ export const SKILL_TOKENS = [
   // display name in CANONICAL. jd-skill-gap and upskill compare a CV with a JD
   // only through that name, so a spelling missing here turns a skill the CV
   // lists into a reported gap: the shipped example CV
-  // examples/dual-track-engineer-instructor/cv.md writes "HuggingFace
+  // examples/dual-track-engineer-instructor/resume.md writes "HuggingFace
   // Transformers" under Skills, and jd-skill-gap listed Hugging Face as a gap.
   // The spelled-out NLP and LLM forms are the pairs keyword-match.mjs's
   // SYNONYMS already treats as one skill.
@@ -153,7 +153,7 @@ export const SKILL_TOKENS = [
   // out of the provenance asides inside those very ABM sentences (a report
   // logging a recurring gap tends to cite the sibling companies where it was
   // logged before). The same blindness ran on the known-skills side: a
-  // marketing cv.md yielded a known-skills set of FIVE, so almost nothing could
+  // marketing resume.md yielded a known-skills set of FIVE, so almost nothing could
   // be excluded as already-held.
   //
   // Longest-first within each family, matching the 'React Native'-before-'React'
@@ -180,7 +180,7 @@ export const SKILL_TOKENS = [
   'SEMrush', 'SEO', 'SEM', 'PPC',
   // Platforms a marketing CV actually lists. These earn their place mostly on
   // the KNOWN side of the comparison: without them the known-skills set built
-  // from a marketing cv.md cannot suppress anything the candidate already has.
+  // from a marketing resume.md cannot suppress anything the candidate already has.
   'HubSpot', 'Marketo', 'Pardot', 'Braze', 'Klaviyo', 'OneSignal', 'Intercom',
   'Ahrefs', 'Demandbase', '6sense', 'Google Tag Manager', 'Google Analytics',
   'Google Ads', 'GA4', 'Amplitude', 'Mixpanel', 'n8n', 'Zapier',

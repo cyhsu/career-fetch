@@ -186,7 +186,7 @@ function runCover({ flags = [], reports = [], candidate = { name: 'Avery Quinn',
     mkdirSync(join(dir, 'output'));
     mkdirSync(join(dir, 'reports'));
     for (const f of reports) writeFileSync(join(dir, 'reports', f), '# r\n');
-    writeFileSync(join(dir, 'cv.md'), 'Avery Quinn builds ledger services.\n');
+    writeFileSync(join(dir, 'resume.md'), 'Avery Quinn builds ledger services.\n');
     const payloadPath = join(dir, 'payload.json');
     const capture = join(dir, 'capture.json');
     const payload = {

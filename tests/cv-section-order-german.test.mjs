@@ -51,7 +51,7 @@ test('a genuinely scrambled German CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Zusammenfassung\n\n## Kompetenzen\n\n## Berufserfahrung\n\n## Ausbildung\n';
   assert.throws(
     () => validateCvSectionOrder(html(['Ausbildung', 'Berufserfahrung', 'Kompetenzen', 'Zusammenfassung']), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

@@ -16,7 +16,7 @@ console.log('\nTool names inside punctuation, invisible characters, or a long fr
 // read as the same name, not turned into a different claim that blocks.
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-tool-fragments-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const config = join(tmp, 'cv-facts.json');
   writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [], warn_phrases: [] }));
 

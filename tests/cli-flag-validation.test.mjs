@@ -582,7 +582,7 @@ test('merge-tracker.mjs --help exits 0 and prints usage', () => {
 
 // cv-sync-check.mjs parsed no arguments before #3565, so a mistyped flag ran
 // the whole check suite and the caller had no way to discover the right
-// spelling. Its exit code is data-dependent (1 when cv.md is missing, which is
+// spelling. Its exit code is data-dependent (1 when resume.md is missing, which is
 // the normal state of a checkout), so the flag paths are asserted on their own
 // rather than through the bare-invocation expectation in test-all.mjs.
 test('cv-sync-check.mjs --help exits 0 and prints usage', () => {

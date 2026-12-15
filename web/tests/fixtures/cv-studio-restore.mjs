@@ -7,7 +7,7 @@ import path from "node:path";
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "career-ops-cv-studio-restore-"));
 for (const dir of ["reports", "output"]) fs.mkdirSync(path.join(root, dir));
 fs.writeFileSync(
-  path.join(root, "cv.md"),
+  path.join(root, "resume.md"),
   "# Fictional browser fixture\n\nNot a real candidate.\n\n## Work Experience\n\n### Fixture Alpha -- Remote\n\n- Kept the Tuesday review.\n- Ran the Friday retro.\n",
 );
 fs.writeFileSync(

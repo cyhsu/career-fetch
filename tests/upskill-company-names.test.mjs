@@ -41,7 +41,7 @@ try {
         score: 4.5,
         gapText: "ABM program ownership named ('martech ecosystem to support ABM') — "
           + 'RECURRING GAP, third+ occurrence (Acme logged it; Snowflake earlier). '
-          + 'Demandbase in cv.md skills is the honest adjacent',
+          + 'Demandbase in resume.md skills is the honest adjacent',
       },
       {
         num: 35,

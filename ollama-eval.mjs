@@ -5,7 +5,7 @@
  * Local, free, private alternative to the Claude-based pipeline.
  * Reads evaluation logic from modes/oferta.md + modes/_shared.md (plus the
  * market layers language.modes_dir selects, via lib/eval-mode-files.mjs),
- * reads the user's resume from cv.md, and evaluates a Job Description
+ * reads the user's resume from resume.md, and evaluates a Job Description
  * passed as a CLI argument or file.
  *
  * Usage:
@@ -69,7 +69,7 @@ const DATA_ROOT = getCareerOpsRoot();
 // Paths
 // ---------------------------------------------------------------------------
 const PATHS = {
-  cv:      join(DATA_ROOT, 'cv.md'),
+  cv:      join(DATA_ROOT, 'resume.md'),
   profile: join(DATA_ROOT, 'modes', '_profile.md'),
   custom:  join(DATA_ROOT, 'modes', '_custom.md'),
   profileYml: getProfilePath(),
@@ -237,7 +237,7 @@ function readFile(path, label) {
 }
 
 // ---------------------------------------------------------------------------
-// Loopback guard — cv.md + full JD are sent to this endpoint.
+// Loopback guard — resume.md + full JD are sent to this endpoint.
 // A remote URL would silently exfiltrate private data.
 // ---------------------------------------------------------------------------
 {
@@ -307,7 +307,7 @@ try {
 // ---------------------------------------------------------------------------
 console.log('\n📂  Loading context files...');
 
-const cvContent     = readFile(PATHS.cv,     'cv.md');
+const cvContent     = readFile(PATHS.cv,     'resume.md');
 const profileContent = readFile(PATHS.profile, 'modes/_profile.md');
 // _custom.md is optional: an absent file is a valid end state, so no warning.
 const customContent = existsSync(PATHS.custom) ? readFileSync(PATHS.custom, 'utf-8').trim() : '';

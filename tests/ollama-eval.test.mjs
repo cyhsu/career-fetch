@@ -62,7 +62,7 @@ async function run({ env = {}, trailingNewline = true, cleanCwd = false }) {
   // dotenv reads .env from the child's cwd and does not override values already in the
   // environment. A temp cwd is therefore the only way to observe the unset default on a
   // machine whose repo .env sets OLLAMA_NUM_CTX. The script resolves its own modes/ and
-  // cv.md from its file location, so it runs correctly from anywhere.
+  // resume.md from its file location, so it runs correctly from anywhere.
   const cwd = cleanCwd ? mkdtempSync(join(tmpdir(), 'ollama-eval-test-')) : ROOT;
   const childEnv = { ...process.env, ...env };
   if (env.OLLAMA_NUM_CTX === undefined) delete childEnv.OLLAMA_NUM_CTX;

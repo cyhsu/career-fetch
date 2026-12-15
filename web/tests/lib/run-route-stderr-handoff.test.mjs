@@ -60,7 +60,7 @@ async function streamedEvents(t, { stderr, code }) {
   });
   fs.mkdirSync(path.join(root, "modes"));
   fs.writeFileSync(path.join(root, "modes/oferta.md"), "# Fictional evaluation mode\n");
-  fs.writeFileSync(path.join(root, "cv.md"), "# Fictional candidate\n");
+  fs.writeFileSync(path.join(root, "resume.md"), "# Fictional candidate\n");
   globalThis.__fakeCliRun = { stderr, code };
   const response = await POST(new Request("http://fixture.invalid/api/run", {
     method: "POST", headers: { "Content-Type": "application/json" },

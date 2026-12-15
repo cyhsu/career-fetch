@@ -164,14 +164,14 @@ Opt-in，受候选人自己档案的门控 —— 多数评估根本不触发。
 
 ## Block B — Match with CV
 
-一张表，每一行对应 JD 中的一条重要要求，映射到主要文件（先 `cv.md`，然后 `article-digest.md`、`config/profile.yml`、`modes/_profile.md`）中的具体证据。Block B **就是**整份报告的要求 → 证据映射：永远不要再输出第二张把同样的要求重列一遍的矩阵，因为没有机制保证两张表同步，而它们之间的第一次分歧就会以测试抓不到的方式让报告自相矛盾。
+一张表，每一行对应 JD 中的一条重要要求，映射到主要文件（先 `resume.md`，然后 `article-digest.md`、`config/profile.yml`、`modes/_profile.md`）中的具体证据。Block B **就是**整份报告的要求 → 证据映射：永远不要再输出第二张把同样的要求重列一遍的矩阵，因为没有机制保证两张表同步，而它们之间的第一次分歧就会以测试抓不到的方式让报告自相矛盾。
 
 Block A 的 geo-mismatch / work-authorization flag 行就放在表格之上，不动。
 
 ### 两遍规则（生成顺序本身就是机制）
 
-1. **Pass 1 — 只看 JD。** 只根据 JD 文本填 `Requirement`、`JD signal` 和 `Importance`，**在读 `cv.md` 之前**。
-2. **Pass 2 — 简历。** 然后读取 `cv.md`（以及其他主要文件），填 `Match` 和 `Evidence / gap`。**Importance 在 Pass 2 绝不修改。**
+1. **Pass 1 — 只看 JD。** 只根据 JD 文本填 `Requirement`、`JD signal` 和 `Importance`，**在读 `resume.md` 之前**。
+2. **Pass 2 — 简历。** 然后读取 `resume.md`（以及其他主要文件），填 `Match` 和 `Evidence / gap`。**Importance 在 Pass 2 绝不修改。**
 
 `_shared.md` 的 Sources of Truth 表把主要文件标记为 `ALWAYS`，那是在规定**范围** —— 什么可以作为声明的依据 —— 不是读取顺序。Pass 1 是整个评估里**唯一**让读取顺序有含义的那一步，所以明确写在这里，不留给那张表去暗示。
 
@@ -188,7 +188,7 @@ Importance 衡量的是一条要求**在这份职位中**的分量，不是候�
 - **Importance** —— 分级 + 括号里的证据层级：`critical (stated)`、`high (structural)`、`meaningful (inferred)`。
 - **Match** —— ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A。`➖ N/A` 只用在那种要求根本不是关于候选人能力、但答案仍然值得展示的位置 —— 例如候选人已经满足的 work-authorization 或语言门槛。单纯不适用的要求直接省略，不要显示为“耸肩”。
 - **JD signal** —— 支撑 importance 的措辞：`stated` 层级要**逐字**引用 JD；`structural` 用一个章节/结构位置的指代；`inferred` 用 `—`（在 Machine Summary 中即 `jd_signal: null`）。
-- **Evidence / gap** —— 支撑 ✅ 的那一行，从承载它的主要文件（`cv.md`、`article-digest.md`、`config/profile.yml`、`modes/_profile.md`）中引出；来源不是 `cv.md` 时要注明文件名。否则写缺的是什么。
+- **Evidence / gap** —— 支撑 ✅ 的那一行，从承载它的主要文件（`resume.md`、`article-digest.md`、`config/profile.yml`、`modes/_profile.md`）中引出；来源不是 `resume.md` 时要注明文件名。否则写缺的是什么。
 
 **行数上限：** 最多 **12 行**。一份 30 bullet 的 JD 否则会在所有评估（包括 batch 和 economy 档）上输出 30 行，这种表没人会读到底。JD 行数更多时，保留最高 importance 的行，并且在被截断的那一档内部，让未满足的排在满足的前面 —— 然后标注删掉的条数（`+7 lower-importance requirements not listed`）。
 
@@ -239,7 +239,7 @@ Importance 衡量的是一条要求**在这份职位中**的分量，不是候�
 
 ### Match 列 —— 事实来源边界
 
-`Match` 是关于候选人的声明，所以**只能**来自**主要**文件：`cv.md`、`article-digest.md`、`config/profile.yml`、`modes/_profile.md`。`✅ Strong` 不得仅凭 `interview-prep/story-bank.md` 中被标为（或默认为）`derived-unverified` 或 `user-cannot-confirm` 的数字 —— 这种行是 `⚠️ Partial`。
+`Match` 是关于候选人的声明，所以**只能**来自**主要**文件：`resume.md`、`article-digest.md`、`config/profile.yml`、`modes/_profile.md`。`✅ Strong` 不得仅凭 `interview-prep/story-bank.md` 中被标为（或默认为）`derived-unverified` 或 `user-cannot-confirm` 的数字 —— 这种行是 `⚠️ Partial`。
 
 一张紧凑的匹配表恰恰是“未经核验的数字被洗成既成事实”的那种场面：可快速扫视、看起来权威，还会被用户复制到面试准备里。见 `AGENTS.md` 中的 Source-of-Truth Boundary，里面点名了这条漂移路径。
 
@@ -379,7 +379,7 @@ CV Top 5 修改 + LinkedIn Top 5 修改，用来最大化匹配。
 **Best for questions about:** …
 ```
 
-绝不把表格行直接粘进 bank。**A (Action):** 必须填：缺这一项的块对下游读者等于不存在。`### ` 标题和字段标签无论输出语言是什么都保持英文。不要加 `**Provenance:**` 行：评估无权为自己产生的数字背书。没有这行时，`story-provenance-check.mjs` 会按 `cv.md` 归类（同样的数字在上下文中也出现就是 `existing`，`cv.md` 支持这个事实但不支持这个数字就是 `supportedByResume`，否则 `derived-unverified`），只有用户按 `templates/story-bank.template.md` 的格式添加标记。长期下来，这会积累 5-10 个可以适配任何面试问题的“母版故事”。
+绝不把表格行直接粘进 bank。**A (Action):** 必须填：缺这一项的块对下游读者等于不存在。`### ` 标题和字段标签无论输出语言是什么都保持英文。不要加 `**Provenance:**` 行：评估无权为自己产生的数字背书。没有这行时，`story-provenance-check.mjs` 会按 `resume.md` 归类（同样的数字在上下文中也出现就是 `existing`，`resume.md` 支持这个事实但不支持这个数字就是 `supportedByResume`，否则 `derived-unverified`），只有用户按 `templates/story-bank.template.md` 的格式添加标记。长期下来，这会积累 5-10 个可以适配任何面试问题的“母版故事”。
 
 **按画像挑选和包装：**
 - FDE → 强调交付速度与面对客户
@@ -632,10 +632,10 @@ CV Top 5 修改 + LinkedIn Top 5 修改，用来最大化匹配。
 
 **如何生成草稿：**
 
-1. 读 `cv.md` —— 挑 4 条与 JD 最紧要求相关的 achievement bullet（原文照用、数字必须真）
+1. 读 `resume.md` —— 挑 4 条与 JD 最紧要求相关的 achievement bullet（原文照用、数字必须真）
 2. 读 `config/profile.yml` —— 取候选人姓名、当前职位、工作年限
 3. 根据职位标题和 JD 使命性用语写 2 句开场
-4. 用 cv.md 中的 summary 写 1 段 profile 简介，调整到 JD 的领域
+4. 用 resume.md 中的 summary 写 1 段 profile 简介，调整到 JD 的领域
 5. "Problems / Why this company / Approach" 留占位 —— 需要用户输入
 6. 检出并标记任何 gap（领域不匹配、语言要求、到岗时间紧迫），让用户立刻看到
 
@@ -653,13 +653,13 @@ CV Top 5 修改 + LinkedIn Top 5 修改，用来最大化匹配。
 {2-sentence opening based on JD role title and mission language}
 
 **Profile introduction**
-{1 paragraph from cv.md summary, adapted to JD domain and required competencies}
+{1 paragraph from resume.md summary, adapted to JD domain and required competencies}
 
-**Key achievements** *(selected from cv.md — exact wording preserved)*
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
+**Key achievements** *(selected from resume.md — exact wording preserved)*
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
 
 **Problems I will solve** *(placeholder — requires company research + your input)*
 > To be completed: what challenges does {company} face that you'd address? How would you approach them?
@@ -817,7 +817,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 ' {json-file}
 ```
 
-默认情况下它扫描基础 `cv.md` —— 把输出当作**定制前的 gap 列表**读（告诉你在定制时需要织入哪些 JD 关键词），而不是对你**将要发送**文档的裁定；输出里会标明它扫描的是哪份。要核验最终的定制 CV，往 JSON 里加 `"cv": "{path}"`（`pdf` 模式对生成的 HTML 这样做）。
+默认情况下它扫描基础 `resume.md` —— 把输出当作**定制前的 gap 列表**读（告诉你在定制时需要织入哪些 JD 关键词），而不是对你**将要发送**文档的裁定；输出里会标明它扫描的是哪份。要核验最终的定制 CV，往 JSON 里加 `"cv": "{path}"`（`pdf` 模式对生成的 HTML 这样做）。
 
 **仅诊断：** 它列出未匹配的关键词。简历可能用其他措辞描述同一项技能。绝不编造 —— 只有当某个关键词真实反映用户的经验时才补（见 `modes/_shared.md`）。
 

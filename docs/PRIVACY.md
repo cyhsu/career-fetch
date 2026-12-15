@@ -40,10 +40,10 @@ values themselves**.
 holds only fictional placeholders.
 
 > **Read this before you enable it.** Evaluations send your whole
-> `cv.md` to the provider, and the guard inspects the whole request. So if your
+> `resume.md` to the provider, and the guard inspects the whole request. So if your
 > name is listed under `protected:`, or your CV contains an email or phone number
 > while `auto_detect` is on, every evaluation that includes the CV is blocked
-> until those values are out of `cv.md` or out of this config. List what must
+> until those values are out of `resume.md` or out of this config. List what must
 > never leave the machine and is not in your CV, or use `PRIVACY_REDACT=1`
 > (see below).
 
@@ -195,7 +195,7 @@ the model was asked. Prefer blocking, or narrowing your config.
 ## Working with a CLI agent (Claude Code, OpenCode, Codex, …)
 
 The guard protects requests **career-fetch itself makes**. It cannot see a CLI
-agent reading `cv.md` and `config/profile.yml` from disk with its own file tools.
+agent reading `resume.md` and `config/profile.yml` from disk with its own file tools.
 `pii-workspace.mjs` is the manual companion for that gap:
 
 ```bash
@@ -204,7 +204,7 @@ node pii-workspace.mjs scrub     # replace configured text values with tokens (n
 node pii-workspace.mjs restore   # put the real values back
 ```
 
-It covers `cv.md`, `config/profile.yml`, `modes/_profile.md`,
+It covers `resume.md`, `config/profile.yml`, `modes/_profile.md`,
 `article-digest.md` and `data/career-profile.yml`; list your own files under a
 top-level `workspace_files:` in `config/privacy.yml` (not under `protected:`; a
 listed file that does not exist, or that leads outside the data root through a
@@ -224,7 +224,7 @@ still hold a value.
 > **`scrub` mutates your CV and profile in place.** A crash or a forgotten
 > `restore` leaves those files tokenized. Always run `restore` when the session
 > ends. The token map holds your real values, so treat it exactly as you treat
-> `cv.md`. By default it is `.pii-token-map.json` in the data root (gitignored),
+> `resume.md`. By default it is `.pii-token-map.json` in the data root (gitignored),
 > which is the folder a CLI agent works in: set `PII_TOKEN_MAP` to a path
 > outside it (`status` warns while it is inside), and use the same value for
 > `scrub`, `status` and `restore`.

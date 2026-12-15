@@ -4,7 +4,7 @@
 
 用於填寫投遞表單的互動模式。在本專案啟動的 Playwright 瀏覽器中開啟表單，載入該職缺先前的評估脈絡，並為每個問題產生回答。
 
-**無人值守執行**（`modes/_shared.md` → **Unattended runs**）：從不提問、從不等待、從不送出。命中黑名單時，在起草之前停止，並以 `needs_confirmation: blacklist "{company}" - rerun with "apply anyway" to draft` 結束。公司或職缺對不上，或者某個仲介需要求職者確認時，在起草之前停止，並以 `needs_confirmation: apply_preflight {company} - confirm the company and role, then rerun` 結束。職缺看起來已關閉時，以 `needs_confirmation: posting_closed {company} - rerun with the reason to apply anyway` 結束。無法確認職缺是否仍在招募時，以 `needs_confirmation: liveness_unverified {company} - confirm the company, role and active posting, then rerun` 結束。其他情況下，只起草有依據的回答（依據來自客製履歷、`cv.md`、`config/profile.yml`、評估報告，或提示詞中針對本次投遞給出的答案），其餘欄位全部留空，並以 `needs_confirmation: apply_input {n} questions - answer them, then rerun` 結束。
+**無人值守執行**（`modes/_shared.md` → **Unattended runs**）：從不提問、從不等待、從不送出。命中黑名單時，在起草之前停止，並以 `needs_confirmation: blacklist "{company}" - rerun with "apply anyway" to draft` 結束。公司或職缺對不上，或者某個仲介需要求職者確認時，在起草之前停止，並以 `needs_confirmation: apply_preflight {company} - confirm the company and role, then rerun` 結束。職缺看起來已關閉時，以 `needs_confirmation: posting_closed {company} - rerun with the reason to apply anyway` 結束。無法確認職缺是否仍在招募時，以 `needs_confirmation: liveness_unverified {company} - confirm the company, role and active posting, then rerun` 結束。其他情況下，只起草有依據的回答（依據來自客製履歷、`resume.md`、`config/profile.yml`、評估報告，或提示詞中針對本次投遞給出的答案），其餘欄位全部留空，並以 `needs_confirmation: apply_input {n} questions - answer them, then rerun` 結束。
 
 ## Scope
 
@@ -30,7 +30,7 @@
 2. IDENTIFY    → 從頁面中擷取公司名稱與職缺名稱
 3. SEARCH      → 比對 reports/ 中已有的評估報告
 4. LOAD        → 讀取相符報告的開頭資訊；在 **Posting identity** 成立之後，再讀取完整報告和維度 H / Application Answers（若存在）
-4b. TAILORED   → 確認職缺後，找到該報告對應的客製履歷；經歷類欄位以它為準，而不是 cv.md
+4b. TAILORED   → 確認職缺後，找到該報告對應的客製履歷；經歷類欄位以它為準，而不是 resume.md
 5. PREFLIGHT   → 起草之前，確認職缺仍在招募，且表單就是報告中的那個職缺（**Posting identity**）
 5b. PRE-SCAN   → 掃描頁面中的淘汰類問題（學歷、工作年資、工作許可／簽證、擔保、薪資下限）
 5d. STATUS     → 如果表單問題篩選的是某種特定移民身分而不是工作許可，提醒求職者（只提醒，由求職者決定）
@@ -89,7 +89,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 4. 如果身分不一致，說明相符的報告屬於另一次應徵。在起草之前停下來問：
    「這個表單看起來是 [頁面上的公司] 的 [頁面上的職缺]，不是相符報告中的職缺，即 [報告中的公司] 的 [報告中的職缺]。你希望我把它當成新職缺評估、只起草回答而不儲存到報告，還是停止？」
    - **Evaluate as new**（當成新職缺評估）：為頁面上的職缺執行 auto-pipeline。它會寫出自己的報告和 tracker 列；之後以那份報告為基礎繼續。
-   - **Draft without saving**（只起草不儲存）：起草之前把相符的報告和它的客製履歷放到一邊，只根據頁面上的職缺、`cv.md` 和求職者的個人檔案起草。那份報告的各個維度、維度 H 和客製履歷都是為另一個職缺寫的。步驟 8 不寫 `## Application Answers`，步驟 9 不設定狀態，因為沒有報告屬於這次應徵。
+   - **Draft without saving**（只起草不儲存）：起草之前把相符的報告和它的客製履歷放到一邊，只根據頁面上的職缺、`resume.md` 和求職者的個人檔案起草。那份報告的各個維度、維度 H 和客製履歷都是為另一個職缺寫的。步驟 8 不寫 `## Application Answers`，步驟 9 不設定狀態，因為沒有報告屬於這次應徵。
    - 絕不要把相符報告中的回答改寫後用在這裡：那些回答是為另一個職缺起草的，儲存到那份報告裡會覆蓋它所對應那次應徵的紀錄。
 5. 如果身分一致但職缺名稱變了，由步驟 3 決定：依新名稱調整回答，還是重新評估。
 6. 如果職缺看起來已關閉，拒絕產生最終文字，除非求職者給出已知理由並明確要求繼續。
@@ -112,7 +112,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
    - **學歷要求**（例如：「你是否擁有資訊工程或相關科系的學士學位？」）
    - **工作許可／簽證擔保**（例如：「你現在或將來是否需要簽證擔保才能在美國工作？」）
    - **薪資下限／期望**（例如：「你的期望薪資是多少？」）
-2. 用步驟 4b 的資料來源核對這些問題：工作許可、擔保、地點和薪資期望看 `config/profile.yml`；學歷、證照和工作年資看客製履歷，並遵守步驟 4b 的優先順序：客製履歷整段省略的部分由 `cv.md` 補上，它已經涵蓋的部分不用 `cv.md` 補充。客製履歷省略了學歷，不代表求職者沒有這個學位；如果這樣理解，就等於憑空製造了一個淘汰項。
+2. 用步驟 4b 的資料來源核對這些問題：工作許可、擔保、地點和薪資期望看 `config/profile.yml`；學歷、證照和工作年資看客製履歷，並遵守步驟 4b 的優先順序：客製履歷整段省略的部分由 `resume.md` 補上，它已經涵蓋的部分不用 `resume.md` 補充。客製履歷省略了學歷，不代表求職者沒有這個學位；如果這樣理解，就等於憑空製造了一個淘汰項。
 3. 如果發現某個淘汰類問題與求職者的情況可能不符（例如求職者需要擔保，而表單會自動淘汰需要擔保的應徵者；或者求職者的薪資期望與頁面上 JD／表單的下限不符）：
    - 立即向求職者指出這個具體問題。
    - 給出清楚的提醒：
@@ -220,7 +220,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ## 步驟 4b — 找到客製履歷（經歷類欄位的依據）
 
-上傳到表單的檔案，是 `pdf` 模式為這份報告產生的客製履歷：目前 bundle 中的 `cv/tailored/vNNN/cv.pdf`，或者平鋪存放的 `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.pdf`。它刻意與 `cv.md` 不同：重點條列經過重新挑選和排序，職務說明的角度轉向雇主所在的領域，多段經歷可能被歸到同一家公司名下。審核的人會把結構化欄位和附件放在一起看，所以如果表單依 `cv.md` 填寫，就會和附上的履歷互相矛盾，也浪費了讓這次應徵切題的客製工作。
+上傳到表單的檔案，是 `pdf` 模式為這份報告產生的客製履歷：目前 bundle 中的 `cv/tailored/vNNN/cv.pdf`，或者平鋪存放的 `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.pdf`。它刻意與 `resume.md` 不同：重點條列經過重新挑選和排序，職務說明的角度轉向雇主所在的領域，多段經歷可能被歸到同一家公司名下。審核的人會把結構化欄位和附件放在一起看，所以如果表單依 `resume.md` 填寫，就會和附上的履歷互相矛盾，也浪費了讓這次應徵切題的客製工作。
 
 **在起草或填寫任何內容之前，先找到客製履歷：**
 
@@ -246,7 +246,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 3. 沒有 bundle，就找平鋪的 `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.html`。
    `data/pdf-index.tsv` 可以縮小搜尋範圍，但它只是線索，不是答案。它的欄位是 `report \t pdf \t html \t format \t date`，沒有表示文件類型的欄位：`generate-pdf.mjs` 寫入新列時會刪掉同一報告編號之前的所有列，而 `generate-cover-letter.mjs` 用同一個函式、同一個報告編號渲染，所以某個報告對應的那一列可能指向求職信而不是履歷。信任這個路徑之前先讀一下，並記住 `cover-…` 檔案絕不是履歷。`node find.mjs {report#}` 從 tracker 一側查到的也是同一份清單，並且只回傳 PDF 路徑，所以它同樣無法告訴你那是哪種文件。透過 `latex` / `latex-tex` 路徑產生的履歷根本不在這份清單裡，因為只有 `generate-pdf.mjs` 會寫入它。
 4. 清單裡沒有，或者指向了錯誤類型的文件？退回到在 `output/` 中依檔名比對：找這次應徵對應公司的 `cv-…` 檔案，優先 `.html` 或 `.tex`（可直接讀）而不是 `.pdf`。公司 slug 要依完整單字比對：`cv-…-meta-…` 絕不能被當成 Metabase 的履歷。這些檔名包含公司和日期，但不包含職缺，所以如果 `output/` 中有這家公司的多份履歷，不要直接取最新的：問求職者哪一份是為這份報告產生的。同一雇主的兩個職缺，恰恰是最新檔案會是錯誤文件的情況。
-5. 什麼都沒找到，或者路徑指向的檔案不存在 → 這次應徵沒有客製履歷。明確說明這一點，然後退回使用 `cv.md`。
+5. 什麼都沒找到，或者路徑指向的檔案不存在 → 這次應徵沒有客製履歷。明確說明這一點，然後退回使用 `resume.md`。
 
 **每類欄位以哪個來源為準：**
 
@@ -257,11 +257,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 | 職務說明、職責、成果條列，以及其他所有描述某段經歷的開放式欄位 | 客製履歷 |
 | 學歷、證照 | 客製履歷；履歷中沒有的證照看 `config/profile.yml` |
 | 技能、個人簡介、檔案標題 | 客製履歷 |
-| 客製履歷整段省略的部分：它沒有列出的某段經歷、它刪掉的某筆學歷 | `cv.md`：只作為備援，絕不作為預設來源 |
+| 客製履歷整段省略的部分：它沒有列出的某段經歷、它刪掉的某筆學歷 | `resume.md`：只作為備援，絕不作為預設來源 |
 
-當客製履歷和 `cv.md` 不一致時，以客製履歷為準：審核的人手上拿的就是它。`cv.md` 只補充客製履歷整段省略的部分，絕不填補它已涵蓋部分中的空缺：如果客製履歷列出了某段經歷，那麼它的職稱、日期和說明都以客製履歷為準，即使 `cv.md` 寫得更多。用 `cv.md` 為客製履歷裡的經歷補充內容，會讓表單讀起來像兩份履歷拼在一起，這正是本步驟要防止的問題。這裡改變的只是由哪份文件提供某個事實，而不是可以宣稱什麼：客製履歷是 `cv.md` 的重新表述，AGENTS.md → "Source-of-Truth Boundary" 中的禁止編造規則對兩者都毫無例外地適用。
+當客製履歷和 `resume.md` 不一致時，以客製履歷為準：審核的人手上拿的就是它。`resume.md` 只補充客製履歷整段省略的部分，絕不填補它已涵蓋部分中的空缺：如果客製履歷列出了某段經歷，那麼它的職稱、日期和說明都以客製履歷為準，即使 `resume.md` 寫得更多。用 `resume.md` 為客製履歷裡的經歷補充內容，會讓表單讀起來像兩份履歷拼在一起，這正是本步驟要防止的問題。這裡改變的只是由哪份文件提供某個事實，而不是可以宣稱什麼：客製履歷是 `resume.md` 的重新表述，AGENTS.md → "Source-of-Truth Boundary" 中的禁止編造規則對兩者都毫無例外地適用。
 
-一個欄位可能同時符合兩列。被刪掉的學歷，既符合學歷那一列，也符合整段備援那一列。這時的順序是：先 `config/profile.yml`，再客製履歷，最後 `cv.md`。`config/profile.yml` 中有的證照，依第一列的規則就是權威來源。`cv.md` 只提供另外兩個來源都沒有的整筆紀錄。
+一個欄位可能同時符合兩列。被刪掉的學歷，既符合學歷那一列，也符合整段備援那一列。這時的順序是：先 `config/profile.yml`，再客製履歷，最後 `resume.md`。`config/profile.yml` 中有的證照，依第一列的規則就是權威來源。`resume.md` 只提供另外兩個來源都沒有的整筆紀錄。
 
 ## 步驟 6 — 分析表單問答框
 
@@ -278,7 +278,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 對每個問題進行歸類：
 - **已在維度 H 或 `## Application Answers` 中回答過** → 調整已有的回答
-- **新問題** → 根據報告加上步驟 4b 的來源產生回答，並遵守步驟 4b 的優先順序：客製履歷涵蓋的內容以它為準，`cv.md` 只用於它整段省略的部分
+- **新問題** → 根據報告加上步驟 4b 的來源產生回答，並遵守步驟 4b 的優先順序：客製履歷涵蓋的內容以它為準，`resume.md` 只用於它整段省略的部分
 
 對每個欄位，保留應徵表單的欄位約定：
 - `field_type`：`text`、`textarea`、`select`、`radio`、`checkbox`、`number`、`file` 或 `unknown`
@@ -293,11 +293,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ## 步驟 7 — 產生客製答案
 
-在 **Draft without saving** 路徑下（步驟 5），跳過下面的第 1、2 項和客製履歷：它們來自相符的報告，而那份報告屬於另一個職缺。只根據頁面上的職缺、`cv.md` 和求職者的個人檔案產生。
+在 **Draft without saving** 路徑下（步驟 5），跳過下面的第 1、2 項和客製履歷：它們來自相符的報告，而那份報告屬於另一個職缺。只根據頁面上的職缺、`resume.md` 和求職者的個人檔案產生。
 
 產生每個問題的回答時遵循：
 
-1. **立足報告脈絡**：使用維度 B 的成果佐證和維度 F 的 STAR 故事。維度 F 的故事和 story-bank 條目提供敘事內容；其中的數字只有在 `cv.md` 或 `article-digest.md` 中出現過，或者 `node story-provenance-check.mjs --summary` 把它歸為 `existing` 時，才能寫進回答。否則不要寫這個數字，或者依 AGENTS.md 中的四種結果詢問求職者（照原樣確認、給出正確數字、只作敘事、「我不知道」）。絕不使用標記為 `user-cannot-confirm` 的故事中的數字。帶有未確認數字的回答，不算可以直接複製貼上
+1. **立足報告脈絡**：使用維度 B 的成果佐證和維度 F 的 STAR 故事。維度 F 的故事和 story-bank 條目提供敘事內容；其中的數字只有在 `resume.md` 或 `article-digest.md` 中出現過，或者 `node story-provenance-check.mjs --summary` 把它歸為 `existing` 時，才能寫進回答。否則不要寫這個數字，或者依 AGENTS.md 中的四種結果詢問求職者（照原樣確認、給出正確數字、只作敘事、「我不知道」）。絕不使用標記為 `user-cannot-confirm` 的故事中的數字。帶有未確認數字的回答，不算可以直接複製貼上
 2. **先前的維度 H / Application Answers**：如果已有草稿或最終回答，以它為基礎進一步完善
 3. **「我選擇了你」的語氣**：與 auto-pipeline 使用同一套框架
 4. **細節決定成敗**：引用畫面上 JD 中的某個具體內容

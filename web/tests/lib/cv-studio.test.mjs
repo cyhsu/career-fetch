@@ -104,7 +104,7 @@ test("rendering with no edits returns the tailored HTML byte for byte", () => {
   assert.equal(renderBlocks(tree, { hidden: new Set(), order: {}, text: {} }), HTML);
 });
 
-test("parseBaseCv reads the summary and each entry's bullets from cv.md", () => {
+test("parseBaseCv reads the summary and each entry's bullets from resume.md", () => {
   assert.deepEqual(parseBaseCv(CV_MD, cvMarkdown), {
     summary: "Full-stack AI engineer building production ML systems.",
     entries: [

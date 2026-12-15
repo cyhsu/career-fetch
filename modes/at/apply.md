@@ -34,14 +34,14 @@ the rules they cite are in `modes/at/_shared.md`.
   citizen needs no permit; never state a citizenship or permit the profile
   does not state. If the form only offers Yes/No, answer from the profile and
   put any permit need in a free-text field.
-- **Titel / academic title:** exactly as `cv.md` states it. Leave the field
-  empty when `cv.md` has none.
+- **Titel / academic title:** exactly as `resume.md` states it. Leave the field
+  empty when `resume.md` has none.
 - **Geburtsdatum, Familienstand, Foto / date of birth, marital status, photo:**
   optional in Austria. Leave them empty unless the candidate supplies them or
   the profile enables a photo, and say so in the Notes.
 - **Zeugnisse / certificates and references:** upload only what the candidate
   provides; otherwise "available on request".
-- **Sprachkenntnisse / languages:** CEFR levels (A1-C2) from `cv.md` or the
+- **Sprachkenntnisse / languages:** CEFR levels (A1-C2) from `resume.md` or the
   profile. Never inflate a level.
 - **"Wie sind Sie auf uns aufmerksam geworden?" / "How did you hear about
   us?":** the candidate's actual source. Never select LinkedIn or karriere.at

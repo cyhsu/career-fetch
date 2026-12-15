@@ -57,7 +57,7 @@ test("a capture answer is accepted only with a strict local:jds reference", () =
   assert.equal(restored.duplicate, true);
   assert.match(restored.message, /already in your pipeline\. Its saved copy was missing, so it was saved again; no row was added\./);
   assert.match(readPasteResult({ ok: true, reference: REF }, { evaluate: true }).message, /Evaluating/);
-  for (const reference of [undefined, "local:jds/../cv.md", "https://example.com/job", "local:jds/a b.md"]) {
+  for (const reference of [undefined, "local:jds/../resume.md", "https://example.com/job", "local:jds/a b.md"]) {
     const bad = readPasteResult({ ok: true, reference }, { evaluate: true });
     assert.equal(bad.ok, false, String(reference));
   }

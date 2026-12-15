@@ -20,7 +20,7 @@
 4. **Next round details** (если известно) — формат, интервьюеры, таймлайн
 5. **Question bank** в `interview-prep/question-bank.md` — обновить реальными данными
 6. **Story bank** в `interview-prep/story-bank.md` — добавить новые истории, если они всплыли
-7. **CV** в `cv.md` + `article-digest.md` (если есть) — чтобы привязать suggested answers к реальному опыту
+7. **CV** в `resume.md` + `article-digest.md` (если есть) — чтобы привязать suggested answers к реальному опыту
 8. **Retracted claims** в `interview-prep/retracted-claims.md` (если есть) — hard gate; никогда не используй retracted claim в suggested answer, даже если кандидат сказал его на интервью
 9. **Role-specific prep file** — добавить notes debrief (или при повторе заменить запись этого раунда, см. Step 1d); исправить на месте любое существующее утверждение, которое интервью напрямую опровергает (см. Step 1b)
 
@@ -166,7 +166,7 @@
 
    Помечай каждый prediction `[inferred]` — никогда не подавай предсказанный вопрос как если бы он был sourced от реальных кандидатов или инсайдеров.
 
-2. **Собери список приоритетов** для подготовки к следующему раунду — по серьёзности пробелов и вероятности проверки. Если Step 1c зафиксировал stated priorities, они ранжируются наравне с пробелами: для каждого назови, какая из существующих историй кандидата (из `interview-prep/story-bank.md`, `cv.md`, `article-digest.md`) ему отвечает, либо пометь "no story yet", чтобы кандидат мог честно об этом сказать. Приоритеты определяют, с какого существующего опыта начинать; они никогда не добавляют утверждений о кандидате.
+2. **Собери список приоритетов** для подготовки к следующему раунду — по серьёзности пробелов и вероятности проверки. Если Step 1c зафиксировал stated priorities, они ранжируются наравне с пробелами: для каждого назови, какая из существующих историй кандидата (из `interview-prep/story-bank.md`, `resume.md`, `article-digest.md`) ему отвечает, либо пометь "no story yet", чтобы кандидат мог честно об этом сказать. Приоритеты определяют, с какого существующего опыта начинать; они никогда не добавляют утверждений о кандидате.
 
 3. **Предложи запустить** `interview/plan` с деталями следующего раунда, чтобы собрать полный план подготовки
 
@@ -304,8 +304,8 @@ node debrief-sync.mjs --app <tracker#> --dealbreaker '<sentence 2>'
 
 - **Debrief immediately.** Детали интервью быстро забываются — уже через несколько часов конкретные вопросы и реакции стираются. Запускай этот skill в тот же день.
 - **Don't soften gaps.** 🔴 gap, который из вежливости назвали 🟡, снова всплывёт в следующем раунде.
-- **Never put invented claims in the candidate's mouth.** Correct/complete answers могут опираться на общие знания домена, но любое предлагаемое личное утверждение или метрика должны происходить из того, что сказал кандидат, из `cv.md`, `article-digest.md` или story bank с учётом правила provenance ниже.
-- **Story-bank figures need provenance.** Story bank даёт narrative и формулировки; его числа не равноценны `cv.md` (AGENTS.md, Source-of-Truth Boundary). Прежде чем цифра из story bank попадёт в исправленный ответ, исправление пробела или новую историю, выполни `node story-provenance-check.mjs --summary` и следуй его bucket для этой цифры: `existing` можно использовать; `supportedByResume` и `derived-unverified` никогда не подаются как факт, поэтому либо убери число, либо спроси кандидата, предложив четыре исхода из AGENTS.md (подтвердить как есть, дать правильную цифру, только narrative, "I don't know"), а не наводящий вопрос "да/нет"; `user-cannot-confirm` никогда не используется как цифра, только как narrative. Этот режим не записывает marker `**Provenance:**`; ответ кандидата действует в рамках этой сессии.
+- **Never put invented claims in the candidate's mouth.** Correct/complete answers могут опираться на общие знания домена, но любое предлагаемое личное утверждение или метрика должны происходить из того, что сказал кандидат, из `resume.md`, `article-digest.md` или story bank с учётом правила provenance ниже.
+- **Story-bank figures need provenance.** Story bank даёт narrative и формулировки; его числа не равноценны `resume.md` (AGENTS.md, Source-of-Truth Boundary). Прежде чем цифра из story bank попадёт в исправленный ответ, исправление пробела или новую историю, выполни `node story-provenance-check.mjs --summary` и следуй его bucket для этой цифры: `existing` можно использовать; `supportedByResume` и `derived-unverified` никогда не подаются как факт, поэтому либо убери число, либо спроси кандидата, предложив четыре исхода из AGENTS.md (подтвердить как есть, дать правильную цифру, только narrative, "I don't know"), а не наводящий вопрос "да/нет"; `user-cannot-confirm` никогда не используется как цифра, только как narrative. Этот режим не записывает marker `**Provenance:**`; ответ кандидата действует в рамках этой сессии.
 - **Retracted claims are a hard gate.** Если утверждение есть в `interview-prep/retracted-claims.md`, никогда не предлагай кандидату его использовать — даже если он сказал его на реальном интервью. Отметь это: "Это утверждение есть в твоём retracted list — под давлением его не защитить. Вот версия, которая от него не зависит."
 - **Record new retractions.** Если debrief показывает утверждение, которое кандидат использовал на реальном интервью и теперь согласен, что его не защитить, предложи добавить его в `interview-prep/retracted-claims.md`: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 - **Extract vocabulary gaps explicitly.** Если кандидат использовал неточный термин там, где есть точный, добавь его в `interview-prep/interview-prep-guide.md` в раздел словаря (если кандидат его ведёт).

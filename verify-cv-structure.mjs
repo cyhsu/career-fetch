@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 
 /**
- * Verify a tailored CV JSON payload preserves cv.md's structure — a
+ * Verify a tailored CV JSON payload preserves resume.md's structure — a
  * different class of bug than verify-cv-facts.mjs catches. That gate blocks
  * FABRICATION (a claim absent from the source); this one warns about silent
  * LOSS or REORDERING of what the source already has, which fabrication
  * checking has no way to see: an omitted company descriptor, a dropped
  * skills category, or an experience entry rendered out of chronological
- * order are all internally consistent with cv.md's own facts, just not
+ * order are all internally consistent with resume.md's own facts, just not
  * faithful to its structure.
  *
  * Non-blocking by design: the header shapes this understands
  * (`### Company {—|--|-} Location[ · descriptor]`) are common conventions,
- * not a system-wide cv.md spec, so a hard gate here would
+ * not a system-wide resume.md spec, so a hard gate here would
  * enforce a habit nobody agreed to rather than a real contract. Findings
  * are surfaced as a warning the user reviews, not a failure that stops the
  * pipeline.
@@ -30,14 +30,14 @@
  * dash, en dash, double hyphen, or single hyphen between company and
  * location, read through Pandoc Markdown (`## **[Experience]{.smallcaps}**`,
  * `### **Co** --- City`) as well as plain (#4879). These are common
- * conventions, not a system-wide cv.md spec, so a cv.md written another way
+ * conventions, not a system-wide resume.md spec, so a resume.md written another way
  * parses to zero
  * entries — with nothing to compare against, this reports UNVERIFIED (exit 0)
  * rather than a false "passed", so a format mismatch warns instead of either
- * silently no-opping or blocking every user whose cv.md looks different.
+ * silently no-opping or blocking every user whose resume.md looks different.
  *
  * Usage:
- *   node verify-cv-structure.mjs <payload.json> [--source cv.md]
+ *   node verify-cv-structure.mjs <payload.json> [--source resume.md]
  *   node verify-cv-structure.mjs --self-test
  */
 
@@ -50,14 +50,14 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 import { findExperienceSections, headingText, parseCompanyHeading, EXPERIENCE_HEADING_NAMES } from './lib/cv-markdown.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_SOURCE = 'cv.md';
+const DEFAULT_SOURCE = 'resume.md';
 
 /**
- * Parse cv.md's Experience entries (any EXPERIENCE_HEADING_NAMES section)
+ * Parse resume.md's Experience entries (any EXPERIENCE_HEADING_NAMES section)
  * from its `### Company {—|–|--|-} Location[ · descriptor]` headers, in file
  * order
  * (which IS the ground-truth
- * chronological order — cv.md is user-authored, never generated).
+ * chronological order — resume.md is user-authored, never generated).
  *
  * Scoped to the recognized Experience sections only, each up to the next level-2
  * heading: a `### University — City, ST`-shaped header under `## Education`
@@ -69,7 +69,7 @@ const DEFAULT_SOURCE = 'cv.md';
  * @returns {{ company: string, location: string }[]}
  */
 export function parseCvMdExperience(cvMdText) {
-  // Every recognized section, in file order: a cv.md split into, say,
+  // Every recognized section, in file order: a resume.md split into, say,
   // "## Professional Experience" and "## Work History" is still one
   // chronology, and stopping at the first would let a dropped descriptor or a
   // swap in the second pass unchecked.
@@ -78,7 +78,7 @@ export function parseCvMdExperience(cvMdText) {
 
 /**
  * parseCvMdExperience()'s entries, each with the lines written under its
- * heading (titles, dates, bullets) up to the next level-3 heading. A cv.md
+ * heading (titles, dates, bullets) up to the next level-3 heading. A resume.md
  * that lists one employer twice, for someone who went back to an earlier
  * employer, has two headings with the same name, and only the dates under
  * each one tell them apart.
@@ -116,8 +116,8 @@ function sameCompanyHeadings(cvMdExperience, company) {
   return cvMdExperience.flatMap((entry, index) => (normalizeCompany(entry.company) === target ? [index] : []));
 }
 
-// The cv.md headings a payload entry's company names: its own, or, for an
-// expanded name ("Acme Corp" for cv.md's "Acme"), those of the company
+// The resume.md headings a payload entry's company names: its own, or, for an
+// expanded name ("Acme Corp" for resume.md's "Acme"), those of the company
 // findCompanyIndex() resolves it to.
 function companyHeadings(cvMdExperience, company, payloadExperience) {
   const exact = sameCompanyHeadings(cvMdExperience, company);
@@ -132,16 +132,16 @@ function entryDates(entry) {
 }
 
 /**
- * The cv.md entry each payload entry renders, as an index into cvMdExperience
+ * The resume.md entry each payload entry renders, as an index into cvMdExperience
  * (-1 when none matches), in payload order.
  *
- * A company under one cv.md heading pairs as findCompanyIndex() finds it,
+ * A company under one resume.md heading pairs as findCompanyIndex() finds it,
  * however many payload entries name it: several roles under one heading are
  * several payload entries. A company under more than one heading pairs each
  * payload entry with the heading whose own lines carry its `dates` (or
  * `period`), and an expanded name ("Acme Corp") counts as the company it
  * resolves to. Those pairs are made first. A payload entry whose dates single
- * out no heading (cv.md written without them, or reformatted in the payload)
+ * out no heading (resume.md written without them, or reformatted in the payload)
  * then pairs with the first of those headings still free, so it cannot take
  * the heading a later entry's dates name, and one past the last heading stays
  * with the last one. Pairing every one with the first heading compared each stint
@@ -181,7 +181,7 @@ export function pairExperience(payloadExperience, cvMdExperience) {
 }
 
 // A repeated employer is named with its dates: "Acme is rendered before
-// Globex" says nothing when cv.md has Acme both before and after Globex.
+// Globex" says nothing when resume.md has Acme both before and after Globex.
 function entryLabel(entry, cvMdExperience, payloadExperience) {
   return companyHeadings(cvMdExperience, entry.company, payloadExperience).length > 1 && entryDates(entry)
     ? `${entry.company} (${entryDates(entry)})`
@@ -189,8 +189,8 @@ function entryLabel(entry, cvMdExperience, payloadExperience) {
 }
 
 /**
- * Match a payload experience entry's `company` field to a cv.md entry.
- * Payload company names are sometimes a superset (e.g. cv.md's "Early
+ * Match a payload experience entry's `company` field to a resume.md entry.
+ * Payload company names are sometimes a superset (e.g. resume.md's "Early
  * Career" becomes "Early Career — Acme Systems, Globex Inc, Initech" when a
  * tailored CV flattens three sub-roles into one entry), so this checks
  * either direction, case-insensitively.
@@ -214,13 +214,13 @@ function companiesMatch(payloadCompany, cvMdCompany) {
  * Find the best-matching index for `company` in `entries`. Prefers an exact
  * (normalized) match; falls back to companiesMatch's fuzzy containment only
  * when no exact match exists. Without this, "Acme Labs" in the payload
- * would resolve to an earlier "Acme" entry in cv.md (a valid substring
+ * would resolve to an earlier "Acme" entry in resume.md (a valid substring
  * match) instead of its own "Acme Labs" entry, letting a genuinely swapped
  * "Acme"/"Acme Labs" pair slip past the order check.
  *
  * A fuzzy candidate is rejected when its name has an exact match on the
  * source side. That prevents an omitted "Acme" from borrowing the retained
- * "Acme Labs" payload entry when cv.md contains both companies; "Acme Labs"
+ * "Acme Labs" payload entry when resume.md contains both companies; "Acme Labs"
  * belongs to its own exact source entry. Expansion forms such as
  * "Early Career — Acme, Globex" still fall back because no source entry owns
  * that full expanded name.
@@ -243,9 +243,9 @@ function findCompanyIndex(entries, company, sourceEntries = []) {
 
 /**
  * Check chronological order: for every pair of payload experience entries
- * that both match a cv.md entry, the payload must present them in the same
- * relative order cv.md does. Catches two swapped entries without needing to
- * parse date strings at all — cv.md's own file order is the ground truth.
+ * that both match a resume.md entry, the payload must present them in the same
+ * relative order resume.md does. Catches two swapped entries without needing to
+ * parse date strings at all — resume.md's own file order is the ground truth.
  *
  * @param {{company: string}[]} payloadExperience
  * @param {{company: string}[]} cvMdExperience
@@ -261,10 +261,10 @@ export function checkExperienceOrder(payloadExperience, cvMdExperience) {
     for (let j = i + 1; j < resolved.length; j++) {
       const a = resolved[i];
       const b = resolved[j];
-      // a appears before b in the payload; cv.md must agree they're in the
+      // a appears before b in the payload; resume.md must agree they're in the
       // same relative order, or the payload has reordered them.
       if (a.cvMdIndex > b.cvMdIndex) {
-        violations.push(`"${a.company}" is rendered before "${b.company}", but cv.md has them in the opposite order`);
+        violations.push(`"${a.company}" is rendered before "${b.company}", but resume.md has them in the opposite order`);
       }
     }
   }
@@ -272,10 +272,10 @@ export function checkExperienceOrder(payloadExperience, cvMdExperience) {
 }
 
 /**
- * Check that every payload experience entry whose matching cv.md entry has
+ * Check that every payload experience entry whose matching resume.md entry has
  * a "· descriptor" suffix (e.g. "Series B healthcare automation") carries
  * that same descriptor in its own `location` field. A payload entry may
- * legitimately drop other cv.md content or reword bullets, but silently
+ * legitimately drop other resume.md content or reword bullets, but silently
  * losing the descriptor is the specific failure this catches.
  *
  * @param {{company: string, location?: string}[]} payloadExperience
@@ -287,7 +287,7 @@ export function checkLocationDescriptors(payloadExperience, cvMdExperience) {
   const pairing = pairExperience(payloadExperience, cvMdExperience);
   for (const [cvMdIndex, cvMdEntry] of cvMdExperience.entries()) {
     const descriptorMatch = cvMdEntry.location.match(/·\s*(.+)$/);
-    if (!descriptorMatch) continue; // cv.md itself has no descriptor for this entry — nothing to lose
+    if (!descriptorMatch) continue; // resume.md itself has no descriptor for this entry — nothing to lose
     const descriptor = descriptorMatch[1].trim();
     // A repeated employer's heading is checked against the payload entry
     // paired with it, not the first entry that names the company.
@@ -298,7 +298,7 @@ export function checkLocationDescriptors(payloadExperience, cvMdExperience) {
     if (!payloadEntry) continue; // entry omitted entirely from this tailored CV — a legitimate choice, not this check's concern
     const payloadLocation = String(payloadEntry.location || '');
     if (!payloadLocation.includes(descriptor)) {
-      violations.push(`"${cvMdEntry.company}" is missing its cv.md descriptor "${descriptor}" (payload location: "${payloadLocation || '(empty)'}")`);
+      violations.push(`"${cvMdEntry.company}" is missing its resume.md descriptor "${descriptor}" (payload location: "${payloadLocation || '(empty)'}")`);
     }
   }
   return violations;
@@ -310,20 +310,20 @@ export function checkLocationDescriptors(payloadExperience, cvMdExperience) {
  * This gate understands the EXPERIENCE_HEADING_NAMES sections whose
  * `### Company {—|–|--|-} Location[ · descriptor]` headers use an em dash, en
  * dash, double hyphen, or single hyphen. Those are common conventions, not a
- * system-wide cv.md spec — AGENTS.md only requires "clean markdown, standard sections."
- * A cv.md written any other way parses to zero entries, and with nothing to
+ * system-wide resume.md spec — AGENTS.md only requires "clean markdown, standard sections."
+ * A resume.md written any other way parses to zero entries, and with nothing to
  * compare the payload against, both checks trivially find no violations. A
  * bare 'pass' there would be a false "verified" — the gate ran, found
  * nothing wrong, and never actually looked at anything. 'unverified' names
  * that failure mode instead of hiding it: same non-blocking exit code as
- * 'pass' (a cv.md-format mismatch shouldn't brick the pipeline for every
- * user who doesn't write cv.md exactly this way), but the CLI output cannot
+ * 'pass' (a resume.md-format mismatch shouldn't brick the pipeline for every
+ * user who doesn't write resume.md exactly this way), but the CLI output cannot
  * be mistaken for a real check having run.
  *
  * @param {object} payload the parsed JSON payload build-cv-html.mjs consumes
- * @param {string} cvMdText raw cv.md content
+ * @param {string} cvMdText raw resume.md content
  * @returns {{ verdict: 'pass'|'warn'|'unverified', reason?: 'no-match', orderViolations: string[], descriptorViolations: string[] }}
- *   `reason: 'no-match'` marks the unverified case where cv.md parsed but no
+ *   `reason: 'no-match'` marks the unverified case where resume.md parsed but no
  *   payload experience entry matched one of its entries.
  */
 export function verifyStructure(payload, cvMdText) {
@@ -354,8 +354,8 @@ export function verifyStructure(payload, cvMdText) {
   const payloadExperience = Array.isArray(payload.experience) ? payload.experience : [];
   // Nothing compared is not a pass either. Both checks look only at entries
   // they can match across the two sides (the order check from the payload,
-  // the descriptor check from cv.md), so a payload that matches none of
-  // cv.md's entries (an empty experience list, every company renamed) gave
+  // the descriptor check from resume.md), so a payload that matches none of
+  // resume.md's entries (an empty experience list, every company renamed) gave
   // them nothing to look at, and "no violations" printed as "passed".
   const compared = payloadExperience.some((e) => findCompanyIndex(cvMdExperience, e.company, payloadExperience) !== -1)
     || cvMdExperience.some((c) => findCompanyIndex(payloadExperience, c.company, cvMdExperience) !== -1);
@@ -401,18 +401,18 @@ function resolveSourcePath(path) {
 }
 
 function usage() {
-  return `Usage: node verify-cv-structure.mjs <payload.json> [--source cv.md]
+  return `Usage: node verify-cv-structure.mjs <payload.json> [--source resume.md]
        node verify-cv-structure.mjs --self-test
 
-Checks a tailored CV JSON payload (the input to build-cv-html.mjs) against cv.md
+Checks a tailored CV JSON payload (the input to build-cv-html.mjs) against resume.md
 for two structural regressions fabrication-checking cannot see: experience
-entries rendered out of cv.md's chronological order, and a company descriptor
+entries rendered out of resume.md's chronological order, and a company descriptor
 ("· Series B healthcare automation") silently dropped from an entry's location.
-Default source: cv.md
+Default source: resume.md
 The --source path must be relative to CAREER_OPS_ROOT and cannot escape it.
 
 This is a warning, not a hard gate: a structural pass, warn, or unverified
-result always exits 0 — a finding means review the payload against cv.md and
+result always exits 0 — a finding means review the payload against resume.md and
 decide whether the loss was intentional, but the check never stops the
 pipeline over one. CLI usage errors, a missing/unreadable payload or source
 file, invalid JSON, or a malformed payload shape (a non-object payload, or a
@@ -422,7 +422,7 @@ check itself could not run, not that it found something to review.
 Understands ${EXPERIENCE_HEADING_NAMES.map((name) => `"## ${name}"`).join(', ')}
 sections whose company headers use an em dash, en dash, double hyphen, or
 single hyphen before the location, written plain or as Pandoc Markdown.
-A cv.md written another way parses to zero entries; the check then reports
+A resume.md written another way parses to zero entries; the check then reports
 UNVERIFIED rather than a false "passed".`;
 }
 
@@ -474,10 +474,10 @@ function runSelfTest() {
     verifyStructure({ experience: correctOrder }, cvMd),
     { verdict: 'pass', orderViolations: [], descriptorViolations: [] });
 
-  // A payload that matches nothing in cv.md compared nothing: no violations
+  // A payload that matches nothing in resume.md compared nothing: no violations
   // there means nothing was looked at, not that the structure held.
   const nothingMatched = verifyStructure({ experience: [] }, cvMd);
-  equal('empty payload experience against a parsed cv.md: unverified, not a false pass',
+  equal('empty payload experience against a parsed resume.md: unverified, not a false pass',
     nothingMatched.verdict, 'unverified');
   equal('the empty-payload case says why', nothingMatched.reason, 'no-match');
   equal('renamed companies that match nothing: unverified',
@@ -496,7 +496,7 @@ function runSelfTest() {
   equal('swapped Career Break/Beta Industries: order violation caught', swappedResult.verdict, 'warn');
   equal('swapped order names both entries',
     swappedResult.orderViolations,
-    ['"Beta Industries" is rendered before "Career Break", but cv.md has them in the opposite order']);
+    ['"Beta Industries" is rendered before "Career Break", but resume.md has them in the opposite order']);
 
   const missingDescriptor = [
     { company: 'Acme Corp', location: 'Austin, TX' }, // descriptor dropped
@@ -507,7 +507,7 @@ function runSelfTest() {
   equal('dropped descriptor: violation caught', missingResult.verdict, 'warn');
   equal('dropped descriptor names the entry and the missing text',
     missingResult.descriptorViolations,
-    ['"Acme Corp" is missing its cv.md descriptor "Series B fintech" (payload location: "Austin, TX")']);
+    ['"Acme Corp" is missing its resume.md descriptor "Series B fintech" (payload location: "Austin, TX")']);
 
   const subsetOmitted = [
     { company: 'Acme Corp', location: 'Austin, TX · Series B fintech' },
@@ -517,12 +517,12 @@ function runSelfTest() {
     verifyStructure({ experience: subsetOmitted }, cvMd).verdict, 'pass');
 
   const noDescriptorInSource = [
-    { company: 'Career Break', location: 'Lake Tahoe, CA, near the shoreline' }, // reworded, cv.md has no descriptor to lose
+    { company: 'Career Break', location: 'Lake Tahoe, CA, near the shoreline' }, // reworded, resume.md has no descriptor to lose
   ];
-  equal('an entry cv.md never gave a descriptor has nothing to check',
+  equal('an entry resume.md never gave a descriptor has nothing to check',
     verifyStructure({ experience: noDescriptorInSource }, cvMd).verdict, 'pass');
 
-  // A cv.md that doesn't use a recognized header shape (a different heading
+  // A resume.md that doesn't use a recognized header shape (a different heading
   // level, prose instead of headers, or simply no Experience section at all)
   // parses to zero entries. With
   // nothing to compare against, a bare 'pass' would be a false "verified" —
@@ -530,7 +530,7 @@ function runSelfTest() {
   // against entries it never actually saw.
   const unrecognizedCvMd = '## Experience\n\nWorked at a company for a while.\n';
   const unverifiedResult = verifyStructure({ experience: correctOrder }, unrecognizedCvMd);
-  equal('cv.md with no recognized headers: reports unverified, not a false pass',
+  equal('resume.md with no recognized headers: reports unverified, not a false pass',
     unverifiedResult.verdict, 'unverified');
   equal('unverified result names no violations (nothing was actually checked)',
     unverifiedResult.orderViolations.length + unverifiedResult.descriptorViolations.length, 0);
@@ -545,7 +545,7 @@ function runSelfTest() {
   equal('shipped example format produces a real structural verdict',
     verifyStructure({ experience: shippedEntries }, shippedCvMd).verdict, 'pass');
 
-  // Pandoc-flavored cv.md (#4879): bold + span section heading, bold company,
+  // Pandoc-flavored resume.md (#4879): bold + span section heading, bold company,
   // Pandoc's `---` em dash. Same entries as the plain form, so the order and
   // descriptor checks actually run instead of reporting UNVERIFIED.
   const pandocCvMd = [
@@ -565,17 +565,17 @@ function runSelfTest() {
     '**Principal Infrastructure Engineer**\\',
     '**03/2015 -- 08/2021**',
   ].join('\n');
-  equal('Pandoc cv.md: entries parse from a bold + span Professional Experience section',
+  equal('Pandoc resume.md: entries parse from a bold + span Professional Experience section',
     parseCvMdExperience(pandocCvMd), [
       { company: 'Acme Health, Inc.', location: 'New York, NY (Remote) · Series B healthtech' },
       { company: 'Globex Corp.', location: 'Stamford, CT' },
     ]);
-  equal('Pandoc cv.md: a swapped pair is caught instead of UNVERIFIED',
+  equal('Pandoc resume.md: a swapped pair is caught instead of UNVERIFIED',
     verifyStructure({ experience: [
       { company: 'Globex Corp.', location: 'Stamford, CT' },
       { company: 'Acme Health, Inc.', location: 'New York, NY (Remote) · Series B healthtech' },
     ] }, pandocCvMd).verdict, 'warn');
-  equal('Pandoc cv.md: a dropped descriptor is caught instead of UNVERIFIED',
+  equal('Pandoc resume.md: a dropped descriptor is caught instead of UNVERIFIED',
     verifyStructure({ experience: [
       { company: 'Acme Health, Inc.', location: 'New York, NY (Remote)' },
       { company: 'Globex Corp.', location: 'Stamford, CT' },
@@ -613,7 +613,7 @@ function runSelfTest() {
 
   // A "### Company — Location" header outside the Experience section (e.g.
   // a degree entry under Education) must not be parsed as an experience
-  // entry — cv.md's `## Education` section carries a header shape that
+  // entry — resume.md's `## Education` section carries a header shape that
   // collides with Experience's, and this gate scans by section boundary,
   // not by header shape alone.
   const decoyEntries = parseCvMdExperience(cvMd);
@@ -623,7 +623,7 @@ function runSelfTest() {
     decoyEntries.length, 4);
 
   // An exact company match must win over a fuzzy substring match: without
-  // this, a payload's "Acme Corp" could resolve to cv.md's unrelated
+  // this, a payload's "Acme Corp" could resolve to resume.md's unrelated
   // "Acme" entry (a valid prefix match) instead of its own "Acme Corp"
   // entry, letting a genuinely swapped pair slip past the order check.
   const prefixCollisionCvMd = [
@@ -646,7 +646,7 @@ function runSelfTest() {
     prefixCollisionResult.verdict, 'warn');
   equal('prefix-collision order violation names the correct pair',
     prefixCollisionResult.orderViolations,
-    ['"Acme Corp" is rendered before "Acme", but cv.md has them in the opposite order']);
+    ['"Acme Corp" is rendered before "Acme", but resume.md has them in the opposite order']);
 
   // A fuzzy candidate that has its own exact source entry is unavailable to
   // an omitted sibling. Without this guard, omitted "Acme" borrows retained
@@ -685,11 +685,11 @@ function runSelfTest() {
       writeFileSync(nonArrayExperiencePath, JSON.stringify({ experience: null }), 'utf-8');
       const dataRoot = join(selfTestDir, 'data-root');
       mkdirSync(dataRoot);
-      const cvMdPath = join(dataRoot, 'cv.md');
+      const cvMdPath = join(dataRoot, 'resume.md');
       writeFileSync(cvMdPath, cvMd, 'utf-8');
       const dirAsSourcePath = join(dataRoot, 'a-directory-not-a-file');
       mkdirSync(dirAsSourcePath);
-      writeFileSync(join(selfTestDir, 'outside-cv.md'), cvMd, 'utf-8');
+      writeFileSync(join(selfTestDir, 'outside-resume.md'), cvMd, 'utf-8');
       const decoyCwd = join(selfTestDir, 'decoy-cwd');
       mkdirSync(decoyCwd);
 
@@ -705,14 +705,14 @@ function runSelfTest() {
       const origDataRoot = process.env.CAREER_OPS_ROOT;
       try {
         process.env.CAREER_OPS_ROOT = dataRoot;
-        nullExit = runCli([nullPayloadPath, '--source', 'cv.md']);
+        nullExit = runCli([nullPayloadPath, '--source', 'resume.md']);
         dirSourceExit = runCli([validPayloadPath, '--source', 'a-directory-not-a-file']);
-        nullEntryExit = runCli([nullEntryPayloadPath, '--source', 'cv.md']);
-        nonArrayExperienceExit = runCli([nonArrayExperiencePath, '--source', 'cv.md']);
+        nullEntryExit = runCli([nullEntryPayloadPath, '--source', 'resume.md']);
+        nonArrayExperienceExit = runCli([nonArrayExperiencePath, '--source', 'resume.md']);
         absoluteSourceExit = runCli([validPayloadPath, '--source', cvMdPath]);
-        traversalSourceExit = runCli([validPayloadPath, '--source', '../outside-cv.md']);
+        traversalSourceExit = runCli([validPayloadPath, '--source', '../outside-resume.md']);
         process.chdir(decoyCwd);
-        dataRootSourceExit = runCli([validPayloadPath, '--source', 'cv.md']);
+        dataRootSourceExit = runCli([validPayloadPath, '--source', 'resume.md']);
       } finally {
         process.chdir(origCwd);
         if (origDataRoot === undefined) delete process.env.CAREER_OPS_ROOT;
@@ -735,7 +735,7 @@ function runSelfTest() {
 
   // verifyStructure() itself must not silently coerce a present, non-array
   // payload.experience into an empty array — that would report a false
-  // 'pass' against a recognized cv.md without ever checking the payload.
+  // 'pass' against a recognized resume.md without ever checking the payload.
   const nonArrayExperienceResult = verifyStructure({ experience: 'not an array' }, cvMd);
   equal('verifyStructure never reports pass for a non-array experience value',
     nonArrayExperienceResult.verdict === 'pass', false);
@@ -844,14 +844,14 @@ export function runCli(args = process.argv.slice(2)) {
   }
   console.warn(`⚠️  CV structure check found possible regressions: ${basename(targetPath)}`);
   if (result.orderViolations.length) {
-    console.warn('\nExperience entries out of cv.md order:');
+    console.warn('\nExperience entries out of resume.md order:');
     for (const v of result.orderViolations) console.warn(`  - ${v}`);
   }
   if (result.descriptorViolations.length) {
     console.warn('\nMissing company descriptors:');
     for (const v of result.descriptorViolations) console.warn(`  - ${v}`);
   }
-  console.warn('\nThis is a warning, not a blocking gate — review against cv.md and fix the payload if the loss was unintentional, then rebuild the HTML and PDF.');
+  console.warn('\nThis is a warning, not a blocking gate — review against resume.md and fix the payload if the loss was unintentional, then rebuild the HTML and PDF.');
   return 0;
 }
 

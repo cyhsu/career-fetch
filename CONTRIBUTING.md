@@ -80,7 +80,7 @@ To propose a source: [open a source proposal](https://github.com/cyhsu/career-fe
 - Scripts should handle missing files gracefully (check `existsSync` before `readFileSync`)
 - Scripts the agent calls should print a short summary by default and the full data only behind a flag (`--json`, `--full`), so a session reads less
 - Changes to `web/` or `templates/states.yml` need `npm --prefix web test`; `node test-all.mjs` does not run it
-- Don't commit personal data (cv.md, profile.yml, applications.md, reports/). `lib/user-layer.mjs` lists every user file
+- Don't commit personal data (resume.md, profile.yml, applications.md, reports/). `lib/user-layer.mjs` lists every user file
 - Add a dependency only after an issue, pin it to an exact version, and commit the updated `package-lock.json`
 - An English doc change and its mechanical updates to the languages that already have that file go in the same PR
 

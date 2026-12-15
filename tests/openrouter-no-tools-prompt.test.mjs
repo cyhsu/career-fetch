@@ -3,7 +3,7 @@
 //
 // buildSystemPrompt() sends modes/_shared.md and modes/oferta.md, which are
 // written for Claude Code and tell the model to navigate with Playwright, use
-// WebFetch and Bash, and read cv.md. The runner's request carries no `tools`, so
+// WebFetch and Bash, and read resume.md. The runner's request carries no `tools`, so
 // free models answered with tool calls and the runner found no score (23 replies,
 // 0 scores). The runner now drops those parts, by heading or by line, and says first that
 // there are no tools.
@@ -31,7 +31,7 @@ const TOOL_INSTRUCTIONS = {
   'the Tools table': '| Tool | Use |',
   'the Bash row': '| Bash |',
   'the WebFetch row': '| WebFetch |',
-  'reading cv.md': 'Read them from cv.md',
+  'reading resume.md': 'Read them from resume.md',
   'the dead-posting marker': '---DEAD_POSTING---',
   'the cv-sync-check run': 'Run `node cv-sync-check.mjs`',
   'the WebSearch rule': 'Use WebSearch for comp and company data',

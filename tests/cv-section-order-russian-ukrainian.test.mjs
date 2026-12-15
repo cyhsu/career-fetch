@@ -50,7 +50,7 @@ test('a genuinely scrambled Russian and Ukrainian CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## О себе\n\n## Ключевые навыки\n\n## Опыт работы\n\n## Образование\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Образование", "Опыт работы", "Ключевые навыки", "О себе"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

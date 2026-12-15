@@ -4,7 +4,7 @@
 
 Med `language.modes_dir: modes/nb` er dette søknadsmoden (`apply`). Interaktiv mode for utfylling av et søknadsskjema. Åpne skjemaet i en Playwright-nettleser dette prosjektet starter, last inn den tidligere konteksten for stillingen, og lag et svar på hvert spørsmål.
 
-**Unattended runs** (`modes/nb/_shared.md` → **Unattended runs**): spør aldri, vent aldri og send aldri inn. Et treff i svartelisten stopper før utkastet og avslutter med `needs_confirmation: blacklist "{company}" - rerun with "apply anyway" to draft`. Avvik i virksomhet eller rolle, eller et byrå som må bekreftes, stopper før utkastet og avslutter med `needs_confirmation: apply_preflight {company} - confirm the company and role, then rerun`. En annonse som ser stengt ut, avslutter med `needs_confirmation: posting_closed {company} - rerun with the reason to apply anyway`. Kan ikke liveness verifiseres, avslutter kjøringen med `needs_confirmation: liveness_unverified {company} - confirm the company, role and active posting, then rerun`. Ellers lager du bare svar som er dekket av den tilpassede CV-en, `cv.md`, `config/profile.yml`, reporten eller svar prompten gir for denne søknaden, lar alle andre felt stå tomme, og avslutter med `needs_confirmation: apply_input {n} questions - answer them, then rerun`.
+**Unattended runs** (`modes/nb/_shared.md` → **Unattended runs**): spør aldri, vent aldri og send aldri inn. Et treff i svartelisten stopper før utkastet og avslutter med `needs_confirmation: blacklist "{company}" - rerun with "apply anyway" to draft`. Avvik i virksomhet eller rolle, eller et byrå som må bekreftes, stopper før utkastet og avslutter med `needs_confirmation: apply_preflight {company} - confirm the company and role, then rerun`. En annonse som ser stengt ut, avslutter med `needs_confirmation: posting_closed {company} - rerun with the reason to apply anyway`. Kan ikke liveness verifiseres, avslutter kjøringen med `needs_confirmation: liveness_unverified {company} - confirm the company, role and active posting, then rerun`. Ellers lager du bare svar som er dekket av den tilpassede CV-en, `resume.md`, `config/profile.yml`, reporten eller svar prompten gir for denne søknaden, lar alle andre felt stå tomme, og avslutter med `needs_confirmation: apply_input {n} questions - answer them, then rerun`.
 
 ## Scope
 
@@ -30,7 +30,7 @@ Ikke send inn skjemaet. Stopp før Submit, Send eller Apply (på norsk ofte "Sen
 2. IDENTIFISER  → Hent virksomhet + rolle fra siden
 3. SØK          → Match mot eksisterende reports i reports/
 4. LAST INN     → Les headerne i de matchende reportene; hele reporten + Section H / Application Answers (hvis de finnes) først når **Posting identity** holder
-4b. TILPASSET   → Finn den tilpassede CV-en for den reporten når annonsen er bekreftet; den, ikke cv.md, er kilden til erfaringsfeltene
+4b. TILPASSET   → Finn den tilpassede CV-en for den reporten når annonsen er bekreftet; den, ikke resume.md, er kilden til erfaringsfeltene
 5. PREFLIGHT    → Bekreft at annonsen er aktiv og at skjemaet er reportens annonse (**Posting identity**) før utkastet
 5b. FORHÅNDSSJEKK → Se etter knock-out-spørsmål (utdanning, erfaring, arbeidstillatelse, oppholdstillatelse, lønnsgulv)
 5d. STATUS      → Advar hvis et spørsmål krever en bestemt oppholdsstatus i stedet for rett til å arbeide (bare advarsel; kandidaten bestemmer)
@@ -90,7 +90,7 @@ Dette er en påminnelse, ikke en gate -- vis den og fortsett med utkastet straks
 4. Holder ikke identiteten, tilhører reporten en annen søknad. Stopp før utkastet og spør:
    "Skjemaet ser ut til å gjelde [synlig virksomhet] — [synlig rolle], som ikke er annonsen i den matchende reporten, [reportens virksomhet] — [reportens rolle]. Vil du at jeg evaluerer denne annonsen som ny, lager svar uten å lagre dem i en report, eller stopper?"
    - **Evaluate as new**: kjør auto-pipeline for den synlige annonsen. Den skriver sin egen report og tracker-rad; fortsett med den reporten.
-   - **Draft without saving**: legg den matchende reporten og den tilpassede CV-en til side før utkastet, og lag svarene bare ut fra den synlige annonsen, `cv.md` og kandidatens profil. Reportens blokker, Section H og den tilpassede CV-en ble skrevet for en annen annonse. Trinn 8 skriver ingen `## Application Answers` og Trinn 9 setter ingen status, fordi ingen report hører til denne søknaden.
+   - **Draft without saving**: legg den matchende reporten og den tilpassede CV-en til side før utkastet, og lag svarene bare ut fra den synlige annonsen, `resume.md` og kandidatens profil. Reportens blokker, Section H og den tilpassede CV-en ble skrevet for en annen annonse. Trinn 8 skriver ingen `## Application Answers` og Trinn 9 setter ingen status, fordi ingen report hører til denne søknaden.
    - Tilpass aldri den matchende reportens svar til dette skjemaet: de ble skrevet for en annen annonse, og å lagre dem der ville overskrive registreringen av søknaden reporten gjelder.
 5. Holder identiteten, men tittelen er endret, avgjør Trinn 3: tilpass svarene til den nye tittelen eller evaluer på nytt.
 6. Ser annonsen stengt ut, lag ikke endelig tekst med mindre kandidaten uttrykkelig overstyrer med en kjent grunn.
@@ -115,7 +115,7 @@ Les hele siden/skjemaet og se etter knock-out-spørsmål FØR du lager fullstend
    - **Språkkrav** (f.eks. "Snakker og skriver du flytende norsk?", "skandinavisk språk")
    - **Sikkerhetsklarering / politiattest** (f.eks. "Kan du sikkerhetsklareres for HEMMELIG?")
    - **Lønnsgulv / forventninger** (f.eks. "Hva er din lønnsforventning?")
-2. Sjekk disse spørsmålene mot kandidatens parametere, med kildene fra Trinn 4b: `config/profile.yml` for arbeidstillatelse, oppholdstillatelse, sted og lønnsforventning, og den tilpassede CV-en for utdanning, sertifiseringer og års erfaring, med prioriteten fra Trinn 4b: `cv.md` leverer en hel seksjon den tilpassede CV-en utelater, og ingenting inne i en seksjon den dekker. En tilpasset CV som dropper en utdanningsblokk, er ikke bevis på at kandidaten mangler graden, så å lese den slik lager et knock-out-spørsmål som ikke finnes.
+2. Sjekk disse spørsmålene mot kandidatens parametere, med kildene fra Trinn 4b: `config/profile.yml` for arbeidstillatelse, oppholdstillatelse, sted og lønnsforventning, og den tilpassede CV-en for utdanning, sertifiseringer og års erfaring, med prioriteten fra Trinn 4b: `resume.md` leverer en hel seksjon den tilpassede CV-en utelater, og ingenting inne i en seksjon den dekker. En tilpasset CV som dropper en utdanningsblokk, er ikke bevis på at kandidaten mangler graden, så å lese den slik lager et knock-out-spørsmål som ikke finnes.
 3. Oppdages et knock-out-spørsmål der kandidatens profil kan gi et avvik (f.eks. kandidaten trenger oppholdstillatelse og skjemaet filtrerer bort slike søkere, eller lønnsforventningen ikke passer gulvet i annonsen/skjemaet):
    - Vis det konkrete knock-out-spørsmålet til kandidaten straks.
    - Vis en tydelig advarsel:
@@ -227,11 +227,11 @@ Hvis rollen på skjermen avviker fra den evaluerte:
 
 Dokumentet som lastes opp i skjemaet, er den tilpassede CV-en `pdf`-moden lagde for
 denne reporten -- den aktive bundelens `cv/tailored/vNNN/cv.pdf`, eller en flat
-`output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.pdf`. Den er med vilje ikke `cv.md`:
+`output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.pdf`. Den er med vilje ikke `resume.md`:
 punkter er valgt ut og sortert på nytt, rollene er rammet inn mot arbeidsgiverens
 domene, og oppdrag kan være samlet under et konsulentselskap. Den som vurderer,
 leser de strukturerte feltene og vedlegget side om side, så et skjema fylt ut fra
-`cv.md` motsier CV-en som er vedlagt, og kaster bort tilpasningen.
+`resume.md` motsier CV-en som er vedlagt, og kaster bort tilpasningen.
 
 **Finn den tilpassede CV-en før du lager eller fyller ut noe:**
 
@@ -284,7 +284,7 @@ leser de strukturerte feltene og vedlegget side om side, så et skjema fylt ut f
    men ikke rolle, så har `output/` mer enn én CV for virksomheten, ta ikke den
    nyeste: spør hvilken som ble laget for denne reporten.
 5. Ingenting funnet, eller filen en sti navngir, mangler → det finnes ingen tilpasset
-   CV for denne søknaden. Si det tydelig, og fall deretter tilbake til `cv.md`.
+   CV for denne søknaden. Si det tydelig, og fall deretter tilbake til `resume.md`.
 
 **Hvilken kilde eier hvilket felt:**
 
@@ -295,20 +295,20 @@ leser de strukturerte feltene og vedlegget side om side, så et skjema fylt ut f
 | Rollebeskrivelser, ansvar, resultatpunkter og alle andre fritekstfelt om en rolle | Den tilpassede CV-en |
 | Utdanning, sertifiseringer | Den tilpassede CV-en; `config/profile.yml` for kvalifikasjoner CV-en utelater |
 | Kompetanse, sammendrag, profiloverskrift | Den tilpassede CV-en |
-| En seksjon den tilpassede CV-en utelater helt -- en rolle den ikke lister, en utdanning den dropper | `cv.md` -- reserven, aldri standarden |
-| Referanser | `cv.md` eller `config/profile.yml`, eller det kandidaten har oppgitt; ellers "Referanser oppgis på forespørsel" |
+| En seksjon den tilpassede CV-en utelater helt -- en rolle den ikke lister, en utdanning den dropper | `resume.md` -- reserven, aldri standarden |
+| Referanser | `resume.md` eller `config/profile.yml`, eller det kandidaten har oppgitt; ellers "Referanser oppgis på forespørsel" |
 
-Der den tilpassede CV-en og `cv.md` er uenige, vinner den tilpassede CV-en: det er
-dokumentet den som vurderer, holder i hånden. `cv.md` leverer hele seksjoner den
+Der den tilpassede CV-en og `resume.md` er uenige, vinner den tilpassede CV-en: det er
+dokumentet den som vurderer, holder i hånden. `resume.md` leverer hele seksjoner den
 tilpassede CV-en utelater, aldri et hull inne i en den dekker -- lister den tilpassede
-CV-en en rolle, kommer tittel, datoer og beskrivelse derfra, selv der `cv.md` sier mer.
+CV-en en rolle, kommer tittel, datoer og beskrivelse derfra, selv der `resume.md` sier mer.
 Dette endrer hvilket dokument som leverer et faktum, ikke hva som kan påstås: den
-tilpassede CV-en er en omformulering av `cv.md`, og reglene mot oppdiktning i
+tilpassede CV-en er en omformulering av `resume.md`, og reglene mot oppdiktning i
 AGENTS.md → "Source-of-Truth Boundary" gjelder begge uten unntak.
 
 To rader kan gjelde samme felt. En utdanning som er droppet, matcher både
 utdanningsraden og reserveraden. Rekkefølgen er da `config/profile.yml` først, så den
-tilpassede CV-en, så `cv.md`.
+tilpassede CV-en, så `resume.md`.
 
 ## Trinn 6 -- Analyser skjemaets spørsmål
 
@@ -326,7 +326,7 @@ På veien **Draft without saving** (Trinn 5) hører ingen report til denne annon
 
 Klassifiser hvert spørsmål:
 - **Allerede besvart i Section H eller `## Application Answers`** → tilpass det eksisterende svaret
-- **Nytt spørsmål** → lag svaret fra reporten pluss kildene i Trinn 4b, med prioriteten derfra: den tilpassede CV-en for alt den dekker, `cv.md` bare for en hel seksjon den utelater
+- **Nytt spørsmål** → lag svaret fra reporten pluss kildene i Trinn 4b, med prioriteten derfra: den tilpassede CV-en for alt den dekker, `resume.md` bare for en hel seksjon den utelater
 
 For hvert felt, behold kontrakten for søknadsskjemaet:
 - `field_type`: `text`, `textarea`, `select`, `radio`, `checkbox`, `number`, `file` eller `unknown`
@@ -341,11 +341,11 @@ For hvert fritekstfelt, undersøk den **gjengitte skjemakontrollen** før utkast
 
 ## Trinn 7 -- Generer svarene
 
-På veien **Draft without saving** (Trinn 5), hopp over punkt 1 og 2 nedenfor og den tilpassede CV-en: de kommer fra den matchende reporten, som tilhører en annen annonse. Lag svarene fra den synlige annonsen, `cv.md` og kandidatens profil.
+På veien **Draft without saving** (Trinn 5), hopp over punkt 1 og 2 nedenfor og den tilpassede CV-en: de kommer fra den matchende reporten, som tilhører en annen annonse. Lag svarene fra den synlige annonsen, `resume.md` og kandidatens profil.
 
 For hvert spørsmål, lag svaret slik:
 
-1. **Kontekst fra reporten**: Bruk proof points fra blokk B, STAR-stories fra blokk F. Stories fra blokk F og story-bank gir narrativ; et tall fra en av dem kommer inn i et svar bare hvis det står i `cv.md` eller `article-digest.md`, eller `node story-provenance-check.mjs --summary` plasserer det i `existing`. Ellers utelat tallet, eller spør kandidaten med de fire utfallene i AGENTS.md (bekreft som oppgitt, gi riktig tall, bare narrativ, "jeg vet ikke"). Bruk aldri et tall fra en `user-cannot-confirm`-story. Et svar med et ubekreftet tall er ikke klart for copy-paste
+1. **Kontekst fra reporten**: Bruk proof points fra blokk B, STAR-stories fra blokk F. Stories fra blokk F og story-bank gir narrativ; et tall fra en av dem kommer inn i et svar bare hvis det står i `resume.md` eller `article-digest.md`, eller `node story-provenance-check.mjs --summary` plasserer det i `existing`. Ellers utelat tallet, eller spør kandidaten med de fire utfallene i AGENTS.md (bekreft som oppgitt, gi riktig tall, bare narrativ, "jeg vet ikke"). Bruk aldri et tall fra en `user-cannot-confirm`-story. Et svar med et ubekreftet tall er ikke klart for copy-paste
 2. **Tidligere Section H / Application Answers**: Finnes et utkast eller endelig svar, bruk det som grunnlag og finpuss
 3. **Tonen "Jeg velger dere"**: Samme rammeverk som auto-pipeline -- selvsikker, ikke bønnfallende
 4. **Spesifisitet**: Vis til noe konkret fra annonsen som er synlig på skjermen. I offentlig sektor: svar punkt for punkt på kvalifikasjonskravene i annonsen
@@ -359,7 +359,7 @@ For hvert spørsmål, lag svaret slik:
 - **Arbeidstillatelse / statsborgerskap** -> Ærlig og kort. For EU/EØS/EFTA-borgere: "Ingen oppholdstillatelse nødvendig (EØS-borger)". For nordiske borgere: "Ingen oppholdstillatelse nødvendig (nordisk borger)". Utenfor EØS: si om kandidaten trenger oppholdstillatelse som faglært. Den krever et konkret tilbud om arbeid fra én arbeidsgiver, normalt heltid (minst 80 %), og lønn og vilkår som ikke er dårligere enn det som er normalt i Norge. UDI oppgir minstelønn for stillinger som krever bachelor- eller mastergrad; satsene endres, så sjekk udi.no før du nevner et beløp, og flagg et tilbud under satsen
 - **Språk** -> Nivåer etter CEFR (A1-C2), eller skjemaets egen skala (grunnleggende / god / flytende, muntlig og skriftlig). Krever annonsen "flytende norsk" eller "skandinavisk språk", svar ærlig på nivået
 - **Sikkerhetsklarering / politiattest** -> Svar bare med det som står i `profile.yml` eller det kandidaten har sagt. Påstå aldri en klarering kandidaten ikke har
-- **Referanser** -> Bare referanser fra `cv.md`, `config/profile.yml` eller det kandidaten har oppgitt i samtalen. Finnes ingen: "Referanser oppgis på forespørsel"
+- **Referanser** -> Bare referanser fra `resume.md`, `config/profile.yml` eller det kandidaten har oppgitt i samtalen. Finnes ingen: "Referanser oppgis på forespørsel"
 - **Mobilitet** -> Oppgi akseptabelt geografisk område og hvor ofte kandidaten kan reise
 - **Søkerliste (offentlig arbeidsgiver)** -> Spør kandidaten om hen vil be om å bli unntatt fra den offentlige søkerlisten, og skriv en kort begrunnelse hvis svaret er ja. Si tydelig at arbeidsgiveren kan avslå og da varsler kandidaten (offentleglova § 25)
 

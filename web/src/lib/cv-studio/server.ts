@@ -123,7 +123,7 @@ export async function loadStudio(n: string): Promise<StudioLoad> {
 
   let cvMd = "";
   try {
-    cvMd = fs.readFileSync(path.join(careerOpsRoot(), "cv.md"), "utf8");
+    cvMd = fs.readFileSync(path.join(careerOpsRoot(), "resume.md"), "utf8");
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
@@ -324,13 +324,13 @@ export async function unsupportedRewriteClaims(text: string, bulletText: string)
   const root = careerOpsRoot();
   const { verifyFacts, auditClaims } = await coreModule<VerifyCvFacts>("verify-cv-facts");
   const voice = await coreModule<CvVoice>("cv-voice");
-  const cvPath = path.join(root, "cv.md");
+  const cvPath = path.join(root, "resume.md");
   // Checked as the list item it will render as: the PDF gate anchors each
   // <li> to its source bullet (bullet drift, #1411), and a bare string is not
   // a list item, so a rewrite that changed the verb would pass here and then
   // block the render on save.
   const cv = verifyFacts(`<ul><li>${escapeHtml(text)}</li></ul>`, { sourcePaths: [cvPath, path.join(root, "article-digest.md")], configPath: path.join(root, "config", "cv-facts.json") });
-  // Wording evidence is cv.md, same as the PDF gate. The tailored bullet is
+  // Wording evidence is resume.md, same as the PDF gate. The tailored bullet is
   // not the candidate's own words. The fact audit below stays on this bullet.
   let cvText = "";
   try {

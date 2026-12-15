@@ -20,7 +20,7 @@ for (const [name, example] of [
   test(`preserves CV evidence after a Markdown ${name}`, t => {
     const dir = mkdtempSync(join(tmpdir(), 'cv-comment-evidence-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
-    const source = join(dir, 'cv.md');
+    const source = join(dir, 'resume.md');
     const configPath = join(dir, 'cv-facts.json');
     writeFileSync(configPath, '{}');
     writeFileSync(source, [
@@ -54,7 +54,7 @@ for (const [name, lines] of [
   test(`${name} leave the actual HTML comment ineligible`, t => {
     const dir = mkdtempSync(join(tmpdir(), 'cv-comment-evidence-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
-    const source = join(dir, 'cv.md');
+    const source = join(dir, 'resume.md');
     const configPath = join(dir, 'cv-facts.json');
     writeFileSync(configPath, '{}');
     writeFileSync(source, [...lines, '', '- Cut memory usage by 41%.'].join('\n'));

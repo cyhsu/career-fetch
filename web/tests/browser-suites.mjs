@@ -41,7 +41,7 @@ process.env.TMPDIR = fs.realpathSync(os.tmpdir());
 
 // suite → its URL var, its data-root var (when it reads the root itself), and
 // the fixture generator for the root. Suites whose header asks only for
-// "disposable data" get blank: no tracker, and the fictional cv.md
+// "disposable data" get blank: no tracker, and the fictional resume.md
 // assistant-focus needs.
 const SUITES = {
   "role-change-radar": { url: "RADAR_TEST_URL", fixture: "pipeline-status" },

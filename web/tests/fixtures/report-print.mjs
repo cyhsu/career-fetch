@@ -68,5 +68,5 @@ score: 4.2
 company: Fixture Print Co
 \`\`\`
 `);
-fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 console.log(root);

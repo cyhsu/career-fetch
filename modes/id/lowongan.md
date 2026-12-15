@@ -38,12 +38,12 @@ Lalu jalankan pemeriksaan **Geo-mismatch**, **Work-authorization**, dan **PcD-qu
 
 ## Blok B -- Kecocokan dengan CV
 
-Satu tabel, satu baris per syarat penting dari lowongan, dengan bukti persis dari file primer (`cv.md` lebih dulu, lalu `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
+Satu tabel, satu baris per syarat penting dari lowongan, dengan bukti persis dari file primer (`resume.md` lebih dulu, lalu `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **Dua putaran:** isi dulu `Requirement`, `JD signal`, dan `Importance` hanya dari lowongan, **sebelum** membaca `cv.md`; kemudian `Match` dan `Evidence / gap`. Importance tidak pernah diubah di putaran kedua.
+- **Dua putaran:** isi dulu `Requirement`, `JD signal`, dan `Importance` hanya dari lowongan, **sebelum** membaca `resume.md`; kemudian `Match` dan `Evidence / gap`. Importance tidak pernah diubah di putaran kedua.
 - **Importance** = pita + tingkat bukti: `critical (stated)`, `high (structural)`, `meaningful (inferred)`. Baris `inferred` tidak pernah `critical` atau `high`.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, hanya dari file primer.
 - Paling banyak 12 baris; setiap baris `critical` dan `high` tetap dipertahankan. Urutan: Importance menurun, dalam satu pita yang belum terpenuhi lebih dulu.

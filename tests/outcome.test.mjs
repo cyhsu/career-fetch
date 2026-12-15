@@ -30,7 +30,7 @@ function setupTestEnvironment() {
 | 3 | 2026-07-03 | Gamma Labs | Director of Data | 4.2/5 | Applied | local:output/gamma.pdf | local:reports/3-gamma.md | Applied online |
 `;
   writeFileSync(join(testDir, 'data', 'applications.md'), mockTracker);
-  writeFileSync(join(testDir, 'cv.md'), '# Candidate CV\n\nSenior Engineer with 10 years experience.\n');
+  writeFileSync(join(testDir, 'resume.md'), '# Candidate CV\n\nSenior Engineer with 10 years experience.\n');
 }
 
 try {
@@ -94,7 +94,7 @@ try {
 
   const outcomeDir1 = res1.outcomeDir;
   check('Creates application outcome directory', existsSync(outcomeDir1));
-  check('Creates submitted_cv.md', existsSync(join(outcomeDir1, 'submitted_cv.md')));
+  check('Creates submitted_resume.md', existsSync(join(outcomeDir1, 'submitted_resume.md')));
   check('Creates posting_missing.md stub when URL absent', existsSync(join(outcomeDir1, 'posting_missing.md')));
 
   const log1 = readFileSync(join(outcomeDir1, 'outcome.md'), 'utf-8');
@@ -382,7 +382,7 @@ try {
 |---|------|---------|------|-------|--------|-----|--------|-------|
 | 1 | 2026-07-01 | Acme Corp | Senior Backend Engineer | 4.5/5 | Applied | - | [1](reports/1-acme.md) | Applied online |
 `);
-    writeFileSync(join(symWs, 'cv.md'), '# GENERIC MASTER CV\n');
+    writeFileSync(join(symWs, 'resume.md'), '# GENERIC MASTER CV\n');
 
     const victim = join(outsideDir, 'acme.pdf');
     writeFileSync(victim, 'IRREPLACEABLE-USER-DATA');

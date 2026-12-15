@@ -10,7 +10,7 @@
 // like a clean bill of health.
 //
 // So this suite runs the real binary in a temp cwd and parses what it actually
-// prints. A fixture cv.md is required because the CLI exits 1 without one.
+// prints. A fixture resume.md is required because the CLI exits 1 without one.
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -21,7 +21,7 @@ console.log('\njd-skill-gap.mjs — JSON output branch');
 const dir = mkdtempSync(join(tmpdir(), 'co-jd-skill-gap-json-'));
 
 try {
-  writeFileSync(join(dir, 'cv.md'), '# Skills\nPython, Docker\n');
+  writeFileSync(join(dir, 'resume.md'), '# Skills\nPython, Docker\n');
 
   // A JD with a recognized requirements section: conclusive run.
   writeFileSync(
@@ -35,7 +35,7 @@ try {
   );
 
   const runJson = (fixture) => {
-    // CAREER_OPS_ROOT, not just cwd: cv.md is a user-layer file and is now
+    // CAREER_OPS_ROOT, not just cwd: resume.md is a user-layer file and is now
     // resolved from the data root rather than the working directory, so the
     // fixture has to be pointed at as the data root for the CLI to find it.
     // cwd is kept so the rest of this test's behaviour is unchanged.
@@ -64,10 +64,10 @@ try {
     if (conclusive.lowConfidence === null) pass('a conclusive run reports lowConfidence: null');
     else fail(`a conclusive run should report lowConfidence: null, got ${JSON.stringify(conclusive.lowConfidence)}`);
 
-    if (conclusive.existing.includes('Python')) pass('a named cv.md skill lands in existing');
+    if (conclusive.existing.includes('Python')) pass('a named resume.md skill lands in existing');
     else fail(`expected Python in existing, got ${JSON.stringify(conclusive.existing)}`);
 
-    if (conclusive.gap.includes('Kubernetes')) pass('a skill absent from cv.md lands in gap');
+    if (conclusive.gap.includes('Kubernetes')) pass('a skill absent from resume.md lands in gap');
     else fail(`expected Kubernetes in gap, got ${JSON.stringify(conclusive.gap)}`);
   }
 

@@ -49,7 +49,7 @@ import { sectionKind } from './lib/pipeline-sections.mjs';
 const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
 const PIPELINE_PATH = join(DATA_ROOT, 'data', 'pipeline.md');
-const CV_PATH = join(DATA_ROOT, 'cv.md');
+const CV_PATH = join(DATA_ROOT, 'resume.md');
 
 const DEFAULT_LIMIT = 20;
 // A ceiling the flag cannot raise. The whole reason the core scan is zero-token is

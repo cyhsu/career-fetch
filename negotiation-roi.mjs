@@ -11,8 +11,8 @@
  * verification logic):
  *
  *   A story-bank.md numeric claim is used ONLY if the same number, with a
- *   matching unit, ALSO appears verbatim in cv.md — for a before/after claim,
- *   both numbers in the SAME cv.md sentence. If it doesn't, the claim is
+ *   matching unit, ALSO appears verbatim in resume.md — for a before/after claim,
+ *   both numbers in the SAME resume.md sentence. If it doesn't, the claim is
  *   EXCLUDED from output entirely — not flagged, not included with a
  *   caveat. Pulling an unverified figure into words a candidate will say out
  *   loud in a negotiation is a higher-stakes place for a fabrication to land
@@ -22,7 +22,7 @@
  *   substring match, no fuzzy scoring, no new infrastructure.
  *
  *   A story whose `**Provenance:**` marker reads `user-cannot-confirm` is
- *   excluded before that check runs, whatever cv.md says: the user has said
+ *   excluded before that check runs, whatever resume.md says: the user has said
  *   they don't know whether its figures hold, and AGENTS.md's confirmation
  *   invariant forbids turning that answer into a quantified claim. The marker
  *   is read through story-provenance-check.mjs's parseStoryBlocks(), so a
@@ -74,13 +74,13 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 
 const DATA_ROOT = getCareerOpsRoot();
 // BOTH from the data root, because the v1 safety gate compares them: a claim
-// survives only if its number also appears verbatim in cv.md. Resolving the
-// story bank from the CODE root and cv.md from the DATA root pointed the two
+// survives only if its number also appears verbatim in resume.md. Resolving the
+// story bank from the CODE root and resume.md from the DATA root pointed the two
 // halves of one comparison at two different installs — so for any configured
 // data root the gate read a story bank that is not there, found no claims, and
 // produced an empty draft that looks like "you have no quantified stories".
 const STORY_BANK_PATH = join(DATA_ROOT, 'interview-prep', 'story-bank.md');
-const CV_PATH = join(DATA_ROOT, 'cv.md');
+const CV_PATH = join(DATA_ROOT, 'resume.md');
 
 // ── Frequency vocabulary ─────────────────────────────────────────────
 // Occurrences per year, business-cadence convention (matches how a candidate
@@ -124,7 +124,7 @@ function sentenceAround(text, start, end) {
  * Extract quantified numeric claims from one story's combined text.
  * @param {string} storyText - situation+task+action+result+reflection, joined.
  * @param {string} storyTitle
- * @returns {Array<object>} claim objects (not yet verified against cv.md)
+ * @returns {Array<object>} claim objects (not yet verified against resume.md)
  */
 export function extractQuantifiedClaims(storyText, storyTitle) {
   const claims = [];
@@ -188,7 +188,7 @@ function escapeRegExp(s) {
 // NOT match inside "160%" or "0.60%", while still matching sentence-ending
 // forms such as "60%." and "2h.". Plain substring matching (`includes`) is
 // unbounded and lets a candidate's story-bank claim "verify" against an
-// unrelated figure or word in cv.md — the exact fabrication-into-negotiation
+// unrelated figure or word in resume.md — the exact fabrication-into-negotiation
 // gap this gate exists to close.
 function anyVariantInText(variants, text) {
   const hay = text.toLowerCase();
@@ -206,8 +206,8 @@ function cvSentences(text) {
 }
 
 /**
- * Verify a claim's number(s) appear verbatim (with a matching unit) in cv.md.
- * A time reduction needs both numbers in ONE cv.md sentence: "8 hours of
+ * Verify a claim's number(s) appear verbatim (with a matching unit) in resume.md.
+ * A time reduction needs both numbers in ONE resume.md sentence: "8 hours of
  * on-call coverage" in one bullet and "a 2 hours workshop" in another are two
  * unrelated facts, not a reduction from 8 hours to 2.
  * Returns { verified: boolean, checkedVariants: string[] } — never mutates
@@ -324,7 +324,7 @@ export function parsePositiveNumberFlag(raw, label) {
 
 /**
  * Draft talking-point paragraph. Achievement text is quoted from the source
- * (story-bank/cv.md), never invented. Always ends with the transferability
+ * (story-bank/resume.md), never invented. Always ends with the transferability
  * reminder — the script computes arithmetic only, it does not vouch for the
  * analogy holding in the target role.
  */
@@ -365,8 +365,8 @@ export function analyze(storyBankText, cvText, opts = {}) {
     const claims = extractQuantifiedClaims(storyText, storyLabel);
     claimsFound += claims.length;
 
-    // Before the cv.md gate, not after it: a figure the user said they can't
-    // confirm stays out even when cv.md happens to carry the same numbers.
+    // Before the resume.md gate, not after it: a figure the user said they can't
+    // confirm stays out even when resume.md happens to carry the same numbers.
     if (provenanceAt.get(story.line) === 'user-cannot-confirm') {
       excludedCannotConfirm += claims.length;
       continue;
@@ -392,7 +392,7 @@ export function analyze(storyBankText, cvText, opts = {}) {
   }
 
   if (excludedUnverified > 0) {
-    warnings.push(`${excludedUnverified} quantified claim${excludedUnverified === 1 ? '' : 's'} found in story-bank.md ${excludedUnverified === 1 ? 'was' : 'were'} excluded: no matching figure found verbatim in cv.md (v1 safety gate).`);
+    warnings.push(`${excludedUnverified} quantified claim${excludedUnverified === 1 ? '' : 's'} found in story-bank.md ${excludedUnverified === 1 ? 'was' : 'were'} excluded: no matching figure found verbatim in resume.md (v1 safety gate).`);
   }
   if (excludedCannotConfirm > 0) {
     warnings.push(`${excludedCannotConfirm} quantified claim${excludedCannotConfirm === 1 ? '' : 's'} ${excludedCannotConfirm === 1 ? 'was' : 'were'} excluded: the story is marked **Provenance:** user-cannot-confirm, so its figures are never used as a talking point.`);
@@ -448,7 +448,7 @@ const STORY_BANK_FIXTURE = `
 
 **Best for questions about:** efficiency
 
-### [Unverifiable] Claim with no cv.md backing
+### [Unverifiable] Claim with no resume.md backing
 
 **Source:** Acme Corp, 2025
 
@@ -497,7 +497,7 @@ const STORY_BANK_FIXTURE = `
 **Best for questions about:** efficiency
 `;
 
-// cv.md backs the FIRST and FOURTH and FIFTH claims' numbers exactly
+// resume.md backs the FIRST and FOURTH and FIFTH claims' numbers exactly
 // (8h/2h, 10h/4h, 20h/5h) but never mentions 15h or 3h — the "Unverifiable"
 // story's numbers are deliberately absent so the safety-gate test has
 // something real to exclude.
@@ -527,12 +527,12 @@ function selfTest() {
 
   // verifyClaim
   const verifiedOk = verifyClaim({ type: 'time-reduction', before: { value: 8 }, after: { value: 2 } }, CV_FIXTURE);
-  assert(verifiedOk.verified === true, '8h/2h verified against cv.md fixture');
+  assert(verifiedOk.verified === true, '8h/2h verified against resume.md fixture');
   const verifiedFail = verifyClaim({ type: 'time-reduction', before: { value: 15 }, after: { value: 3 } }, CV_FIXTURE);
-  assert(verifiedFail.verified === false, '15h/3h NOT in cv.md fixture -> excluded');
+  assert(verifiedFail.verified === false, '15h/3h NOT in resume.md fixture -> excluded');
 
   // Boundary-aware matching (CodeRabbit finding #1 on PR #2950): a claim of
-  // "8 hours" must NOT verify against cv.md text that only contains
+  // "8 hours" must NOT verify against resume.md text that only contains
   // "18 hours" (unbounded substring match would incorrectly say it does).
   // Same for "60%" not matching inside "160%".
   const boundaryHourFail = verifyClaim(
@@ -564,24 +564,24 @@ function selfTest() {
   const result = analyze(STORY_BANK_FIXTURE, CV_FIXTURE, { wage: 40 }); // global wage fallback; frequency only from story text
   assert(result.storiesScanned === 5, `5 stories scanned, got ${result.storiesScanned}`);
 
-  // Fixture 1: verified (8h/2h in cv.md) but this story states no frequency
+  // Fixture 1: verified (8h/2h in resume.md) but this story states no frequency
   // and no --frequency/--occurrences flag was passed -> uncalculable.
   const onboarding = result.uncalculable.find(u => u.story.includes('Cut onboarding paperwork time'));
   assert(onboarding, 'onboarding claim verified but present in uncalculable (no frequency)');
   assert(/frequency/.test(onboarding.reason), `onboarding reason mentions frequency, got: ${onboarding.reason}`);
 
-  // Fixture 2 (percent-reduction, 60%): verified? cv.md fixture never states
+  // Fixture 2 (percent-reduction, 60%): verified? resume.md fixture never states
   // "60%" -> excluded by the safety gate, not present anywhere in output.
   assert(!result.calculable.some(c => c.story.includes('Reduced vendor review cycle')), 'unverified percent claim excluded from calculable');
   assert(!result.uncalculable.some(u => u.story.includes('Reduced vendor review cycle')), 'unverified percent claim excluded from uncalculable too — gate is silent exclusion');
 
-  // Fixture 3: numbers (15h/3h) never appear in cv.md -> excluded entirely,
+  // Fixture 3: numbers (15h/3h) never appear in resume.md -> excluded entirely,
   // must not leak into calculable OR uncalculable. Core safety-gate test.
   assert(!result.calculable.some(c => c.story.includes('Unverifiable')), '15h/3h claim excluded from calculable');
   assert(!result.uncalculable.some(u => u.story.includes('Unverifiable')), '15h/3h claim excluded from uncalculable');
   assert(result.excludedUnverified >= 1, 'excludedUnverified count reflects the gated claim');
 
-  // Fixture 4: verified (10h/4h in cv.md), story says "daily" -> frequency
+  // Fixture 4: verified (10h/4h in resume.md), story says "daily" -> frequency
   // resolved from story text, wage from CLI --wage 40 -> fully calculable.
   const reporting = result.calculable.find(c => c.story.includes('Missing Wage'));
   assert(reporting, 'reporting claim (10h/4h, daily, wage from CLI) is calculable');
@@ -591,7 +591,7 @@ function selfTest() {
   assert(reporting.calculation.annualValue === 6 * 40 * 260, 'annual value = hours x wage x occurrences');
   assert(/does not judge whether this achievement/.test(reporting.draftParagraph), 'draft paragraph carries the transferability reminder');
 
-  // Fixture 5: verified (20h/5h in cv.md) but no frequency stated in story
+  // Fixture 5: verified (20h/5h in resume.md) but no frequency stated in story
   // AND no CLI --frequency/--occurrences passed in this run -> uncalculable.
   const audit = result.uncalculable.find(u => u.story.includes('Missing Frequency'));
   assert(audit, 'audit claim verified but uncalculable (missing frequency)');
@@ -645,8 +645,8 @@ function printSummary(result) {
   console.log('\nNEGOTIATION ROI — talking points anchored in verified achievements\n');
   console.log(`  Stories scanned: ${result.storiesScanned}`);
   console.log(`  Quantified claims found: ${result.claimsFound}`);
-  console.log(`  Verified against cv.md: ${result.verified}`);
-  console.log(`  Excluded (no verbatim match in cv.md): ${result.excludedUnverified}`);
+  console.log(`  Verified against resume.md: ${result.verified}`);
+  console.log(`  Excluded (no verbatim match in resume.md): ${result.excludedUnverified}`);
   console.log(`  Excluded (story marked user-cannot-confirm): ${result.excludedCannotConfirm}`);
 
   if (result.calculable.length) {

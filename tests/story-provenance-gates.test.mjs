@@ -6,10 +6,10 @@
 // an unverified one through:
 //
 //   story-provenance-check.mjs  `existing` matched digits, not units, inside a
-//                               window that crossed sentences: a cv.md "40%"
+//                               window that crossed sentences: a resume.md "40%"
 //                               verified a story's "40-person team".
 //   negotiation-roi.mjs         never read the Provenance marker, and accepted
-//                               "8 hours" and "2 hours" from two unrelated cv.md
+//                               "8 hours" and "2 hours" from two unrelated resume.md
 //                               bullets as an 8-to-2-hours reduction, so a story
 //                               marked user-cannot-confirm became a dollar figure.
 //   match-star.mjs              printed a user-cannot-confirm story as paste-ready
@@ -69,16 +69,16 @@ const bucketOf = (result, claim) => Object.keys(result).find((k) => result[k].so
 
 // ── story-provenance-check ───────────────────────────────────────────
 
-test('a cv.md percentage does not verify a story headcount with the same digits', () => {
+test('a resume.md percentage does not verify a story headcount with the same digits', () => {
   const result = classifyStoryBank(SCALING, CV);
-  assert.equal(result.existing.length, 0, `nothing in this story is in cv.md: ${JSON.stringify(result.existing)}`);
-  // cv.md does describe a team, just not its size: supported, not verified.
+  assert.equal(result.existing.length, 0, `nothing in this story is in resume.md: ${JSON.stringify(result.existing)}`);
+  // resume.md does describe a team, just not its size: supported, not verified.
   assert.equal(bucketOf(result, '40-person'), 'supportedByResume');
 });
 
 test('a percentage about a different metric, in a different sentence, is not verified', () => {
   const result = classifyStoryBank(SCALING, CV);
-  // cv.md's 40% is deploy time; the story's is incident rate. Their only
+  // resume.md's 40% is deploy time; the story's is incident rate. Their only
   // shared word ("team") sat in the neighbouring Action line, not this one.
   assert.equal(bucketOf(result, '40%'), 'derivedUnverified');
   assert.equal(bucketOf(result, '500+ customers'), 'derivedUnverified');
@@ -103,7 +103,7 @@ test('a percentage needs shared words about the metric, not one shared word', ()
   assert.equal(bucketOf(people, '40 people'), 'existing');
 });
 
-test('both endpoints of an hour range must sit in one cv.md sentence', () => {
+test('both endpoints of an hour range must sit in one resume.md sentence', () => {
   const bank = REPORTING.replace('**Provenance:** user-cannot-confirm\n', '');
   assert.notEqual(bucketOf(classifyStoryBank(bank, CV), '8 hours to 2 hours'), 'existing',
     'two unrelated bullets verified an 8-to-2-hours reduction');
@@ -114,8 +114,8 @@ test('both endpoints of an hour range must sit in one cv.md sentence', () => {
 // ── negotiation-roi ──────────────────────────────────────────────────
 
 test('negotiation-roi never turns a user-cannot-confirm story into a talking point', () => {
-  // Even with the numbers in one cv.md sentence: the marker is the user's
-  // answer, and it wins over what cv.md happens to contain.
+  // Even with the numbers in one resume.md sentence: the marker is the user's
+  // answer, and it wins over what resume.md happens to contain.
   const cv = `${CV}- Cut weekly reporting from 8 hours to 2 hours.\n`;
   const result = analyze(REPORTING, cv, {});
   assert.equal(result.verified, 0);
@@ -124,7 +124,7 @@ test('negotiation-roi never turns a user-cannot-confirm story into a talking poi
   assert.ok(result.warnings.some((w) => /user-cannot-confirm/.test(w)), result.warnings.join('\n'));
 });
 
-test('negotiation-roi needs both hour figures in the same cv.md sentence', () => {
+test('negotiation-roi needs both hour figures in the same resume.md sentence', () => {
   const claim = { type: 'time-reduction', before: { value: 8 }, after: { value: 2 } };
   assert.equal(verifyClaim(claim, CV).verified, false, '"8 hours of on-call" + "a 2 hours workshop" is not a reduction');
   assert.equal(verifyClaim(claim, 'Cut weekly reporting from 8 hours to 2 hours.').verified, true);
@@ -161,9 +161,9 @@ test('match-star masks every number of a user-cannot-confirm story, in every fie
 test('match-star warns once per unverified figure and stays quiet for a verified one', () => {
   const [story] = parseStories(SCALING);
   const out = formatAts({ ...story, provenance: null }, 'leadership', { cvText: CV });
-  assert.match(out, /"40%" is not in cv\.md \(derived-unverified\)/);
-  assert.match(out, /"500\+ customers" is not in cv\.md/);
-  assert.match(out, /"40-person": cv\.md supports the fact but not this figure/);
+  assert.match(out, /"40%" is not in resume\.md \(derived-unverified\)/);
+  assert.match(out, /"500\+ customers" is not in resume\.md/);
+  assert.match(out, /"40-person": resume\.md supports the fact but not this figure/);
 
   const verified = SCALING.replace('Reduced incident rate 40% and onboarded 500+ customers.', 'Cut deploy time 40%.')
     .replace('growing to a 40-person team', 'growing the team');
@@ -176,7 +176,7 @@ test('npm run star reads the marker from the story bank on disk', () => {
   try {
     mkdirSync(join(dir, 'interview-prep'));
     writeFileSync(join(dir, 'interview-prep', 'story-bank.md'), `# Story Bank\n\n${SCALING}\n${REPORTING}`);
-    writeFileSync(join(dir, 'cv.md'), CV);
+    writeFileSync(join(dir, 'resume.md'), CV);
     const run = spawnSync(process.execPath, [join(ROOT, 'match-star.mjs'), 'Tell me about an automation you built'], {
       cwd: dir, encoding: 'utf-8', env: { ...process.env, CAREER_OPS_ROOT: dir },
     });
@@ -191,7 +191,7 @@ test('npm run star reads the marker from the story bank on disk', () => {
 
 test('story-provenance-check rejects --cv or --story-bank without a path', () => {
   const script = join(dirname(dirname(fileURLToPath(import.meta.url))), 'story-provenance-check.mjs');
-  for (const args of [['--cv'], ['--cv='], ['--cv', '--summary'], ['--story-bank'], ['--story-bank='], ['--story-bank', '--cv', 'cv.md'], ['--cv', ''], ['--story-bank', ''], ['--cv', '', '--help'], ['--cv', 'cv.md', '--cv', '']]) {
+  for (const args of [['--cv'], ['--cv='], ['--cv', '--summary'], ['--story-bank'], ['--story-bank='], ['--story-bank', '--cv', 'resume.md'], ['--cv', ''], ['--story-bank', ''], ['--cv', '', '--help'], ['--cv', 'resume.md', '--cv', '']]) {
     const r = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', timeout: 15_000 });
     assert.equal(r.status, 1, describeSpawn(r));
     assert.match(r.stderr, /requires a value/);

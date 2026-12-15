@@ -10,7 +10,7 @@ JD(채용 공고)와 면접 일시가 주어지면, 후보자의 구체적인 �
 2. **면접 일시** (필수) — 준비에 쓸 수 있는 시간을 계산하기 위해 필요
 3. **면접관 이름과 역할** (알고 있다면) — 준비의 깊이와 톤을 결정합니다. 후반 라운드(패널 / 온사이트 루프)에서는 면접관 여러 명의 이름이 한꺼번에 주어지는 경우가 많습니다 — 사용자가 직접 알려주거나, 캘린더 초대장이나 일정 안내 이메일을 붙여넣는 식입니다. 패널이 두 명 이상 지정되면 Step 2의 Panel Intel 안내를 참고합니다.
 4. **라운드 유형** (알고 있다면) — 스크리닝, 기술/직무 전문, 설계/케이스 스터디, 행동 패널
-5. **CV** — `cv.md` + `article-digest.md`(있다면). 경험, 스킬, proof point를 파악하기 위해 읽습니다
+5. **CV** — `resume.md` + `article-digest.md`(있다면). 경험, 스킬, proof point를 파악하기 위해 읽습니다
 6. **프로필** — `config/profile.yml` + `modes/_profile.md`. narrative, archetype, 목표를 파악하기 위해 읽습니다
 7. **Story bank** — `interview-prep/story-bank.md`. 기존 STAR+R 스토리 (그 안의 수치는 Rules의 provenance 규칙을 따릅니다)
 8. **Question bank** — `interview-prep/question-bank.md`. 기존 갭 (파일이 있다면)
@@ -29,7 +29,7 @@ CV와 JD를 읽고 두 칸짜리 평가를 만듭니다.
 
 솔직하게 씁니다. 갭은 갭입니다 — 준비 시간이 올바른 곳에 쓰이도록 분명하게 표시합니다.
 
-**면접관이 직접 말한 필요 사항 (Input 10에서 밝힌 우선순위를 찾은 경우에만).** 이 내용은 계획의 맨 위, 강점/갭 칸보다 앞에 둡니다: 각 우선순위를 발화자, 라운드, 날짜와 함께 짧은 인용으로 적습니다. 예: `"..." — 채용 매니저, 채용 매니저 라운드, 2026-06-01`. 발화자를 모르면 `speaker not recorded`라고 적고 항목은 그대로 둡니다. 후보자에게 묻지도 말고 추측하지도 않습니다. 그런 다음 각 우선순위마다 `interview-prep/story-bank.md`, `cv.md`, `article-digest.md`에 있는 어떤 기존 스토리나 proof point가 그에 답하는지 적거나, "no matching experience on file"(해당 경험 기록 없음)로 표시하고 지어낸 세부 사항으로 덮을 대상이 아니라 솔직하게 인정할 갭으로 다룹니다. 내세울 강점과 준비할 주제의 순서를 정할 때 우선순위는 🔴 갭과 같은 비중으로 다룹니다.
+**면접관이 직접 말한 필요 사항 (Input 10에서 밝힌 우선순위를 찾은 경우에만).** 이 내용은 계획의 맨 위, 강점/갭 칸보다 앞에 둡니다: 각 우선순위를 발화자, 라운드, 날짜와 함께 짧은 인용으로 적습니다. 예: `"..." — 채용 매니저, 채용 매니저 라운드, 2026-06-01`. 발화자를 모르면 `speaker not recorded`라고 적고 항목은 그대로 둡니다. 후보자에게 묻지도 말고 추측하지도 않습니다. 그런 다음 각 우선순위마다 `interview-prep/story-bank.md`, `resume.md`, `article-digest.md`에 있는 어떤 기존 스토리나 proof point가 그에 답하는지 적거나, "no matching experience on file"(해당 경험 기록 없음)로 표시하고 지어낸 세부 사항으로 덮을 대상이 아니라 솔직하게 인정할 갭으로 다룹니다. 내세울 강점과 준비할 주제의 순서를 정할 때 우선순위는 🔴 갭과 같은 비중으로 다룹니다.
 
 ---
 
@@ -177,5 +177,5 @@ Block 7 — 여유 시간 + 휴식
 - **휴식 시간을 항상 포함합니다.** 충분히 쉰 후보자가 벼락치기한 후보자보다 잘합니다.
 - **회사 정보를 절대 지어내지 않습니다.** 조사 결과가 없다면 없다고 말합니다 — 회사의 문화나 기술적 세부 사항을 지어내지 않습니다.
 - **Block 4 전에 실제로 보고된 질문을 확인합니다.** `interview-prep/{company-slug}-{role-slug}.md`가 있으면 재사용하고, 없으면 `interview-prep.md`의 Step 1 쿼리를 이번 라운드 범위로 실행합니다. 태그 규칙은 `interview-prep.md`와 같습니다 — 출처가 있으면 출처와 함께, 실제 자료가 없으면 `[inferred from JD]`. 이것은 위의 "회사 정보를 절대 지어내지 않습니다"에 대응하는 사전 조치입니다: 추론으로 넘어가기 전에 실제 자료부터 확인합니다.
-- **후보자를 대신해 주장을 절대 지어내지 않습니다.** quick-reference(Step 4)의 anchor sentence와 면접 전 핵심 메시지는 후보자가 실제로 가진 것 — `cv.md`, `article-digest.md`, 또는 아래 provenance 규칙을 따르는 story bank — 에 근거해야 합니다. 후보자에게 없는 경험이나 metric에 기대는 주장은 쓰지 않습니다. `interview-prep/retracted-claims.md`에 있는 주장은 절대 포함하지 않습니다.
-- **Story-bank 수치에는 provenance가 필요합니다.** Story bank는 narrative와 표현을 제공할 뿐, 그 숫자는 `cv.md`와 같은 수준이 아닙니다(AGENTS.md, Source-of-Truth Boundary). story-bank의 수치를 anchor sentence, 핵심 메시지, 학습 블록에 넣기 전에 `node story-provenance-check.mjs --summary`를 실행하고 그 수치가 속한 버킷을 따릅니다: `existing`은 써도 됩니다. `supportedByResume`와 `derived-unverified`는 절대 사실로 다시 말하지 않습니다. 숫자를 빼거나, 유도하는 확인/부인 질문 대신 AGENTS.md의 네 가지 선택지(그대로 맞다고 확인, 올바른 수치 제공, narrative 전용, "모르겠다")로 후보자에게 묻습니다. `user-cannot-confirm`은 수치로 절대 쓰지 않고 narrative로만 씁니다. 이 모드는 `**Provenance:**` 마커를 쓰지 않습니다. 후보자의 답은 이 세션 동안 유효합니다.
+- **후보자를 대신해 주장을 절대 지어내지 않습니다.** quick-reference(Step 4)의 anchor sentence와 면접 전 핵심 메시지는 후보자가 실제로 가진 것 — `resume.md`, `article-digest.md`, 또는 아래 provenance 규칙을 따르는 story bank — 에 근거해야 합니다. 후보자에게 없는 경험이나 metric에 기대는 주장은 쓰지 않습니다. `interview-prep/retracted-claims.md`에 있는 주장은 절대 포함하지 않습니다.
+- **Story-bank 수치에는 provenance가 필요합니다.** Story bank는 narrative와 표현을 제공할 뿐, 그 숫자는 `resume.md`와 같은 수준이 아닙니다(AGENTS.md, Source-of-Truth Boundary). story-bank의 수치를 anchor sentence, 핵심 메시지, 학습 블록에 넣기 전에 `node story-provenance-check.mjs --summary`를 실행하고 그 수치가 속한 버킷을 따릅니다: `existing`은 써도 됩니다. `supportedByResume`와 `derived-unverified`는 절대 사실로 다시 말하지 않습니다. 숫자를 빼거나, 유도하는 확인/부인 질문 대신 AGENTS.md의 네 가지 선택지(그대로 맞다고 확인, 올바른 수치 제공, narrative 전용, "모르겠다")로 후보자에게 묻습니다. `user-cannot-confirm`은 수치로 절대 쓰지 않고 narrative로만 씁니다. 이 모드는 `**Provenance:**` 마커를 쓰지 않습니다. 후보자의 답은 이 세션 동안 유효합니다.

@@ -11,7 +11,7 @@ console.log('\nCover letter fact gate');
 
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-cover-facts-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const config = join(tmp, 'cv-facts.json');
   writeFileSync(source, 'Improved reliability for 25 users.');
   writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [], warn_phrases: ['maybe'] }));

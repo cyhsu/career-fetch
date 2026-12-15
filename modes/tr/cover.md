@@ -29,16 +29,16 @@ Hiçbir koşulda genel geçer (generic) veya yer tutucu (placeholder) bir ön ya
 
 Şunlar için `config/profile.yml` dosyasını oku:
 - `candidate.name`, `email`, `phone`, `location`, `linkedin`, `github`
-- `candidate.credentials` (eğer profile.yml içinde yoksa cv.md içindeki Education + Certifications bölümlerinden türet)
+- `candidate.credentials` (eğer profile.yml içinde yoksa resume.md içindeki Education + Certifications bölümlerinden türet)
 - `cover_letter.notice_period_days` (varsayılan: anahtar yoksa (absent) yoksay - omit)
-- `cover_letter.primary_domain` (varsayılan: yoksa cv.md'den çıkarım yap)
+- `cover_letter.primary_domain` (varsayılan: yoksa resume.md'den çıkarım yap)
 - `cover_letter.language_learning` (varsayılan: yoksa boş liste)
 
-Şunlar için `cv.md` dosyasını oku:
+Şunlar için `resume.md` dosyasını oku:
 - Professional summary (profil tanıtım kaynağı)
 - Tüm rollerdeki tüm başarı (achievement) maddeleri (başarı seçimi havuzu)
 
-Eğer varsa `article-digest.md` dosyasını oku — ek kanıt noktaları ve metrikler örtüştükleri yerlerde cv.md'den önceliklidir.
+Eğer varsa `article-digest.md` dosyasını oku — ek kanıt noktaları ve metrikler örtüştükleri yerlerde resume.md'den önceliklidir.
 
 `modes/_writing.md` dosyasını oku: paylaşılan yazım kılavuzu (Voice DNA koruması, Writing Style kalibrasyonu, Professional Writing & ATS kuralları). Ön yazı adaya yönelik metindir, yani o modülün yönettiği kategoriye girer; bu yüzden daha zayıf yerel bir standart yerine rapor ve başvuru çıktılarıyla aynı standardı alır (#2006).
 
@@ -121,7 +121,7 @@ Eksik veya yanlış bir şey var mı? Taslağı hazırlarken bu listeyi kullanac
 
 **Uygulama kuralları (taslak oluşturulurken zorunlu tutulur):**
 - Onların yapılarını (structure) değil, sözcük dağarcığını (vocabulary) yansıt
-- İçerik cv.md'den kalır — yalnızca kelime dağarcığı değişir
+- İçerik resume.md'den kalır — yalnızca kelime dağarcığı değişir
 - Doğal bir şekilde sığdır ya da hiç kullanma — eğer bir anahtar kelime metne örülemiyorsa, üretim (generation) sonrasında bunu işaretle
 - Şuralara uygula: açılış, profil tanıtımı, başarılar (yalnızca kelime dağarcığı), problemler bölümü
 - Şuralara UYGULAMA: neden-bu-rol (why-this-role) yaklaşımı (kullanıcının kendi kelimeleri), kapanış
@@ -197,13 +197,13 @@ Adım 7'ye geçmeden önce dört cevabın da alınmasını bekle.
 
 ---
 
-## Adım 7 — Başarı (Achievement) seçimi (yalnızca cv.md'den)
+## Adım 7 — Başarı (Achievement) seçimi (yalnızca resume.md'den)
 
-SADECE `cv.md` dosyasından 4-5 başarı maddesi (achievement bullets) seç (eğer `cv.md` içinde daha az sayıda doğrulanmış metrik varsa, asla yeni metrik veya başarı uydurma — yalnızca doğrulanmış olanları al ve daha az madde ile devam et; `article-digest.md` bağlam (context) için okunabilir ancak başarı maddesi kaynağı değildir):
-1. cv.md içindeki tüm rollerin altında yer alan tüm madde işaretlerini (bullets) oku
+SADECE `resume.md` dosyasından 4-5 başarı maddesi (achievement bullets) seç (eğer `resume.md` içinde daha az sayıda doğrulanmış metrik varsa, asla yeni metrik veya başarı uydurma — yalnızca doğrulanmış olanları al ve daha az madde ile devam et; `article-digest.md` bağlam (context) için okunabilir ancak başarı maddesi kaynağı değildir):
+1. resume.md içindeki tüm rollerin altında yer alan tüm madde işaretlerini (bullets) oku
 2. Her birini JD'nin ilk 3-4 gerekli yetkinliğine (required competencies) göre puanla
 3. Her maddede en az bir metrik olacak şekilde en yüksek puanlı 4-5 tanesini seç (CV'de daha az sayıda doğrulanmış metrik varsa, sayıyı zorlama ve daha az madde kullan)
-4. Tam olarak cv.md'deki kelimeleri ve metrikleri kullan — asla kendi kelimelerinle özetleme (paraphrase) veya yeni bir şey uydurma
+4. Tam olarak resume.md'deki kelimeleri ve metrikleri kullan — asla kendi kelimelerinle özetleme (paraphrase) veya yeni bir şey uydurma
 5. Adım 4'teki anahtar kelime yansıtmasını (keyword mirroring) her maddenin etrafındaki kelime dağarcığına (metriklere değil) uygula
 
 Format: `**Bold lead phrase,** one sentence of impact with metric.` Bu yalnızca *render edilmiş* maddeyi tarif eder: JSON yükündeki (Adım 9) `lead` değeri sonunda noktalama işareti olmayan yalın bir ifade olmalıdır; `generate-cover-letter.mjs` maddeyi oluştururken virgülü otomatik olarak ekler.
@@ -231,7 +231,7 @@ Biliniyorsa işe alım yöneticisine (hiring manager) hitap et, örn. "Dear Jane
 Neden başvuruluyor + işlevsel özet (functional summary). Yaklaşım (Angle) A'dan türetilir. JD ayna kelime dağarcığını (mirror vocabulary) kullanır.
 
 [Profile introduction — 1 paragraph]
-Deneyim yılı, mevcut/en son rol, alan (domain). cv.md özetinden (summary) oku.
+Deneyim yılı, mevcut/en son rol, alan (domain). resume.md özetinden (summary) oku.
 Üslup (Tone), kullanıcının Adım 6D'deki seçimiyle eşleşir.
 
 [Achievements — 4-5 bullets]
@@ -285,9 +285,9 @@ Temel kural `_writing.md` → Professional Writing & ATS Compatibility bölümü
 
 Yalnızca kullanıcının açık onayı (explicit user approval) geldikten sonra.
 
-Render etmeden önce, birleştirilmiş ön yazı HTML'i üzerinde paylaşılan bilgi doğrulayıcıyı (fact validator) çalıştır. Doğrulayıcı metrik benzeri iddiaları ve açıkça öne sürülen işverenleri, unvanları ve araçları `cv.md`, `article-digest.md` ve isteğe bağlı `config/cv-facts.json` izin listesine karşı kontrol eder. Bu yükteki yanıtlar yalnızca mektubun plan olarak yazdığı bir sayı için geçerlidir. Doğrulayıcı sabit bir `pass`, `warn` veya `block` kararı döndürür. Tavsiye niteliğindeki `warn_phrases` PDF üretimini durdurmaz. Bir `block` kararı PDF üretimini durdurur.
+Render etmeden önce, birleştirilmiş ön yazı HTML'i üzerinde paylaşılan bilgi doğrulayıcıyı (fact validator) çalıştır. Doğrulayıcı metrik benzeri iddiaları ve açıkça öne sürülen işverenleri, unvanları ve araçları `resume.md`, `article-digest.md` ve isteğe bağlı `config/cv-facts.json` izin listesine karşı kontrol eder. Bu yükteki yanıtlar yalnızca mektubun plan olarak yazdığı bir sayı için geçerlidir. Doğrulayıcı sabit bir `pass`, `warn` veya `block` kararı döndürür. Tavsiye niteliğindeki `warn_phrases` PDF üretimini durdurmaz. Bir `block` kararı PDF üretimini durdurur.
 
-Fact gate, bu mektup için adayın kendi yanıtlarını da kaynak sayar. Adım 5 ve Adım 6 yanıtlarını `user_inputs` alanına olduğu gibi kopyala. Adayın orada yazdığı bir sayı, mektup onu bir plan olarak yazdığında geçerlidir. İşveren, unvan, araç veya geçmiş deneyim için kanıt `cv.md` ya da `article-digest.md` içinde olmalıdır. Sayı `cv.md`, `article-digest.md` ve `user_inputs` içinde yoksa PDF üretilmez. Kapıdan geçmek için adayın cümlesini değiştirme ve bir planı `cv.md` dosyasına ekleme. Kariyer kanıtı `cv.md` ya da `article-digest.md` içinde olmalıdır. Doğrulanmış bir istisna `config/cv-facts.json` içine girer.
+Fact gate, bu mektup için adayın kendi yanıtlarını da kaynak sayar. Adım 5 ve Adım 6 yanıtlarını `user_inputs` alanına olduğu gibi kopyala. Adayın orada yazdığı bir sayı, mektup onu bir plan olarak yazdığında geçerlidir. İşveren, unvan, araç veya geçmiş deneyim için kanıt `resume.md` ya da `article-digest.md` içinde olmalıdır. Sayı `resume.md`, `article-digest.md` ve `user_inputs` içinde yoksa PDF üretilmez. Kapıdan geçmek için adayın cümlesini değiştirme ve bir planı `resume.md` dosyasına ekleme. Kariyer kanıtı `resume.md` ya da `article-digest.md` içinde olmalıdır. Doğrulanmış bir istisna `config/cv-facts.json` içine girer.
 
 Bir `answers` nesnesi de kaynaktır. Boşluk yanıtları gibi iç içe bir liste dahil, dize (string) değerleri sayılır. Render edilen mektup kendisi için kaynak değildir.
 

@@ -43,7 +43,7 @@ export default async function ApplyPage({
   }
 
   const root = careerOpsRoot();
-  const cvPath = path.join(root, "cv.md");
+  const cvPath = path.join(root, "resume.md");
   let cvText: string | null = null;
   try {
     cvText = fs.readFileSync(cvPath, "utf8");
