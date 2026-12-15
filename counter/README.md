@@ -31,7 +31,7 @@ One write per new install is far inside those limits. Past a limit, requests fai
    npx wrangler deploy
    ```
 
-   `deploy` prints the address, for example `https://career-fetch-count.<account>.workers.dev`.
+   `deploy` prints the address, for example `https://count.career-fetch.workers.dev`.
 4. Put `<address>/ping` in `COUNTER_URL` in `lib/usage-ping.mjs`, and `<address>/count` in `COUNT_URL` in `site/index.html`. Commit both.
 
 Users who already said yes send their count the next time they start the app.
@@ -39,5 +39,5 @@ Users who already said yes send their count the next time they start the app.
 ## Check it
 
 ```bash
-curl https://career-fetch-count.<account>.workers.dev/count
+curl https://count.career-fetch.workers.dev/count
 ```
