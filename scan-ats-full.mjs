@@ -1489,6 +1489,33 @@ export function sampleCompanies(list, limit, shuffle = false) {
   return copy.slice(0, limit);
 }
 
+/** Longest JD excerpt a live offer line carries for Explore's match score. */
+export const LIVE_OFFER_DESCRIPTION_CAP = 20_000;
+
+/**
+ * Optional posting details Explore filters and scores on: workplace type,
+ * employment type, structured salary and a capped JD excerpt. Each field is
+ * present only when the provider supplied it.
+ */
+export function offerDetailFields(job) {
+  const out = {};
+  if (job?.workplaceType) out.workplaceType = job.workplaceType;
+  if (job?.employmentType) out.employmentType = job.employmentType;
+  if (job?.salary && typeof job.salary === 'object') {
+    const { min, max, currency, period } = job.salary;
+    out.salary = {
+      ...(Number.isFinite(min) ? { min } : {}),
+      ...(Number.isFinite(max) ? { max } : {}),
+      ...(currency ? { currency } : {}),
+      ...(period ? { period } : {}),
+    };
+  }
+  if (typeof job?.description === 'string' && job.description.trim()) {
+    out.description = job.description.slice(0, LIVE_OFFER_DESCRIPTION_CAP);
+  }
+  return out;
+}
+
 /** One stderr JSON line per kept offer in `--json` mode so Explore can paint
  *  cards while the walk continues. Stdout stays the single summary object (#1199). */
 export function formatLiveOfferLine(job, source) {
@@ -1506,6 +1533,7 @@ export function formatLiveOfferLine(job, source) {
     ...(job.geographyEvidence ? { geographyEvidence: job.geographyEvidence } : {}),
     postedAt,
     source: source || job.source || '',
+    ...offerDetailFields(job),
   });
 }
 
@@ -3032,6 +3060,7 @@ async function main() {
         blacklisted: Boolean(o.blacklisted),
         note: o.note || null,
         source: o.source,
+        ...offerDetailFields(o),
       })),
     }) + '\n');
     return;

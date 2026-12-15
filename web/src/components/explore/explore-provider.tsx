@@ -255,6 +255,12 @@ export function ExploreProvider({ children }: { children: React.ReactNode }) {
           setOffers((o) => [...o, ev.offer]);
           setMatchCount((m) => Math.max(m, acc.length));
           break;
+        case "fit": {
+          const hit = acc.find((a) => a.url === ev.url);
+          if (hit) hit.fit = ev.fit;
+          setOffers((o) => o.map((a) => (a.url === ev.url ? { ...a, fit: ev.fit } : a)));
+          break;
+        }
         case "done":
           if (Array.isArray(ev.offers)) {
             for (const o of ev.offers) {
@@ -636,6 +642,10 @@ export function ExploreProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setModeState(snap.mode === "ai" ? "ai" : "scan");
+    // A snapshot from before the four match levels carries strong/related/weak:
+    // drop those old fit chips rather than show an unknown level.
+    const LEVELS = new Set(["perfect", "high", "medium", "low"]);
+    for (const o of snap.offers) if (o.fit && !LEVELS.has(o.fit.band)) delete o.fit;
     setOffers(snap.offers);
     setMatchCount(typeof snap.matchCount === "number" ? snap.matchCount : snap.offers.length);
     setCompaniesScanned(snap.companiesScanned ?? 0);

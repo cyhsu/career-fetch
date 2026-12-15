@@ -1,15 +1,27 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import * as yaml from "js-yaml";
 import { careerOpsRoot, rootScript } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { writeTempPortals, cleanupTempPortals } from "./portals";
 import { profileTargetKeywords } from "@/lib/profile-keywords.mjs";
 import { getProfilePath, coreProfileEnv } from "@/lib/core/profile-path.mjs";
-import { titleFit } from "@/lib/title-fit.mjs";
+import { passesOfferFilters } from "@/lib/offer-filters.mjs";
 import { resolveScanTimeoutMs, scanTimeoutMessage } from "./scan-timeout.mjs";
-import { ATS_LABEL, ATS_SOURCES, type AtsSource, type DiscoveredOffer, type ExploreFilters, type FitBand, type ScanEvent } from "@/lib/explore";
+import {
+  ATS_LABEL,
+  ATS_SOURCES,
+  type AtsSource,
+  type DiscoveredOffer,
+  type EmploymentType,
+  type ExploreFilters,
+  type FitBand,
+  type OfferSalary,
+  type ScanEvent,
+  type WorkplaceType,
+} from "@/lib/explore";
 import { mergeScanResults, timedOutMessage } from "./scan-merge.mjs";
 import { parseScanJsonStdout } from "./scan-json.mjs";
 import { scannerArgs } from "./scan-args.mjs";
@@ -64,28 +76,213 @@ export function loadProfileTargets(): string[] {
   }
 }
 
-/** Spread-in helper: {} when there is no band (keeps `fit` truly absent rather
- *  than explicitly undefined, so the offer objects stay JSON-clean). titleFit
- *  is plain JS, so its band arrives typed as string — narrowed here to the
- *  FitBand union the offer type promises. */
-function fitField(title: string, targets: string[]): { fit: { band: FitBand; score: number } } | Record<string, never> {
-  const f = titleFit(title, targets);
-  return f ? { fit: { band: f.band as FitBand, score: f.score } } : {};
+// ── Four-level match (lib/job-match.mjs) ────────────────────────────────────
+// 40% title vs the profile's target roles, 60% the JD's skills vs the
+// candidate's own: resume.md plus the VERIFIED facts in data/career-profile.yml.
+// Free (no model call). Never feeds the evaluation's 1-5 score.
+
+type CoreMatch = {
+  level: FitBand;
+  score: number;
+  basis: "skills" | "title";
+  matched: string[];
+  missing: string[];
+};
+type JobMatchModule = {
+  matchJob: (job: { title: string; description?: string | null }, c: { targets: string[]; skills: Set<string> }) => CoreMatch | null;
+  candidateSkills: (texts: string[]) => Set<string>;
+  verifiedProfileTexts: (profile: unknown) => string[];
+};
+type JdFetchModule = {
+  fetchJdViaKnownApi: (url: string, textCap?: number, timeoutMs?: number) => Promise<{ text?: string } | null>;
+};
+
+export type Matcher = {
+  /** null when the core has no lib/job-match.mjs (an older checkout). */
+  match: ((title: string, description?: string | null) => DiscoveredOffer["fit"] | undefined) | null;
+  /** JD fetcher for postings the scan carried no description for; null if unavailable. */
+  fetchJd: ((url: string) => Promise<string | null>) | null;
+};
+
+/** At most this many skills of each list reach the card. */
+const FIT_SKILL_LIST_CAP = 12;
+/** JD fetches for postings the scan returned without a description, per run. */
+export const JD_FETCH_LIMIT = 60;
+const JD_FETCH_CONCURRENCY = 4;
+const JD_FETCH_TIMEOUT_MS = 10_000;
+const JD_TEXT_CAP = 20_000;
+/** After the scan ends, wait at most this long for the JD fetches still running. */
+const JD_FETCH_DRAIN_MS = 45_000;
+
+function readText(file: string): string {
+  try {
+    return fs.readFileSync(file, "utf8");
+  } catch {
+    return "";
+  }
 }
+
+/** The candidate's skill texts: resume.md and the verified master-profile facts. */
+function candidateTexts(mod: JobMatchModule): string[] {
+  const root = careerOpsRoot();
+  const texts: string[] = [];
+  const resume = readText(path.join(root, "resume.md"));
+  if (resume) texts.push(resume);
+  const profileSrc = readText(path.join(root, "data", "career-profile.yml"));
+  if (profileSrc) {
+    try {
+      texts.push(...mod.verifiedProfileTexts(yaml.load(profileSrc)));
+    } catch {
+      /* a malformed master profile adds nothing; resume.md still counts */
+    }
+  }
+  return texts;
+}
+
+/**
+ * Build the per-run matcher. Never throws: a missing core module or profile
+ * just means no fit chip (or a title-only one), never a failed scan.
+ */
+export async function loadMatcher(filters: ExploreFilters): Promise<Matcher> {
+  const profileTargets = loadProfileTargets();
+  // With no target roles in profile.yml, the search keywords stand in for them.
+  const targets = profileTargets.length ? profileTargets : filters.positive;
+  let match: Matcher["match"] = null;
+  try {
+    const mod = (await import(/* webpackIgnore: true */ pathToFileURL(rootScript("lib/job-match")).href)) as JobMatchModule;
+    const skills = mod.candidateSkills(candidateTexts(mod));
+    match = (title, description) => {
+      const m = mod.matchJob({ title, description }, { targets, skills });
+      if (!m) return undefined;
+      return {
+        band: m.level,
+        score: m.score,
+        basis: m.basis,
+        ...(m.matched.length ? { matched: m.matched.slice(0, FIT_SKILL_LIST_CAP) } : {}),
+        ...(m.missing.length ? { missing: m.missing.slice(0, FIT_SKILL_LIST_CAP) } : {}),
+      };
+    };
+  } catch {
+    match = null;
+  }
+  let fetchJd: Matcher["fetchJd"] = null;
+  if (match) {
+    try {
+      // browser-extract.mjs pulls in Playwright helpers at load; only the
+      // known-API path runs here (plain HTTPS to the ATS), never a browser.
+      const jd = (await import(/* webpackIgnore: true */ pathToFileURL(rootScript("browser-extract")).href)) as JdFetchModule;
+      fetchJd = async (url) => {
+        try {
+          const r = await jd.fetchJdViaKnownApi(url, JD_TEXT_CAP, JD_FETCH_TIMEOUT_MS);
+          return r && typeof r.text === "string" && r.text.trim() ? r.text : null;
+        } catch {
+          return null;
+        }
+      };
+    } catch {
+      fetchJd = null;
+    }
+  }
+  return { match, fetchJd };
+}
+
+/** Spread-in helper: {} when there is no match (keeps `fit` absent, not undefined). */
+function fitField(matcher: Matcher | undefined, title: string, description?: string | null): { fit: NonNullable<DiscoveredOffer["fit"]> } | Record<string, never> {
+  const fit = matcher?.match?.(title, description);
+  return fit ? { fit } : {};
+}
+
+/**
+ * Fetches the JD for postings the scan returned without one, a few at a time,
+ * and re-scores them. Each re-score goes out as a `fit` event so the card
+ * updates in place.
+ */
+export class JdFiller {
+  private queue: DiscoveredOffer[] = [];
+  private running = 0;
+  private started = 0;
+  private idle: (() => void)[] = [];
+  private matcher: Matcher;
+  private onEvent: (e: ScanEvent) => void;
+  private limit: number;
+  constructor(matcher: Matcher, onEvent: (e: ScanEvent) => void, limit = JD_FETCH_LIMIT) {
+    this.matcher = matcher;
+    this.onEvent = onEvent;
+    this.limit = limit;
+  }
+
+  add(offer: DiscoveredOffer): void {
+    if (!this.matcher.fetchJd || !this.matcher.match || this.started + this.queue.length >= this.limit) return;
+    this.queue.push(offer);
+    this.pump();
+  }
+
+  private pump(): void {
+    while (this.running < JD_FETCH_CONCURRENCY && this.queue.length) {
+      const offer = this.queue.shift()!;
+      this.running++;
+      this.started++;
+      void this.fill(offer).finally(() => {
+        this.running--;
+        this.pump();
+        if (!this.running && !this.queue.length) for (const r of this.idle.splice(0)) r();
+      });
+    }
+  }
+
+  private async fill(offer: DiscoveredOffer): Promise<void> {
+    const text = await this.matcher.fetchJd!(offer.url);
+    if (!text) return;
+    const fit = this.matcher.match!(offer.title, text);
+    if (!fit) return;
+    offer.fit = fit;
+    this.onEvent({ kind: "fit", url: offer.url, fit });
+  }
+
+  /** Resolves when every fetch is done, or after `ms`; queued ones not yet started are dropped. */
+  drain(ms = JD_FETCH_DRAIN_MS): Promise<void> {
+    if (!this.running && !this.queue.length) return Promise.resolve();
+    return new Promise((resolve) => {
+      const t = setTimeout(() => {
+        this.queue.length = 0;
+        resolve();
+      }, ms);
+      this.idle.push(() => {
+        clearTimeout(t);
+        resolve();
+      });
+    });
+  }
+}
+
+/** Shared by every child of one run. */
+type Sink = {
+  offers: DiscoveredOffer[];
+  seen: Set<string>;
+  matcher?: Matcher;
+  filler?: JdFiller;
+  /** Postings the salary / workplace / employment / company filters hid. */
+  filtered: number;
+};
+
+const WORKPLACE: Record<string, WorkplaceType> = { remote: "remote", hybrid: "hybrid", onsite: "onsite" };
+const EMPLOYMENT = new Set<string>(["full_time", "part_time", "contract", "temporary", "internship"]);
 
 function ingestJsonOffer(
   o: JsonOffer,
   currentAts: string,
   filters: ExploreFilters,
-  seen: Set<string>,
-  offers: DiscoveredOffer[],
+  sink: Sink,
   onEvent: (e: ScanEvent) => void,
-  roleTargets: string[] = [],
 ): void {
+  const { seen, offers } = sink;
   const url = (o.url || "").trim();
   if (!url || seen.has(url) || !o.company || !o.title) return;
   seen.add(url);
   const source = o.source || `${currentAts}-full`;
+  const workplaceType = WORKPLACE[String(o.workplaceType || "").toLowerCase()];
+  const employmentType = EMPLOYMENT.has(String(o.employmentType || "")) ? (o.employmentType as EmploymentType) : undefined;
+  const salary = o.salary && typeof o.salary === "object" ? o.salary : undefined;
   const offer: DiscoveredOffer = {
     company: o.company,
     title: o.title,
@@ -96,10 +293,20 @@ function ingestJsonOffer(
     source,
     url,
     matchedKeyword: firstMatch(o.title, filters.positive),
-    ...fitField(o.title, roleTargets),
+    ...(workplaceType ? { workplaceType } : {}),
+    ...(employmentType ? { employmentType } : {}),
+    ...(salary ? { salary } : {}),
   };
+  if (!passesOfferFilters(offer, filters)) {
+    sink.filtered++;
+    return;
+  }
+  // The description is read here and never sent to the browser.
+  const description = typeof o.description === "string" && o.description.trim() ? o.description : null;
+  Object.assign(offer, fitField(sink.matcher, o.title, description));
   offers.push(offer);
   onEvent({ kind: "offer", offer });
+  if (!description || offer.fit?.basis === "title") sink.filler?.add(offer);
 }
 
 /** Mirrors `parseLiveOfferLine` in scan-ats-full.mjs — keep the two in sync. */
@@ -147,7 +354,20 @@ export function scannerSupportsJson(): boolean {
   }
 }
 
-type JsonOffer = { geographyEvidence?: Record<string, unknown>; company?: string; title?: string; url?: string; location?: string | null; postedAt?: string | null; source?: string };
+type JsonOffer = {
+  geographyEvidence?: Record<string, unknown>;
+  company?: string;
+  title?: string;
+  url?: string;
+  location?: string | null;
+  postedAt?: string | null;
+  source?: string;
+  workplaceType?: string;
+  employmentType?: string;
+  salary?: OfferSalary;
+  /** Scan-side only: scored, then dropped before the offer reaches the client. */
+  description?: string;
+};
 type ScanJson = {
   companiesAvailable?: number;
   companiesScanned?: number;
@@ -194,9 +414,8 @@ function runScanner(
   filters: ExploreFilters,
   tempPortals: string,
   onEvent: (e: ScanEvent) => void,
-  sink: { offers: DiscoveredOffer[]; seen: Set<string> },
+  sink: Sink,
   timeoutMs: number,
-  roleTargets: string[],
 ): Promise<ScannerRun> {
   return new Promise((resolve) => {
     const args = [
@@ -260,7 +479,7 @@ function runScanner(
     const handleProgressLine = (line: string) => {
       const live = parseLiveOfferLine(line);
       if (live) {
-        ingestJsonOffer(live, currentAts, filters, seen, offers, onEvent, roleTargets);
+        ingestJsonOffer(live, currentAts, filters, sink, onEvent);
         return true;
       }
       const atsM = line.match(ATS_START_RE);
@@ -287,9 +506,15 @@ function runScanner(
         const url = trimmed.split(/\s+/)[0];
         if (!seen.has(url)) {
           seen.add(url);
-          const offer: DiscoveredOffer = { ...pending, url, matchedKeyword: firstMatch(pending.title, filters.positive), ...fitField(pending.title, roleTargets) };
-          offers.push(offer);
-          onEvent({ kind: "offer", offer });
+          const offer: DiscoveredOffer = { ...pending, url, matchedKeyword: firstMatch(pending.title, filters.positive) };
+          if (passesOfferFilters(offer, filters)) {
+            Object.assign(offer, fitField(sink.matcher, pending.title));
+            offers.push(offer);
+            onEvent({ kind: "offer", offer });
+            sink.filler?.add(offer);
+          } else {
+            sink.filtered++;
+          }
         }
         pending = null;
         return;
@@ -383,20 +608,36 @@ export async function runDiscovery(filters: ExploreFilters, onEvent: (e: ScanEve
   // exactly (a 1.5s budget must not read as 2s).
   const timeoutMs = readScanTimeoutMs();
   const deadlineSec = timeoutMs / 1000;
-  const roleTargets = loadProfileTargets();
+  const matcher = await loadMatcher(filters);
   const label = (a: string) => ATS_LABEL[a as AtsSource] ?? a;
   // One sink for the whole run: offers streamed live by any child land here
   // deduped by URL, and the final --json results below go through the same set.
-  const sink = { offers: [] as DiscoveredOffer[], seen: new Set<string>() };
+  const sink: Sink = {
+    offers: [],
+    seen: new Set<string>(),
+    matcher,
+    filler: new JdFiller(matcher, onEvent),
+    filtered: 0,
+  };
+  const finish = async () => {
+    await sink.filler?.drain();
+    if (sink.filtered) {
+      onEvent({
+        kind: "log",
+        line: `${sink.filtered} posting${sink.filtered === 1 ? "" : "s"} hidden by the salary, workplace, employment-type or company filters.`,
+      });
+    }
+  };
 
   try {
     if (!useJson) {
       // Older checkouts: one child, human-stdout parse. It streams offers as they
       // arrive, so the ones collected so far are returned; a deadline kill still
       // says so instead of ending silently.
-      const run = await runScanner(ats, false, filters, tempPortals, onEvent, sink, timeoutMs, roleTargets);
+      const run = await runScanner(ats, false, filters, tempPortals, onEvent, sink, timeoutMs);
       if (run.failed) onEvent({ kind: "error", message: run.failed });
       else if (run.timedOut) onEvent({ kind: "error", message: scanTimeoutMessage(timeoutMs) });
+      await finish();
       return sink.offers;
     }
 
@@ -404,16 +645,17 @@ export async function runDiscovery(filters: ExploreFilters, onEvent: (e: ScanEve
     // Dry runs write no scanner state and each source caches its own dataset
     // file, so the children don't contend.
     const runs = await Promise.all(
-      ats.map((a) => runScanner([a], true, filters, tempPortals, onEvent, sink, timeoutMs, roleTargets)),
+      ats.map((a) => runScanner([a], true, filters, tempPortals, onEvent, sink, timeoutMs)),
     );
 
-    const { offers, seen } = sink;
+    const { offers } = sink;
     const finished: ScanJson[] = [];
     runs.forEach((run, i) => {
       if (!run.json) return;
       finished.push(run.json);
-      for (const o of run.json.offers ?? []) ingestJsonOffer(o, ats[i], filters, seen, offers, onEvent, roleTargets);
+      for (const o of run.json.offers ?? []) ingestJsonOffer(o, ats[i], filters, sink, onEvent);
     });
+    await finish();
 
     // A child stopped at the deadline flushes what it found so far as a partial
     // result (`stoppedEarly`), so having a result no longer means the source

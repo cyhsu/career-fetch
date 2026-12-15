@@ -17,6 +17,18 @@ export const ATS_LABEL: Record<AtsSource, string> = {
  *  buildTitleFilter / buildLocationFilter semantics; sinceDays/ats/limitPerAts map
  *  to scan-ats-full.mjs's --since / --ats / --limit. */
 export type ExploreFilters = {
+  /** Annual USD floor; 0 = no floor. A posting with no stated salary is kept. */
+  salaryMin: number;
+  /** Annual USD ceiling; 0 = no ceiling. */
+  salaryMax: number;
+  /** Empty = every workplace type. A posting that states none is kept. */
+  workplace: WorkplaceType[];
+  /** Empty = every employment type. A posting that states none is kept. */
+  employment: EmploymentType[];
+  /** Only these companies (whole name, case-insensitive); empty = any company. */
+  onlyCompanies: string[];
+  /** Company names to leave out (whole name, case-insensitive). */
+  excludeCompanies: string[];
   positive: string[];
   negative: string[];
   allow: string[];
@@ -36,6 +48,12 @@ export const US_LOCATIONS: readonly string[] = ["United States", "USA"];
 export const US_ALLOW: readonly string[] = [...US_LOCATIONS, "Remote"];
 
 export const DEFAULT_FILTERS: ExploreFilters = {
+  salaryMin: 0,
+  salaryMax: 0,
+  workplace: [],
+  employment: [],
+  onlyCompanies: [],
+  excludeCompanies: [],
   positive: [],
   negative: [],
   allow: [...US_ALLOW],
@@ -47,9 +65,17 @@ export const DEFAULT_FILTERS: ExploreFilters = {
   limitPerAts: 150,
 };
 
-/** Banded title-vs-profile overlap (web/src/lib/title-fit.mjs). Words, not
- *  numbers, so it can't be mistaken for the evaluation's real 1–5 / A–F. */
-export type FitBand = "strong" | "related" | "weak";
+/** Free match level from lib/job-match.mjs: 40% title, 60% JD skills vs the
+ *  candidate's resume and verified master-profile facts. Perfect is over 90. */
+export type FitBand = "perfect" | "high" | "medium" | "low";
+
+export type WorkplaceType = "remote" | "hybrid" | "onsite";
+export const WORKPLACE_TYPES: WorkplaceType[] = ["remote", "hybrid", "onsite"];
+export type EmploymentType = "full_time" | "part_time" | "contract" | "temporary" | "internship";
+export const EMPLOYMENT_TYPES: EmploymentType[] = ["full_time", "part_time", "contract", "temporary", "internship"];
+
+/** Annual US-dollar salary range a posting states, when it states one. */
+export type OfferSalary = { min?: number; max?: number; currency?: string; period?: string };
 
 export type DiscoveredOffer = {
   url: string;
@@ -70,7 +96,19 @@ export type DiscoveredOffer = {
    *  the Fit sort, and never replaces the evaluation score; Evaluate gives the
    *  real A–F.
    *  Scan offers only; AI offers already carry why + confidence. */
-  fit?: { band: FitBand; score: number };
+  fit?: {
+    band: FitBand;
+    /** 0-100 */
+    score: number;
+    /** "skills" when the JD was read and named enough skills; else "title" only. */
+    basis?: "skills" | "title";
+    /** JD skills found in the candidate's experience, and the ones not found. */
+    matched?: string[];
+    missing?: string[];
+  };
+  workplaceType?: WorkplaceType;
+  employmentType?: EmploymentType;
+  salary?: OfferSalary;
   /** optional free-text ranking signal preserved to pipeline.md by the canonical
    *  writer (scan.mjs formatPipelineOffer). Generic and source-agnostic — an
    *  importer can attach a note; the deterministic scan omits it. */
@@ -98,6 +136,8 @@ export type ScanEvent =
   | { kind: "progress"; ats: string; scanned: number; total: number; matches: number }
   | { kind: "atsDone"; ats: string; unreachable: number }
   | { kind: "offer"; offer: DiscoveredOffer }
+  // A re-score once the posting's JD was fetched (it had none in the scan).
+  | { kind: "fit"; url: string; fit: NonNullable<DiscoveredOffer["fit"]> }
   | {
       kind: "summary";
       companiesScanned: number;
@@ -130,6 +170,14 @@ function clampNum(v: unknown, lo: number, hi: number, fallback: number): number 
   return Math.min(hi, Math.max(lo, Math.round(n)));
 }
 
+function cleanEnum<T extends string>(v: unknown, allowed: readonly T[]): T[] {
+  const arr = Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : [];
+  const out = arr
+    .map((a) => String(a).trim().toLowerCase().replace(/[\s-]+/g, "_"))
+    .filter((a): a is T => (allowed as readonly string[]).includes(a));
+  return Array.from(new Set(out));
+}
+
 function cleanAts(v: unknown): AtsSource[] {
   if (!Array.isArray(v)) return [...ATS_SOURCES];
   const out = v
@@ -147,7 +195,15 @@ export function parseExplorePatch(
   base: ExploreFilters = DEFAULT_FILTERS,
   merge = false,
 ): ExploreFilters {
-  const next: ExploreFilters = { ...base, ats: [...base.ats] };
+  const next: ExploreFilters = {
+    ...DEFAULT_FILTERS,
+    ...base,
+    ats: [...base.ats],
+    workplace: [...(base.workplace ?? [])],
+    employment: [...(base.employment ?? [])],
+    onlyCompanies: [...(base.onlyCompanies ?? [])],
+    excludeCompanies: [...(base.excludeCompanies ?? [])],
+  };
   const lists: [keyof ExploreFilters, string][] = [
     ["positive", "positive"],
     ["negative", "negative"],
@@ -155,17 +211,25 @@ export function parseExplorePatch(
     ["block", "block"],
     ["blockHard", "blockHard"],
     ["alwaysAllow", "alwaysAllow"],
+    ["onlyCompanies", "onlyCompanies"],
+    ["excludeCompanies", "excludeCompanies"],
   ];
   for (const [field, key] of lists) {
     if (raw[key] === undefined) continue;
     const incoming = cleanChips(raw[key]);
-    next[field] = (merge ? cleanChips([...(base[field] as string[]), ...incoming]) : incoming) as never;
+    next[field] = (merge ? cleanChips([...((base[field] as string[] | undefined) ?? []), ...incoming]) : incoming) as never;
   }
   if (raw.since !== undefined) next.sinceDays = clampNum(raw.since, 1, 60, base.sinceDays);
   if (raw.sinceDays !== undefined) next.sinceDays = clampNum(raw.sinceDays, 1, 60, base.sinceDays);
   if (raw.limit !== undefined) next.limitPerAts = clampNum(raw.limit, 50, 500, base.limitPerAts);
   if (raw.limitPerAts !== undefined) next.limitPerAts = clampNum(raw.limitPerAts, 50, 500, base.limitPerAts);
   if (raw.ats !== undefined) next.ats = cleanAts(raw.ats);
+  // Salary in annual USD, capped at $2M so a typo can't hide every posting.
+  if (raw.salaryMin !== undefined) next.salaryMin = clampNum(raw.salaryMin, 0, 2_000_000, base.salaryMin ?? 0);
+  if (raw.salaryMax !== undefined) next.salaryMax = clampNum(raw.salaryMax, 0, 2_000_000, base.salaryMax ?? 0);
+  if (next.salaryMax && next.salaryMin > next.salaryMax) next.salaryMax = 0;
+  if (raw.workplace !== undefined) next.workplace = cleanEnum(raw.workplace, WORKPLACE_TYPES);
+  if (raw.employment !== undefined) next.employment = cleanEnum(raw.employment, EMPLOYMENT_TYPES);
   return next;
 }
 
@@ -183,6 +247,12 @@ export function filtersToParams(f: ExploreFilters): string {
   if (f.sinceDays !== DEFAULT_FILTERS.sinceDays) sp.set("since", String(f.sinceDays));
   if (f.ats.length !== ATS_SOURCES.length) sp.set("ats", f.ats.join(","));
   if (f.limitPerAts !== DEFAULT_FILTERS.limitPerAts) sp.set("limit", String(f.limitPerAts));
+  if (f.salaryMin) sp.set("salmin", String(f.salaryMin));
+  if (f.salaryMax) sp.set("salmax", String(f.salaryMax));
+  if (f.workplace?.length) sp.set("work", f.workplace.join(","));
+  if (f.employment?.length) sp.set("type", f.employment.join(","));
+  if (f.onlyCompanies?.length) sp.set("company", joinChipParam(f.onlyCompanies));
+  if (f.excludeCompanies?.length) sp.set("nocompany", joinChipParam(f.excludeCompanies));
   return sp.toString();
 }
 
@@ -199,6 +269,12 @@ export function paramsToFilters(sp: URLSearchParams, base: ExploreFilters = DEFA
       since: sp.get("since") ?? undefined,
       ats: split(sp.get("ats")),
       limit: sp.get("limit") ?? undefined,
+      salaryMin: sp.get("salmin") ?? undefined,
+      salaryMax: sp.get("salmax") ?? undefined,
+      workplace: sp.get("work") ?? undefined,
+      employment: sp.get("type") ?? undefined,
+      onlyCompanies: split(sp.get("company")),
+      excludeCompanies: split(sp.get("nocompany")),
     },
     base,
   );

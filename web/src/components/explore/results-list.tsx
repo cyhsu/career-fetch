@@ -27,12 +27,14 @@ import { intlLocale, type T } from "@/lib/i18n";
 
 function bandLabel(t: T, band: FitBand): string {
   switch (band) {
-    case "strong":
-      return t("strong");
-    case "related":
-      return t("related");
-    case "weak":
-      return t("weak");
+    case "perfect":
+      return t("Perfect");
+    case "high":
+      return t("High");
+    case "medium":
+      return t("Medium");
+    case "low":
+      return t("Low");
   }
 }
 
@@ -57,7 +59,7 @@ function sortDirLabel(t: T, key: SortKey, dir: SortDir): string {
     case "company":
       return dir === "asc" ? t("A–Z") : t("Z–A");
     case "fit":
-      return dir === "desc" ? t("Strongest first") : t("Weakest first");
+      return dir === "desc" ? t("Best match first") : t("Weakest match first");
   }
 }
 

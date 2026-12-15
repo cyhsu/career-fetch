@@ -1,9 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { X, Ban, Clock, MapPin, ChevronDown, SlidersHorizontal } from "lucide-react";
+import { X, Ban, Clock, MapPin, ChevronDown, SlidersHorizontal, DollarSign, Building2, Briefcase } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { ATS_LABEL, ATS_SOURCES, cleanChips, type AtsSource, type ExploreFilters } from "@/lib/explore";
+import {
+  ATS_LABEL,
+  ATS_SOURCES,
+  EMPLOYMENT_TYPES,
+  WORKPLACE_TYPES,
+  cleanChips,
+  type AtsSource,
+  type EmploymentType,
+  type ExploreFilters,
+  type WorkplaceType,
+} from "@/lib/explore";
 import { commitsOnPaste, commitsOnType, splitChipText } from "@/lib/chip-text.mjs";
 import { useT } from "@/components/i18n-provider";
 import type { T } from "@/lib/i18n";
@@ -122,6 +132,66 @@ function KeywordField({
 const QUOTE_HINT_CITY = "explore-quote-hint-city";
 const QUOTE_HINT_MORE = "explore-quote-hint-more";
 
+// Salary steps in annual USD. 0 = no limit.
+const SALARY_STEPS = [0, 60_000, 80_000, 100_000, 120_000, 140_000, 160_000, 180_000, 200_000, 250_000, 300_000];
+
+function salaryText(t: T, n: number, none: string): string {
+  return n ? `$${Math.round(n / 1000)}k` : t(none);
+}
+
+function workplaceText(t: T, w: WorkplaceType): string {
+  return w === "remote" ? t("Remote") : w === "hybrid" ? t("Hybrid") : t("On-site");
+}
+
+function employmentText(t: T, e: EmploymentType): string {
+  switch (e) {
+    case "full_time":
+      return t("Full-time");
+    case "part_time":
+      return t("Part-time");
+    case "contract":
+      return t("Contract");
+    case "temporary":
+      return t("Temporary");
+    case "internship":
+      return t("Internship");
+  }
+}
+
+function Toggles<V extends string>({
+  values,
+  selected,
+  label,
+  onChange,
+}: {
+  values: readonly V[];
+  selected: V[];
+  label: (v: V) => string;
+  onChange: (next: V[]) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {values.map((v) => {
+        const on = selected.includes(v);
+        return (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(on ? selected.filter((x) => x !== v) : [...selected, v])}
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-[44px]",
+              on ? "border-brand/40 bg-brand-soft text-brand-text" : "border-border text-muted hover:text-foreground",
+            )}
+          >
+            {label(v)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function QuoteHint({ id }: { id: string }) {
   const t = useT();
   return <p id={id} className="mt-1 text-[11px] text-faint">{t("An entry with a comma goes in double quotes: \"Portland, OR\".")}</p>;
@@ -234,6 +304,75 @@ export function FilterBuilder({
               );
             })}
           </div>
+        </div>
+      </div>
+
+      <div>
+        <Label hint={t("annual USD; postings with no salary are kept and labeled")}>
+          <span className="inline-flex items-center gap-1.5">
+            <DollarSign className="size-3.5 text-muted" /> {t("Salary range")}
+          </span>
+        </Label>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <select
+            aria-label={t("Minimum salary")}
+            value={filters.salaryMin}
+            onChange={(e) => {
+              const min = Number(e.target.value);
+              set({ salaryMin: min, salaryMax: filters.salaryMax && filters.salaryMax < min ? 0 : filters.salaryMax });
+            }}
+            className="rounded-md border border-border bg-surface px-2 py-1 max-sm:min-h-[44px]"
+          >
+            {SALARY_STEPS.map((n) => (
+              <option key={n} value={n}>
+                {salaryText(t, n, "No minimum")}
+              </option>
+            ))}
+          </select>
+          <span className="text-faint">{t("to")}</span>
+          <select
+            aria-label={t("Maximum salary")}
+            value={filters.salaryMax}
+            onChange={(e) => set({ salaryMax: Number(e.target.value) })}
+            className="rounded-md border border-border bg-surface px-2 py-1 max-sm:min-h-[44px]"
+          >
+            {SALARY_STEPS.filter((n) => n === 0 || n >= filters.salaryMin).map((n) => (
+              <option key={n} value={n}>
+                {salaryText(t, n, "No maximum")}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+        <div>
+          <Label hint={filters.workplace.length === 0 ? t("any") : undefined}>{t("Workplace")}</Label>
+          <Toggles values={WORKPLACE_TYPES} selected={filters.workplace} label={(v) => workplaceText(t, v)} onChange={(v) => set({ workplace: v })} />
+        </div>
+        <div>
+          <Label hint={filters.employment.length === 0 ? t("any") : undefined}>
+            <span className="inline-flex items-center gap-1.5">
+              <Briefcase className="size-3.5 text-muted" /> {t("Employment type")}
+            </span>
+          </Label>
+          <Toggles values={EMPLOYMENT_TYPES} selected={filters.employment} label={(v) => employmentText(t, v)} onChange={(v) => set({ employment: v })} />
+        </div>
+      </div>
+      <p className="-mt-2 text-[11px] text-faint">{t("A posting that doesn't say its workplace or employment type is kept.")}</p>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <Label hint={filters.onlyCompanies.length === 0 ? t("empty = any company") : undefined}>
+            <span className="inline-flex items-center gap-1.5">
+              <Building2 className="size-3.5 text-muted" /> {t("Only these companies")}
+            </span>
+          </Label>
+          <KeywordField ariaLabel={t("Only these companies")} values={filters.onlyCompanies} tone="inc" placeholder={t("Stripe, Datadog…")} onChange={(v) => set({ onlyCompanies: v })} />
+        </div>
+        <div>
+          <Label>{t("Skip these companies")}</Label>
+          <KeywordField ariaLabel={t("Skip these companies")} values={filters.excludeCompanies} tone="exc" placeholder={t("A company you left…")} onChange={(v) => set({ excludeCompanies: v })} />
         </div>
       </div>
 
