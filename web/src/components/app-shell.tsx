@@ -21,6 +21,7 @@ import { ApplyProvider } from "@/components/apply/apply-provider";
 import { ExploreProvider } from "@/components/explore/explore-provider";
 import { FirstScoreView } from "@/components/explore/first-score-view";
 import { BetaBanner } from "@/components/beta/beta-banner";
+import { UsageConsent } from "@/components/usage-consent";
 import { WorkerPills } from "@/components/jobs/worker-pills";
 import { UsageMeter } from "@/components/usage-meter";
 import { instrumentSerif } from "@/lib/fonts";
@@ -128,6 +129,7 @@ export function AppShell({ children, followupsEnabled, tourAutoOffer = true }: {
           <FirstScoreView />
           <BetaBanner />
           <ProductTour autoOffer={tourAutoOffer} />
+          <UsageConsent enabled={tourAutoOffer} />
         </div>
       </div>
       </ExploreProvider>

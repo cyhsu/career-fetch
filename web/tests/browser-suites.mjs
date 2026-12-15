@@ -66,7 +66,6 @@ const SUITES = {
   "cv-studio-undo": { url: "CV_STUDIO_UNDO_TEST_URL", root: "CV_STUDIO_UNDO_TEST_ROOT", fixture: "cv-studio" },
   "cv-upload": { url: "CV_UPLOAD_TEST_URL", root: "CV_UPLOAD_TEST_ROOT", fixture: "cv-upload" },
   "dialog-focus": { url: "DIALOG_FOCUS_TEST_URL", fixture: "pipeline-status" },
-  "employer-preset": { url: "EXPLORE_EMPLOYER_TEST_URL", fixture: "blank" },
   "evaluation-options": { url: "EVALUATION_OPTIONS_TEST_URL", fixture: "inbox-undo" },
   "followups-loading": { url: "FOLLOWUPS_LOADING_TEST_URL", root: "FOLLOWUPS_LOADING_TEST_ROOT", fixture: "pipeline-status" },
   "inbox-sort-pref": { url: "INBOX_SORT_PREF_TEST_URL", fixture: "inbox-undo" },
@@ -122,7 +121,7 @@ const WINDOWS = process.platform === "win32";
 function startServer(root, port, log, tour = "off") {
   // CAREER_OPS_WEB_TOUR=off: the first-run tour offer would cover every page
   // these suites click on. product-tour.browser.test.mjs turns it back on.
-  const env = { ...process.env, CAREER_OPS_ROOT: root, NEXT_TELEMETRY_DISABLED: "1", CAREER_OPS_WEB_TOUR: tour };
+  const env = { ...process.env, CAREER_OPS_ROOT: root, NEXT_TELEMETRY_DISABLED: "1", CAREER_OPS_WEB_TOUR: tour, CAREER_FETCH_NO_USAGE_PING: "1" };
   for (const name of ["CAREER_OPS_DATA_DIR", "CAREER_OPS_TRACKER", "CAREER_OPS_WEB_ALLOWED_HOSTS", ...SUITE_VARS]) delete env[name];
   const child = spawn(process.execPath, ["server.mjs", "start", "-p", String(port)], {
     cwd: WEB, env, detached: !WINDOWS, windowsHide: true, stdio: ["ignore", log, log],

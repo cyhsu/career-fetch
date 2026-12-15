@@ -1,0 +1,9 @@
+name = "career-fetch-count"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "career-fetch-count"
+# Replace with the id that `npx wrangler d1 create career-fetch-count` prints.
+database_id = "REPLACE_ME"

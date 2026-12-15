@@ -122,4 +122,14 @@ export const ZH_TW = {
   "Rejected": "未錄取",
   "Discarded": "已放棄",
   "SKIP": "略過",
+
+  // ── Anonymous install count (usage-consent.tsx) ──
+  "Help count career-fetch users?": "幫忙統計 career-fetch 的使用人數？",
+  "career-fetch can send one anonymous count, once per install, so the project knows how many people use it.": "career-fetch 可以送出一次匿名計數（每次安裝只送一次），讓專案知道有多少人在使用。",
+  "It sends only \"+1\": no name, email, resume, jobs or settings.": "只會送出「+1」：不含姓名、email、履歷、職缺或任何設定。",
+  "The server that receives it sees your IP address, as any website does. It does not store it.": "收到計數的伺服器會看到你的 IP 位址，跟瀏覽任何網站一樣，但不會儲存。",
+  "It is sent once. Saying no sends nothing, and the app works the same either way.": "只送一次。選「不要」就什麼都不送，兩種選擇的功能完全一樣。",
+  "Your answer could not be saved. Try again.": "無法儲存你的選擇，請再試一次。",
+  "No thanks": "不要，謝謝",
+  "Yes, count me": "好，算我一個",
 };
