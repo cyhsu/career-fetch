@@ -175,4 +175,14 @@ export const ZH_TW = {
   "Skip these companies": "排除這些公司",
   "Stripe, Datadog…": "Stripe、Datadog…",
   "A company you left…": "你離開過的公司…",
+
+  // ── Explore: keywords from your experience (keyword-suggestions.tsx) ──
+  "Suggested from your experience": "根據你的經歷建議",
+  "Core: roles you've held or target": "核心：你做過或想找的職位",
+  "Related: your skills fit": "相關：你的技能也符合",
+  "Stretch: a step up or sideways": "延伸：往上一級或橫向發展",
+  "From: {source}": "來源：{source}",
+  "Use your salary range: {range}": "套用你的薪資範圍：{range}",
+  "Salary set from your profile": "已套用你設定的薪資範圍",
+  "Related and stretch are search terms only, not claims about your experience.": "「相關」和「延伸」只是搜尋用的關鍵字，不代表你有這些經歷。",
 };

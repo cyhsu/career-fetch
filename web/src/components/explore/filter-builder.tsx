@@ -16,6 +16,7 @@ import {
 } from "@/lib/explore";
 import { commitsOnPaste, commitsOnType, splitChipText } from "@/lib/chip-text.mjs";
 import { useT } from "@/components/i18n-provider";
+import { KeywordSuggestions } from "./keyword-suggestions";
 import type { T } from "@/lib/i18n";
 
 function translateRecency(t: T, label: string): string {
@@ -236,6 +237,13 @@ export function FilterBuilder({
         {seededFrom.length > 0 && filters.positive.length > 0 && (
           <p className="mt-1 text-[11px] text-faint">{t("Seeded from your {sources} — edit freely.", { sources: seededFrom.join(" + ") })}</p>
         )}
+        <KeywordSuggestions
+          positive={filters.positive}
+          salaryMin={filters.salaryMin}
+          salaryMax={filters.salaryMax}
+          onAdd={(kw) => set({ positive: cleanChips([...filters.positive, kw]) })}
+          onSalary={(min, max) => set({ salaryMin: min, salaryMax: max })}
+        />
       </div>
 
       <div>
