@@ -77,7 +77,7 @@ It reformulates your CV; it must never fabricate it. A check in code stops a PDF
 | **Portal Scanner**       | 180+ companies pre-configured (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + custom web-search queries across Ashby, Greenhouse, Lever, Wellfound |
 | **Funded Company Discovery** | Review-first `npm run company:funded` script surfaces recently funded companies and source diagnostics from structured public feeds without editing your data |
 | **Batch Processing**     | Parallel evaluation with headless Claude Code workers (`claude -p`), each limited to the named career-fetch scripts                                                             |
-| **Dashboard TUI**        | Terminal UI to browse, filter, and sort your pipeline                                                                                    |
+| **Web UI**               | Local browser app (127.0.0.1 only) to browse the pipeline, change statuses, triage the inbox and generate PDFs                            |
 | **Pipeline Integrity**   | Automated merge, dedup, status normalization, health checks                                                                              |
 | **Interview Suite**      | Time-blocked prep plans, practice sessions with feedback, post-interview debriefs ([`interview/`](modes/interview/README.md)), and a company red-flag detector ([`interview-redflag`](modes/interview-redflag.md)) |
 | **Offer Stage**          | Contract reading companion -- clause walk plus a lawyer question list ([`offer-prep`](modes/offer-prep.md)) -- and a desired/advertised/actual salary-gap analyzer (`salary-gap.mjs`) |
@@ -89,7 +89,7 @@ It reformulates your CV; it must never fabricate it. A check in code stops a PDF
 
 ## How It Works
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads resume.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
 ## Quick Start
 
@@ -190,9 +190,9 @@ All of them share one router, `.agents/skills/career-fetch/SKILL.md`, and the sa
 | --- | --- |
 | [`pdf`](modes/pdf.md) | ATS-optimized CV as a PDF |
 | [`ats`](modes/ats.md) | ATS-friendliness check of a generated CV: score and fixable issues |
-| [`text`](modes/text.md) | Tailored CV as markdown (mirrors `cv.md`, no PDF) |
+| [`text`](modes/text.md) | Tailored CV as markdown (mirrors `resume.md`, no PDF) |
 | [`latex`](modes/latex.md) | Export the CV as LaTeX/Overleaf `.tex` |
-| [`latex-tex`](modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `cv.md` stays the default) |
+| [`latex-tex`](modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `resume.md` stays the default) |
 | [`cover`](modes/cover.md) | Cover letter, from a pasted JD or an evaluated report (`cover {slug}`) |
 | [`email`](modes/email.md) | Formal application email draft. Draft-only: never sends, submits or clicks |
 | [`proposal`](modes/proposal.md) | Job/Upwork proposal as markdown. Draft-only: never submits |
@@ -275,18 +275,16 @@ node scan.mjs --verify          # zero-token discovery + Playwright liveness che
 
 The verification is sequential and only runs against new offers (after dedup), so the cost stays bounded.
 
-## Dashboard TUI
+## Web UI
 
-The built-in terminal dashboard lets you browse your pipeline visually:
+A local web app for browsing your pipeline, changing statuses, triaging the inbox and generating CVs. It reads and writes the same files as the CLI, listens only on 127.0.0.1, and sends your data nowhere.
 
 ```bash
-npm run serve:dashboard   # launch the TUI
-npm run build:dashboard   # optional: build the standalone binary
+npm --prefix web ci --ignore-scripts   # once
+npm run ui                             # start it and open the browser
 ```
 
-Features: 10 filter tabs, 8 sort modes, grouped/flat view, lazy-loaded previews, inline status changes.
-
-There is also an **experimental web UI** (alpha and opt-in: nothing runs unless you start it): see [`web/README.md`](web/README.md).
+`npm run ui` runs the development server, which compiles each page on first visit; for day-to-day use, install it as a login service (`node web/scripts/web-service.mjs install`), which serves a production build. It is alpha and opt-in: nothing runs unless you start it. Details, flags and the login-service option are in [`web/README.md`](web/README.md) and [`docs/WEB_UI.md`](docs/WEB_UI.md).
 
 ## Project Structure
 
@@ -296,7 +294,7 @@ career-fetch/
 ├── CLAUDE.md                    # Claude Code wrapper (imports AGENTS.md)
 ├── CODEX.md                     # Codex wrapper (imports AGENTS.md)
 ├── GEMINI.md                    # Legacy no-op guard to avoid Antigravity duplicate context
-├── cv.md                        # Your CV (create this)
+├── resume.md                        # Your CV (create this)
 ├── article-digest.md            # Your proof points (optional)
 ├── config/
 │   └── profile.example.yml      # Template for your profile
@@ -317,7 +315,6 @@ career-fetch/
 ├── batch/
 │   ├── batch-prompt.md          # Self-contained worker prompt
 │   └── batch-runner.sh          # Orchestrator script
-├── dashboard/                   # Go TUI pipeline viewer
 ├── data/                        # Your tracking data (gitignored)
 ├── reports/                     # Evaluation reports (gitignored)
 ├── output/                      # Generated PDFs (gitignored)
@@ -328,7 +325,7 @@ career-fetch/
 
 ## External Data Directory (Optional)
 
-By default, user-layer data (such as `cv.md`, `portals.yml`, and `data/` / `reports/` / `output/` folders) lives inside the project root folder. 
+By default, user-layer data (such as `resume.md`, `portals.yml`, and `data/` / `reports/` / `output/` folders) lives inside the project root folder. 
 
 To separate your personal data from the code (making it easier to switch branches, pull updates, or test multiple profiles), you can configure an external data directory using the following precedence:
 
@@ -348,14 +345,13 @@ Once resolved, all user files are resolved and written relative to that folder, 
 - **PDFs under a tracker override:** `generate-pdf.mjs` resolves `CAREER_OPS_TRACKER` before it derives the workspace, so with the override set the workspace is the folder that holds that tracker (or the folder above it, when the tracker sits in a `data/` folder). The CV's HTML and every PDF must then sit inside that workspace, and the manifest moves to its `data/pdf-index.tsv`. Cover letters still target `{DATA_ROOT}/output/`, so they are refused when that folder falls outside the tracker's workspace.
 - **Code layer stays put:** `node_modules/`, `providers/`, `modes/` and the scripts themselves always resolve against the repository, never the data root.
 
-The Go dashboard TUI, Node.js scripts, and AI agent modes all automatically respect this resolution hierarchy.
+The web UI, Node.js scripts, and AI agent modes all automatically respect this resolution hierarchy.
 
 ## Tech Stack
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat&logo=playwright&logoColor=white)
-![Go](https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white)
-![Bubble Tea](https://img.shields.io/badge/Bubble_Tea-FF75B5?style=flat&logo=go&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat&logo=next.js&logoColor=white)
 
 Supported CLIs: Claude Code, Codex, Antigravity CLI, Grok Build CLI.
 
@@ -365,7 +361,7 @@ Supported CLIs: Claude Code, Codex, Antigravity CLI, Grok Build CLI.
 career-fetch is an open-source AI job search that runs locally in your AI coding CLI (Claude Code, Codex, Antigravity or Grok) and leaves every decision to you. It evaluates job offers against your CV, generates ATS-tailored PDFs, finds the right person to contact, and tracks everything in one place. It began as a copy of [career-ops](https://github.com/career-ops-hq/career-ops) and is maintained independently (see [NOTICE](NOTICE)).
 
 **Can the tailored CV invent things?**
-It must not, and the prompts say so: reformulate, never fabricate. `generate-pdf` blocks a CV whose numbers or facts are missing from your sources, unless you pass `--skip-fact-check`. The `pdf` mode also runs `cv-title-check.mjs`, which compares each job title in the tailored CV with the title cv.md gives the same job (matched by company and dates) and asks you to keep or revert any that differ. It warns rather than blocks, because reframing a title is sometimes your call. Nothing judges rewording yet: [#1411](https://github.com/career-ops-hq/career-ops/issues/1411) (fail-closed faithfulness check) tracks that. Until then, read every CV before you send it. The [Legal Disclaimer](LEGAL_DISCLAIMER.md) says the same in longer words.
+It must not, and the prompts say so: reformulate, never fabricate. `generate-pdf` blocks a CV whose numbers or facts are missing from your sources, unless you pass `--skip-fact-check`. The `pdf` mode also runs `cv-title-check.mjs`, which compares each job title in the tailored CV with the title resume.md gives the same job (matched by company and dates) and asks you to keep or revert any that differ. It warns rather than blocks, because reframing a title is sometimes your call. Nothing judges rewording yet: [#1411](https://github.com/career-ops-hq/career-ops/issues/1411) (fail-closed faithfulness check) tracks that. Until then, read every CV before you send it. The [Legal Disclaimer](LEGAL_DISCLAIMER.md) says the same in longer words.
 
 **Can I run career-fetch for free, or on a cheaper / local model?**
 Yes. Antigravity CLI has a free tier ([docs/FREE_TIER.md](docs/FREE_TIER.md)), and the budget guide covers cheaper models and local endpoints. See [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) for the full setup.

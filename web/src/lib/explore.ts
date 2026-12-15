@@ -4,9 +4,6 @@
 // can never drift between the two halves. Server-only logic (spawning the scanner,
 // writing temp files) lives in lib/core/{scan,portals,pipeline}.ts.
 
-export type EmployerSource = "tencent" | "bytedance" | "meituan";
-export type DiscoverySource = AtsSource | EmployerSource;
-export type EmployerScanOutcome = { state: "complete" | "partial" | "failed"; message: string };
 export type AtsSource = "greenhouse" | "lever" | "ashby" | "workday";
 export const ATS_SOURCES: AtsSource[] = ["greenhouse", "lever", "ashby", "workday"];
 export const ATS_LABEL: Record<AtsSource, string> = {
@@ -20,8 +17,6 @@ export const ATS_LABEL: Record<AtsSource, string> = {
  *  buildTitleFilter / buildLocationFilter semantics; sinceDays/ats/limitPerAts map
  *  to scan-ats-full.mjs's --since / --ats / --limit. */
 export type ExploreFilters = {
-  preset?: "china-employers";
-  employers?: EmployerSource[];
   positive: string[];
   negative: string[];
   allow: string[];
@@ -33,13 +28,20 @@ export type ExploreFilters = {
   limitPerAts: number;
 };
 
+/** career-fetch is for jobs in the United States, so every search starts there.
+ *  always_allow carries the country too: scan.mjs then also admits "City, ST". */
+export const US_LOCATIONS: readonly string[] = ["United States", "USA"];
+/** "Remote" counts as a US job. With the US also listed, scan.mjs still drops a
+ *  remote posting that names only another place ("Remote - Europe"). */
+export const US_ALLOW: readonly string[] = [...US_LOCATIONS, "Remote"];
+
 export const DEFAULT_FILTERS: ExploreFilters = {
   positive: [],
   negative: [],
-  allow: [],
+  allow: [...US_ALLOW],
   block: [],
   blockHard: [],
-  alwaysAllow: [],
+  alwaysAllow: [...US_LOCATIONS],
   sinceDays: 7,
   ats: [...ATS_SOURCES],
   limitPerAts: 150,
@@ -110,8 +112,6 @@ export type ScanEvent =
       // Sources whose results are missing (ran out of time or crashed) while the
       // others finished — a partial result, never "all caught up".
       incomplete?: string[];
-      employerOutcome?: EmployerScanOutcome;
-      employerSources?: { id: string; state: string; reason?: string }[];
     }
   | { kind: "log"; line: string }
   | { kind: "error"; message: string }
@@ -148,11 +148,6 @@ export function parseExplorePatch(
   merge = false,
 ): ExploreFilters {
   const next: ExploreFilters = { ...base, ats: [...base.ats] };
-  if (raw.preset === "china-employers") next.preset = "china-employers";
-  else if (raw.preset !== undefined) next.preset = undefined;
-  if (raw.employers !== undefined && Array.isArray(raw.employers)) {
-    next.employers = [...new Set(raw.employers.filter((id): id is EmployerSource => ["tencent", "bytedance", "meituan"].includes(String(id))))];
-  }
   const lists: [keyof ExploreFilters, string][] = [
     ["positive", "positive"],
     ["negative", "negative"],
@@ -177,10 +172,6 @@ export function parseExplorePatch(
 /** URL <-> filters codec (so a search is shareable/restorable). */
 export function filtersToParams(f: ExploreFilters): string {
   const sp = new URLSearchParams();
-  if (f.preset === "china-employers") {
-    sp.set("preset", f.preset);
-    sp.set("employers", (f.employers ?? []).join(","));
-  }
   // An entry that holds a comma ("Portland, OR") is written in quotes, so the
   // reader does not split it in two (#7424). Others are written as before.
   if (f.positive.length) sp.set("q", joinChipParam(f.positive));
@@ -199,8 +190,6 @@ export function paramsToFilters(sp: URLSearchParams, base: ExploreFilters = DEFA
   const split = (s: string | null) => (s ? splitChipParam(s) : undefined);
   return parseExplorePatch(
     {
-      preset: sp.get("preset") ?? undefined,
-      employers: sp.has("employers") ? (sp.get("employers") || "").split(",") : undefined,
       positive: split(sp.get("q")),
       negative: split(sp.get("not")),
       allow: split(sp.get("loc")),
@@ -231,5 +220,7 @@ export function paramsToAi(sp: URLSearchParams): string | null {
 /** Is the search broad enough that "nothing found" means "you're current"
  *  (good news) rather than "loosen your filters" (actionable)? */
 export function isBroadSearch(f: ExploreFilters): boolean {
-  return f.positive.length <= 1 && f.block.length === 0 && f.allow.length === 0;
+  // The default US location is the whole market, not a narrowing.
+  const usOnly = f.allow.every((a) => US_ALLOW.includes(a));
+  return f.positive.length <= 1 && f.block.length === 0 && usOnly;
 }

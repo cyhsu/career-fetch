@@ -128,7 +128,7 @@ check('-ing list nouns in later clauses are not read as verbs',
   check('one shared non-verb word is still not an anchor',
     bulletDriftClaims(ul('Built it using a 3CX'), '- Ran it on 3CX.\n').length === 0, null);
 }
-// #6889: a soft-wrapped bullet or paragraph in cv.md is one statement on the
+// #6889: a soft-wrapped bullet or paragraph in resume.md is one statement on the
 // source side, so a verbatim or reworded CV bullet does not read a continuation
 // line's verb as drift. A new block (next list item, heading) still breaks.
 {
@@ -243,7 +243,7 @@ const SKILLS_TEX = (rows) => '\\begin{document}\\section{Technical Skills}\n\\be
   + rows.map(row => `        ${row} \\\\\n`).join('') + '}}\n\\end{itemize}\\end{document}';
 const SKILLS_SOURCE = '# Jane Doe\n\n## Skills\n\n- Programming languages: Python, C\n- Security: Static analysis, fuzzing\n';
 const skillsDrift = (rows) => bulletDriftClaims(SKILLS_TEX(rows), SKILLS_SOURCE);
-check('does not read the LaTeX skills block as a bullet (rows in another order than cv.md)',
+check('does not read the LaTeX skills block as a bullet (rows in another order than resume.md)',
   skillsDrift(['\\textbf{Security}{: }{Static analysis, fuzzing}', '\\textbf{Programming languages}{: }{Python, C}']).length === 0,
   skillsDrift(['\\textbf{Security}{: }{Static analysis, fuzzing}', '\\textbf{Programming languages}{: }{Python, C}']));
 check('reads it the same with a row that has no category',
@@ -272,7 +272,7 @@ check('prose outside a list is not anchored',
 // Through verifyFacts: blocking verdict, config, de-duplication, language skip.
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-bullet-drift-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const config = join(tmp, 'cv-facts.json');
   const html = join(tmp, 'cv.html');
   writeFileSync(source, SOURCE);

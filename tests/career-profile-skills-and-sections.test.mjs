@@ -20,8 +20,8 @@ function importAll(cv) {
   const root = mkdtempSync(join(tmpdir(), 'career-profile-sections-'));
   try {
     mkdirSync(join(root, 'data'), { recursive: true });
-    writeFileSync(join(root, 'cv.md'), cv);
-    const result = spawnSync(process.execPath, [CLI, 'import', 'cv.md', '--review'], {
+    writeFileSync(join(root, 'resume.md'), cv);
+    const result = spawnSync(process.execPath, [CLI, 'import', 'resume.md', '--review'], {
       cwd: ROOT,
       env: { ...process.env, CAREER_OPS_ROOT: root },
       encoding: 'utf8', input: 'y\n'.repeat(200), timeout: 10000,

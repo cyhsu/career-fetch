@@ -5,7 +5,7 @@
  * number, write reports/, write a tracker TSV, and run merge-tracker.mjs.
  * Tool grants are tool-name-only, not path-scoped, so a prompt injection in
  * the posting (AGENTS.md Untrusted External Content) could redirect a write
- * at cv.md or a shell at `.env`. Rather than fence those writes, evaluate no
+ * at resume.md or a shell at `.env`. Rather than fence those writes, evaluate no
  * longer grants them: the agent emits the report inline in a `<<report-md>>`
  * envelope and the BACKEND persists it — the same arc #2185 used for pdf.
  *

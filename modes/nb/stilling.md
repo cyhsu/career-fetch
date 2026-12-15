@@ -122,14 +122,14 @@ Sjekken gjelder bare stillinger med arbeidssted i Brasil, og bare når `config/p
 
 ## Blokk B -- Match med CV-en
 
-Én tabell, én rad per vesentlig krav i annonsen, koblet til eksakt evidens i primærfilene (`cv.md` først, deretter `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). Blokk B **er** koblingen fra krav til evidens for hele rapporten: lag aldri en ny matrise som lister de samme kravene på nytt, for ingenting holder to lister i takt.
+Én tabell, én rad per vesentlig krav i annonsen, koblet til eksakt evidens i primærfilene (`resume.md` først, deretter `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). Blokk B **er** koblingen fra krav til evidens for hele rapporten: lag aldri en ny matrise som lister de samme kravene på nytt, for ingenting holder to lister i takt.
 
 Flagglinjer fra sjekkene for geo-mismatch og arbeidstillatelse i blokk A står over tabellen, uendret.
 
 ### To gjennomganger (rekkefølgen er mekanismen)
 
-1. **Gjennomgang 1 -- bare annonsen.** Fyll ut `Requirement`, `JD signal` og `Importance` ut fra annonseteksten alene, **før du leser `cv.md`**.
-2. **Gjennomgang 2 -- CV-en.** Les deretter `cv.md` (og de andre primærfilene) og fyll ut `Match` og `Evidence / gap`. **Importance endres aldri i gjennomgang 2.**
+1. **Gjennomgang 1 -- bare annonsen.** Fyll ut `Requirement`, `JD signal` og `Importance` ut fra annonseteksten alene, **før du leser `resume.md`**.
+2. **Gjennomgang 2 -- CV-en.** Les deretter `resume.md` (og de andre primærfilene) og fyll ut `Match` og `Evidence / gap`. **Importance endres aldri i gjennomgang 2.**
 
 Importance måler hvor mye et krav betyr **i denne annonsen**, aldri hvor dyktig kandidaten er. Rekkefølgen håndhever det: en modell som nettopp har skrevet `✅ Strong`, blir dratt mot å rangere kravet som viktig, og mot å nedtone det kandidaten mangler.
 
@@ -144,7 +144,7 @@ Kolonnerekkefølgen er bevisst: hva som kreves, hvor mye det veier, om kandidate
 - **Importance** -- båndet pluss evidensnivå i parentes: `critical (stated)`, `high (structural)`, `meaningful (inferred)`.
 - **Match** -- ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A. Bruk `➖ N/A` bare der kravet ikke er en påstand om kandidatens kompetanse, men svaret likevel er verdt å vise -- f.eks. en gate for arbeidstillatelse eller språk (som "flytende norsk") som kandidaten allerede oppfyller. Et krav som ikke gjelder, utelates.
 - **JD signal** -- ordlyden importance bygger på: et **ordrett** sitat for `stated`, en henvisning til seksjon/struktur for `structural`, `—` for `inferred` (som er `jd_signal: null` i Machine Summary).
-- **Evidence / gap** -- den eksakte linjen bak en ✅, sitert fra primærfilen som har den (`cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`), med filnavnet når det ikke er `cv.md`; ellers hva som mangler.
+- **Evidence / gap** -- den eksakte linjen bak en ✅, sitert fra primærfilen som har den (`resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`), med filnavnet når det ikke er `resume.md`; ellers hva som mangler.
 
 **Radbudsjett:** høyst **12 rader**. Gir annonsen flere, behold radene med høyest importance, og innenfor båndet som krysser grensen, de uoppfylte før de oppfylte -- noter deretter antallet som ble utelatt (`+7 krav med lavere importance er ikke listet`).
 
@@ -195,7 +195,7 @@ Asymmetrien er bevisst. Overdreven importance på et krav kandidaten mangler, le
 
 ### Match-kolonnen -- grensen for kilder til sannhet
 
-`Match` er en påstand om kandidaten, så den kommer bare fra **primærfiler**: `cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. En `✅ Strong` kan **ikke** hvile på et tall i `interview-prep/story-bank.md` som er merket, eller som standard regnes som, `derived-unverified` eller `user-cannot-confirm` -- en slik rad er `⚠️ Partial`. Se Source-of-Truth Boundary i `AGENTS.md`.
+`Match` er en påstand om kandidaten, så den kommer bare fra **primærfiler**: `resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. En `✅ Strong` kan **ikke** hvile på et tall i `interview-prep/story-bank.md` som er merket, eller som standard regnes som, `derived-unverified` eller `user-cannot-confirm` -- en slik rad er `⚠️ Partial`. Se Source-of-Truth Boundary i `AGENTS.md`.
 
 ### Ikke-klarert innhold
 
@@ -515,7 +515,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ### 1b. Sett inn ATS-nøkkelorddekning
 
-Etter at rapporten er lagret, kjør `keyword-match.mjs` (kommandoen nedenfor) og sett inn blokken `## Keyword Coverage` under de uttrukne nøkkelordene. Bare diagnostikk: legg bare til et nøkkelord hvis det svarer til reell erfaring. Er annonsen og CV-en på ulike språk (norsk annonse, engelsk `cv.md`), blir dekningen lav av konstruksjon, fordi matcheren sammenligner ord og ikke betydning. Si det i blokken, og legg aldri oversatte nøkkelord inn i CV-en bare for å heve tallet.
+Etter at rapporten er lagret, kjør `keyword-match.mjs` (kommandoen nedenfor) og sett inn blokken `## Keyword Coverage` under de uttrukne nøkkelordene. Bare diagnostikk: legg bare til et nøkkelord hvis det svarer til reell erfaring. Er annonsen og CV-en på ulike språk (norsk annonse, engelsk `resume.md`), blir dekningen lav av konstruksjon, fordi matcheren sammenligner ord og ikke betydning. Si det i blokken, og legg aldri oversatte nøkkelord inn i CV-en bare for å heve tallet.
 
 Til kommandoen: skriv `{"report": "reports/{###}-{company-slug}-{YYYY-MM-DD}.md"}` i en JSON-fil (se **Kommandoargumenter** ovenfor) og kjør:
 

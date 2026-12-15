@@ -11,7 +11,7 @@ import { rich } from "@/lib/i18n/rich";
 type Doctor = { available: boolean; onboardingNeeded: boolean; missing: string[]; unpersonalized?: { path: string; reason: string }[]; warnings: string[] };
 
 const LABELS: Record<string, string> = {
-  "cv.md": "your CV",
+  "resume.md": "your CV",
   "config/profile.yml": "your profile — target roles, comp, location",
   "modes/_profile.md": "your personalization",
   "portals.yml": "the companies to scan",

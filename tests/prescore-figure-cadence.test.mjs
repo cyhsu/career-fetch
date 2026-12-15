@@ -195,7 +195,7 @@ test('CLI preserves the real proceed decision and leaves discard bytes unchanged
   mkdirSync(join(root, 'config'));
   mkdirSync(join(root, 'data'));
   writeFileSync(selected, JSON.stringify(profile));
-  writeFileSync(join(root, 'cv.md'), 'Python\n');
+  writeFileSync(join(root, 'resume.md'), 'Python\n');
   const original = Buffer.from('2026-01-01\thttps://example.invalid/prior\tprior reason\n');
   writeFileSync(log, original);
   const cli = (salary, threshold = 3.5) => spawnSync(process.execPath, [fileURLToPath(new URL('../prescore.mjs', import.meta.url)), '-', '--log', '--url', 'https://example.invalid/figure-cadence', '--threshold', String(threshold)], {

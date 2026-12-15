@@ -22,7 +22,7 @@ const root = getCareerOpsRoot();
 const profilePath = join(root, 'data', 'career-profile.yml');
 const HELP = `Master Career Profile
 
-  node career-profile.mjs import [cv.md] [--review]
+  node career-profile.mjs import [resume.md] [--review]
     Preview candidates by default. --review asks you to approve, edit, or skip
     each item; only approved items are saved to data/career-profile.yml.
 
@@ -265,7 +265,7 @@ async function reviewFact(fact, label, lines) {
 
 async function doImport(args) {
   const review = args.includes('--review');
-  const sourceArg = args.find((arg) => !arg.startsWith('--')) || 'cv.md';
+  const sourceArg = args.find((arg) => !arg.startsWith('--')) || 'resume.md';
   const sourcePath = resolve(root, sourceArg);
   if (!existsSync(sourcePath)) throw new Error(`CV file not found: ${sourcePath}`);
   const relativeSource = relative(root, sourcePath);

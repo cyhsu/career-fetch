@@ -78,7 +78,7 @@ test('learn adds an accepted rule to a CRLF rule file as CRLF', () => {
   withRoot({
     'modes/_custom.md': custom,
     'modes/_profile.md': '# Profile customization\n',
-    'cv.md': '# Example Person\n',
+    'resume.md': '# Example Person\n',
     'article-digest.md': '# Digest\n',
     'config/profile.yml': 'candidate:\n  full_name: Example Person\n',
   }, (dir) => {

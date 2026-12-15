@@ -91,7 +91,7 @@ function geminiContextOnly(customMd) {
     mkdirSync(join(tmp, 'config'), { recursive: true });
     mkdirSync(join(tmp, 'modes'), { recursive: true });
     writeFileSync(join(tmp, 'config', 'profile.yml'), 'candidate:\n  full_name: Test\n', 'utf-8');
-    writeFileSync(join(tmp, 'cv.md'), 'My CV', 'utf-8');
+    writeFileSync(join(tmp, 'resume.md'), 'My CV', 'utf-8');
     writeFileSync(join(tmp, 'modes', '_profile.md'), 'My Profile', 'utf-8');
     if (customMd !== null) writeFileSync(join(tmp, 'modes', '_custom.md'), customMd, 'utf-8');
     writeFileSync(join(tmp, 'jd.txt'), 'Job description text', 'utf-8');

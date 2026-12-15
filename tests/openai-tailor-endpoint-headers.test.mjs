@@ -39,7 +39,7 @@ const base = `http://127.0.0.1:${server.address().port}/v1`;
 // .env stay out of the run.
 const scratch = mkdtempSync(join(tmpdir(), 'cops-openai-tailor-headers-'));
 mkdirSync(join(scratch, 'config'), { recursive: true });
-writeFileSync(join(scratch, 'cv.md'), '# Test Candidate\n\n## Experience\n');
+writeFileSync(join(scratch, 'resume.md'), '# Test Candidate\n\n## Experience\n');
 writeFileSync(join(scratch, 'config', 'profile.yml'), 'candidate:\n  full_name: Test Candidate\n');
 writeFileSync(join(scratch, 'jd.txt'), 'Senior Platform Engineer at Acme. Build and run the payments APIs.');
 writeFileSync(join(scratch, 'report.md'), '# Acme: Senior Platform Engineer\n');

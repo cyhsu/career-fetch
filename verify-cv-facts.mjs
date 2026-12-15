@@ -8,7 +8,7 @@
  *
  * Usage:
  *   node verify-cv-facts.mjs <generated-cv.html|md|tex>
- *   node verify-cv-facts.mjs <generated-cv> --source cv.md --source article-digest.md
+ *   node verify-cv-facts.mjs <generated-cv> --source resume.md --source article-digest.md
  *   node verify-cv-facts.mjs --self-test
  */
 
@@ -24,12 +24,12 @@ import { metricNounIndex, isUnspacedScript, CJK_COUNTER_EXCLUSIONS } from './cv-
 // Two roots, because this gate compares user-layer files against a user-layer
 // config and previously resolved neither from the user's data root.
 //
-// cv.md and article-digest.md are the Source-of-Truth Boundary's primary files.
+// resume.md and article-digest.md are the Source-of-Truth Boundary's primary files.
 // As bare relative strings they resolved against process.cwd(), so from any
 // directory that is not the data root the gate read NO sources — and a fact
 // check with no sources does not fail open quietly, it fails LOUD and WRONG:
 // every quantified claim in the generated CV is reported as "absent from
-// sources", including claims copied verbatim out of the user's own cv.md.
+// sources", including claims copied verbatim out of the user's own resume.md.
 //
 // config/cv-facts.json is user-layer too (it holds the user's forbidden and
 // advisory phrases). Resolved from the CODE root it was simply absent for any
@@ -41,7 +41,7 @@ import { metricNounIndex, isUnspacedScript, CJK_COUNTER_EXCLUSIONS } from './cv-
 // So one invocation both invented failures and silently skipped half its
 // checks. --source and --config still override; only the defaults move.
 const DATA_ROOT = getCareerOpsRoot();
-const DEFAULT_SOURCES = [join(DATA_ROOT, 'cv.md'), join(DATA_ROOT, 'article-digest.md')];
+const DEFAULT_SOURCES = [join(DATA_ROOT, 'resume.md'), join(DATA_ROOT, 'article-digest.md')];
 const DEFAULT_CONFIG = join(DATA_ROOT, 'config', 'cv-facts.json');
 const TOOL_PROSE_WORDS = new Set([
   'a', 'an', 'and', 'at', 'built', 'by', 'containerized', 'deployment',
@@ -240,7 +240,7 @@ const METRIC_NOUNS = [
   'ingenieur', 'büros', 'bürogebäude',
   // French (language.output: fr / modes/fr), on the same terms as German above:
   // plural forms listed explicitly and folded to the English canonical noun in
-  // NOUN_SYNONYMS, so "Encadré 45 collaborateurs" checks against a cv.md that
+  // NOUN_SYNONYMS, so "Encadré 45 collaborateurs" checks against a resume.md that
   // says "45 employees". Nouns French spells like English (clients, sites,
   // services, audits, ...) were already read. Time nouns (ans, années, mois)
   // stay out for the reason the German block gives.
@@ -369,7 +369,7 @@ const YEAR_LIKE = /^(?:19|20)\d{2}$/;
 
 // Non-English surface forms, keyed to the canonical English noun they count.
 // See cv-lexicons.mjs for why the table is organised by concept rather than by
-// language: the CV and cv.md need not be in the same language, so "15 Jahren"
+// language: the CV and resume.md need not be in the same language, so "15 Jahren"
 // and "15 years" have to normalize to the same claim.
 const FOREIGN_NOUNS = metricNounIndex();
 const FOREIGN_FORMS = [...FOREIGN_NOUNS.keys()];
@@ -402,7 +402,7 @@ const COUNT_CLAIM_RE = new RegExp(
   //   "20+ years leading engineering organizations"  -> 20 organizations, not 20 years
   //
   // The same sentence's plainer paraphrase ("15+ years of experience") produced
-  // "15 years", so a truthful line copied verbatim out of cv.md could be flagged
+  // "15 years", so a truthful line copied verbatim out of resume.md could be flagged
   // as invented: the CV and the source stated the same fact and the extractor
   // read two different claims out of them.
   //
@@ -699,7 +699,7 @@ export function stripMarkup(text, { keepLineBreaks = false, keepBlankLines = fal
     // and `\_` matter to names: "R\&D", "C\#".
     .replace(/\\([%$&#_])/g, '$1')
     // Markdown emphasis (`**bold**`, `__bold__`, `*italic*`) — the house style
-    // used to bold nearly every metric in cv.md/article-digest.md. A closing
+    // used to bold nearly every metric in resume.md/article-digest.md. A closing
     // marker sitting directly against the number severed the number-noun
     // adjacency the claim patterns require, so a bolded metric quoted verbatim
     // from the source was reported as "invented" (#4085). Requires
@@ -810,7 +810,7 @@ function plainTitlePhrase(rawValue) {
  * A fragment that does not look tool-shaped (see `looksToolShaped`) is kept
  * anyway when it is already an exact substring of the source files: a real
  * lowercase tool name ("kubernetes", "n8n") a user genuinely used and listed
- * in cv.md must still pass, and rejecting it on casing alone would just trade
+ * in resume.md must still pass, and rejecting it on casing alone would just trade
  * one false-positive class for another.
  *
  * A fragment whose every word already occurs in the source is dropped: that
@@ -1056,13 +1056,13 @@ function tidyToolName(name) {
 //   "In my current role as a Data Scientist at Globex, I have shipped ..."
 //
 // The employer pattern in factClaims never read either, so a made-up employer in
-// the sentence a cover letter is built around was not compared with cv.md
+// the sentence a cover letter is built around was not compared with resume.md
 // (#6371). On 1,162 public letters that record each applicant's jobs, the pattern
 // read an employer in 54, and 574 hold this shape, only 24 of them with "At"
 // opening a sentence.
 //
 // A company named this way is often not an employer, because a letter also talks
-// about the company it is addressed to, which cv.md never names: "At Stripe, I
+// about the company it is addressed to, which resume.md never names: "At Stripe, I
 // would ...", "the standards expected at Facebook, I have prepared ...". Blocking
 // those would stop a truthful letter, so a claim needs two things. The words
 // before the name state a job, or the name opens the clause. The verb after it
@@ -1114,7 +1114,7 @@ function atEmployerClaims(text) {
     const before = clean.slice(Math.max(0, match.index - 200), match.index);
     const lead = before.slice(Math.max(before.lastIndexOf('. '), before.lastIndexOf('! '), before.lastIndexOf('? '), before.lastIndexOf('\n')) + 1).trim();
     if (!AT_OPENS_CLAUSE_RE.test(lead) && !AT_JOB_LEAD_RE.test(lead)) continue;
-    // Without its "'s", so "Macy’s" here matches a cv.md that says "Macy's".
+    // Without its "'s", so "Macy’s" here matches a resume.md that says "Macy's".
     for (const name of match[1].split(' and ')) claims.push({ kind: 'employer', value: normalizeFact(name.replace(POSSESSIVE_SUFFIX_RE, '')) });
   }
   return claims;
@@ -2004,7 +2004,7 @@ const FORWARD_MARKER_RE = /\b(?:would|will|shall|should)\b|['\u2019]d\b(?!\s+[A-
 //   years of progressive L&D leadership ... this role's scope calls for"
 //
 // COUNT_CLAIM_RE reads that as the candidate personally claiming "7 years",
-// which cv.md never says, and the fact gate blocks generation over a number
+// which resume.md never says, and the fact gate blocks generation over a number
 // that was only ever cited to be disclaimed (#3915).
 //
 // Two signals, EITHER of which is sufficient alone, mirroring the two-signal
@@ -2147,7 +2147,7 @@ function isDisclosedRequirement(clean, match, allMatches) {
 
 // An EMPLOYER FIGURE is a number about the company the letter is addressed to,
 // not about the candidate: "your team ran four regional sessions in July". The
-// candidate asserts nothing about themself, and cv.md can never contain it, so
+// candidate asserts nothing about themself, and resume.md can never contain it, so
 // requiring a source for it blocks every cover letter that cites what the
 // employer actually did, which is most of what makes a letter specific.
 //
@@ -2428,7 +2428,7 @@ export function scopeInflationClaims(targetText, sourceText, language = 'en') {
       const heading = HEADING_RE.test(statement);
       return profile.clauses(statement).map(clause => ({
         // The whole statement is what gets quoted back, since a clause on its own
-        // reads as a fragment to whoever has to go and fix cv.md.
+        // reads as a fragment to whoever has to go and fix resume.md.
         statement,
         heading,
         tier: profile.sourceTier(clause, heading),
@@ -2506,7 +2506,7 @@ export function scopeInflationClaims(targetText, sourceText, language = 'en') {
       claims.push({
         kind: 'scope',
         // The clause is the claim; the whole bullet is what gets quoted back,
-        // since a clause on its own reads as a fragment to whoever fixes cv.md.
+        // since a clause on its own reads as a fragment to whoever fixes resume.md.
         value: normalizeFact(clause),
         line: statement,
         sourceLine: closest.source.statement,
@@ -2958,7 +2958,7 @@ export function bulletDriftClaims(targetText, sourceText, { allowSwaps = [], all
       const predicateSet = new Set(predicates.map(({ word }) => word));
       const linking = content.filter(word => !DRIFT_LINK_NEUTRAL.has(word) && !predicateSet.has(word));
       // Ties keep every tied statement: which one is "the" anchor would
-      // otherwise depend on the order of cv.md, and a word any of them
+      // otherwise depend on the order of resume.md, and a word any of them
       // supports is supported.
       let anchors = [];
       let best = 0;
@@ -2994,7 +2994,7 @@ export function driftClaimAdvice({ added = [], sourceLine = '' }) {
   const anchorWord = predicateWords(sourceLine)[0]?.word ?? 'source word';
   const swap = `"${anchorWord} -> ${added[0] ?? 'cv word'}"`;
   return `the CV opens a clause with ${added.map(word => `"${word}"`).join(', ')}, which its source bullet does not use. ` +
-    'Keep the source\'s verb, or, if the new word is true for this work, add it to cv.md ' +
+    'Keep the source\'s verb, or, if the new word is true for this work, add it to resume.md ' +
     `or declare the swap in allow_swaps in config/cv-facts.json (e.g. ${swap})`;
 }
 
@@ -3135,7 +3135,7 @@ const ZH_ADOPTION_CHECKS = [
   { target: /全公司|全集团|公司级|全员/gu, source: /全公司|全集团|公司级|全员|公司范围/u },
   { target: /日活|月活|\bDAU\b|\bMAU\b/giu, source: /日活|月活|\bDAU\b|\bMAU\b/iu },
   // Evidence has to state reach. 服务 or 用户 alone matched 微服务, 服务端 and
-  // 用户增长, which almost every engineering cv.md contains, and so does a
+  // 用户增长, which almost every engineering resume.md contains, and so does a
   // window across a conjunction (微服务拆分和用户增长).
   {
     target: /服务[^，。；,;]{0,10}用户/gu,
@@ -3280,7 +3280,7 @@ function zhCountClaims(clean, { keepPlanHorizons = false, zhOwned = hanOwnedByZh
  * Two hops, foreign form first: a lexicon entry already names an English
  * canonical, and that canonical may itself have an English synonym
  * ("personnel" -> "staff"), so both tables have to apply for a German CV's
- * count to compare equal to the English cv.md phrasing of the same fact.
+ * count to compare equal to the English resume.md phrasing of the same fact.
  *
  * @param {string} noun lowercased surface form as it appeared
  * @returns {string}
@@ -3672,7 +3672,7 @@ function resolveInputPath(path, cwd = process.cwd()) {
 const MAX_SOURCE_LOOKUP_LENGTH = 500;
 
 // The glyphs normalizeTextForATS in generate-pdf.mjs rewrites. The gate reads the
-// rewritten document and cv.md keeps the original, so a title copied verbatim
+// rewritten document and resume.md keeps the original, so a title copied verbatim
 // with an arrow or a dash in it read as unsourced. A dash folded in the source
 // stays a marker and not a hyphen, so that "Acme\u2014Staff Engineer" still has a
 // token boundary before the title while "Staff Engineer - Platform" matches it.
@@ -3806,12 +3806,12 @@ function markdownFenceEnd(text, start, fence, quoteDepth, listIndent) {
   return text.length;
 }
 
-// ── Fact visibility (hidden / ask-first entries in cv.md) ───────────────────
-// A cv.md entry whose first non-blank line under its heading is
+// ── Fact visibility (hidden / ask-first entries in resume.md) ───────────────────
+// A resume.md entry whose first non-blank line under its heading is
 // `<!-- visibility: hidden -->` never reaches a CV; `<!-- visibility: ask -->`
 // reaches one only when the run names it (--allow-ask=<id>), after the candidate
 // agreed for this application. The marker is read in every Markdown source the
-// gate reads (cv.md, article-digest.md). The id is the heading as a slug, so
+// gate reads (resume.md, article-digest.md). The id is the heading as a slug, so
 // renaming the heading changes the id and an approval for the old one no longer
 // applies.
 // The entry still belongs to the candidate's files, for interviews and the
@@ -3821,7 +3821,7 @@ const VISIBILITY_MARKER_RE = /^[ \t]*<!--[ \t]*visibility:[ \t]*(hidden|ask)[ \t
 const ENTRY_HEADING_RE = /^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 const FENCE_RE = /^ {0,3}(\x60{3,}|~{3,})/; // \x60 is a backtick
 
-/** The id of a cv.md entry, from its heading: lowercase ASCII letters and digits, single dashes. */
+/** The id of a resume.md entry, from its heading: lowercase ASCII letters and digits, single dashes. */
 export function visibilityId(title) {
   const text = String(title ?? '');
   // Letters of any script are kept, so "项目" has an id; Latin accents are
@@ -3835,7 +3835,7 @@ export function visibilityId(title) {
 }
 
 /**
- * The cv.md entries marked hidden or ask-first. An entry runs from its heading to
+ * The resume.md entries marked hidden or ask-first. An entry runs from its heading to
  * the next heading of the same or a higher level; the marker must be the first
  * non-blank line under the heading.
  *
@@ -3913,7 +3913,7 @@ function entryWithheld(entry, allowAsk) {
   return entry.visibility === 'hidden' || !allowAsk.includes(entry.id);
 }
 
-/** Blank the withheld entries of a cv.md text, keeping line breaks so line numbers stay put. */
+/** Blank the withheld entries of a resume.md text, keeping line breaks so line numbers stay put. */
 export function maskWithheldEntries(markdown, entries, allowAsk = []) {
   let text = String(markdown ?? '');
   for (const entry of [...entries].sort((a, b) => b.start - a.start)) {
@@ -4025,8 +4025,8 @@ function withheldNames(title, employment = false) {
 /** Why a hidden or ask-first claim blocked, and what to do about it. */
 export function withheldClaimAdvice({ kind, id }) {
   return kind === 'hidden'
-    ? 'cv.md marks this entry hidden: it never goes in a generated document'
-    : `cv.md marks this entry ask-first: use it only after the candidate agrees for this application, then rerun with --allow-ask=${id}`;
+    ? 'resume.md marks this entry hidden: it never goes in a generated document'
+    : `resume.md marks this entry ask-first: use it only after the candidate agrees for this application, then rerun with --allow-ask=${id}`;
 }
 
 /** Blank raw HTML comments without touching literal examples in Markdown code. */
@@ -4161,7 +4161,7 @@ export function verifyFacts(targetText, {
   // comparison and a phrase lookup — so they must not be re-filtered by
   // sourceContainsFact. That test asks whether the claim's own wording appears
   // in the sources, which is a different question: an inflated bullet whose
-  // words happen to occur elsewhere in cv.md would be dropped, and the whole
+  // words happen to occur elsewhere in resume.md would be dropped, and the whole
   // finding is that the source says something WEAKER about the same entry.
   const scopeTargetLanguage = scopeLanguage(stripMarkup(targetText));
   const languageGap = scopeLanguageGap(scopeTargetLanguage, scopeLanguage(stripMarkup(sourceText)));
@@ -4194,7 +4194,7 @@ export function verifyFacts(targetText, {
     // A drift whose only new verb is ambiguous ("and automated reporting").
     ...driftFacts.filter(({ blocking }) => !blocking),
     // A multi-word Title Case skill ("Distributed Systems"). The same unsourced
-    // test as a blocking tool: the phrase in cv.md word for word is not a finding.
+    // test as a blocking tool: the phrase in resume.md word for word is not a finding.
     ...skillClaims.filter(claim => !claim.blocking).filter(unsourced),
   ].filter(({ value }) => !allowedFacts.has(value));
   const unsupportedFacts = [...withheldEntryClaims(targetText, withheld, allowedAsk), ...namedFacts, ...comparedFacts]
@@ -4248,7 +4248,7 @@ export function verifyFacts(targetText, {
     // finding. It rides along so a caller can say the phrase lists were never
     // loaded instead of printing a clean result the reader takes for "checked".
     configMissing,
-    // The entries cv.md marks hidden or ask-first, and whether this run approved each.
+    // The entries resume.md marks hidden or ask-first, and whether this run approved each.
     withheld: withheld.map(({ id, title, visibility }) => ({ id, title, visibility, approved: visibility === 'ask' && allowedAsk.includes(id) })),
     ...evidenceFields,
   };
@@ -4443,13 +4443,13 @@ function plannedClaims(targetText, planTexts, options = {}) {
 /** Say which sources the gate read, so nobody looks for evidence it never checked. */
 export function factSourceAdvice({ letterAnswers = false } = {}) {
   if (!letterAnswers) {
-    return 'cv.md and article-digest.md do not contain these claims. Add career evidence to one of them. A verified exception belongs in config/cv-facts.json.';
+    return 'resume.md and article-digest.md do not contain these claims. Add career evidence to one of them. A verified exception belongs in config/cv-facts.json.';
   }
   return [
-    'These claims are not in cv.md, article-digest.md, or the answers and inputs supplied for this letter.',
+    'These claims are not in resume.md, article-digest.md, or the answers and inputs supplied for this letter.',
     'Those answers support only a number the letter states as a plan, never an employer, title, tool, or past experience.',
-    'Add career evidence to cv.md or article-digest.md.',
-    'A plan stays in those answers. Do not copy that plan into cv.md.',
+    'Add career evidence to resume.md or article-digest.md.',
+    'A plan stays in those answers. Do not copy that plan into resume.md.',
     'A verified exception belongs in config/cv-facts.json.',
   ].join(' ');
 }
@@ -4527,12 +4527,12 @@ Checks generated candidate-facing text for unsupported metrics and explicitly as
 non-metric facts (employers, titles, tools, delegated-work authorship, scope-verb
 inflation, unsourced adoption claims, and bullets whose verb drifted from the
 source bullet they restate) absent from source files.
-Default sources: cv.md and article-digest.md.
+Default sources: resume.md and article-digest.md.
 A cover letter also reads the answers supplied for that letter, which support
 only a number the letter states as a plan. The rendered letter is not a source.
 Default config:  config/cv-facts.json (optional)
 --json also lists, under "evidence", the source line behind each claim that passed.
-A cv.md entry whose first line under its heading is <!-- visibility: hidden --> is never
+A resume.md entry whose first line under its heading is <!-- visibility: hidden --> is never
 evidence, and a document that names it is blocked. <!-- visibility: ask --> works the same
 until the run names it: --allow-ask=<id>, the heading as a slug (lowercase, dashes),
 after the candidate agreed for this application. An id that names no ask-first entry,
@@ -4572,7 +4572,7 @@ function runSelfTest() {
 
   // The number binds to the NEAREST noun in the window, not the farthest (#3414).
   // Greedy, each of these bound the wrong noun while the SAME fact worded plainly
-  // bound the right one — so a truthful line copied verbatim out of cv.md read as
+  // bound the right one — so a truthful line copied verbatim out of resume.md read as
   // a different claim from its own source, and the gate flagged it as invented.
   const claimsOf = (text) => [...metricClaims(text)].sort().join(' | ');
   equal('nearest noun wins over a farther one', claimsOf('15+ years scaling teams and platforms'), '15 years');
@@ -4926,7 +4926,7 @@ function runSelfTest() {
   equal('tier 3 over tier 2 is caught',
     scopeOf('Architected the ingest pipeline', scopeSource), ['architected the ingest pipeline']);
   // The gate must report the source line, not just the offending bullet: the
-  // user fixes this in cv.md, and "which line" is the whole question.
+  // user fixes this in resume.md, and "which line" is the whole question.
   equal('the closest source line is reported',
     scopeInflationClaims('Led the migration to a service architecture', scopeSource)
       .map(claim => claim.sourceLine),
@@ -5267,7 +5267,7 @@ export function runCli(args = process.argv.slice(2)) {
   }
   // An explicit --source that does not exist is a typo, not empty evidence.
   // Read as '' it blocked every claim in the CV and told the user to "Add
-  // career evidence" to cv.md, for facts their real cv.md holds.
+  // career evidence" to resume.md, for facts their real resume.md holds.
   // generate-latex.mjs refuses the same case ("--source file not found"). The
   // default sources are left alone: article-digest.md is optional.
   const missingSources = parsed.sourcePaths.filter((p) => !existsSync(resolveInputPath(p)));
@@ -5276,7 +5276,7 @@ export function runCli(args = process.argv.slice(2)) {
     return 1;
   }
   if (parsed.sourcePaths.length === 0 && !existsSync(DEFAULT_SOURCES[0])) {
-    console.error(`ERROR: cv.md not found: ${DEFAULT_SOURCES[0]}`);
+    console.error(`ERROR: resume.md not found: ${DEFAULT_SOURCES[0]}`);
     return 1;
   }
   try {

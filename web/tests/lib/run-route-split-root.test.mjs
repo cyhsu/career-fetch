@@ -160,7 +160,7 @@ A fictional role.
 
 // The data root, outside the checkout: a CV, a profile that selects a user-layer
 // template, that template under data/templates/, and one report to tailor from.
-fs.writeFileSync(path.join(DATA, "cv.md"), CV_MD);
+fs.writeFileSync(path.join(DATA, "resume.md"), CV_MD);
 fs.mkdirSync(path.join(DATA, "config"));
 fs.writeFileSync(path.join(DATA, "config", "profile.yml"), "candidate:\n  full_name: Fixture Candidate\ncv:\n  template: fixture\n");
 fs.mkdirSync(path.join(DATA, "data", "templates"), { recursive: true });

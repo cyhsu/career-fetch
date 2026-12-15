@@ -6,8 +6,8 @@
  * Runs the gates that already exist, then adds one that does not:
  *   - facts: verify-cv-facts.mjs (child process, same exit code)
  *   - ats:   verify-ats.mjs, for .html files only
- *   - voice: cv-voice.mjs against cv.md and the candidate's own words; skipped
- *            when the file is cv.md itself, since it is the source
+ *   - voice: cv-voice.mjs against resume.md and the candidate's own words; skipped
+ *            when the file is resume.md itself, since it is the source
  *   - --links: every http(s) URL in the file answers. A 4xx/5xx or no answer
  *            fails; linkedin.com only warns, because it refuses scripts. Each
  *            request carries the same egress guard as lib/jd-page-fetch.mjs:
@@ -20,7 +20,7 @@
  *            there. Without `gh` that step says so and is skipped.
  *
  * Usage:
- *   node verify-all.mjs cv.md
+ *   node verify-all.mjs resume.md
  *   node verify-all.mjs output/cv-acme.html --links
  *   node verify-all.mjs --self-test
  *
@@ -105,10 +105,10 @@ function runGate(script, args) {
 }
 
 function checkVoice(path, text, root) {
-  const cvPath = join(root, 'cv.md');
+  const cvPath = join(root, 'resume.md');
   // Real paths: a symlinked root (macOS /var -> /private/var) is still the same file.
   if (existsSync(cvPath) && realpathSync(path) === realpathSync(cvPath)) {
-    console.log('Voice: skipped, the file is the source cv.md');
+    console.log('Voice: skipped, the file is the source resume.md');
     return true;
   }
   const source = existsSync(cvPath) ? readFileSync(cvPath, 'utf8') : '';
@@ -241,7 +241,7 @@ function selfTest() {
   console.log('verify-all self-test passed');
 }
 
-const USAGE = `Usage: node verify-all.mjs <cv.md|generated.html> [--links]
+const USAGE = `Usage: node verify-all.mjs <resume.md|generated.html> [--links]
        node verify-all.mjs --self-test
 
   --links      also check that every http(s) link answers, and warn about

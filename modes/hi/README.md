@@ -75,7 +75,7 @@ career-fetch router हर session में `config/profile.yml` से `langua
 
 जानबूझकर translate नहीं किया — standard tech vocabulary:
 
-- `cv.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
+- `resume.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
 - Tool names (`Playwright`, `WebSearch`, `WebFetch`, `Read`, `Write`, `Edit`, `Bash`)
 - Tracker status values (`Evaluated`, `Applied`, `Interview`, `Offer`, `Rejected`)
 - Code snippets, file paths, commands

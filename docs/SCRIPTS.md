@@ -19,7 +19,7 @@ All scripts live in the project root as `.mjs` modules. Most are exposed via
 | `npm run img-to-pdf` | `img-to-pdf.mjs` | Convert a single screenshot/image into a single-page PDF |
 | `node build-cv-latex.mjs` | `build-cv-latex.mjs` | Build .tex from structured JSON payload |
 | `npm run sync-check` | `cv-sync-check.mjs` | Validate CV/profile consistency |
-| `npm run cv:verify-facts` | `verify-cv-facts.mjs` | Check a generated CV against `cv.md` and `article-digest.md` (read-only) |
+| `npm run cv:verify-facts` | `verify-cv-facts.mjs` | Check a generated CV against `resume.md` and `article-digest.md` (read-only) |
 | `npm run cv:verify-ats` | `verify-ats.mjs` | Score a generated CV HTML for ATS parseability, 0–100 (read-only) |
 | `npm run cv:verify-all` | `verify-all.mjs` | Every pre-send check on one file: facts, ATS (HTML), voice, and with `--links` dead links and unpinned repos (read-only) |
 | `npm run test:cv-visual` | `playwright.cv.config.mjs` | Visual regression suite for CV templates; canonical run is the Linux container in [CV_VISUAL_TESTING.md](CV_VISUAL_TESTING.md) |
@@ -28,7 +28,7 @@ All scripts live in the project root as `.mjs` modules. Most are exposed via
 | `npm run calibrate` | `calibrate.mjs` | Compare your evaluation scores with recorded outcomes (read-only) |
 | `npm run career-profile` | `career-profile.mjs` | Import CV facts into `data/career-profile.yml` (preview by default; `--review` to save) |
 | `npm run upskill` | `upskill.mjs` | Aggregate skill-gap map from tracked reports (or `--url-text <url\|file>` for a single-JD targeted gap analysis) |
-| `npm run add` | `add-entry.mjs` | Dedup + insert a `/career-fetch add` entry into cv.md / article-digest.md |
+| `npm run add` | `add-entry.mjs` | Dedup + insert a `/career-fetch add` entry into resume.md / article-digest.md |
 | `node clean-markers.mjs` | `clean-markers.mjs` | Audit or strip invisible Unicode from generated text files (see [CLEAN_MARKERS.md](CLEAN_MARKERS.md)) |
 | `node backup.mjs --dest <dir>` | `backup.mjs` | Copy your User Layer (`USER_PATHS` in `lib/user-layer.mjs`) to a folder you choose, or a cloud drive with `--provider` (never deletes at the destination; the contact files `data/Connections.csv`, `data/contacts.tsv`, `data/reply-candidates.json` and `output/contacts.vcf` (and any other `.vcf` file) only with `--include-contacts`, refused with `--provider` or a `--dest` inside a provider folder at its default location unless `--allow-synced-contacts` is also passed; a synced folder moved elsewhere is not detected, so keep contact exports out of any synced folder; `--include-claude-memory` also copies Claude Code's auto-memory for the checkout into `claude-memory/`, or from a folder you name with `--claude-memory-dir <dir>`) |
 | `npm run liveness` | `check-liveness.mjs` | Test if job URLs are still active |
@@ -64,7 +64,7 @@ All scripts live in the project root as `.mjs` modules. Most are exposed via
 | `npm run closing-soon` | `closing-soon.mjs` | List tracker rows whose Notes (or matching `jds/` capture) carry a closing date within N days, plus separate `overdue` and `unparsed` groups (read-only) |
 | `npm run close-stale` | `close-stale.mjs` | Close long-silent `Applied` rows in bulk (dry run by default; `--confirm` writes through the locked tracker path, tags the note and logs each transition) |
 | `npm run import-tracker -- export.csv` | `import-tracker.mjs` | Add the applications in a CSV export from another tracker (Teal, Huntr, Simplify, a spreadsheet) to the tracker (dry run by default; `--confirm` adds the rows through `merge-tracker.mjs`) |
-| `npm run reeval-candidates` | `reeval-candidates.mjs` | List `Evaluated` tracker rows whose last evaluation predates the latest change to `cv.md`, `article-digest.md`, `config/profile.yml` or `modes/_profile.md` (read-only) |
+| `npm run reeval-candidates` | `reeval-candidates.mjs` | List `Evaluated` tracker rows whose last evaluation predates the latest change to `resume.md`, `article-digest.md`, `config/profile.yml` or `modes/_profile.md` (read-only) |
 | `npm run freshness` | `check-table-freshness.mjs` | Staleness validator for jurisdiction data tables (`as_of` / `next_effective` watchdog) |
 | `npm run jd-archive` | `check-jd-archive.mjs` | Validate every `reports/*.md` has an archived JD (embedded section, numbered `jds/` capture, or a capture its tracker row links) — `missing-jd-archive` with no tracker to join, `jd-archive-review-due` for a live row |
 | `npm run openai:tailor` | `openai-tailor.mjs` | Tailor a CV via any OpenAI-compatible endpoint (headless companion to `openai-eval.mjs`) |
@@ -86,14 +86,13 @@ All scripts live in the project root as `.mjs` modules. Most are exposed via
 | `npm run star` | `match-star.mjs` | Match a behavioural question to your best STAR story (zero-LLM) |
 | `npm run archive` | `archive-posting.mjs` | Save a live job posting as PDF before it disappears |
 | `npm run prepare:application` | `prepare-application.mjs` | Print an ATS prefill summary (read-only, never POSTs) |
-| `npm run build:dashboard` | `build-dashboard.mjs` | Build the Go TUI dashboard binary cross-platform |
 | `node linkedin-join.mjs` | `linkedin-join.mjs` | Warm-intro finder — join a LinkedIn `Connections.csv` export against tracker + `portals.yml` companies to answer "do I know anyone here?" (offline, zero-token, read-only; see [LINKEDIN_JOIN.md](LINKEDIN_JOIN.md)) |
 
 ---
 
 ## doctor
 
-Validates that all prerequisites are in place: Node.js >= 22.13, dependencies installed, Playwright chromium, required files (`cv.md`, `config/profile.yml`, `modes/_profile.md`, `portals.yml`), fonts directory, and auto-creates `data/`, `output/`, `reports/` if missing.
+Validates that all prerequisites are in place: Node.js >= 22.13, dependencies installed, Playwright chromium, required files (`resume.md`, `config/profile.yml`, `modes/_profile.md`, `portals.yml`), fonts directory, and auto-creates `data/`, `output/`, `reports/` if missing.
 
 ```bash
 npm run doctor
@@ -288,7 +287,7 @@ npm run pdf -- input.html output.pdf --allow-nonchronological   # keep a deliber
 
 Generation fails when the Work Experience entries are not newest-first, and the error quotes the dates of the role that starts later than the one above it. Put the roles back in reverse-chronological order and rerun: tailor a CV through the summary, competencies, and bullet selection, not by moving roles. If the candidate wants a different order, pass `--allow-nonchronological` to turn the failure into a warning. With `--batch`, only the out-of-order CV fails and the rest still render.
 
-Generation also fails when the CV states a metric or fact that `cv.md` and `article-digest.md` do not back (the same gate as `verify-cv-facts.mjs`); it runs whenever the workspace has a `cv.md`. Pass `--skip-fact-check` to render anyway. With `--batch`, every manifest entry goes through the gate: a blocked entry is recorded as failed in `<manifest>.results.json` and the rest still render.
+Generation also fails when the CV states a metric or fact that `resume.md` and `article-digest.md` do not back (the same gate as `verify-cv-facts.mjs`); it runs whenever the workspace has a `resume.md`. Pass `--skip-fact-check` to render anyway. With `--batch`, every manifest entry goes through the gate: a blocked entry is recorded as failed in `<manifest>.results.json` and the rest still render.
 
 **Exit codes:** `0` PDF generated, `1` missing arguments or generation failure.
 
@@ -296,7 +295,7 @@ Generation also fails when the CV states a metric or fact that `cv.md` and `arti
 
 ## img-to-pdf
 
-Converts a single screenshot or image (PNG, JPEG, GIF, WEBP, BMP, SVG) into a single-page PDF via headless Chromium — for ATS upload fields that require a PDF specifically and reject images. Embeds the image as a base64 `data:` URI in a minimal HTML page and renders it with `page.pdf()`, sized to the image's own pixel dimensions so the page is neither cropped nor padded. Zero new dependencies — reuses the `playwright` dependency `generate-pdf.mjs` already uses, and is a deliberately standalone script: it does not go through `generate-pdf.mjs`, so it is never subject to that script's cv.md section-order validation.
+Converts a single screenshot or image (PNG, JPEG, GIF, WEBP, BMP, SVG) into a single-page PDF via headless Chromium — for ATS upload fields that require a PDF specifically and reject images. Embeds the image as a base64 `data:` URI in a minimal HTML page and renders it with `page.pdf()`, sized to the image's own pixel dimensions so the page is neither cropped nor padded. Zero new dependencies — reuses the `playwright` dependency `generate-pdf.mjs` already uses, and is a deliberately standalone script: it does not go through `generate-pdf.mjs`, so it is never subject to that script's resume.md section-order validation.
 
 ```bash
 npm run img-to-pdf -- screenshot.png output.pdf
@@ -325,7 +324,7 @@ node build-cv-latex.mjs --test
 
 ## sync-check
 
-Validates that the career-fetch setup is internally consistent: `cv.md` exists and is not too short, `config/profile.yml` exists with required fields, no hardcoded metrics in `modes/_shared.md` or `batch/batch-prompt.md`, and `article-digest.md` freshness (warns if older than 30 days).
+Validates that the career-fetch setup is internally consistent: `resume.md` exists and is not too short, `config/profile.yml` exists with required fields, no hardcoded metrics in `modes/_shared.md` or `batch/batch-prompt.md`, and `article-digest.md` freshness (warns if older than 30 days).
 
 ```bash
 npm run sync-check
@@ -337,15 +336,15 @@ npm run sync-check
 
 ## cv:verify-facts
 
-Checks a generated CV (HTML, Markdown, or `.tex`) against the user's own source files. It reports quantified claims that do not appear in those sources. It does not edit the CV. Default sources are `cv.md` and `article-digest.md` in the data root; `--source` replaces that list (repeatable) and `--config` points at a different `config/cv-facts.json`.
+Checks a generated CV (HTML, Markdown, or `.tex`) against the user's own source files. It reports quantified claims that do not appear in those sources. It does not edit the CV. Default sources are `resume.md` and `article-digest.md` in the data root; `--source` replaces that list (repeatable) and `--config` points at a different `config/cv-facts.json`.
 
 ```bash
 npm run cv:verify-facts -- output/cv.html
-npm run cv:verify-facts -- output/cv.html --source cv.md --source article-digest.md
+npm run cv:verify-facts -- output/cv.html --source resume.md --source article-digest.md
 npm run cv:verify-facts -- --self-test
 ```
 
-PDF generation runs the same check: a `block` verdict stops the PDF, and a `warn` stops it only with `--strict-fact-check`. With `--skip-fact-check`, or with no `cv.md` in the data root, the PDF path runs no check at all.
+PDF generation runs the same check: a `block` verdict stops the PDF, and a `warn` stops it only with `--strict-fact-check`. With `--skip-fact-check`, or with no `resume.md` in the data root, the PDF path runs no check at all.
 
 Besides metrics, it blocks a bullet whose verb drifted from the source bullet it restates (#1411). Each rendered bullet (HTML `<li>`, markdown list item, LaTeX `\item` / `\resumeItem`) is anchored to the source statement that shares the most content words with it, and the two are compared word by word. Deleting words, reordering, changing a word's inflection, adding function words and adding JD keywords are allowed. A word that opens a clause, where a bullet says what the candidate did, must appear in that anchor in some inflection, so "Used Kafka for event ingestion" rendered as "Led a Kafka migration" blocks, while "Built a Python ETL pipeline" rendered as "Building Python ETL pipelines for FP&A reporting" passes. A true verb change is declared in `config/cv-facts.json`:
 
@@ -374,7 +373,7 @@ Exit `0` when the structural score is at least `--min-score` (default 70) and th
 
 ## cv:verify-all
 
-Runs every pre-send check on one candidate-facing file in one command: `verify-cv-facts.mjs`, `verify-ats.mjs` (HTML files only) and the voice check from `cv-voice.mjs` against `cv.md` (skipped when the file is `cv.md` itself). Read-only.
+Runs every pre-send check on one candidate-facing file in one command: `verify-cv-facts.mjs`, `verify-ats.mjs` (HTML files only) and the voice check from `cv-voice.mjs` against `resume.md` (skipped when the file is `resume.md` itself). Read-only.
 
 With `--links` it also fetches every http(s) link in the file. A 4xx/5xx or no answer fails. linkedin.com only warns, because it refuses scripts. A name that does not resolve fails too. Loopback and private-network hosts are never dialled: redirects are followed by hand and every hop goes through the same egress guard as the JD page fetch (literal check, DNS pre-check, connect-time address check), so a link that resolves or redirects to a private address is reported as not checked. A malformed link always fails, even when the network checks are skipped. Those checks are skipped, with an `[info]` line, when `CAREER_OPS_NO_DNS_CACHE` turns off the connect-time address guard, or when `NODE_USE_ENV_PROXY` is set without `CAREER_OPS_TRUST_PROXY_EGRESS=1` (an HTTP proxy would hide the destination from the guard); no link is then fetched. A bare relative path names a file in the data root (`CAREER_OPS_ROOT`); start it with `./` to mean the working directory. When the file links a `github.com/<user>` profile and `gh` is signed in, it warns about public repos the file names that are not pinned on that profile; without `gh` that step is skipped and says so.
 
@@ -390,7 +389,7 @@ Exit `0` when every check passes, `1` when one fails, `2` on a usage error. Warn
 
 ## test:cv-visual
 
-Playwright visual regression suite for the CV templates. It renders fictional fixtures only — it does not read `cv.md`, a profile, or a photo. The committed snapshots are Linux baselines, so the canonical run is the container in [CV_VISUAL_TESTING.md](CV_VISUAL_TESTING.md), which also covers `npm run test:cv-visual:update` for an intentional, reviewed snapshot update. Do not commit snapshots taken on macOS, Windows, or ARM.
+Playwright visual regression suite for the CV templates. It renders fictional fixtures only — it does not read `resume.md`, a profile, or a photo. The committed snapshots are Linux baselines, so the canonical run is the container in [CV_VISUAL_TESTING.md](CV_VISUAL_TESTING.md), which also covers `npm run test:cv-visual:update` for an intentional, reviewed snapshot update. Do not commit snapshots taken on macOS, Windows, or ARM.
 
 ```bash
 npm run test:cv-visual
@@ -415,7 +414,7 @@ node analyze-patterns.mjs --self-test
 
 ## upskill
 
-Aggregates skill gaps across every tracked report (#1520, phase 1). Extracts skill tokens from each report's Machine Summary `hard_stops`/`soft_gaps` and Gap table, removes skills already present in `cv.md`/`config/profile.yml` (exact-alias matching only — an umbrella term never suppresses a specific skill), and weights each gap by inverse report score (`5.0 − score`, counted once per report).
+Aggregates skill gaps across every tracked report (#1520, phase 1). Extracts skill tokens from each report's Machine Summary `hard_stops`/`soft_gaps` and Gap table, removes skills already present in `resume.md`/`config/profile.yml` (exact-alias matching only — an umbrella term never suppresses a specific skill), and weights each gap by inverse report score (`5.0 − score`, counted once per report).
 
 **Comments do not count as known skills.** YAML `#` comments and markdown `<!-- ... -->` comments are dropped before extraction, so a note like `# not using Kubernetes anymore` no longer suppresses Kubernetes from the gap map. There is one exception: if `config/profile.yml` cannot be parsed, extraction falls back to its raw text, comments included, rather than contributing nothing — which would flood the map with skills you already have. The fallback prints a warning to **stderr** naming the parse error, and stdout stays valid JSON.
 
@@ -432,7 +431,7 @@ node upskill.mjs --url-text ./jds/my-job.txt                            # target
 node upskill.mjs --self-test
 ```
 
-In targeted mode a local `--url-text` path is a **required** input, so it is read strictly: a path that is missing, a directory, unreadable, or empty prints one `Fatal:` line to stderr and exits `1`. The optional `cv.md`/`config/profile.yml` reads keep the opposite contract — unreadable degrades to empty rather than aborting the run.
+In targeted mode a local `--url-text` path is a **required** input, so it is read strictly: a path that is missing, a directory, unreadable, or empty prints one `Fatal:` line to stderr and exits `1`. The optional `resume.md`/`config/profile.yml` reads keep the opposite contract — unreadable degrades to empty rather than aborting the run.
 
 **Exit codes:** `0` analysis succeeded (including graceful `{error}` JSON for insufficient data), `1` self-test failure, a missing `--url-text` argument, unreadable targeted input, a failed JD fetch, a redirect blocked by the URL security check, or any other unexpected failure inside targeted analysis.
 
@@ -440,7 +439,7 @@ In targeted mode a local `--url-text` path is a **required** input, so it is rea
 
 ## keyword-match
 
-Diagnostic only. Reads the keyword section of an evaluation report and a CV, and reports which of those keywords the CV actually covers, the way an ATS parser would. It never edits the CV and never inserts keywords. `.html` passed to `--cv` is text-extracted first, so you can point it at the tailored CV you are about to send. Defaults to `cv.md` in the data root.
+Diagnostic only. Reads the keyword section of an evaluation report and a CV, and reports which of those keywords the CV actually covers, the way an ATS parser would. It never edits the CV and never inserts keywords. `.html` passed to `--cv` is text-extracted first, so you can point it at the tailored CV you are about to send. Defaults to `resume.md` in the data root.
 
 ```bash
 npm run keyword-match -- reports/001-acme.md
@@ -469,8 +468,8 @@ npm run calibrate -- --self-test
 Imports facts from a CV into `data/career-profile.yml`, a reviewable profile where every item keeps a pointer back to the source line. `import` previews candidates and writes nothing. `--review` asks you to approve, edit, or skip each item, and only approved items are saved. `validate` checks structure and source evidence. `prepare-cv` and `verify-cv` take JSON paths resolved from the data root; neither renders a CV and neither replaces `cv:verify-facts`.
 
 ```bash
-npm run career-profile -- import cv.md
-npm run career-profile -- import cv.md --review
+npm run career-profile -- import resume.md
+npm run career-profile -- import resume.md --review
 npm run career-profile -- validate
 npm run career-profile -- prepare-cv --payload base.json --selection selection.json
 npm run career-profile -- verify-cv --payload base.json --selection selection.json --prepared prepared.json
@@ -658,11 +657,11 @@ tracker row, so a contact cannot be attached across companies.
 
 Optional GitHub evidence step of the `expand` mode (#5295). Reads the pull
 requests you authored through your existing `gh auth` (no new token) and checks
-what `cv.md` claims against them. Read-only: PR title, state, repository,
+what `resume.md` claims against them. Read-only: PR title, state, repository,
 stars, visibility, commit counts/dates, and document file names. README reading
 is separately opt-in through `github_evidence.read_readmes: true`; it never
-reads source code or file contents and never writes `cv.md`. Candidates reach
-`cv.md` only through `expand`'s confirm gate and
+reads source code or file contents and never writes `resume.md`. Candidates reach
+`resume.md` only through `expand`'s confirm gate and
 `add-entry.mjs`.
 
 ```bash
@@ -685,8 +684,8 @@ node github-evidence.mjs --skip-document-listing # omit document names and tree 
   A fork, or a repo whose visibility could not be read, is skipped; a repo
   without a README is skipped too. `own` marks your own repos. The text is in
   the JSON only; the Markdown report lists which READMEs were read.
-- `claimCheck.mergedNotNamed`: third-party repos with merged PRs that `cv.md`
-  does not name. `claimCheck.namedNoMerge`: repos `cv.md` names where you have
+- `claimCheck.mergedNotNamed`: third-party repos with merged PRs that `resume.md`
+  does not name. `claimCheck.namedNoMerge`: repos `resume.md` names where you have
   no merged PR. Matching is literal and case-insensitive (`owner/repo`, then
   the repo name, then the owner), and each row says which one matched.
 - Commits you authored on each repo's default branch (the commit author is your
@@ -697,7 +696,7 @@ node github-evidence.mjs --skip-document-listing # omit document names and tree 
   PR titles would (public and allowlisted repos); other private repos and forks
   show the count only. Commit messages and diffs are never read.
   `claimCheck.commitsNotNamed`: third-party repos with commits, no merged PR,
-  and no mention in `cv.md`.
+  and no mention in `resume.md`.
 - Commits are found with one commit search (`search/commits?q=author:<you>`,
   newest first, 100 per page, pages one second apart, since GitHub rate-limits
   commit search harder than the rest of the API). It covers every repo your
@@ -977,7 +976,7 @@ Paths follow `CAREER_OPS_ROOT` / `CAREER_OPS_DATA_DIR` / `CAREER_OPS_TRACKER`.
 
 ## reeval-candidates
 
-Lists tracker rows that were scored against older candidate evidence. A row's score is fixed when the role is evaluated, while the primary sources the evaluation read keep changing (`expand` adds proof points, `add` adds a project, the profile gains a target). This script compares each row's last evaluation date with the last change to `cv.md`, `article-digest.md`, `config/profile.yml` (through `getProfilePath()`, so `CAREER_OPS_PROFILE` is honored) and `modes/_profile.md`, all under the data root, and lists the rows that predate it, oldest evaluation first, with the source(s) that changed after each one.
+Lists tracker rows that were scored against older candidate evidence. A row's score is fixed when the role is evaluated, while the primary sources the evaluation read keep changing (`expand` adds proof points, `add` adds a project, the profile gains a target). This script compares each row's last evaluation date with the last change to `resume.md`, `article-digest.md`, `config/profile.yml` (through `getProfilePath()`, so `CAREER_OPS_PROFILE` is honored) and `modes/_profile.md`, all under the data root, and lists the rows that predate it, oldest evaluation first, with the source(s) that changed after each one.
 
 - **When a source last changed:** the committer date of the last commit that touched it, when the file is tracked in the git repository that contains it and has no uncommitted changes. Otherwise (no git, an untracked or gitignored file, which is the default layout, or uncommitted edits) the file's mtime, labelled `mtime` because it is approximate: a copy, sync, restore or checkout moves it without changing the content.
 - **When a row was last evaluated:** the latest of the Date column (which `merge-tracker.mjs` rewrites on a re-evaluation), every `Re-eval YYYY-MM-DD` marker in Notes, and the header date of each linked report (the first bold header field holding an ISO date, in any label language), falling back to the date in the report filename. The latest wins because a re-evaluation writes its score through to the row. A report link to a missing file is flagged and the row is still dated from the tracker; a row with no readable date at all is listed under `undated`.
@@ -1437,7 +1436,7 @@ Adds a PDF made outside career-fetch to its tracker row: a CV or cover letter se
 
 It copies the file into `output/` (the standard name from `lib/output-names.mjs` when the row has a report and the profile has a candidate name, else `{company}-{kind}-{candidate}-{date}.pdf`, with the role added after the company when another row at the same company already holds that name for the same day), never overwriting a file, and indexes it under the row's report number, or under `tracker:<#>` when the row has no report. The `html` and `format` columns stay empty: the PDF was not rendered here and never passed the CV fact gate. The tracker row is not changed. `find` lists the attached CV; it does not list cover letters, attached or generated. A CV indexed under the row's report number comes first: if the row later gets a report with its own CV, `find` shows that one, and the CV attached under `tracker:<#>` stays in the index but is no longer the one listed. If the index cannot be written, the copy is removed again. Use `--dry-run` first to see the key.
 
-**Attaching over a generated CV replaces it.** When the report already has a CV indexed (one `generate-pdf.mjs` rendered, say), attaching a CV to it replaces that index row, so `find`, the dashboard and the web app use the attached file from then on. The generated PDF stays in `output/`, but nothing points at it any more. The attached row has no source HTML, so neither the dashboard's regenerate key nor CV Studio can start from it. Generating the CV again (the `pdf` mode, or Generate in the web app) renders a new one from `cv.md`, and its row replaces the attached one in turn.
+**Attaching over a generated CV replaces it.** When the report already has a CV indexed (one `generate-pdf.mjs` rendered, say), attaching a CV to it replaces that index row, so `find`, the dashboard and the web app use the attached file from then on. The generated PDF stays in `output/`, but nothing points at it any more. The attached row has no source HTML, so neither the dashboard's regenerate key nor CV Studio can start from it. Generating the CV again (the `pdf` mode, or Generate in the web app) renders a new one from `resume.md`, and its row replaces the attached one in turn.
 
 ```bash
 node attach-pdf.mjs 12 ~/Documents/cv-acme.pdf               # a CV, dated by the tracker row
@@ -1720,7 +1719,7 @@ ranker uses the CLI saved in `CAREER_OPS_CLI` (`node remember-cli.mjs <cli>`)
 when that one is installed. Otherwise it takes the first one installed from
 its own list in `rank-pipeline.mjs`: `claude`, `opencode`, `codex`, `copilot`,
 `qwen`, `agy`, `grok`, `pi`, `omp`. No API key, no new dependency, no new
-network endpoint. Each call sends a `cv.md` excerpt (the
+network endpoint. Each call sends a `resume.md` excerpt (the
 first ~2000 chars) and the selected postings through that CLI's own auth and
 provider handling — review your chosen CLI's data-retention/provider settings
 before running this on sensitive CV content.
@@ -1761,7 +1760,7 @@ concurrent scan cannot lose rows to this script.
 ## gemini:eval / ollama:eval / openai:eval
 
 Standalone evaluators — run the same evaluation logic
-(`modes/oferta.md` + `modes/_shared.md` + `cv.md`) without an interactive AI
+(`modes/oferta.md` + `modes/_shared.md` + `resume.md`) without an interactive AI
 CLI:
 
 - `gemini:eval` — Google Gemini free tier (`GEMINI_API_KEY` in `.env`; copy
@@ -1785,7 +1784,7 @@ Compares a candidate model's `---SCORE_SUMMARY---` block to the frozen golden ca
 
 ```bash
 npm run eval:golden -- --replay --model cheap-stub     # offline, deterministic, no API key
-npm run eval:golden -- --live --model gpt-4o-mini      # calls openai-eval; needs a key and cv.md
+npm run eval:golden -- --live --model gpt-4o-mini      # calls openai-eval; needs a key and resume.md
 ```
 
 `--replay` reads a recorded fixture. `--live` spends tokens.
@@ -1813,7 +1812,7 @@ The answer is checked with that classifier before it prints, because it is
 meant to be pasted as-is. A story marked `**Provenance:** user-cannot-confirm`
 has every number in its answer, title and tags replaced with
 `[unconfirmed figure]`. In any other story, a figure that
-does not trace to `cv.md` gets a ⚠️ line naming it and its bucket
+does not trace to `resume.md` gets a ⚠️ line naming it and its bucket
 (`derived-unverified` or `supportedByResume`), so you can confirm it before
 pasting.
 
@@ -1845,20 +1844,6 @@ npm run prepare:application -- --url https://boards.greenhouse.io/acme/jobs/123
 
 ---
 
-## build:dashboard
-
-Cross-platform build wrapper for the Go TUI dashboard: picks the
-platform-correct output name (`career-dashboard.exe` on Windows, else
-`career-dashboard`), since a bare `go build -o` writes an extension-less
-binary on Windows. Requires Go 1.26+.
-
-```bash
-npm run build:dashboard
-npm run serve:dashboard    # or run the TUI directly without building
-```
-
----
-
 ## Agent-invoked utilities
 
 These have no `npm run` binding — modes and agents call them with
@@ -1878,12 +1863,12 @@ These have no `npm run` binding — modes and agents call them with
 | `node agent-inbox.mjs add "..." [--supersede "prefix"]` | Append a request to the queue the agent drains at the next session start; `--supersede` first resolves pending items whose request starts with the prefix, so a recurring alert leaves one pending item |
 | `node agent-inbox.mjs list [--all]` | List pending (or all) queued items by stable number — gaps mean already resolved |
 | `node agent-inbox.mjs resolve <n> [--expect "..."] [--result "..."]` | Tick item `n` and stamp a one-line result; `--expect` aborts unless the item contains that substring |
-| `node generate-latex.mjs <input.tex> [output.pdf] [--compile-only] [--source <path>] [--skip-fact-check] [--help]` | Fact-check, validate and compile a generated `.tex` CV via tectonic or pdflatex. The CV fact gate runs first whenever the data root has a `cv.md`, and a blocked document is not compiled; `--source` adds an evidence file (repeatable; `latex-tex` passes the user's own `.tex`). `--compile-only` skips career-fetch template validation so a user-owned `.tex` compiles as-is (`latex-tex` mode) |
+| `node generate-latex.mjs <input.tex> [output.pdf] [--compile-only] [--source <path>] [--skip-fact-check] [--help]` | Fact-check, validate and compile a generated `.tex` CV via tectonic or pdflatex. The CV fact gate runs first whenever the data root has a `resume.md`, and a blocked document is not compiled; `--source` adds an evidence file (repeatable; `latex-tex` passes the user's own `.tex`). `--compile-only` skips career-fetch template validation so a user-owned `.tex` compiles as-is (`latex-tex` mode) |
 | `node install-latex-engine.mjs [--check] [--force] [--json] [--help]` | Opt-in local LaTeX engine: downloads a pinned tectonic release for this platform, verifies its SHA-256 before extracting, and places it in the repo root (gitignored) where `generate-latex.mjs` looks first. Downloads are bounded by a timeout and a size cap. No-op when tectonic is already available (a pdflatex-only host still gets tectonic, which the CJK template needs); `--check` never downloads |
 | `node classify-tier.mjs` | Classify a job title into intern / entry / mid / senior |
 | `node validate-template-pack.mjs <pack-dir>` | Structural gate for a template pack: `pack.json` shape, declared files and previews inside the pack, placeholders, `renderLint` (any finding fails) and `atsLint` for a template that claims `ats: true` |
 | `node ats-payload.mjs <payload.json> [--summary]` | ATS payload transform: folds `competencies[]` into `skills[]` (one safe, idempotent transform) and reports three judgement calls it deliberately does not apply. Payload on stdout, findings on stderr |
-| `node evidence-freshness.mjs` | Opt-in. Before Block A in `oferta` and `auto-pipeline`, once per run in batch: says whether the GitHub evidence behind `cv.md` is stale (age of the newest `github-evidence-*.json` in `output/diagnostics/`, or in `output/` for scans written before #7006, plus PRs authored and merged since in repos the user does not own, from one metadata-only `gh search prs`). Read-only, always exit 0, JSON on stdout. See [evidence-freshness.mjs](#evidence-freshnessmjs) |
+| `node evidence-freshness.mjs` | Opt-in. Before Block A in `oferta` and `auto-pipeline`, once per run in batch: says whether the GitHub evidence behind `resume.md` is stale (age of the newest `github-evidence-*.json` in `output/diagnostics/`, or in `output/` for scans written before #7006, plus PRs authored and merged since in repos the user does not own, from one metadata-only `gh search prs`). Read-only, always exit 0, JSON on stdout. See [evidence-freshness.mjs](#evidence-freshnessmjs) |
 | `node plugins.mjs list\|run <id> [hook]` | CLI host for non-provider plugin hooks (see [PLUGINS.md](PLUGINS.md)) |
 | `node plugin-install.mjs [--help]` | Clone/scaffold/validate community plugins (allowlisted URLs, pinned SHA); the engine behind the `plugins.mjs` new/add commands, which `--help` points at |
 | `node plugin-audit.mjs` | Static safety scan for community/registry plugins |
@@ -1899,7 +1884,7 @@ These have no `npm run` binding — modes and agents call them with
 Prepares a `build-cv-html.mjs` payload for an ATS parser: **one safe transform,
 three lints**. Zero-LLM, deterministic, offline, and read-only with respect to
 user-layer files — it consumes a payload and emits a new one, and never writes
-back to `cv.md` or `config/profile.yml`.
+back to `resume.md` or `config/profile.yml`.
 
 ```bash
 node ats-payload.mjs cv.json > cv-ats.json
@@ -1990,7 +1975,7 @@ Self-test: `node ats-payload.mjs --self-test`.
 ## evidence-freshness.mjs
 
 Says whether the GitHub evidence an evaluation scores against is stale.
-`oferta`, `auto-pipeline` and batch workers read `cv.md`, `article-digest.md`
+`oferta`, `auto-pipeline` and batch workers read `resume.md`, `article-digest.md`
 and the profile, and GitHub work reaches those only when the user runs
 `expand`, whose optional step (`github-evidence.mjs`) writes
 `output/diagnostics/github-evidence-{date}.{md,json}` (older scans in `output/`

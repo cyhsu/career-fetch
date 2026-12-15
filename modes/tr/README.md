@@ -81,7 +81,7 @@ career-fetch yönlendiricisi her oturumda `config/profile.yml` içindeki `langua
 
 Kasıtlı olarak çevrilmedi — standart teknik kelime dağarcığı:
 
-- `cv.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
+- `resume.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
 - Araç adları (`Playwright`, `WebSearch`, `WebFetch`, `Read`, `Write`, `Edit`, `Bash`)
 - Takipçideki durum değerleri (`Evaluated`, `Applied`, `Interview`, `Offer`, `Rejected`)
 - Kod parçacıkları, dosya yolları, komutlar

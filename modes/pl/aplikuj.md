@@ -44,7 +44,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 ## Krok 3 -- Wykryj zmiany roli
 
-Ten krok obowiązuje tylko, dopóki formularz nadal dotyczy oferty z reportu: ten sam pracodawca i ta sama oferta (`modes/apply.md` → Step 5 → **Posting identity**); tytuł się nie liczy. Sprawdzaj to przy każdym formularzu, także gdy tytuł się nie zmienił i do firmy pasuje tylko jeden report: inna oferta może mieć ten sam tytuł, a wtedy reportu nie wolno użyć. Jeśli do firmy pasuje kilka reportów, najpierw wybierz ten, którego URL lub req ID to ta oferta, a gdy nie jest to jasne, zapytaj kandydata. Inny pracodawca albo inna oferta u tego samego pracodawcy to nie zmiana roli: nigdy nie dostosowuj do niej odpowiedzi z reportu. Zamiast tego wybierz **Evaluate as new** (oceń ją jako nową ofertę: auto-pipeline, własny report) albo **Draft without saving** (przygotuj odpowiedzi bez zapisywania ich w żadnym reporcie). Przy **Draft without saving** odłóż dopasowany report, jego odpowiedzi i jego dopasowane CV, i pisz tylko na podstawie widocznej oferty, `cv.md` i profilu; poniższe kroki, które czytają report, wtedy nie obowiązują.
+Ten krok obowiązuje tylko, dopóki formularz nadal dotyczy oferty z reportu: ten sam pracodawca i ta sama oferta (`modes/apply.md` → Step 5 → **Posting identity**); tytuł się nie liczy. Sprawdzaj to przy każdym formularzu, także gdy tytuł się nie zmienił i do firmy pasuje tylko jeden report: inna oferta może mieć ten sam tytuł, a wtedy reportu nie wolno użyć. Jeśli do firmy pasuje kilka reportów, najpierw wybierz ten, którego URL lub req ID to ta oferta, a gdy nie jest to jasne, zapytaj kandydata. Inny pracodawca albo inna oferta u tego samego pracodawcy to nie zmiana roli: nigdy nie dostosowuj do niej odpowiedzi z reportu. Zamiast tego wybierz **Evaluate as new** (oceń ją jako nową ofertę: auto-pipeline, własny report) albo **Draft without saving** (przygotuj odpowiedzi bez zapisywania ich w żadnym reporcie). Przy **Draft without saving** odłóż dopasowany report, jego odpowiedzi i jego dopasowane CV, i pisz tylko na podstawie widocznej oferty, `resume.md` i profilu; poniższe kroki, które czytają report, wtedy nie obowiązują.
 
 Jeśli rola na ekranie różni się od ocenionej:
 - **Ostrzeż kandydata**: "Rola zmieniła się z [X] na [Y]. Czy chcesz, żebym ocenił ją ponownie, czy dostosował odpowiedzi do nowego tytułu?"
@@ -56,7 +56,7 @@ Jeśli rola na ekranie różni się od ocenionej:
 
 ## Krok 4 -- Przeanalizuj pytania formularza
 
-Przy **Draft without saving** ten krok nie korzysta ani z dopasowanego reportu, ani z jego `## Application Answers`, ani z Bloku H: traktuj każde pytanie jako nowe i pracuj na podstawie widocznej oferty, `cv.md` i profilu.
+Przy **Draft without saving** ten krok nie korzysta ani z dopasowanego reportu, ani z jego `## Application Answers`, ani z Bloku H: traktuj każde pytanie jako nowe i pracuj na podstawie widocznej oferty, `resume.md` i profilu.
 
 Zidentyfikuj WSZYSTKIE widoczne pytania:
 - Pola tekstu otwartego (list motywacyjny, "dlaczego to stanowisko", motywacja itp.)
@@ -67,11 +67,11 @@ Zidentyfikuj WSZYSTKIE widoczne pytania:
 
 Sklasyfikuj każde pytanie:
 - **Już odpowiedziane w `## Application Answers` lub w Bloku H** -> wykorzystaj istniejącą odpowiedź
-- **Nowe pytanie** -> wygeneruj odpowiedź z reportu + `cv.md`
+- **Nowe pytanie** -> wygeneruj odpowiedź z reportu + `resume.md`
 
 ## Krok 5 -- Wygeneruj odpowiedzi
 
-Przy **Draft without saving** ten krok nie korzysta ani z dopasowanego reportu, ani z jego `## Application Answers`, ani z Bloku H: traktuj każde pytanie jako nowe i pracuj na podstawie widocznej oferty, `cv.md` i profilu.
+Przy **Draft without saving** ten krok nie korzysta ani z dopasowanego reportu, ani z jego `## Application Answers`, ani z Bloku H: traktuj każde pytanie jako nowe i pracuj na podstawie widocznej oferty, `resume.md` i profilu.
 
 Dla każdego pytania zbuduj odpowiedź według tego schematu:
 

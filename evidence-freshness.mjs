@@ -2,7 +2,7 @@
 /**
  * evidence-freshness.mjs — is the GitHub evidence behind an evaluation stale?
  *
- * `oferta`, `auto-pipeline` and batch workers score a JD against cv.md,
+ * `oferta`, `auto-pipeline` and batch workers score a JD against resume.md,
  * article-digest.md and the profile. GitHub activity reaches those files only
  * when the user runs `expand`, whose optional step (github-evidence.mjs) writes
  * output/diagnostics/github-evidence-{YYYY-MM-DD}.{md,json} (older scans sit in

@@ -47,7 +47,7 @@ function workdir(t) {
   mkdirSync(join(dir, 'jds'), { recursive: true });
   mkdirSync(join(dir, 'data'), { recursive: true });
   writeFileSync(join(dir, 'data', 'applications.md'), TRACKER);
-  writeFileSync(join(dir, 'cv.md'), '# Test Candidate\n\n## Experience\n\n### Example Co — Remote\n**Engineer**\n2020 – 2024\n');
+  writeFileSync(join(dir, 'resume.md'), '# Test Candidate\n\n## Experience\n\n### Example Co — Remote\n**Engineer**\n2020 – 2024\n');
   return dir;
 }
 

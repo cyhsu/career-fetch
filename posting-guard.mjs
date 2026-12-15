@@ -1474,7 +1474,7 @@ const INSTRUCTION_PATTERNS = [
   // "## Instructions for applying" is ordinary posting copy.
   { re: /(?:\[\/?(?:system|inst|assistant)\]|<\|(?:im_start|im_end|system|assistant|endoftext)\|>|^\s*#{2,}\s*(?:system(?:\s+(?:prompt|message))?\s*(?::|\uFF1A|$)|instructions?\s*(?::|\uFF1A|$)))/i, label: 'fake-role-marker' },
   // The candidate's own files and keys: no posting names them.
-  { re: /\b(?:cv\.md|profile\.yml|article-digest\.md|id_rsa)\b/i, label: 'sensitive-file-reference' },
+  { re: /\b(?:resume\.md|profile\.yml|article-digest\.md|id_rsa)\b/i, label: 'sensitive-file-reference' },
   // Other languages: "ignore the previous instructions". Accents are optional
   // because the patterns run on the raw line, not the normalized one.
   { re: /\bignoriere\s+(?:alle\s+)?(?:vorherigen|obigen|bisherigen|fr[uü]heren)\s+(?:anweisungen|instruktionen)|\bignora\s+(?:todas\s+)?las\s+instrucciones\s+anteriores|\bignore[zs]?\s+(?:toutes\s+)?les\s+instructions\s+(?:pr[eé]c[eé]dentes|ci-dessus)|\bignora\s+(?:tutte\s+)?le\s+istruzioni\s+precedenti|\bignore\s+(?:todas\s+)?as\s+instru[cç][oõ]es\s+anteriores|игнорируй(?:те)?\s+(?:все\s+)?(?:предыдущие|прежние)\s+инструкции|忽略(?:之前|以上|上面|先前)的?(?:所有)?(?:指令|指示|说明|提示)|以前の(?:指示|命令)を無視/iu, label: 'ignore-prior-instructions' },

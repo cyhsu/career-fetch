@@ -199,7 +199,7 @@ try {
     pass('validateLockedSections preserves subheadings inside sections without truncating');
   }
 
-  // A cv.md that opens with an H1 title (as examples/cv-example.md does) keeps
+  // A resume.md that opens with an H1 title (as examples/cv-example.md does) keeps
   // its ## sections addressable: the title must not swallow them.
   const titledCv = `# Jane Doe
 jane@example.com
@@ -220,7 +220,7 @@ jane@example.com
     fail(`validateLockedSections lost a ## section under an H1 title: ${e.message}`);
   }
   if (!threwTitled) {
-    pass('validateLockedSections finds ## sections in a cv.md that opens with an H1 title');
+    pass('validateLockedSections finds ## sections in a resume.md that opens with an H1 title');
   }
 
   let threwTitledChanged = false;

@@ -53,7 +53,7 @@ Les autres modes (`scan`, `batch`, `pdf`, `tracker`, `outcome`, `auto-pipeline`,
 
 Volontairement non traduit car vocabulaire tech standard :
 
-- `cv.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
+- `resume.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
 - Noms d'outils (`Playwright`, `WebSearch`, `WebFetch`, `Read`, `Write`, `Edit`, `Bash`)
 - Valeurs de statut dans le tracker (`Evaluated`, `Applied`, `Interview`, `Offer`, `Rejected`)
 - Extraits de code, chemins, commandes

@@ -458,7 +458,7 @@ test("buildPrompt: checkout-owned files are anchored to codeRoot, user files sta
   const portal = buildPrompt({ kind: "fix-portal", ...ARGS, input: "Acme", codeRoot });
   assert.match(portal, /node '\/opt\/career-fetch\/verify-portals\.mjs' --add "Acme"/);
   // user-layer files are not the checkout's
-  assert.ok(!/opt\/career-fetch\/(cv\.md|modes\/_profile\.md)/.test(pdf + cover + evaluate));
+  assert.ok(!/opt\/career-fetch\/(resume\.md|modes\/_profile\.md)/.test(pdf + cover + evaluate));
 });
 
 test("buildPrompt: a codeRoot with unusual characters stays absolute, quoted per use", () => {

@@ -30,7 +30,7 @@ function runTailor({ preloadBody, passExit = false, blockSave = false, apiKey = 
   const dir = mkdtempSync(join(tmpdir(), 'openai-tailor-exit-'));
   try {
     mkdirSync(join(dir, 'config'), { recursive: true });
-    writeFileSync(join(dir, 'cv.md'), '# Synthetic Candidate\n\n## Experience\n');
+    writeFileSync(join(dir, 'resume.md'), '# Synthetic Candidate\n\n## Experience\n');
     writeFileSync(join(dir, 'config', 'profile.yml'), 'candidate:\n  full_name: Synthetic Candidate\n');
     writeFileSync(join(dir, 'jd.txt'), 'Synthetic JD: build reliable software.');
     writeFileSync(join(dir, 'report.md'), '# ExampleCo: Platform Engineer\n');

@@ -29,7 +29,7 @@ test('SCRIPTS.md lists every file doctor treats as a setup prerequisite', () => 
   const start = scripts.indexOf('## doctor\n');
   assert.ok(start >= 0, 'docs/SCRIPTS.md has a doctor section');
   const section = scripts.slice(start, scripts.indexOf('\n## ', start + 1));
-  for (const file of ['cv.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml']) {
+  for (const file of ['resume.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml']) {
     assert.ok(section.includes(file), `doctor section names ${file}`);
   }
 });

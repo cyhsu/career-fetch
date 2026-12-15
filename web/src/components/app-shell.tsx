@@ -10,6 +10,8 @@ import { CoMark } from "@/components/co-mark";
 import { AssistantConsole } from "@/components/assistant-console";
 import { MobileNav, translateNavChip, translateNavLabel } from "@/components/mobile-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageSwitch } from "@/components/language-switch";
+import { ProductTour, TourLauncher } from "@/components/tour/product-tour";
 import { useT } from "@/components/i18n-provider";
 import { BackToTop } from "@/components/back-to-top";
 import { CommandPalette } from "@/components/command-palette";
@@ -19,12 +21,13 @@ import { ApplyProvider } from "@/components/apply/apply-provider";
 import { ExploreProvider } from "@/components/explore/explore-provider";
 import { FirstScoreView } from "@/components/explore/first-score-view";
 import { BetaBanner } from "@/components/beta/beta-banner";
+import { UsageConsent } from "@/components/usage-consent";
 import { WorkerPills } from "@/components/jobs/worker-pills";
 import { UsageMeter } from "@/components/usage-meter";
 import { instrumentSerif } from "@/lib/fonts";
 import { visibleNavItems, isActivePath } from "@/lib/nav-items";
 
-export function AppShell({ children, followupsEnabled }: { children: React.ReactNode; followupsEnabled: boolean }) {
+export function AppShell({ children, followupsEnabled, tourAutoOffer = true }: { children: React.ReactNode; followupsEnabled: boolean; tourAutoOffer?: boolean }) {
   const pathname = usePathname();
   const t = useT();
   const [collapsed, setCollapsed] = useState(false);
@@ -80,6 +83,7 @@ export function AppShell({ children, followupsEnabled }: { children: React.React
                 <Link
                   key={href}
                   href={href}
+                  data-tour={`nav:${href}`}
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
                     active
@@ -103,7 +107,13 @@ export function AppShell({ children, followupsEnabled }: { children: React.React
 
           <div className="mt-auto space-y-3 pb-16 pt-4 md-tall:pb-40">
             <UsageMeter />
-            <ThemeToggle showLabel />
+            {/* One row, so the sidebar foot keeps the height the Ask button is
+                placed around (tests/lib/chrome-overlap.browser.test.mjs). */}
+            <div className="flex items-center gap-1">
+              <ThemeToggle showLabel className="min-w-0 flex-1" />
+              <LanguageSwitch />
+              <TourLauncher />
+            </div>
           </div>
         </aside>
         {collapsed && (
@@ -118,6 +128,8 @@ export function AppShell({ children, followupsEnabled }: { children: React.React
           <BackToTop />
           <FirstScoreView />
           <BetaBanner />
+          <ProductTour autoOffer={tourAutoOffer} />
+          <UsageConsent enabled={tourAutoOffer} />
         </div>
       </div>
       </ExploreProvider>

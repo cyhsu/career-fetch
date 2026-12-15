@@ -5,7 +5,7 @@
 ## Purpose
 
 A thin profile produces a generic tailored CV. This mode populates
-`config/profile.yml` / `cv.md` / `modes/_profile.md` from the documents the
+`config/profile.yml` / `resume.md` / `modes/_profile.md` from the documents the
 user already has — master CV, LinkedIn "Save to PDF" export, transcripts,
 reference letters — instead of asking them to fill everything in by hand
 (#1723).
@@ -22,10 +22,10 @@ confirm.**
 
 ## Inputs
 
-- `documents/` — intake folder (user layer, gitignored): `cv/`, `linkedin/`,
+- `documents/` — intake folder (user layer, gitignored): `resume/` (a legacy `cv/` is still read), `linkedin/`,
   `diplomas/`, `references/`, `ai-export/` (an AI assistant's answer to the
   prompt in `docs/INTAKE_AI_EXPORT.md`)
-- `config/profile.yml`, `cv.md`, `modes/_profile.md` — merge targets
+- `config/profile.yml`, `resume.md`, `modes/_profile.md` — merge targets
 - `data/intake-state.json` — fingerprints of already-ingested sources
   (written by `intake.mjs --commit`, user layer)
 - `data/intake-snapshots/` — the extracted text of each committed source, the
@@ -80,7 +80,7 @@ Its first line says which case you got:
 
 ## Step 3 — Map to proposals (read-before-write)
 
-Read the current `config/profile.yml`, `cv.md`, and `modes/_profile.md`
+Read the current `config/profile.yml`, `resume.md`, and `modes/_profile.md`
 FIRST. Then, per source type:
 
 - **CV** → experience entries, education, skills
@@ -92,9 +92,9 @@ FIRST. Then, per source type:
   `[N] CATEGORY | fact` with `when`, `evidence` and `confidence` lines. Each
   one is a lead, not a fact: the assistant may misremember. Show the user its
   date, evidence and confidence with every proposal. Propose `high` and
-  `medium` facts for `cv.md` / `config/profile.yml`; offer `low` ones only as
+  `medium` facts for `resume.md` / `config/profile.yml`; offer `low` ones only as
   questions. The assistant's own interpretations (PERSONALITY, WORK_STYLE,
-  VALUES, GOALS and its closing "Patterns") never go to `cv.md`; offer them for
+  VALUES, GOALS and its closing "Patterns") never go to `resume.md`; offer them for
   `modes/_profile.md` only if the user asks. Its "Questions" section is a list
   to ask the user, not facts. If the answer says the assistant had no memory or
   history of the user, there is nothing to propose.
@@ -119,7 +119,7 @@ Rules (non-negotiable):
   replacement.
 - **A removed line is a proposal too, never an automatic deletion.** A `-`
   line in a `--diff` means the source no longer says it; it does not mean the
-  user wants it gone from `cv.md`. Offer the removal or rewording in the Step 4
+  user wants it gone from `resume.md`. Offer the removal or rewording in the Step 4
   table like any other change.
 
 ## Step 4 — Present and confirm
@@ -130,7 +130,7 @@ Show one consolidated proposal table: target file → field → proposed value
 
 ## Step 5 — Write and record
 
-1. Apply the confirmed edits to `config/profile.yml` / `cv.md` /
+1. Apply the confirmed edits to `config/profile.yml` / `resume.md` /
    `modes/_profile.md` directly (agent edit — these files are user layer;
    no script writes them).
 2. Record **only the sources that were actually merged**, so the next run

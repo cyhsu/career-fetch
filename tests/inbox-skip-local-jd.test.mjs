@@ -32,7 +32,7 @@ const FIXTURE = [
 
 test('jdReference accepts one safe file under jds/ and nothing else', () => {
   assert.equal(jdReference(`  ${REF} `), REF);
-  for (const bad of ['local:jds/../cv.md', 'local:jds/a/b.md', 'local:jds/.env.md', 'local:jds/a.pdf', 'local:data/pipeline.md', 'LOCAL:jds/a.md', 'local:jds/a b.md', 42, null]) {
+  for (const bad of ['local:jds/../resume.md', 'local:jds/a/b.md', 'local:jds/.env.md', 'local:jds/a.pdf', 'local:data/pipeline.md', 'LOCAL:jds/a.md', 'local:jds/a b.md', 42, null]) {
     assert.equal(jdReference(bad), null, String(bad));
   }
 });
@@ -58,7 +58,7 @@ test('Skip flips only the Pending row whose first cell is the reference', () => 
 });
 
 test('an unsafe reference is refused as invalid, not matched loosely', () => {
-  assert.deepEqual(applyInboxSkip(FIXTURE, 'local:jds/../cv.md', true), { ok: false, error: 'invalid-url' });
+  assert.deepEqual(applyInboxSkip(FIXTURE, 'local:jds/../resume.md', true), { ok: false, error: 'invalid-url' });
   assert.deepEqual(applyInboxSkip(FIXTURE, 'local:jds/2026-11-20_acme_platform-engineer_0123456789abcdef', true), { ok: false, error: 'invalid-url' });
 });
 

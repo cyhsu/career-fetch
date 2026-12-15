@@ -38,12 +38,12 @@
 
 ## 블록 B -- CV와의 매치
 
-표 하나에, 공고의 중요한 자격 요건마다 한 행씩 작성하고, primary 파일(`cv.md` 먼저, 그다음 `article-digest.md`, `config/profile.yml`, `modes/_profile.md`)의 정확한 근거를 붙입니다.
+표 하나에, 공고의 중요한 자격 요건마다 한 행씩 작성하고, primary 파일(`resume.md` 먼저, 그다음 `article-digest.md`, `config/profile.yml`, `modes/_profile.md`)의 정확한 근거를 붙입니다.
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **두 번에 나눠 작성:** 먼저 공고만 보고 `Requirement`, `JD signal`, `Importance`를 채웁니다. 이 단계는 `cv.md`를 읽기 **전에** 끝냅니다. 그다음 `Match`와 `Evidence / gap`을 채웁니다. 두 번째 단계에서 Importance는 절대 바꾸지 않습니다.
+- **두 번에 나눠 작성:** 먼저 공고만 보고 `Requirement`, `JD signal`, `Importance`를 채웁니다. 이 단계는 `resume.md`를 읽기 **전에** 끝냅니다. 그다음 `Match`와 `Evidence / gap`을 채웁니다. 두 번째 단계에서 Importance는 절대 바꾸지 않습니다.
 - **Importance** = 등급 + 근거 수준: `critical (stated)`, `high (structural)`, `meaningful (inferred)`. `inferred` 행은 절대 `critical`이나 `high`가 될 수 없습니다.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, primary 파일만 근거로 합니다.
 - 최대 12행. 다만 `critical`과 `high` 행은 모두 남깁니다. 정렬: Importance 내림차순, 같은 등급 안에서는 충족하지 못한 행을 먼저.

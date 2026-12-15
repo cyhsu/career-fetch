@@ -102,7 +102,7 @@ const tex = (company, bullet) => String.raw`\documentclass{article}
 function workspace({ withCv = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'career-ops-latex-gate-'));
   mkdirSync(join(root, 'output'));
-  if (withCv) writeFileSync(join(root, 'cv.md'), CV);
+  if (withCv) writeFileSync(join(root, 'resume.md'), CV);
   return root;
 }
 
@@ -179,7 +179,7 @@ test('generate-latex names a --source file that does not exist', (t) => {
   assert.equal(result.report.engine, undefined, 'compilation was attempted after a missing --source');
 });
 
-test('generate-latex --skip-fact-check and a missing cv.md skip the gate', (t) => {
+test('generate-latex --skip-fact-check and a missing resume.md skip the gate', (t) => {
   const root = workspace();
   const bare = workspace({ withCv: false });
   t.after(() => { rmSync(root, { recursive: true, force: true }); rmSync(bare, { recursive: true, force: true }); });
@@ -192,5 +192,5 @@ test('generate-latex --skip-fact-check and a missing cv.md skip the gate', (t) =
 
   const noCv = runLatex(bare, 'output/cv.tex');
   assert.equal(noCv.report?.factCheck?.verdict, 'skipped', noCv.stdout + noCv.stderr);
-  assert.match(noCv.report.factCheck.reason, /no cv\.md/);
+  assert.match(noCv.report.factCheck.reason, /no resume\.md/);
 });

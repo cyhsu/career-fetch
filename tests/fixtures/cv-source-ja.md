@@ -1,5 +1,5 @@
 <!--
-Source-of-truth fixture for tests/cv-quality-gates-i18n.test.mjs — the cv.md the
+Source-of-truth fixture for tests/cv-quality-gates-i18n.test.mjs — the resume.md the
 Japanese CV is checked against. The dates are written the way a Japanese CV
 actually writes them (2019年4月, 2024年3月) on purpose: they are the shape of a
 count claim, and the gate must not read them as durations.

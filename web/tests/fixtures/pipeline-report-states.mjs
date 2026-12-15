@@ -21,5 +21,5 @@ fs.writeFileSync(
   "# Fixture States Co — Engineer\n\n**URL:** https://jobs.fixture-states.example/engineer\n\nFictional browser test report.\n",
 );
 fs.mkdirSync(path.join(root, "reports/012-fixture-broken.md"));
-fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 console.log(root);

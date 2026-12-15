@@ -84,7 +84,7 @@ test('the same inflation is now CAUGHT, not merely reported, in every supported 
 test('a truthful non-English CV passes, including against an English source', () => {
   // The direction that matters just as much: widening the lexicon must not turn
   // true statements red. The second case is the cross-language one AGENTS.md
-  // makes routine — an English cv.md, a German CV, because `language.output`
+  // makes routine — an English resume.md, a German CV, because `language.output`
   // and the source language are independent settings.
   assert.equal(verdictOf.length, 1); // (guard: helper signature unchanged)
   const sameLanguage = verifyFacts(
@@ -214,7 +214,7 @@ test('German counts are read by the lexicon, so an inflation blocks', () => {
   // German source, German document, same facts in a different inflection and
   // word order: nothing is invented.
   const dir = mkdtempSync(join(tmpdir(), 'fact-de-'));
-  const source = join(dir, 'cv.md');
+  const source = join(dir, 'resume.md');
   writeFileSync(source, 'Insgesamt 33 Blogbeiträge und 318 abgeschlossene TryHackMe-Rooms.');
   const ok = verifyFacts('318 TryHackMe-Rooms, dokumentiert in 33 Blogbeiträgen.', { ...BARE, sourcePaths: [source] });
   assert.deepEqual([...ok.invented], []);
@@ -229,7 +229,7 @@ test('unlisted noun next to a listed one remains unreported — remaining gap (#
   assert.equal(r.coverage, null);
 
   const dir = mkdtempSync(join(tmpdir(), 'fact-gap-de-'));
-  const source = join(dir, 'cv.md');
+  const source = join(dir, 'resume.md');
   writeFileSync(source, 'Managed 45 specialists in 3 locations.');
   const ok = verifyFacts('Leitete 45 Spezialisten in 3 Standorten.', { ...BARE, sourcePaths: [source] });
   assert.equal(ok.verdict, 'pass');
@@ -248,7 +248,7 @@ test('German headcount, user, and engineering inflections fold to canonical noun
   assert.equal(r.coverage, null);
 
   const dir = mkdtempSync(join(tmpdir(), 'fact-de-inflections-'));
-  const source = join(dir, 'cv.md');
+  const source = join(dir, 'resume.md');
   writeFileSync(source, 'Supported 45 users, 12 engineers, and 8 engineers.');
   const ok = verifyFacts('45 Nutzer, 12 Entwicklerinnen, 8 Ingenieuren.', { ...BARE, sourcePaths: [source] });
   assert.equal(ok.verdict, 'pass');
@@ -288,11 +288,11 @@ test('French counts are read by the lexicon, so an inflation blocks', () => {
   assert.deepEqual([...verifyFacts('Encadré 4 équipes.'.normalize('NFD'), BARE).invented], ['4 teams']);
 });
 
-test('a French document checks against an English cv.md', () => {
-  // The common case: cv.md in English, a CV or cover letter generated in French
+test('a French document checks against an English resume.md', () => {
+  // The common case: resume.md in English, a CV or cover letter generated in French
   // (language.output: fr). Same facts pass; a changed number still blocks.
   const dir = mkdtempSync(join(tmpdir(), 'fact-fr-'));
-  const source = join(dir, 'cv.md');
+  const source = join(dir, 'resume.md');
   writeFileSync(source, 'Managed 45 employees across 3 sites and 4 teams; trained 12 interns.');
   const opts = { ...BARE, sourcePaths: [source] };
 
@@ -321,11 +321,11 @@ test('the remaining German and French count nouns read now (#5125)', () => {
 });
 
 test('the new nouns compare against an English source through the shared canonical', () => {
-  // The point of folding both languages onto the English canonical: cv.md does
+  // The point of folding both languages onto the English canonical: resume.md does
   // not have to share the generated document's language. Same facts pass.
   const dir = mkdtempSync(join(tmpdir(), 'fact-de-fr-rest-'));
   try {
-    const source = join(dir, 'cv.md');
+    const source = join(dir, 'resume.md');
     writeFileSync(source, 'Trained 45 candidates across 10 schools and advised 30 consultants.');
     const opts = { ...BARE, sourcePaths: [source] };
 
@@ -348,7 +348,7 @@ test('a singular count of one matches its English source (#5406 review)', () => 
 
   const dir = mkdtempSync(join(tmpdir(), 'fact-singular-'));
   try {
-    const source = join(dir, 'cv.md');
+    const source = join(dir, 'resume.md');
     writeFileSync(source, 'Ran 1 location with 1 engineer and 1 consultant.');
     const opts = { ...BARE, sourcePaths: [source] };
     const ok = verifyFacts('1 Standort mit 1 Ingenieur und 1 Berater.', opts);
@@ -392,7 +392,7 @@ test('Bürogebäude compares against office buildings (#5406 review)', () => {
 
   const dir = mkdtempSync(join(tmpdir(), 'fact-buildings-'));
   try {
-    const source = join(dir, 'cv.md');
+    const source = join(dir, 'resume.md');
     writeFileSync(source, 'Managed 3 office buildings and 3 offices.');
     const ok = verifyFacts('Verwaltete 3 Bürogebäude und 3 Büros.', { ...BARE, sourcePaths: [source] });
     assert.deepEqual([...ok.invented], [], `invented: ${JSON.stringify([...ok.invented])}`);

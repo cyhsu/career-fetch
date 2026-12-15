@@ -15,7 +15,7 @@ career-fetch is a multi-CLI AI job search agent. The routing below is shared acr
 
 Before reading any repo-relative path, derive `PROJECT_ROOT` from this loaded `SKILL.md`: start at the skill file's directory and walk upward until the nearest directory containing both `AGENTS.md` and `modes/`. This is required even when the checkout itself is nested (for example `Development\\career-fetch`) or the command starts from a subdirectory. If those two sentinels cannot be found, career-fetch itself is not installed next to this skill: follow **Skill installed without career-fetch** below before reading or writing any file. Then derive `DATA_ROOT`, where the user's own files live, with the precedence `path-resolver.mjs` uses: `CAREER_OPS_ROOT` or `CAREER_OPS_DATA_DIR` if either is set; otherwise the path written in `PROJECT_ROOT/.career-ops-data` if that file exists and is not empty; otherwise `~/career-ops-data` when `PROJECT_ROOT` is a Claude Code plugin install copy (inside `~/.claude/plugins/cache/`, `marketplaces/` or `synced/`); otherwise `PROJECT_ROOT` itself. A relative value in either place resolves against `PROJECT_ROOT`. Run from `PROJECT_ROOT`, `node -e "import('./path-resolver.mjs').then(m => console.log(m.getCareerOpsRoot()))"` prints the same directory. In a checkout with no override, the two roots are one directory. A plugin install copy never shares its directory with `DATA_ROOT`.
 
-Resolve every path in this router against one of these two roots, never against the process's current working directory. User Layer paths resolve against `DATA_ROOT`. They include `cv.md`, `article-digest.md`, `portals.yml`, `config/` (except the shipped `*.example.*` files), `data/`, `reports/`, `output/`, `interview-prep/`, `modes/_profile.md`, `modes/_custom.md`, `modes/_brief.md`, `batch/tracker-additions/`, and every other User Layer path in `DATA_CONTRACT.md`. Everything else (the other `modes/` files, scripts, templates, the `config/*.example.*` files) resolves against `PROJECT_ROOT`.
+Resolve every path in this router against one of these two roots, never against the process's current working directory. User Layer paths resolve against `DATA_ROOT`. They include `resume.md`, `article-digest.md`, `portals.yml`, `config/` (except the shipped `*.example.*` files), `data/`, `reports/`, `output/`, `interview-prep/`, `modes/_profile.md`, `modes/_custom.md`, `modes/_brief.md`, `batch/tracker-additions/`, and every other User Layer path in `DATA_CONTRACT.md`. Everything else (the other `modes/` files, scripts, templates, the `config/*.example.*` files) resolves against `PROJECT_ROOT`.
 
 ### Skill installed without career-fetch
 
@@ -207,9 +207,9 @@ Available commands:
   /career-fetch interview-redflag → Analyze employer warning signs before joining a company
   /career-fetch pdf       → PDF only, ATS-optimized CV
   /career-fetch ats       → ATS-friendliness check of a generated CV (score + fixable issues)
-  /career-fetch text      → Tailored markdown CV (mirrors cv.md, no PDF)
+  /career-fetch text      → Tailored markdown CV (mirrors resume.md, no PDF)
   /career-fetch latex     → Export CV as LaTeX/Overleaf .tex
-  /career-fetch latex-tex → Tailor your own resume.tex in place (opt-in; cv.md stays default)
+  /career-fetch latex-tex → Tailor your own resume.tex in place (opt-in; resume.md stays default)
   /career-fetch cover     → Cover letter: standalone JD paste or /career-fetch cover {slug}
   /career-fetch email     → Formal application email draft (draft-only; never sends, submits, or clicks)
   /career-fetch proposal  → Draft a job/Upwork proposal as markdown (draft-only; never submits)

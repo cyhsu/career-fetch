@@ -44,7 +44,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 ## Schritt 3 — Änderungen an der Rolle erkennen
 
-Dieser Schritt gilt nur, solange das Formular noch zur Stelle des Reports gehört: derselbe Arbeitgeber und dieselbe Stelle (`modes/apply.md` → Step 5 → **Posting identity**); der Titel zählt nicht. Das für jedes Formular prüfen, auch wenn der Titel gleich ist und nur ein Report zum Unternehmen passt: eine andere Stelle kann denselben Titel tragen, und dann darf der Report nicht verwendet werden. Passen mehrere Reports zum Unternehmen, zuerst den nehmen, dessen URL oder Req-ID diese Stelle ist, und den Kandidaten fragen, wenn das unklar ist. Ein anderer Arbeitgeber oder eine andere Stelle beim selben Arbeitgeber ist keine Rollenänderung: die Antworten des Reports nie darauf anpassen. Stattdessen **Evaluate as new** wählen (als neue Stelle bewerten: Auto-Pipeline, eigener Report) oder **Draft without saving** (Antworten entwerfen, ohne sie in einem Report zu speichern). Bei **Draft without saving** den gefundenen Report, seine Antworten und seinen zugeschnittenen CV beiseitelegen und nur aus der sichtbaren Stelle, `cv.md` und dem Profil schreiben; die Schritte unten, die den Report lesen, gelten dann nicht.
+Dieser Schritt gilt nur, solange das Formular noch zur Stelle des Reports gehört: derselbe Arbeitgeber und dieselbe Stelle (`modes/apply.md` → Step 5 → **Posting identity**); der Titel zählt nicht. Das für jedes Formular prüfen, auch wenn der Titel gleich ist und nur ein Report zum Unternehmen passt: eine andere Stelle kann denselben Titel tragen, und dann darf der Report nicht verwendet werden. Passen mehrere Reports zum Unternehmen, zuerst den nehmen, dessen URL oder Req-ID diese Stelle ist, und den Kandidaten fragen, wenn das unklar ist. Ein anderer Arbeitgeber oder eine andere Stelle beim selben Arbeitgeber ist keine Rollenänderung: die Antworten des Reports nie darauf anpassen. Stattdessen **Evaluate as new** wählen (als neue Stelle bewerten: Auto-Pipeline, eigener Report) oder **Draft without saving** (Antworten entwerfen, ohne sie in einem Report zu speichern). Bei **Draft without saving** den gefundenen Report, seine Antworten und seinen zugeschnittenen CV beiseitelegen und nur aus der sichtbaren Stelle, `resume.md` und dem Profil schreiben; die Schritte unten, die den Report lesen, gelten dann nicht.
 
 Wenn die Rolle auf dem Bildschirm von der bewerteten abweicht:
 - **Den Kandidaten warnen**: "Die Rolle hat sich von [X] zu [Y] geändert. Soll ich neu bewerten oder die Antworten an den neuen Titel anpassen?"
@@ -56,7 +56,7 @@ Wenn die Rolle auf dem Bildschirm von der bewerteten abweicht:
 
 ## Schritt 4 — Fragen des Formulars analysieren
 
-Bei **Draft without saving** nutzt dieser Schritt weder den gefundenen Report noch dessen `## Application Answers` oder Block H: alle Fragen als neu behandeln und aus der sichtbaren Stelle, `cv.md` und dem Profil arbeiten.
+Bei **Draft without saving** nutzt dieser Schritt weder den gefundenen Report noch dessen `## Application Answers` oder Block H: alle Fragen als neu behandeln und aus der sichtbaren Stelle, `resume.md` und dem Profil arbeiten.
 
 ALLE sichtbaren Fragen identifizieren:
 - Freitextfelder (Anschreiben, "Warum diese Rolle", Motivation, etc.)
@@ -67,11 +67,11 @@ ALLE sichtbaren Fragen identifizieren:
 
 Jede Frage klassifizieren:
 - **Bereits in `## Application Answers` oder Block H beantwortet** → bestehende Antwort übernehmen
-- **Neue Frage** → Antwort aus dem Report + `cv.md` generieren
+- **Neue Frage** → Antwort aus dem Report + `resume.md` generieren
 
 ## Schritt 5 — Antworten erzeugen
 
-Bei **Draft without saving** nutzt dieser Schritt weder den gefundenen Report noch dessen `## Application Answers` oder Block H: alle Fragen als neu behandeln und aus der sichtbaren Stelle, `cv.md` und dem Profil arbeiten.
+Bei **Draft without saving** nutzt dieser Schritt weder den gefundenen Report noch dessen `## Application Answers` oder Block H: alle Fragen als neu behandeln und aus der sichtbaren Stelle, `resume.md` und dem Profil arbeiten.
 
 Für jede Frage die Antwort nach folgendem Schema bauen:
 

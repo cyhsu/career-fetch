@@ -6,14 +6,14 @@ stories. This is a filter gate; roles that pass go to full A-G evaluation.
 
 Invoke it directly on a batch of postings to see which are worth a full
 evaluation: you get a verdict table, and you decide what to promote. Nothing is
-filtered on your behalf. Reading the full evaluation context (`cv.md` +
+filtered on your behalf. Reading the full evaluation context (`resume.md` +
 `_shared.md` + `_profile.md` + `profile.yml` + `oferta.md`) costs tens of
 thousands of tokens; triage reads one compact file instead.
 
 ## Context
 
 Read ONLY `modes/_brief.md`. Do NOT read:
-- cv.md
+- resume.md
 - config/profile.yml
 - modes/_shared.md
 - modes/_profile.md

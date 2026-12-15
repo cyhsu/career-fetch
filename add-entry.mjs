@@ -5,7 +5,7 @@
  * The `add` mode (agent) does the fetching, extraction, ATS-bullet writing,
  * preview, and confirm-before-write gate. This helper does ONE thing: take a
  * structured payload of already-written markdown and insert it into the user's
- * `cv.md` and/or `article-digest.md` idempotently — skipping anything that is
+ * `resume.md` and/or `article-digest.md` idempotently — skipping anything that is
  * already there. It never fabricates or rewrites content; it only places the
  * blocks the agent produced.
  *
@@ -31,7 +31,7 @@
  *   }
  *
  * `articleDigestUpdate` appends one line at the end of that entry and touches
- * nothing else: no existing line is rewritten, and cv.md is never read for it.
+ * nothing else: no existing line is rewritten, and resume.md is never read for it.
  * The same bullet already in the entry is a "duplicate" no-op, so a rerun
  * never adds it twice.
  *
@@ -62,7 +62,7 @@ import { isMainModule } from './lib/is-main-module.mjs';
 
 const CAREER_OPS = getCareerOpsRoot();
 
-const CV_FILE = process.env.CAREER_OPS_CV || join(CAREER_OPS, 'cv.md');
+const CV_FILE = process.env.CAREER_OPS_CV || join(CAREER_OPS, 'resume.md');
 const ARTICLE_DIGEST_FILE = process.env.CAREER_OPS_ARTICLE_DIGEST || join(CAREER_OPS, 'article-digest.md');
 
 const KNOWN_FLAGS = ['--dry-run', '--stdin', '--help', '-h'];
@@ -94,7 +94,7 @@ export function normalizeKey(s) {
 // Split a markdown doc into the block belonging to a `## <section>` heading:
 // { before, heading, body, after }. `body` runs up to the next `## ` heading
 // (or EOF). Returns null when the section is absent. Headings are read the
-// way lib/cv-markdown.mjs reads cv.md, so a Pandoc-converted
+// way lib/cv-markdown.mjs reads resume.md, so a Pandoc-converted
 // `## **[Projects]{.smallcaps}**` or `## Projects {#projects}` is the
 // Projects section rather than a reason to append a second one, and a heading
 // indented up to three spaces both starts and ends a section.
@@ -245,7 +245,7 @@ export function appendArticleDigest(md, entry) {
  * contents and a per-target status. No I/O — this is what the tests exercise.
  * @returns {{ cv: string, articleDigest: string, result: object }}
  */
-// A CRLF cv.md or article-digest.md is edited as LF and written back as CRLF,
+// A CRLF resume.md or article-digest.md is edited as LF and written back as CRLF,
 // so the inserted lines match the file instead of leaving mixed line endings.
 export function applyAdd(payload, { cvText = null, articleText = null } = {}) {
   const toLf = (text) => (typeof text === 'string' ? text.replace(/\r\n/g, '\n') : text);
@@ -278,7 +278,7 @@ function applyAddLf(payload, { cvText = null, articleText = null } = {}) {
     // dedupKey is what makes the insert idempotent — refuse to add without one
     // rather than silently allowing duplicate re-runs.
     if (typeof dedupKey !== 'string' || !normalizeKey(dedupKey)) throw new Error('payload.cv requires a non-empty dedupKey (used for dedup/idempotency)');
-    if (cvText === null) throw new Error(`cv.md not found — cannot add to a CV that does not exist`);
+    if (cvText === null) throw new Error(`resume.md not found — cannot add to a CV that does not exist`);
     if (cvHasEntry(cvText, section, dedupKey)) {
       result.cv = { status: 'duplicate', section };
     } else {
@@ -461,7 +461,7 @@ async function main() {
       try {
         if (payload.cv && out.result.cv?.status === 'added') {
           replaceUserFile(CV_FILE, out.cv);
-          written.push('cv.md');
+          written.push('resume.md');
         }
         if ((payload.articleDigest && (out.result.articleDigest?.status === 'added' || out.result.articleDigest?.status === 'created'))
           || out.result.articleDigestUpdate?.status === 'appended') {

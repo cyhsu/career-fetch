@@ -9,7 +9,6 @@ import { instrumentSerif } from "@/lib/fonts";
 import { normalizeTextKey } from "@/lib/core/normalize-text-key.mjs";
 import { matchEvaluatedPosting } from "@/lib/evaluated-posting.mjs";
 import { paramsToFilters, paramsToAi, type ExploreFilters } from "@/lib/explore";
-import { CHINA_PRESET } from "@/lib/employer-preset.mjs";
 import { shouldStartScanOnLoad } from "@/lib/scan-on-load.mjs";
 import { FilterBuilder } from "./filter-builder";
 import { DiscoveringState } from "./discovering-state";
@@ -52,7 +51,7 @@ export function ExplorerView({
   evaluated: { n: string; company: string; role: string; url?: string }[];
   rootExists: boolean;
 }) {
-  const { filters, setFilters, initFilters, phase, running, offers, discover, loadFresh, status, employerOutcome, error, scannerMissing, mode, setMode, aiIntent, setAiIntent, discoverAI, companiesScanned, companiesAvailable, capHit, droppedNoDate, partial } = useExplore();
+  const { filters, setFilters, initFilters, phase, running, offers, discover, loadFresh, status, error, scannerMissing, mode, setMode, aiIntent, setAiIntent, discoverAI, companiesScanned, companiesAvailable, capHit, droppedNoDate, partial } = useExplore();
   const t = useT();
   const scanNote =
     companiesScanned > 0
@@ -114,9 +113,8 @@ export function ExplorerView({
 
   const isAi = mode === "ai";
   const isResults = phase === "results";
-  const employer = filters.preset === CHINA_PRESET;
-  const canDiscover = !running && (employer ? (filters.employers?.length ?? 0) > 0 : filters.ats.length > 0);
-  const scanRunning = running && !isAi && !employer;
+  const canDiscover = !running && filters.ats.length > 0;
+  const scanRunning = running && !isAi;
   // Keep one ResultsList mounted across scanning → revealing → results so
   // filter/sort/scroll and co-rise survive the 850ms reveal handoff.
   const showScanList = !isAi && offers.length > 0 && (scanRunning || isResults);
@@ -125,7 +123,6 @@ export function ExplorerView({
 
   return (
     <div className={scanRunning ? undefined : cn("mx-auto px-5 py-8 md:px-8", pageFrameWidthClass.wide)}>
-      <p role="status" aria-live="polite" aria-atomic="true" className="mb-4 text-sm text-muted">{!isAi && (employerOutcome?.message || (employer && running ? t("Scanning selected employers…") : ""))}</p>
       {scanRunning && <DiscoveringState />}
       {!scanRunning && (
         <>
@@ -143,7 +140,7 @@ export function ExplorerView({
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
             {isAi
               ? t("Describe the role in plain language — an AI hunts the open web for it, on your own AI. Candidates are unverified until you evaluate.")
-              : employer ? t("Scan selected employer sites using your role and location terms, zero tokens. Open an original JD to check its details.") : t("Scan the public ATS network — Greenhouse, Lever, Ashby, Workday. Fresh postings matched to you, zero tokens. You only spend when you choose to evaluate one.")}
+              : t("Scan the public ATS network — Greenhouse, Lever, Ashby, Workday. Fresh postings matched to you, zero tokens. You only spend when you choose to evaluate one.")}
           </p>
         )}
       </header>
@@ -182,7 +179,7 @@ export function ExplorerView({
         )
       ) : (
         <>
-          {isResults && !employer ? (
+          {isResults ? (
             <div className="mb-6 rounded-xl border border-border bg-surface/30">
               <button type="button" onClick={() => setRefineOpen((v) => !v)} className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-foreground">
                 <Compass className="size-4 text-brand-text" /> {t("Refine search")}
@@ -204,7 +201,7 @@ export function ExplorerView({
             </div>
           )}
 
-          {isResults && firstRun && !employerOutcome && (
+          {isResults && firstRun && (
             <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-emerald-500" />
               <p className="text-[13px] leading-relaxed text-foreground">
@@ -231,7 +228,7 @@ export function ExplorerView({
 
       {!scanRunning && !isAi && (
         <>
-          {!employerOutcome && phase === "empty-current" && (
+          {phase === "empty-current" && (
             <EmptyState
               tone="good"
               title={t("You're all caught up.")}
@@ -244,20 +241,20 @@ export function ExplorerView({
               rerunLabel={t("Look back 30 days")}
             />
           )}
-          {!employerOutcome && phase === "empty-loose" && (
+          {phase === "empty-loose" && (
             <EmptyState
               tone="loose"
               title={t("No fresh matches — yet.")}
               body={t("Discovery is free — loosen and re-cast as often as you want.")}
               note={scanNote}
               onRerun={() => {
-                setFilters({ ...filters, sinceDays: 30, block: [], allow: [] });
+                setFilters({ ...filters, sinceDays: 30, block: [] });
                 void discover();
               }}
-              rerunLabel={t("Widen to 30 days · clear location")}
+              rerunLabel={t("Look back 30 days")}
             />
           )}
-          {!employerOutcome && phase === "degraded" && (
+          {phase === "degraded" && (
             <DegradedCard
               onRetry={() => void discover()}
               companiesScanned={companiesScanned}
@@ -267,7 +264,7 @@ export function ExplorerView({
               partial={partial}
             />
           )}
-          {!employerOutcome && phase === "failed" && <FailedCard msg={renderExploreMsg(t, error) || renderExploreMsg(t, status)} scannerMissing={scannerMissing} onRetry={() => void discover()} />}
+          {phase === "failed" && <FailedCard msg={renderExploreMsg(t, error) || renderExploreMsg(t, status)} scannerMissing={scannerMissing} onRetry={() => void discover()} />}
         </>
       )}
     </div>
@@ -283,13 +280,12 @@ function DiscoverBar({ canDiscover, onDiscover, label, filters }: { canDiscover:
         type="button"
         disabled={!canDiscover && !running}
         aria-disabled={!canDiscover}
-        aria-describedby={filters.preset === CHINA_PRESET ? "employer-selection" : undefined}
         onClick={() => { if (canDiscover) onDiscover(); }}
         className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm transition-all hover:brightness-110 disabled:opacity-50 max-sm:min-h-[44px]"
       >
         <Compass className="size-4" /> {label}
       </button>
-      {filters.preset !== CHINA_PRESET && <ScheduleJobAction filters={filters} />}
+      <ScheduleJobAction filters={filters} />
       <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">
         <span className="size-1.5 rounded-full bg-emerald-500" />
         {t("Evaluating a role later costs tokens. Discovering never does.")}

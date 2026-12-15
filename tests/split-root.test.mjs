@@ -4,7 +4,7 @@
 // CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR / a .career-ops-data marker move the
 // user layer out of the checkout. An entry point then has two roots to keep
 // apart: system-layer files (modes/_shared.md, modes/oferta.md, the .mjs
-// scripts) ship with the code, user-layer files (cv.md, config/profile.yml,
+// scripts) ship with the code, user-layer files (resume.md, config/profile.yml,
 // modes/_profile.md, reports/, batch/tracker-additions/) follow the data root.
 // Two entry points got that wrong, in opposite directions:
 //
@@ -72,7 +72,7 @@ function makeDataRoot(base, name = 'data-root') {
   writeFileSync(join(dir, 'config', 'profile.yml'), 'candidate:\n  full_name: Data Root Candidate\nspend_tier: economy\n');
   writeFileSync(join(dir, 'modes', '_profile.md'), '# DATA-ROOT-PROFILE-MARKER\n');
   writeFileSync(join(dir, 'modes', '_custom.md'), '# DATA-ROOT-CUSTOM-MARKER\n');
-  writeFileSync(join(dir, 'cv.md'), '# DATA-ROOT-CV-MARKER\n');
+  writeFileSync(join(dir, 'resume.md'), '# DATA-ROOT-CV-MARKER\n');
   return dir;
 }
 
@@ -119,7 +119,7 @@ Backend platform role focusing on distributed systems in Go and Node.js.
 ## B) Match with CV
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
-| Node.js | critical (stated) | ✅ Strong | "Expert Node.js" | cv.md: 5 years experience |
+| Node.js | critical (stated) | ✅ Strong | "Expert Node.js" | resume.md: 5 years experience |
 
 ## C) Level and Strategy
 Targeted at senior level with solid engineering ownership.
@@ -197,7 +197,7 @@ test('openrouter-runner evaluate: system modes come from the checkout, user file
     assert.ok(prompt.includes(sentMode('_shared.md')), 'the system prompt is missing the checkout\'s modes/_shared.md');
     assert.ok(prompt.includes(sentMode('oferta.md')), 'the system prompt is missing the checkout\'s modes/oferta.md');
     assert.ok(prompt.includes('DATA-ROOT-PROFILE-MARKER'), 'the system prompt is missing the data root\'s modes/_profile.md');
-    assert.ok(prompt.includes('DATA-ROOT-CV-MARKER'), 'the system prompt is missing the data root\'s cv.md');
+    assert.ok(prompt.includes('DATA-ROOT-CV-MARKER'), 'the system prompt is missing the data root\'s resume.md');
     assert.ok(prompt.includes('Data Root Candidate'), 'the system prompt is missing the data root\'s config/profile.yml');
 
     // The report still follows the data root, numbered after the reports there.

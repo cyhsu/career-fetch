@@ -38,12 +38,12 @@ Następnie uruchom weryfikacje **Geo-mismatch**, **Work-authorization** i **PcD-
 
 ## Blok B -- Dopasowanie do CV
 
-Jedna tabela, jeden wiersz na każde istotne wymaganie z oferty, z dokładnym dowodem z plików głównych (`cv.md` najpierw, potem `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
+Jedna tabela, jeden wiersz na każde istotne wymaganie z oferty, z dokładnym dowodem z plików głównych (`resume.md` najpierw, potem `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **Dwa przebiegi:** najpierw wypełnij `Requirement`, `JD signal` i `Importance` wyłącznie na podstawie oferty, **zanim** przeczytasz `cv.md`; potem `Match` i `Evidence / gap`. Importance nigdy nie zmienia się w drugim przebiegu.
+- **Dwa przebiegi:** najpierw wypełnij `Requirement`, `JD signal` i `Importance` wyłącznie na podstawie oferty, **zanim** przeczytasz `resume.md`; potem `Match` i `Evidence / gap`. Importance nigdy nie zmienia się w drugim przebiegu.
 - **Importance** = pasmo + poziom dowodu: `critical (stated)`, `high (structural)`, `meaningful (inferred)`. Wiersz `inferred` nigdy nie jest `critical` ani `high`.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, tylko na podstawie plików głównych.
 - Maksymalnie 12 wierszy; każdy wiersz `critical` i `high` zostaje mimo to. Sortowanie: Importance malejąco, w obrębie pasma najpierw niespełnione.

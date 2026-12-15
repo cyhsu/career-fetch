@@ -72,7 +72,7 @@ test('real report CLI adds the same review list to JSON and Markdown without cha
   const dir = mkdtempSync(join(tmpdir(), 'keyword-cv-review-'));
   try {
     const report = join(dir, 'report.md');
-    const cvPath = join(dir, 'cv.md');
+    const cvPath = join(dir, 'resume.md');
     writeFileSync(report, '# Example\n\n## Keywords extracted\n\n- Python\n- Kubernetes\n- Go\n');
     writeFileSync(cvPath, cv);
     const run = flags => spawnSync(process.execPath, [join(ROOT, 'keyword-match.mjs'), report, '--cv', cvPath, ...flags], {

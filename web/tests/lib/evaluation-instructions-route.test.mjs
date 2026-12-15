@@ -99,7 +99,7 @@ for (const mode of ["throw", "close", "cancel", "async-error", "full"]) {
       delete globalThis.__instructionChild;
       fs.rmSync(root, { recursive: true, force: true });
     });
-    fs.writeFileSync(path.join(root, "cv.md"), "# Fictional candidate\n");
+    fs.writeFileSync(path.join(root, "resume.md"), "# Fictional candidate\n");
     const response = await POST(new Request("http://fixture.invalid/api/run", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind: "evaluate", cliId: "claude", input: "https://jobs.example.test/1", ...(mode === "full" ? {} : { evaluationSections: ["summary"] }) }),

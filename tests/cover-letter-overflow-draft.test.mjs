@@ -16,7 +16,7 @@ const COVER_PDF_REGISTER = pathToFileURL(join(ROOT, 'tests', 'fixtures', 'cover-
 function runCover(env) {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-cover-overflow-'));
   mkdirSync(join(dir, 'output'));
-  writeFileSync(join(dir, 'cv.md'), 'Avery Quinn builds ledger services.\n');
+  writeFileSync(join(dir, 'resume.md'), 'Avery Quinn builds ledger services.\n');
   const payloadPath = join(dir, 'payload.json');
   writeFileSync(payloadPath, JSON.stringify({
     candidate: { name: 'Avery Quinn', email: 'avery.quinn@example.com' },

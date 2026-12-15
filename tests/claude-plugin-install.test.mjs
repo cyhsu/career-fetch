@@ -1,7 +1,7 @@
 // tests/claude-plugin-install.test.mjs — career-fetch installed as a Claude Code
 // plugin runs from a copy under ~/.claude/plugins/cache/ that Claude Code
 // replaces on every update. Before this, the data root fell back to that copy,
-// so a plugin install wrote cv.md, the tracker and every report into a folder
+// so a plugin install wrote resume.md, the tracker and every report into a folder
 // the next update deleted, and the copy had no node_modules at all.
 //
 // Covered here: plugin-copy detection, the ~/career-ops-data default, the

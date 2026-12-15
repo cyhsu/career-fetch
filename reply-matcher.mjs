@@ -381,7 +381,7 @@ const SHARED_DOMAINS = [
 const DOMAIN_SHAPE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/;
 
 // Extensions of the artifacts career-fetch writes into tracker notes. Several parse
-// as a valid TLD, so shape alone cannot tell a filename from a hostname: "cv.md"
+// as a valid TLD, so shape alone cannot tell a filename from a hostname: "resume.md"
 // would otherwise read as a Moldovan domain. Deliberately excludes extensions that
 // are common employer TLDs (io, co, ai, sh, me, dev, app).
 const FILE_EXTENSIONS = [

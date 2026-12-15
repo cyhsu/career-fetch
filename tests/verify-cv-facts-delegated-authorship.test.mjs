@@ -51,7 +51,7 @@ function sourceDir(t) {
   writeFileSync(configPath, '{}');
   return {
     check(target, sourceText) {
-      const source = join(dir, 'cv.md');
+      const source = join(dir, 'resume.md');
       writeFileSync(source, sourceText);
       return verifyFacts(target, { sourcePaths: [source], configPath });
     },

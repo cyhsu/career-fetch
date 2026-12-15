@@ -1109,7 +1109,7 @@ async function runKeywordMatch(args) {
   const cvArg = args.cvPath;
   const cvPath = cvArg
     ? resolveUserPath(cvArg, getCareerOpsRoot())
-    : join(getCareerOpsRoot(), 'cv.md');
+    : join(getCareerOpsRoot(), 'resume.md');
 
   // Thrown, not process.exit(1): with --url this runs after the request.
   if (!existsSync(cvPath) || !statSync(cvPath).isFile()) {
@@ -1124,9 +1124,9 @@ async function runKeywordMatch(args) {
   }
   // The words a reader sees. htmlToText() already drops an HTML CV's hrefs; a
   // markdown CV kept its link targets, so "[modules](https://…/terraform-modules)"
-  // counted Terraform as present in cv.md and missing in the same CV as HTML.
+  // counted Terraform as present in resume.md and missing in the same CV as HTML.
   const cvText = /\.html?$/i.test(cvPath) ? htmlToText(rawCv) : collapseMarkdownLinks(rawCv);
-  const sourceLabel = cvArg ? basename(cvPath) : 'cv.md (base CV, before per-role tailoring)';
+  const sourceLabel = cvArg ? basename(cvPath) : 'resume.md (base CV, before per-role tailoring)';
 
   const result = {
     ...analyzeCoverage(keywords, cvText),

@@ -82,7 +82,7 @@ try {
   writeFileSync(dummyProfileMd, '# Archetypes\n- AI Engineer\n', 'utf-8');
   PATHS.profile = dummyProfileMd;
 
-  const dummyCvPath = join(workDir, 'cv.md');
+  const dummyCvPath = join(workDir, 'resume.md');
   writeFileSync(dummyCvPath, '# Jane Doe\n## Experience\n- Staff Engineer at Acme (2020-2026)\n- Senior Engineer at Beta (2015-2020)\n', 'utf-8');
   PATHS.cv = dummyCvPath;
 
@@ -223,10 +223,10 @@ try {
   process.env.CAREER_OPS_BATCH_STATE = join(mockWork, 'batch-state.tsv');
   process.env.CAREER_OPS_TRACKER = join(mockWork, 'applications.md');
   // Run this report through match mode, which writes no PDF.
-  writeFileSync(join(mockWork, 'cv.md'), '# Jane Doe\n', 'utf-8');
+  writeFileSync(join(mockWork, 'resume.md'), '# Jane Doe\n', 'utf-8');
   writeFileSync(join(mockWork, '_profile.md'), '# Archetypes\n', 'utf-8');
   writeFileSync(join(mockWork, 'profile.yml'), 'language:\n  output: en\n', 'utf-8');
-  PATHS.cv = join(mockWork, 'cv.md');
+  PATHS.cv = join(mockWork, 'resume.md');
   PATHS.profile = join(mockWork, '_profile.md');
   PATHS.profileYml = join(mockWork, 'profile.yml');
   PATHS.custom = join(mockWork, '_custom.md');

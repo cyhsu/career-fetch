@@ -126,14 +126,14 @@ Cờ chỉ thêm vào; ✅ / ➖ / ⚠️ không tạo dòng cờ.
 
 ## Block B — Match với CV
 
-Một bảng, mỗi dòng một yêu cầu đáng kể của tin, ánh xạ tới bằng chứng cụ thể trong các file chính (`cv.md` trước, rồi `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). Block B **chính là** bản đồ yêu cầu → bằng chứng của cả báo cáo: không bao giờ tạo ma trận thứ hai liệt kê lại cùng các yêu cầu đó, vì không có gì giữ hai danh sách đồng bộ và lần lệch đầu tiên sẽ làm báo cáo tự mâu thuẫn mà không test nào bắt được.
+Một bảng, mỗi dòng một yêu cầu đáng kể của tin, ánh xạ tới bằng chứng cụ thể trong các file chính (`resume.md` trước, rồi `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). Block B **chính là** bản đồ yêu cầu → bằng chứng của cả báo cáo: không bao giờ tạo ma trận thứ hai liệt kê lại cùng các yêu cầu đó, vì không có gì giữ hai danh sách đồng bộ và lần lệch đầu tiên sẽ làm báo cáo tự mâu thuẫn mà không test nào bắt được.
 
 Các dòng cờ từ kiểm tra Block A (geo-mismatch và quyền làm việc) nằm phía trên bảng, giữ nguyên.
 
 ### Quy tắc hai lượt (thứ tự sinh ra chính là cơ chế)
 
-1. **Lượt 1 — chỉ JD.** Điền `Requirement`, `JD signal` và `Importance` chỉ từ văn bản JD, **trước khi đọc `cv.md`**.
-2. **Lượt 2 — CV.** Sau đó đọc `cv.md` (và các file chính khác) và điền `Match` và `Evidence / gap`. **Importance không bao giờ được sửa ở lượt 2.**
+1. **Lượt 1 — chỉ JD.** Điền `Requirement`, `JD signal` và `Importance` chỉ từ văn bản JD, **trước khi đọc `resume.md`**.
+2. **Lượt 2 — CV.** Sau đó đọc `resume.md` (và các file chính khác) và điền `Match` và `Evidence / gap`. **Importance không bao giờ được sửa ở lượt 2.**
 
 Bảng "Nguồn sự thật" trong `_shared.md` đánh dấu các file chính là `LUÔN`: đó là về **phạm vi** (điều gì có thể làm cơ sở cho một nhận định), không phải thứ tự đọc. Lượt 1 là điểm duy nhất trong đánh giá mà thứ tự đọc có ý nghĩa, nên được nêu ở đây.
 
@@ -152,7 +152,7 @@ Thứ tự cột có chủ ý: cái được yêu cầu, nó nặng bao nhiêu, 
 - **Importance** — mức kèm tầng bằng chứng trong ngoặc: `critical (stated)`, `high (structural)`, `meaningful (inferred)`.
 - **Match** — ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A. Chỉ dùng `➖ N/A` khi yêu cầu không phải là nhận định về kỹ năng của ứng viên và câu trả lời vẫn đáng hiển thị -- ví dụ một ngưỡng quyền làm việc hay ngôn ngữ mà ứng viên đã đáp ứng. Yêu cầu hoàn toàn không áp dụng thì bỏ đi.
 - **JD signal** — chính câu chữ làm cơ sở cho mức quan trọng: trích **nguyên văn** JD với `stated`, tham chiếu mục/cấu trúc với `structural`, `—` với `inferred` (tương ứng `jd_signal: null` trong Machine Summary).
-- **Evidence / gap** — đúng dòng làm bằng chứng cho ✅, trích từ file chính chứa nó (`cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) và nêu tên file khi không phải `cv.md`; nếu không thì ghi điều còn thiếu.
+- **Evidence / gap** — đúng dòng làm bằng chứng cho ✅, trích từ file chính chứa nó (`resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) và nêu tên file khi không phải `resume.md`; nếu không thì ghi điều còn thiếu.
 
 **Ngân sách dòng:** tối đa **12 dòng**. Một JD 30 gạch đầu dòng nếu không sẽ sinh 30 dòng ở mọi lần đánh giá. Khi JD có nhiều hơn, giữ các dòng quan trọng nhất và, trong mức bị cắt ngang, ưu tiên dòng chưa đáp ứng trước dòng đã đáp ứng -- rồi ghi số dòng đã bỏ (`+7 lower-importance requirements not listed`).
 
@@ -168,7 +168,7 @@ Thứ tự cột có chủ ý: cái được yêu cầu, nó nặng bao nhiêu, 
 - Agentic → ưu tiên multi-agent, HITL, orchestration
 - Transformation → ưu tiên change management, adoption, mở rộng
 - SWE Outsourcing/ODC → ưu tiên tốc độ vào dự án, giao tiếp với khách nước ngoài
-- BrSE → ưu tiên chứng chỉ ngoại ngữ **có thật trong `cv.md`** và kinh nghiệm làm cầu nối
+- BrSE → ưu tiên chứng chỉ ngoại ngữ **có thật trong `resume.md`** và kinh nghiệm làm cầu nối
 
 ### Các mức Importance
 
@@ -205,7 +205,7 @@ Sự bất đối xứng có chủ ý và chạy một chiều: tăng importance
 
 ### Cột Match — ranh giới nguồn sự thật
 
-`Match` là một nhận định về ứng viên, nên chỉ đến từ các file **chính**: `cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. Một `✅ Strong` **không được** dựa trên số liệu từ `interview-prep/story-bank.md` nếu nó được đánh dấu, hoặc mặc định là, `derived-unverified` hay `user-cannot-confirm` -- dòng đó là `⚠️ Partial`. Xem Source-of-Truth Boundary trong `AGENTS.md`.
+`Match` là một nhận định về ứng viên, nên chỉ đến từ các file **chính**: `resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. Một `✅ Strong` **không được** dựa trên số liệu từ `interview-prep/story-bank.md` nếu nó được đánh dấu, hoặc mặc định là, `derived-unverified` hay `user-cannot-confirm` -- dòng đó là `⚠️ Partial`. Xem Source-of-Truth Boundary trong `AGENTS.md`.
 
 ### Nội dung không đáng tin
 
@@ -331,7 +331,7 @@ Không bao giờ trộn con số công bố với ước tính đã nghiên cứ
 | 1 | Summary | ... | ... | ... |
 | ... | ... | ... | ... | ... |
 
-Top 5 thay đổi cho CV + Top 5 thay đổi cho LinkedIn để tối đa hóa độ khớp. Không đề xuất thêm ảnh, ngày sinh hay thông tin cá nhân không có trong `cv.md`.
+Top 5 thay đổi cho CV + Top 5 thay đổi cho LinkedIn để tối đa hóa độ khớp. Không đề xuất thêm ảnh, ngày sinh hay thông tin cá nhân không có trong `resume.md`.
 
 ## Block F — Kế hoạch phỏng vấn
 
@@ -619,10 +619,10 @@ Sau khi lưu báo cáo và ghi vào tracker, thêm bản nháp cover letter vào
 
 **Cách tạo bản nháp:**
 
-1. Đọc `cv.md` -- chọn 4 gạch đầu dòng thành tích liên quan nhất đến các yêu cầu hàng đầu của JD (đúng nguyên văn, chỉ số liệu thật)
+1. Đọc `resume.md` -- chọn 4 gạch đầu dòng thành tích liên quan nhất đến các yêu cầu hàng đầu của JD (đúng nguyên văn, chỉ số liệu thật)
 2. Đọc `config/profile.yml` -- lấy tên ứng viên, vai trò hiện tại, số năm kinh nghiệm
 3. Viết phần mở đầu 2 câu dựa trên chức danh và ngôn ngữ sứ mệnh của JD
-4. Viết 1 đoạn giới thiệu bản thân từ summary trong cv.md, điều chỉnh theo lĩnh vực của JD
+4. Viết 1 đoạn giới thiệu bản thân từ summary trong resume.md, điều chỉnh theo lĩnh vực của JD
 5. Để trống phần "Vấn đề / Vì sao công ty này / Cách tiếp cận" như placeholder -- cần người dùng đóng góp
 6. Phát hiện và gắn cờ mọi khoảng trống (lệch lĩnh vực, yêu cầu ngôn ngữ, mức khẩn của ngày bắt đầu) để người dùng thấy ngay
 
@@ -640,13 +640,13 @@ Sau khi lưu báo cáo và ghi vào tracker, thêm bản nháp cover letter vào
 {2 câu mở đầu dựa trên chức danh và ngôn ngữ sứ mệnh của JD}
 
 **Profile introduction**
-{1 đoạn từ summary trong cv.md, điều chỉnh theo lĩnh vực và năng lực yêu cầu của JD}
+{1 đoạn từ summary trong resume.md, điều chỉnh theo lĩnh vực và năng lực yêu cầu của JD}
 
-**Key achievements** *(selected from cv.md — exact wording preserved)*
-- **{ý chính từ cv.md},** {câu tác động kèm số liệu}.
-- **{ý chính từ cv.md},** {câu tác động kèm số liệu}.
-- **{ý chính từ cv.md},** {câu tác động kèm số liệu}.
-- **{ý chính từ cv.md},** {câu tác động kèm số liệu}.
+**Key achievements** *(selected from resume.md — exact wording preserved)*
+- **{ý chính từ resume.md},** {câu tác động kèm số liệu}.
+- **{ý chính từ resume.md},** {câu tác động kèm số liệu}.
+- **{ý chính từ resume.md},** {câu tác động kèm số liệu}.
+- **{ý chính từ resume.md},** {câu tác động kèm số liệu}.
 
 **Problems I will solve** *(placeholder — requires company research + your input)*
 > To be completed: what challenges does {company} face that you'd address? How would you approach them?
@@ -784,7 +784,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 ' {json-file}
 ```
 
-Mặc định lệnh quét `cv.md` gốc -- đọc kết quả như **danh sách khoảng trống trước khi điều chỉnh** (từ khóa JD nào cần đưa vào khi điều chỉnh CV), không phải phán quyết về tài liệu bạn sẽ gửi; đầu ra ghi rõ nó đã quét gì. Để kiểm tra CV cuối cùng đã điều chỉnh, thêm `"cv": "{path}"` vào file JSON (mode `pdf` làm việc này trên HTML đã tạo).
+Mặc định lệnh quét `resume.md` gốc -- đọc kết quả như **danh sách khoảng trống trước khi điều chỉnh** (từ khóa JD nào cần đưa vào khi điều chỉnh CV), không phải phán quyết về tài liệu bạn sẽ gửi; đầu ra ghi rõ nó đã quét gì. Để kiểm tra CV cuối cùng đã điều chỉnh, thêm `"cv": "{path}"` vào file JSON (mode `pdf` làm việc này trên HTML đã tạo).
 
 **Chỉ để chẩn đoán:** kết quả liệt kê các từ khóa không tìm thấy. CV có thể mô tả cùng kỹ năng bằng cách diễn đạt khác. Không bao giờ bịa -- chỉ thêm từ khóa nếu nó phản ánh kinh nghiệm thật của người dùng (xem `_shared.md`).
 
@@ -830,4 +830,4 @@ Không bao giờ suy ra con số mong muốn từ JD, điểm số hay các cu�
 
 Chỉ tạo khi điểm toàn cục >= 4.5 và form ứng tuyển có ô trả lời tự do. Tiêu đề phần trong báo cáo là `## H) Draft Application Answers` (giữ nguyên tiếng Anh để `application-answers.mjs` đọc được).
 
-Mỗi câu hỏi của form là một mục đậm riêng (`**Câu hỏi nguyên văn?**`) theo sau là câu trả lời. Trả lời chỉ từ các file nguồn chính (`cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) và điều người dùng nói trực tiếp trong cuộc trò chuyện -- không bao giờ bịa. Dùng giọng "Tôi chọn Anh/Chị": tự tin, không van xin; trích một chi tiết cụ thể của tin. Với các trường thường gặp trên form Việt Nam, xem `ung-tuyen.md`.
+Mỗi câu hỏi của form là một mục đậm riêng (`**Câu hỏi nguyên văn?**`) theo sau là câu trả lời. Trả lời chỉ từ các file nguồn chính (`resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) và điều người dùng nói trực tiếp trong cuộc trò chuyện -- không bao giờ bịa. Dùng giọng "Tôi chọn Anh/Chị": tự tin, không van xin; trích một chi tiết cụ thể của tin. Với các trường thường gặp trên form Việt Nam, xem `ung-tuyen.md`.

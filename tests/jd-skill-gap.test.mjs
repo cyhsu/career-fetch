@@ -1,14 +1,14 @@
 // tests/jd-skill-gap.test.mjs — the JD skill classifier compares a
-// posting against the user's cv.md, so it has to find that cv.md.
+// posting against the user's resume.md, so it has to find that resume.md.
 //
-//   const CV_PATH = 'cv.md';   // -> process.cwd()
+//   const CV_PATH = 'resume.md';   // -> process.cwd()
 //
-// cv.md is a Source-of-Truth Boundary primary file and lives wherever
+// resume.md is a Source-of-Truth Boundary primary file and lives wherever
 // CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR / the .career-ops-data marker points. A
 // bare relative path resolves against whatever directory the process was
 // started in, so from anywhere else:
 //
-//   Error: cv.md not found — this is a user-layer file, create it first.
+//   Error: resume.md not found — this is a user-layer file, create it first.
 //
 // The advice is wrong for the user it reaches: they HAVE one, and following it
 // creates a second copy in the wrong place. Everything this script reports is a
@@ -40,7 +40,7 @@ const JD = [
 function fixture() {
   const dataRoot = mkdtempSync(join(tmpdir(), 'career-ops-jdgap-'));
   const decoyCwd = mkdtempSync(join(tmpdir(), 'career-ops-jddecoy-'));
-  writeFileSync(join(dataRoot, 'cv.md'), CV);
+  writeFileSync(join(dataRoot, 'resume.md'), CV);
   writeFileSync(join(dataRoot, 'jd.md'), JD);
   return { dataRoot, decoyCwd };
 }
@@ -58,13 +58,13 @@ function run(f, args = ['--summary']) {
   return { ...r, all: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }
 
-test('it finds the data root cv.md instead of reporting it missing', () => {
+test('it finds the data root resume.md instead of reporting it missing', () => {
   const f = fixture();
   try {
     const r = run(f);
     assert.doesNotMatch(
       r.all,
-      /cv\.md not found/i,
+      /resume\.md not found/i,
       `it looked in the cwd and told a user who has a CV to create one:\n${r.all.slice(0, 400)}`,
     );
   } finally { cleanup(f); }
@@ -79,7 +79,7 @@ test('and classifies against it, rather than calling everything a gap', () => {
     const r = run(f);
     assert.match(r.all, /Kubernetes/, `Kubernetes was not classified at all:\n${r.all.slice(0, 400)}`);
     const gapLine = r.all.split('\n').find((l) => /Real gaps/i.test(l)) ?? '';
-    assert.doesNotMatch(gapLine, /Kubernetes|Terraform/, `a skill present in cv.md was reported as a gap: ${gapLine}`);
+    assert.doesNotMatch(gapLine, /Kubernetes|Terraform/, `a skill present in resume.md was reported as a gap: ${gapLine}`);
   } finally { cleanup(f); }
 });
 

@@ -316,7 +316,7 @@ const fileRoute = [/\/contents\//, (args) => {
     check(runCli({ ...io, args: ['--skills', 'Docker'], runGh: brokenList.runGh }) === EXIT_GH_QUERY_FAILED, 'failed repository list → exit 2');
 
     check(runCli({ ...io, args: ['--repo', 'not a repo'], runGh: fakeGh(GH_OK).runGh }) === 1, 'malformed --repo → exit 1');
-    check(runCli({ ...io, args: [], runGh: fakeGh(GH_OK).runGh }) === 1, 'no cv.md and no --skills/--jd → exit 1');
+    check(runCli({ ...io, args: [], runGh: fakeGh(GH_OK).runGh }) === 1, 'no resume.md and no --skills/--jd → exit 1');
 
     const { runGh, calls } = fakeGh([...GH_OK, ownList([node(R)]), [/git\/trees/, ok(TREE)], fileRoute]);
     out.length = 0;

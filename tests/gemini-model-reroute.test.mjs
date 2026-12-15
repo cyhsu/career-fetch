@@ -111,7 +111,7 @@ test('gemini-eval prints a completion count that includes thought tokens', () =>
   sandboxes.push(dir);
   mkdirSync(join(dir, 'config'), { recursive: true });
   mkdirSync(join(dir, 'modes'), { recursive: true });
-  writeFileSync(join(dir, 'cv.md'), '# Test Candidate\n\n## Experience\n');
+  writeFileSync(join(dir, 'resume.md'), '# Test Candidate\n\n## Experience\n');
   writeFileSync(join(dir, 'config', 'profile.yml'), 'candidate:\n  full_name: Test Candidate\n');
   writeFileSync(join(dir, 'modes', '_profile.md'), '# Profile\n');
   const blocks = ['A) Role Summary', 'B) Match with CV', 'C) Level and Strategy', 'D) Comp and Demand',

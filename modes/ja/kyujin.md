@@ -55,7 +55,7 @@ Table with:
 
 ## Block B -- Match with CV
 
-`cv.md` を読む。JD の各 requirement を CV の exact lines に mapping した table を作る。
+`resume.md` を読む。JD の各 requirement を CV の exact lines に mapping した table を作る。
 
 **Adapted to the archetype:**
 - If FDE → delivery speed と client-facing proof points を優先
@@ -191,10 +191,10 @@ Report を保存し tracker に記録した後、report file に `## Cover Lette
 
 **How to generate the draft:**
 
-1. `cv.md` を読む。JD の top requirements に最も relevant な achievement bullets を 4 つ選ぶ（exact wording、real metrics only）
+1. `resume.md` を読む。JD の top requirements に最も relevant な achievement bullets を 4 つ選ぶ（exact wording、real metrics only）
 2. `config/profile.yml` を読む。candidate name、current role、years of experience を抽出する
 3. Role title と JD mission language に基づく 2-sentence opening を書く
-4. `cv.md` summary から 1-paragraph profile intro を書き、JD domain に合わせる
+4. `resume.md` summary から 1-paragraph profile intro を書き、JD domain に合わせる
 5. "Problems / Why this company / Approach" section は placeholder にする。ここは user input が必要
 6. Gaps（domain mismatch、language requirement、start date urgency）を detect and flag し、ユーザーがすぐ確認できるようにする
 
@@ -212,13 +212,13 @@ Report を保存し tracker に記録した後、report file に `## Cover Lette
 {2-sentence opening based on JD role title and mission language}
 
 **Profile introduction**
-{1 paragraph from cv.md summary, adapted to JD domain and required competencies}
+{1 paragraph from resume.md summary, adapted to JD domain and required competencies}
 
-**Key achievements** *(selected from cv.md -- exact wording preserved)*
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
+**Key achievements** *(selected from resume.md -- exact wording preserved)*
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
 
 **Problems I will solve** *(placeholder -- requires company research + your input)*
 > To be completed: what challenges does {company} face that you'd address? How would you approach them?

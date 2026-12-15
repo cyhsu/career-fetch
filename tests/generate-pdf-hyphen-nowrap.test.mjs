@@ -59,8 +59,8 @@ try {
   const { verifyFacts } = await import(pathToFileURL(join(ROOT, 'verify-cv-facts.mjs')).href);
   const factDir = mkdtempSync(join(tmpdir(), 'career-ops-hyphen-facts-'));
   try {
-    writeFileSync(join(factDir, 'cv.md'), '# Jordan Example\n\n- Cut costs 30-40% and grew ARR by $1-2M with cross-functional, data-driven teams.\n');
-    const facts = verifyFacts(runs.html, { sourcePaths: ['cv.md'], configPath: 'missing.yml', cwd: factDir });
+    writeFileSync(join(factDir, 'resume.md'), '# Jordan Example\n\n- Cut costs 30-40% and grew ARR by $1-2M with cross-functional, data-driven teams.\n');
+    const facts = verifyFacts(runs.html, { sourcePaths: ['resume.md'], configPath: 'missing.yml', cwd: factDir });
     if (facts.verdict !== 'block' && facts.invented.length === 0) pass('the fact gate still matches figures inside a wrapped run');
     else fail(`fact gate blocked the wrapped CV: ${JSON.stringify(facts.invented)}`);
   } finally {

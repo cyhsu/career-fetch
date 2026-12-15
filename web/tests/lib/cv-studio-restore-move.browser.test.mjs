@@ -20,7 +20,7 @@ test("an added-back bullet moves up among the tailored bullets and the move is s
   assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname));
   const relative = path.relative(os.tmpdir(), fs.realpathSync(root));
   assert.ok(relative && !relative.startsWith("..") && !path.isAbsolute(relative));
-  assert.match(fs.readFileSync(path.join(root, "cv.md"), "utf8"), /Not a real candidate/);
+  assert.match(fs.readFileSync(path.join(root, "resume.md"), "utf8"), /Not a real candidate/);
 
   const { chromium } = await import("playwright-core");
   const browser = await chromium.launch({ channel: "chrome", headless: true });

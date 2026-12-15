@@ -4,7 +4,7 @@
  *
  * WHY THIS EXISTS
  *
- * verify-cv-facts.mjs (does the CV claim anything cv.md does not?) and
+ * verify-cv-facts.mjs (does the CV claim anything resume.md does not?) and
  * verify-ats.mjs (can an ATS parse this CV at all?) were both written against
  * English word lists. AGENTS.md makes non-English output first-class —
  * `language.output` governs "reports, tracker notes, PDFs, cover letters ...
@@ -14,7 +14,7 @@
  *
  *   - verify-cv-facts: a German CV's "6 Commercial Project Managern" and
  *     "22 Mitarbeitenden" produced NO count claim, so nothing was compared
- *     against cv.md. The gate reported a pass having checked zero counts —
+ *     against resume.md. The gate reported a pass having checked zero counts —
  *     the exact silent-pass class the fact gate exists to prevent.
  *   - verify-ats: "Berufserfahrung / Ausbildung / Kenntnisse" are the correct
  *     German headings, emitted by build-cv-html.mjs's documented `sections`
@@ -28,7 +28,7 @@
  * surface forms live under the same concept. That makes cross-language
  * agreement structural rather than accidental, which matters because the two
  * sides of the fact gate need not be in the same language: a user may keep an
- * English cv.md and generate a German CV. "15 Jahren" and "15 years" both
+ * English resume.md and generate a German CV. "15 Jahren" and "15 years" both
  * canonicalize to `years`, so a truthful translation matches its source and a
  * changed number still does not.
  *

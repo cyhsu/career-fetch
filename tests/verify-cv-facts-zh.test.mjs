@@ -1,5 +1,5 @@
 // tests/verify-cv-facts-zh.test.mjs — verify-cv-facts.mjs on a Simplified
-// Chinese CV checked against a Simplified Chinese cv.md (#6941).
+// Chinese CV checked against a Simplified Chinese resume.md (#6941).
 //
 // Three edits the gate blocks in an English CV passed in the Chinese one:
 // a raised count ("8年" for "5年"), a changed start date ("2019年3月 - 至今"

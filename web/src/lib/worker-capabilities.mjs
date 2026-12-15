@@ -74,7 +74,7 @@ export const KNOWN_KINDS = Object.freeze(["pdf", "research", "evaluate", "fix-po
  * What each run-route kind needs. Derived from what its prompt actually does
  * (see run-prompts.mjs), not from what its tool list happens to allow:
  *
- * - pdf       reads cv.md/profile/report/template and returns the CV inline in an
+ * - pdf       reads resume.md/profile/report/template and returns the CV inline in an
  *             envelope the backend persists — no write, and no fetch.
  * - research  "use WebFetch for URLs" — fetches, reports, never writes.
  * - evaluate  "Use WebFetch to read the posting", then emits the report inline.

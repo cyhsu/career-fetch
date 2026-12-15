@@ -5,7 +5,6 @@ import { ExternalLink, Plus, Check, Loader2, ShieldQuestion, Sparkles, Coins, Ci
 import { cn } from "@/lib/cn";
 import { instrumentSerif } from "@/lib/fonts";
 import { ATS_LABEL, type AtsSource, type DiscoveredOffer } from "@/lib/explore";
-import { CHINA_SOURCES, EMPLOYER_LABEL } from "@/lib/employer-preset.mjs";
 import { evaluationGateForJob } from "@/lib/job-gate.mjs";
 import { postedAgo } from "@/lib/inbox";
 import { useJobs } from "@/components/jobs/job-store";
@@ -96,7 +95,6 @@ export function DiscoveryCard({
   const isAdded = added.has(offer.url) || inPipeline;
   const isAdding = adding.has(offer.url);
   const unverified = offer.verification === "unconfirmed";
-  const employer = CHINA_SOURCES.includes(offer.source);
   const fresh = postedAgo(offer.postedAt, Date.now()) || offer.postedHint || "";
 
   const evaluate = () => {
@@ -112,12 +110,12 @@ export function DiscoveryCard({
       )}
     >
       <div className={cn("flex items-start gap-3", row && "min-w-0 flex-1 basis-60")}>
-        {employer ? <div aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-text">{offer.company.charAt(0)}</div> : <Logo company={offer.company} />}
+        <Logo company={offer.company} />
         <a href={offer.url} target="_blank" rel="noopener noreferrer" className="block min-w-0 flex-1 max-sm:min-h-[44px]">
           <h3 className={`${instrumentSerif.className} truncate text-[17px] leading-tight text-foreground transition-colors group-hover:text-brand-text`}>{offer.title}</h3>
           <p className="mt-0.5 truncate text-[13px] text-muted">
             {offer.company}
-            {(offer.location || employer) && <span className="text-faint"> · {offer.location || t("Location unknown")}</span>}
+            {offer.location && <span className="text-faint"> · {offer.location}</span>}
           </p>
         </a>
         <a
@@ -133,8 +131,8 @@ export function DiscoveryCard({
       </div>
 
       <div className={cn("flex flex-wrap items-center gap-1.5 text-[11px]", row && "shrink-0 basis-72")}>
-        <span className="rounded border border-border px-1.5 py-0.5 font-medium text-muted">{ATS_LABEL[offer.ats as AtsSource] ?? EMPLOYER_LABEL[offer.ats as keyof typeof EMPLOYER_LABEL] ?? offer.ats}</span>
-        {(fresh || employer) && <span className="text-faint">{fresh || t("Posting date unknown")}</span>}
+        <span className="rounded border border-border px-1.5 py-0.5 font-medium text-muted">{ATS_LABEL[offer.ats as AtsSource] ?? offer.ats}</span>
+        {fresh && <span className="text-faint">{fresh}</span>}
         {unverified && (
           <span
             className="inline-flex items-center gap-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 font-medium text-amber-800 dark:text-amber-300"

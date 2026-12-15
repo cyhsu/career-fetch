@@ -14,7 +14,7 @@ console.log('\nTool claims hidden by a dot, a second trigger, or a connector');
 // prose it must not read as a tool.
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-hidden-tools-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const config = join(tmp, 'cv-facts.json');
   writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [], warn_phrases: [] }));
 

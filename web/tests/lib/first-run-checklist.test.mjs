@@ -120,7 +120,7 @@ const SECTIONS = [
 ];
 
 test("compact first-run checklist counts the four setup files", () => {
-  const compact = onboardingChecklist({ missing: ["cv.md", "modes/_profile.md", "config/profile.yml", "portals.yml"], sections: SECTIONS, compact: true });
+  const compact = onboardingChecklist({ missing: ["resume.md", "modes/_profile.md", "config/profile.yml", "portals.yml"], sections: SECTIONS, compact: true });
   assert.equal(compact.showSections, false);
   assert.equal(compact.done, 0);
   assert.equal(compact.total, 4);
@@ -132,7 +132,7 @@ test("compact first-run checklist counts the four setup files", () => {
 });
 
 test("compact mode still asks for a missing personalization file", () => {
-  const compact = onboardingChecklist({ missing: ["cv.md", "modes/_profile.md"], sections: SECTIONS, compact: true });
+  const compact = onboardingChecklist({ missing: ["resume.md", "modes/_profile.md"], sections: SECTIONS, compact: true });
   assert.deepEqual(compact.asks, ["my CV", "my personalization file (modes/_profile.md)"]);
   // The full list asks through its sections line instead, not twice.
   const full = onboardingChecklist({ missing: ["modes/_profile.md"], sections: SECTIONS });

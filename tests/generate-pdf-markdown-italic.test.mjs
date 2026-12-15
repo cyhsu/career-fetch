@@ -1,6 +1,6 @@
 // tests/generate-pdf-markdown-italic.test.mjs — normalizeTextForATS renders
 // markdown italic (_Title_) as <em>, the way it already renders **bold**.
-// cv.md writes game and product titles in italics, and tailored payloads copy
+// resume.md writes game and product titles in italics, and tailored payloads copy
 // them verbatim, so without this the PDF showed literal underscores. Only an
 // underscore pair on word boundaries is italic: snake_case, a_b paths and
 // __double__ underscores stay as written.
@@ -21,8 +21,8 @@ const cases = [
   ['_x_', '<em>x</em>'],
   ['Set max_retry_count in config', 'Set max_retry_count in config'],
   ['See docs/my_file_name.md', 'See docs/my_file_name.md'],
-  ['See docs/_draft_/cv.md', 'See docs/_draft_/cv.md'],
-  ['Saved to C:\\cv\\_old_\\cv.md', 'Saved to C:\\cv\\_old_\\cv.md'],  ['Use __dunder__ names', 'Use __dunder__ names'],
+  ['See docs/_draft_/resume.md', 'See docs/_draft_/resume.md'],
+  ['Saved to C:\\cv\\_old_\\resume.md', 'Saved to C:\\cv\\_old_\\resume.md'],  ['Use __dunder__ names', 'Use __dunder__ names'],
   ['A lone _ underscore', 'A lone _ underscore'],
   ['Not _ spaced _ out', 'Not _ spaced _ out'],
   ['_open but never closed', '_open but never closed'],

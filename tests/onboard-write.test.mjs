@@ -188,10 +188,10 @@ test('an accented negative rejects the same title without accents', () => {
 // The onboarding steps moved from AGENTS.md to modes/_onboarding.md (#6693).
 const readOnboarding = () => readFileSync(join(ROOT, 'modes', '_onboarding.md'), 'utf8');
 
-test('the onboarding steps state remote-only location labels will not match a country allow-list', () => {
+test('the onboarding steps count a Remote-only posting as a US job, but not one naming another place', () => {
   const agents = readOnboarding();
-  assert.match(agents, /posting labeled only ["']Remote["']/i);
-  assert.match(agents, /do not add ["']Remote["'] as an unconditional country match/i);
+  assert.match(agents, /posting labeled only ["']Remote["'] counts as a US job/i);
+  assert.match(agents, /Remote - Europe["']?\)? is still dropped/i);
 });
 
 test('countries become an allow-list, and posting age defaults to 45 days', () => {
@@ -200,30 +200,32 @@ test('countries become an allow-list, and posting age defaults to 45 days', () =
     assert.equal(res.status, 0, describeSpawn(res));
     const c = yaml.load(read('portals.yml'));
     assert.deepEqual(c.location_filter.always_allow, ['United States']);
-    assert.deepEqual(c.location_filter.allow, ['United States']);
+    assert.deepEqual(c.location_filter.allow, ['United States', 'Remote']);
     assert.equal(c.location_filter.block, undefined);
     assert.equal(c.max_posting_age_days, 45);
   } finally { cleanup(dir); }
 });
 
 test('cities go to allow only, and max_posting_age_days 0 leaves the age filter off', () => {
-  const answers = { ...ANSWERS, portals: { ...ANSWERS.portals, countries: [], cities: ['Berlin', 'Hamburg'], max_posting_age_days: 0 } };
+  const answers = { ...ANSWERS, portals: { ...ANSWERS.portals, countries: [], cities: ['Austin', 'Seattle'], max_posting_age_days: 0 } };
   const { dir, res, read } = run(answers);
   try {
     assert.equal(res.status, 0, describeSpawn(res));
     const c = yaml.load(read('portals.yml'));
-    assert.deepEqual(c.location_filter.allow, ['Berlin', 'Hamburg']);
+    assert.deepEqual(c.location_filter.allow, ['Austin', 'Seattle']);
     assert.equal(c.location_filter.always_allow, undefined);
     assert.equal(c.max_posting_age_days, undefined);
   } finally { cleanup(dir); }
 });
 
-test('no location answer leaves location_filter off', () => {
+test('no location answer searches the United States', () => {
   const answers = { ...ANSWERS, portals: { positive: ['Data Analyst'] } };
   const { dir, res, read } = run(answers);
   try {
     assert.equal(res.status, 0, describeSpawn(res));
-    assert.equal(yaml.load(read('portals.yml')).location_filter, undefined);
+    const c = yaml.load(read('portals.yml'));
+    assert.deepEqual(c.location_filter.always_allow, ['United States', 'USA']);
+    assert.deepEqual(c.location_filter.allow, ['United States', 'USA', 'Remote']);
   } finally { cleanup(dir); }
 });
 

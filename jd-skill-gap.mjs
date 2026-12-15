@@ -4,12 +4,12 @@
  * jd-skill-gap.mjs — Zero-LLM JD skill-gap checker.
  *
  * Extracts an explicit skill/requirement list from a JD (regex-based, no LLM
- * call — see extractJdSkills()), then classifies each one against cv.md into
+ * call — see extractJdSkills()), then classifies each one against resume.md into
  * three buckets so a CV can be tailored honestly instead of guessed at:
  *
- *   existing            — already a named skill in cv.md's Skills section
- *   supportedByResume    — not a named skill, but appears in prose elsewhere in cv.md
- *   gap                  — JD requires it, cv.md has no trace of it at all
+ *   existing            — already a named skill in resume.md's Skills section
+ *   supportedByResume    — not a named skill, but appears in prose elsewhere in resume.md
+ *   gap                  — JD requires it, resume.md has no trace of it at all
  *   (nothing is ever auto-added — this tool only classifies and reports)
  *
  * Design note: the three-way classification (existing / supportedByResume / gap)
@@ -17,7 +17,7 @@
  * (Apache-2.0) — specifically their four-way verify_skill_target_plan() split.
  * This is an independent reimplementation, not a code port: different language,
  * zero LLM calls, and folded down to three buckets because career-fetch never
- * auto-adds a claim to cv.md either way (their jd_added/unsupported distinction
+ * auto-adds a claim to resume.md either way (their jd_added/unsupported distinction
  * only matters if a tool is allowed to add something automatically).
  *
  * Usage:
@@ -38,17 +38,17 @@ import { collapseMarkdownLinks } from './verify-cv-facts.mjs';
 
 // ── Config ──────────────────────────────────────────────────────────
 
-// From the data root, not the cwd. cv.md is a Source-of-Truth Boundary primary
+// From the data root, not the cwd. resume.md is a Source-of-Truth Boundary primary
 // file and lives wherever CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR / the
 // .career-ops-data marker points; a bare relative path resolves against
 // whatever directory the process was started in.
 //
 // Everything this script reports is a comparison against that file, so without
 // it there is nothing to say at all. The error below therefore has to serve two
-// different users at once: one who never wrote a cv.md, and one who has one
+// different users at once: one who never wrote a resume.md, and one who has one
 // sitting outside the data root this resolver just looked in. Naming only one
 // of them sends the other to the wrong fix.
-const CV_PATH = join(getCareerOpsRoot(), 'cv.md');
+const CV_PATH = join(getCareerOpsRoot(), 'resume.md');
 
 // ── JD skill extraction (regex, no LLM) ─────────────────────────────
 //
@@ -844,8 +844,8 @@ const ANY_HEADING_RE = /^#{1,6}\s/;
 // such as "### Acme Technologies — Remote" and promote that job's prose into
 // named skills.
 //
-// The Spanish words are the ones a Spanish cv.md actually uses: "Aptitudes y
-// Habilidades" and "Competencias Técnicas". Without them a Spanish cv.md had
+// The Spanish words are the ones a Spanish resume.md actually uses: "Aptitudes y
+// Habilidades" and "Competencias Técnicas". Without them a Spanish resume.md had
 // no named-skills section at all, so every skill it listed was reported as a
 // gap — the check's own "already in Skills section" bucket stayed empty.
 //
@@ -865,7 +865,7 @@ const ZH_SKILLS_WORD_RE = /技能|专长|專長|技术能力|技術能力|技术
 // the ones SECTION_ALIASES maps for modes/pl, modes/pt, modes/it and
 // modes/fr: Umiejętności, Kompetencje, Competências, Conhecimentos Técnicos,
 // Competenze, Conoscenze tecniche, Capacità tecniche, Compétences. A French
-// cv.md's `## Compétences` is its skills list, read the way the English
+// resume.md's `## Compétences` is its skills list, read the way the English
 // "Competencies" and the Spanish "Competencias" above are; without it every
 // skill it listed was reported as a gap. `\b` only knows ASCII letters, so it cannot end
 // a word such as "capacità"; Unicode lookarounds bound these instead. Like the
@@ -897,7 +897,7 @@ function isSkillsHeading(line, underSkillsSection = false) {
 }
 
 /**
- * Split cv.md into its named skills sections (if any) and the remaining
+ * Split resume.md into its named skills sections (if any) and the remaining
  * prose, without relying on a Python-style end-of-string regex anchor. Every
  * skills heading contributes its section, up to the next heading of any
  * level, so a CV with both "## Core Skills" and "## Technical Platforms &
@@ -927,7 +927,7 @@ function splitSkillsSection(cvText) {
 // ── Classification ───────────────────────────────────────────────────
 
 /**
- * Classify each JD skill against cv.md into existing / supportedByResume / gap.
+ * Classify each JD skill against resume.md into existing / supportedByResume / gap.
  * @param {string[]} jdSkills
  * @param {string} cvText
  * @returns {{existing: string[], supportedByResume: string[], gap: string[]}}
@@ -1032,7 +1032,7 @@ Deployed services onto Kubernetes clusters and wrote FastAPI endpoints for inter
   eq('FastAPI classified as supportedByResume (prose only)', result.supportedByResume.includes('FastAPI'), true);
   eq('Rust classified as a real gap', result.gap.includes('Rust'), true);
 
-  // Regression: a Skills section that is the LAST section in cv.md, with no
+  // Regression: a Skills section that is the LAST section in resume.md, with no
   // trailing heading after it. The original draft used a Python-style `\Z`
   // end-of-string anchor, which JS regex has no equivalent for — it either
   // failed to match this case at all, or matched a literal "Z" character
@@ -1053,7 +1053,7 @@ Python, Docker, Zookeeper
     true
   );
 
-  // The cv.md side of the six-level widening: SKILLS_HEADING_RE and
+  // The resume.md side of the six-level widening: SKILLS_HEADING_RE and
   // ANY_HEADING_RE also stopped at four. An h5 "Skills" heading meant no
   // named section was found at all (everything downgraded to
   // supportedByResume), and once it IS found, the h6 heading after it must
@@ -1623,7 +1623,7 @@ if (selfTestMode) {
     process.exit(1);
   }
   if (!existsSync(CV_PATH)) {
-    console.error(`Error: cv.md not found at ${CV_PATH}`);
+    console.error(`Error: resume.md not found at ${CV_PATH}`);
     console.error('Create it there, or point CAREER_OPS_ROOT / CAREER_OPS_DATA_DIR (or a .career-ops-data marker) at the directory that already has it.');
     process.exit(1);
   }
@@ -1651,7 +1651,7 @@ if (selfTestMode) {
     // did not recognize (#4879).
     if (!splitSkillsSection(cvText).namedSkillsText.trim()) {
       console.log('');
-      console.log('  ℹ️  No skills section recognized in cv.md (a heading containing "Skills" or "Competencies", or a top-level');
+      console.log('  ℹ️  No skills section recognized in resume.md (a heading containing "Skills" or "Competencies", or a top-level');
       console.log('     "Tools" / "Technologies" / "Tech Stack" heading), so nothing can be "already in Skills section".');
     }
 

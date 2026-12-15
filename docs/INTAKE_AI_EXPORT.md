@@ -3,7 +3,7 @@
 If you have used ChatGPT, Gemini, Claude.ai or another assistant a lot, it may
 know more about your projects, courses and side work than your CV says. This
 prompt asks it to write that down as dated facts with evidence, so the `intake`
-mode can propose them to you one by one. Nothing reaches `cv.md`,
+mode can propose them to you one by one. Nothing reaches `resume.md`,
 `config/profile.yml` or `modes/_profile.md` without your confirmation.
 
 ## Before you paste

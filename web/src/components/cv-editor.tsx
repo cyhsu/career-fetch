@@ -171,11 +171,11 @@ export function CvEditor() {
         <div>
           <h1 className="font-display text-2xl tracking-tight text-landing">{t("CV editor")}</h1>
           <p className="mt-1 text-sm text-muted">
-            {rich(t("Edit <code>cv.md</code> with live preview."), {
+            {rich(t("Edit <code>resume.md</code> with live preview."), {
               code: (c) => <code className="text-foreground">{c}</code>,
             })}
             {state.phase === "ready" && !state.exists && state.content === "" && (
-              <span className="ml-1 text-faint">{t("No cv.md yet — start typing to create it.")}</span>
+              <span className="ml-1 text-faint">{t("No resume.md yet — start typing to create it.")}</span>
             )}
           </p>
         </div>
@@ -220,7 +220,7 @@ export function CvEditor() {
       {importing && state.phase === "ready" && !state.conflict && (
         <section id="cv-import" aria-label={t("Import CV")} className="mt-6">
           <p className="mb-3 text-sm text-muted">
-            {t("Upload your CV, review the conversion, then update cv.md.")}
+            {t("Upload your CV, review the conversion, then update resume.md.")}
             {state.content !== state.saved && ` ${t("Your unsaved edits stay in the editor until you update.")}`}
           </p>
           <CvIngest

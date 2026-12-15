@@ -19,7 +19,7 @@ function withBomConfig(run) {
     mkdirSync(join(root, 'config'));
     const configPath = join(root, 'config', 'cv-facts.json');
     writeFileSync(configPath, `\uFEFF${CONFIG}`);
-    writeFileSync(join(root, 'cv.md'), '- Ran the weekly release train for the payments app\n');
+    writeFileSync(join(root, 'resume.md'), '- Ran the weekly release train for the payments app\n');
     run(root, configPath);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -29,7 +29,7 @@ function withBomConfig(run) {
 test('the fact gate reads a cv-facts.json saved with a byte order mark', () => {
   withBomConfig((root, configPath) => {
     assert.deepEqual(loadFactConfig(configPath).config.allow_metrics, ['10 users']);
-    const result = verifyFacts('Ran the weekly release train for 10 users', { sourcePaths: [join(root, 'cv.md')], configPath });
+    const result = verifyFacts('Ran the weekly release train for 10 users', { sourcePaths: [join(root, 'resume.md')], configPath });
     assert.equal(result.verdict, 'pass');
   });
 });

@@ -11,7 +11,7 @@
  * rather than left to whoever reads it (AGENTS.md, Source-of-Truth Boundary):
  * a story marked `**Provenance:** user-cannot-confirm` has every number
  * replaced by a placeholder, and every other figure that does not trace to
- * cv.md gets a ⚠️ line, using story-provenance-check.mjs's classifier.
+ * resume.md gets a ⚠️ line, using story-provenance-check.mjs's classifier.
  *
  * Usage:
  *   node match-star.mjs "Tell me about a time you led a project under pressure"
@@ -35,7 +35,7 @@ import { flagValue, safeIntFlag, validateFlags } from './lib/cli-flags.mjs';
 // process was started — so this read the checkout's story bank (usually absent)
 // for anyone whose data lives elsewhere.
 const STORY_BANK_PATH = join(getCareerOpsRoot(), 'interview-prep', 'story-bank.md');
-const CV_PATH = join(getCareerOpsRoot(), 'cv.md');
+const CV_PATH = join(getCareerOpsRoot(), 'resume.md');
 
 const UNCONFIRMED = '[unconfirmed figure]';
 
@@ -158,7 +158,7 @@ function maskFigures(text) {
 }
 
 /**
- * ⚠️ lines for the figures in `prose` that do not trace to cv.md.
+ * ⚠️ lines for the figures in `prose` that do not trace to resume.md.
  * @param {object} story
  * @param {string} prose - the exact text about to be printed
  * @param {string} cvText
@@ -170,8 +170,8 @@ function provenanceWarnings(story, prose, cvText) {
   }
   const buckets = classifyEntries([{ title: story.title, provenance: story.provenance ?? null, body: prose }], cvText);
   return [
-    ...buckets.derivedUnverified.map((c) => `   ⚠️  "${c.claim}" is not in cv.md (derived-unverified): confirm it before pasting.`),
-    ...buckets.supportedByResume.map((c) => `   ⚠️  "${c.claim}": cv.md supports the fact but not this figure (supportedByResume): confirm it before pasting.`),
+    ...buckets.derivedUnverified.map((c) => `   ⚠️  "${c.claim}" is not in resume.md (derived-unverified): confirm it before pasting.`),
+    ...buckets.supportedByResume.map((c) => `   ⚠️  "${c.claim}": resume.md supports the fact but not this figure (supportedByResume): confirm it before pasting.`),
   ];
 }
 
@@ -180,7 +180,7 @@ function provenanceWarnings(story, prose, cvText) {
  * @param {object} story - a parseStories() story, plus `provenance` (its
  *   Provenance marker, lowercased, or null)
  * @param {string} question
- * @param {{cvText?: string}} [opts] - cv.md, to check the figures against
+ * @param {{cvText?: string}} [opts] - resume.md, to check the figures against
  * @returns {string}
  */
 function formatAts(story, question, { cvText = '' } = {}) {

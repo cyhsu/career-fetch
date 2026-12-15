@@ -81,7 +81,7 @@ function makeDataRoot(prefix) {
   for (const sub of ['data', 'reports', 'config', 'modes']) mkdirSync(join(dir, sub), { recursive: true });
   writeFileSync(join(dir, 'data', 'applications.md'), TRACKER);
   for (const [name, body] of Object.entries(REPORTS)) writeFileSync(join(dir, 'reports', name), body);
-  writeFileSync(join(dir, 'cv.md'), '# CV\n\n- Built the thing\n');
+  writeFileSync(join(dir, 'resume.md'), '# CV\n\n- Built the thing\n');
   writeFileSync(join(dir, 'article-digest.md'), '# Proof points\n');
   writeFileSync(join(dir, 'config', 'profile.yml'), 'candidate:\n  full_name: Test Person\n');
   writeFileSync(join(dir, 'modes', '_profile.md'), '# Profile\n');
@@ -174,7 +174,7 @@ eq('report links: Notes are read only when the Report cell has no link',
   const dir = makeDataRoot('reeval-pure-');
   try {
     const sources = [
-      { source: 'cv.md', exists: true, changed: '2026-10-05', basis: 'git' },
+      { source: 'resume.md', exists: true, changed: '2026-10-05', basis: 'git' },
       { source: 'article-digest.md', exists: true, changed: '2026-09-11', basis: 'mtime' },
       { source: 'config/profile.yml', exists: false },
       { source: 'modes/_profile.md', exists: true, changed: '2026-08-01', basis: 'git' },
@@ -190,7 +190,7 @@ eq('report links: Notes are read only when the Report cell has no link',
       ['Acme', 'Platform Engineer', '4.1/5', '2026-09-10', '../reports/001-acme-2026-09-10.md', true]);
     eq('candidate names every source that changed after it, newest first',
       acme.changedSince, [
-        { source: 'cv.md', changed: '2026-10-05', basis: 'git' },
+        { source: 'resume.md', changed: '2026-10-05', basis: 'git' },
         { source: 'article-digest.md', changed: '2026-09-11', basis: 'mtime' },
       ]);
     eq('evaluation date sources are named', acme.evaluatedFrom, ['date-column', 'report-header']);
@@ -206,7 +206,7 @@ eq('report links: Notes are read only when the Report cell has no link',
     ok('Applied and Rejected rows are left out by default', !r.candidates.some(c => c.num === 3 || c.num === 8));
     eq('a row with no readable date is reported, not dropped', r.undated.map(u => u.num), [6]);
     eq('rows checked: every Evaluated row, alias status included', r.rowsChecked, 6);
-    eq('latest source change is reported', r.latestSourceChange, { source: 'cv.md', changed: '2026-10-05', basis: 'git' });
+    eq('latest source change is reported', r.latestSourceChange, { source: 'resume.md', changed: '2026-10-05', basis: 'git' });
 
     const withApplied = computeReevalCandidates(TRACKER, {
       sources, statuses: resolveStatusFilter('Evaluated,Applied'), linkDirs, dataRoot: dir,
@@ -231,16 +231,16 @@ eq('report links: Notes are read only when the Report cell has no link',
 {
   const dir = makeDataRoot('reeval-mtime-');
   try {
-    setMtime(join(dir, 'cv.md'), '2026-10-05');
+    setMtime(join(dir, 'resume.md'), '2026-10-05');
     setMtime(join(dir, 'article-digest.md'), '2026-08-01');
     setMtime(join(dir, 'config', 'profile.yml'), '2026-08-02');
     setMtime(join(dir, 'modes', '_profile.md'), '2026-08-03');
 
     const sources = primarySourceChanges(dir, { profilePath: join(dir, 'config', 'profile.yml') });
-    const cv = sources.find(s => s.source === 'cv.md');
+    const cv = sources.find(s => s.source === 'resume.md');
     eq('mtime fallback: the day comes from the file modification time', [cv.changed, cv.basis], ['2026-10-05', 'mtime']);
     ok('mtime fallback: the note says it is approximate', /approximate/.test(cv.note || ''), cv.note);
-    eq('a missing source is reported as missing', sourceChange('cv.md', join(dir, 'nope.md')).exists, false);
+    eq('a missing source is reported as missing', sourceChange('resume.md', join(dir, 'nope.md')).exists, false);
 
     const before = snapshot(dir);
     const res = runCli(dir, []);
@@ -252,7 +252,7 @@ eq('report links: Notes are read only when the Report cell has no link',
       eq('CLI: default status is Evaluated', out.metadata.statuses, ['Evaluated']);
       eq('CLI: candidates from the mtime data root', out.candidates.map(c => c.num), [4, 1]);
       eq('CLI: sources are shown relative to the data root', out.sources.map(s => s.path),
-        ['cv.md', 'article-digest.md', 'config/profile.yml', 'modes/_profile.md']);
+        ['resume.md', 'article-digest.md', 'config/profile.yml', 'modes/_profile.md']);
       ok('CLI: every source is labelled mtime', out.sources.every(s => s.basis === 'mtime'));
     }
 
@@ -261,7 +261,7 @@ eq('report links: Notes are read only when the Report cell has no link',
     ok('CLI: --summary shows the candidate table and the approximate-mtime marker',
       /Scored before a later source change: 2/.test(summary.stdout)
         && /Acme/.test(summary.stdout)
-        && /cv\.md 2026-10-05~/.test(summary.stdout)
+        && /resume\.md 2026-10-05~/.test(summary.stdout)
         && /mtime \(approximate\)/.test(summary.stdout),
       summary.stdout);
     eq('CLI: the tracker, reports and sources are untouched and nothing was added', snapshot(dir), before);
@@ -298,14 +298,14 @@ if (!hasGit()) {
     g(['config', 'user.email', 'test@example.invalid']);
     g(['config', 'commit.gpgsign', 'false']);
     g(['config', 'core.autocrlf', 'false']);
-    g(['add', 'cv.md', 'article-digest.md', 'config/profile.yml', 'modes/_profile.md']);
+    g(['add', 'resume.md', 'article-digest.md', 'config/profile.yml', 'modes/_profile.md']);
     g(['commit', '-q', '-m', 'evidence'], '2026-08-01');
-    writeFileSync(join(dir, 'cv.md'), '# CV\n\n- Built the thing\n- Shipped the other thing\n');
-    g(['add', 'cv.md']);
+    writeFileSync(join(dir, 'resume.md'), '# CV\n\n- Built the thing\n- Shipped the other thing\n');
+    g(['add', 'resume.md']);
     g(['commit', '-q', '-m', 'cv: new proof point'], '2026-10-05');
 
     // mtimes that disagree with the history: the commit date has to win.
-    setMtime(join(dir, 'cv.md'), '2026-12-01');
+    setMtime(join(dir, 'resume.md'), '2026-12-01');
     setMtime(join(dir, 'config', 'profile.yml'), '2026-12-02');
     // A tracked file with uncommitted edits falls back to its mtime.
     writeFileSync(join(dir, 'article-digest.md'), '# Proof points\n\n- uncommitted\n');
@@ -314,7 +314,7 @@ if (!hasGit()) {
     const sources = primarySourceChanges(dir, { profilePath: join(dir, 'config', 'profile.yml') });
     const by = Object.fromEntries(sources.map(s => [s.source, s]));
     eq('git: a committed, clean file is dated by its last commit, not its mtime',
-      [by['cv.md'].changed, by['cv.md'].basis], ['2026-10-05', 'git']);
+      [by['resume.md'].changed, by['resume.md'].basis], ['2026-10-05', 'git']);
     eq('git: an untouched file keeps its original commit date',
       [by['config/profile.yml'].changed, by['config/profile.yml'].basis], ['2026-08-01', 'git']);
     eq('git: uncommitted edits fall back to the mtime',
@@ -338,14 +338,14 @@ if (!hasGit()) {
     try { out = JSON.parse(res.stdout); } catch { /* reported below */ }
     ok('CLI (git): stdout is JSON', out !== null, res.stdout.slice(0, 200));
     if (out) {
-      eq('CLI (git): candidates are the rows evaluated before the cv.md commit', out.candidates.map(c => c.num), [4, 1]);
+      eq('CLI (git): candidates are the rows evaluated before the resume.md commit', out.candidates.map(c => c.num), [4, 1]);
       const acme = out.candidates.find(c => c.num === 1);
       eq('CLI (git): the changed sources and their basis are named',
         acme && acme.changedSince, [
-          { source: 'cv.md', changed: '2026-10-05', basis: 'git' },
+          { source: 'resume.md', changed: '2026-10-05', basis: 'git' },
           { source: 'article-digest.md', changed: '2026-09-11', basis: 'mtime' },
         ]);
-      eq('CLI (git): latest source change', out.metadata.latestSourceChange, { source: 'cv.md', changed: '2026-10-05', basis: 'git' });
+      eq('CLI (git): latest source change', out.metadata.latestSourceChange, { source: 'resume.md', changed: '2026-10-05', basis: 'git' });
     }
     eq('CLI (git): nothing in the data root was modified', snapshot(dir), before);
     eq('CLI (git): the working tree status is unchanged by the run',

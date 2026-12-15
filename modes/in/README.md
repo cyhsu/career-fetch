@@ -60,7 +60,7 @@ Singapore), declare both: `modes_dir: [modes/in, modes/sg]`. The first entry
 supplies the evaluation file; the market of each posting is judged from its
 hiring entity.
 
-To fix your stage instead of letting the agent count it from `cv.md`, write
+To fix your stage instead of letting the agent count it from `resume.md`, write
 "Career stage: fresher" or "Career stage: experienced" in
 `modes/_profile.md`.
 

@@ -11,7 +11,7 @@
 // stale kills every child at DLL init with 0xC0000142 — no stdout, no stderr.
 // The doctor route read that silence as `{}` and answered "fully set up"
 // (available:true, onboardingNeeded:false, missing:[]) for a user with no
-// cv.md. It now answers available:false; the onboarding banner reads only
+// resume.md. It now answers available:false; the onboarding banner reads only
 // onboardingNeeded, so it still hides on that answer, as it did before.
 // portals/verify dropped the error the same way and rendered an empty sweep
 // as "0 broken".
@@ -248,16 +248,16 @@ test("doctor reports unavailable when the payload carries no onboarding verdict"
 });
 
 test("doctor still relays a real verdict, including that onboarding is needed", async () => {
-  // Given a healthy doctor that finds cv.md missing (a banner line before the
+  // Given a healthy doctor that finds resume.md missing (a banner line before the
   // payload must not matter: the verdict is the last line)
   const unpersonalized = [{ path: "portals.yml", reason: "has no settings (empty or only comments)" }];
-  const verdict = { onboardingNeeded: true, missing: ["cv.md"], unpersonalized, warnings: ["w"] };
+  const verdict = { onboardingNeeded: true, missing: ["resume.md"], unpersonalized, warnings: ["w"] };
   standIn("doctor", `console.log("banner"); console.log(JSON.stringify(${JSON.stringify(verdict)}));`);
   const { GET } = await route("doctor");
   assert.deepEqual((await call(GET)).body, {
     available: true,
     onboardingNeeded: true,
-    missing: ["cv.md"],
+    missing: ["resume.md"],
     unpersonalized,
     warnings: ["w"],
   });

@@ -7,7 +7,7 @@
  * from data already present at intake, so the A-G evaluation is never spent on
  * a posting a human would reject on sight. No network call, no model call: four
  * regex and set-comparison signals over the JD text, config/profile.yml and
- * cv.md.
+ * resume.md.
  *
  * OFF BY DEFAULT, IN CODE. `pipeline.prescore.enabled: true` in config/profile.yml
  * turns it on; with the key absent or false every verdict is `proceed`
@@ -47,7 +47,7 @@
  * FAIL-OPEN IS OPERATIONAL, NOT JUST STATISTICAL. An exception inside any single
  * signal leaves that signal unknown, prints one warning line on stderr, and
  * exits 0 having proceeded. A missing or malformed config/profile.yml, a
- * missing cv.md, or no usable YAML target_roles makes the verdict `proceed`
+ * missing resume.md, or no usable YAML target_roles makes the verdict `proceed`
  * outright (`override: 'not-configured'`). Those inputs define "fit", so their
  * absence cannot authorize a filter run on the half the gate can still
  * see. Only an unreadable JD input is exit 2, and only a failed append to the
@@ -700,7 +700,7 @@ function requirementsWithoutAllowances(jdText) {
 }
 
 /**
- * Score how much of the JD's MUST-have list cv.md already supports.
+ * Score how much of the JD's MUST-have list resume.md already supports.
  *
  * Required only, via `extractJdSkillsByClass`. A ratio over the flat list would
  * punish a posting for being generous with its nice-to-haves: two must-haves and
@@ -710,12 +710,12 @@ function requirementsWithoutAllowances(jdText) {
  * is unknown, not zero coverage.
  *
  * @param {string} jdText
- * @param {string} cvText - cv.md contents; empty when the user has no CV yet.
+ * @param {string} cvText - resume.md contents; empty when the user has no CV yet.
  * @returns {{score: number, evidence: string, unknown: boolean}}
  */
 export function scoreRequirements(jdText, cvText) {
   if (!String(cvText ?? '').trim()) {
-    return { score: UNKNOWN_SCORE, evidence: 'no cv.md to compare against', unknown: true };
+    return { score: UNKNOWN_SCORE, evidence: 'no resume.md to compare against', unknown: true };
   }
 
   const { required, preferred, hasAlternativeRequirements } = extractJdSkillsByClass(requirementsWithoutAllowances(jdText));
@@ -744,7 +744,7 @@ export function scoreRequirements(jdText, cvText) {
 
   return {
     score,
-    evidence: `cv.md covers ${covered} of ${required.length} must-have requirements (${Math.round(coverage * 100)}%)`,
+    evidence: `resume.md covers ${covered} of ${required.length} must-have requirements (${Math.round(coverage * 100)}%)`,
     unknown: false,
   };
 }
@@ -1707,7 +1707,7 @@ function safeSignal(name, fn, warnings) {
  *
  * @param {object} input
  * @param {string} input.jdText - Raw JD text.
- * @param {string} [input.cvText] - cv.md contents.
+ * @param {string} [input.cvText] - resume.md contents.
  * @param {object|null} [input.profile] - Parsed config/profile.yml.
  * @param {string|null} [input.title] - `--title` override.
  * @param {string|null} [input.company] - `--company`, for the priority list;
@@ -1814,7 +1814,7 @@ export function prescore({
   // Targeting can live in modes/_profile.md instead. This gate has no parser
   // for that prose, so an empty YAML target list cannot authorize a skip.
   else if (!hasTargets) missingInputs.push('target_roles in config/profile.yml');
-  if (!String(cvText ?? '').trim()) missingInputs.push('cv.md');
+  if (!String(cvText ?? '').trim()) missingInputs.push('resume.md');
 
   let verdict;
   let override = null;
@@ -1947,7 +1947,7 @@ Options:
   --log              On a skip verdict, append one row to data/discard.log
   --help, -h         This message
 
-config/profile.yml, cv.md and modes/_brief.md are read from the data root
+config/profile.yml, resume.md and modes/_brief.md are read from the data root
 (CAREER_OPS_ROOT, the .career-ops-data marker, or the repository).
 
 Exit codes: 0 both verdicts and every fail-open path, 1 usage error,
@@ -2071,7 +2071,7 @@ function main() {
   const warnings = [];
   const profileRead = readYaml(getProfilePath(), 'config/profile.yml');
   if (profileRead.warning) warnings.push(profileRead.warning);
-  const cvRead = readTextOrEmpty(join(dataRoot, 'cv.md'), 'cv.md');
+  const cvRead = readTextOrEmpty(join(dataRoot, 'resume.md'), 'resume.md');
   if (cvRead.warning) warnings.push(cvRead.warning);
   const briefRead = readTextOrEmpty(join(dataRoot, 'modes/_brief.md'), 'modes/_brief.md');
   if (briefRead.warning) warnings.push(briefRead.warning);

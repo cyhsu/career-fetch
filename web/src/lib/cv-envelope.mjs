@@ -4,7 +4,7 @@
  * pdf mode used to hand the agent `Write`/`Edit` so it could save the tailored
  * CV itself. Tool grants are tool-name-only, not path-scoped, so a prompt
  * injection in a job posting or an evaluation report — both of which enter that
- * agent's context — could redirect a write to cv.md, data/applications.md or
+ * agent's context — could redirect a write to resume.md, data/applications.md or
  * .env. Rather than fence those writes, pdf mode no longer grants them: the
  * agent emits the tailored HTML inline in a `<<cv-html …>>` envelope and the
  * BACKEND persists it. That completes the arc #2182 started, which moved

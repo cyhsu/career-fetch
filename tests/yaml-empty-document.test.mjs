@@ -63,7 +63,7 @@ test('scan-ats-full sweeps with a comment-only portals.yml', (t) => {
 test('doctor flags a profile.yml and portals.yml that hold only comments', (t) => {
   const dir = sandbox(t);
   mkdirSync(join(dir, 'config'));
-  writeFileSync(join(dir, 'cv.md'), '# Dana Okafor\n\nPlatform engineer.\n');
+  writeFileSync(join(dir, 'resume.md'), '# Dana Okafor\n\nPlatform engineer.\n');
   writeFileSync(join(dir, 'config', 'profile.yml'), COMMENT_ONLY);
   writeFileSync(join(dir, 'portals.yml'), COMMENT_ONLY);
   const result = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--target', dir, '--json'], {

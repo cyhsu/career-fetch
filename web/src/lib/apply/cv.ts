@@ -61,7 +61,7 @@ export async function resolveTailoredCv(company?: string, applicationNumber?: st
  * /api/apply/fill uploads this PDF and /api/apply/prefill drafts the answers
  * typed into the same form, so the two must agree on which document this
  * application is. They disagreed while prefill resolved nothing at all and sent
- * the planner to master cv.md: bullets are reselected per offer, role framing is
+ * the planner to master resume.md: bullets are reselected per offer, role framing is
  * rewritten toward the employer's domain, and engagements are regrouped, so the
  * reviewer read a resume and a set of answers describing different careers.
  *

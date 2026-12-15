@@ -31,7 +31,7 @@ targets; this finds new targets reachable from current skills.
 
 ## Inputs
 
-- `cv.md` — the **only** source of evidence for suggestions (required)
+- `resume.md` — the **only** source of evidence for suggestions (required)
 - `config/profile.yml` — `archetypes` (name / level / fit) for what's already targeted
 - `modes/_profile.md` — target roles, framing, and any deal-breakers the user has recorded
 - `portals.yml` — the current `title_filter.positive` (and `negative`) keywords
@@ -58,7 +58,7 @@ For each suggested title, show exactly:
 
 - **Title** — the market title as actually posted, not an invented hybrid
 - **Axis** — Lateral / Stretch / Pivot
-- **CV evidence** — 1–2 lines from `cv.md` **quoted verbatim**. If you cannot
+- **CV evidence** — 1–2 lines from `resume.md` **quoted verbatim**. If you cannot
   quote it, do not suggest it.
 - **Honest gap note** — what a hiring manager would question; "none" is allowed
   for Lateral suggestions but must be earned
@@ -90,9 +90,9 @@ list — this system optimizes for quality, not quantity.
    matching `title_filter.negative` keywords are also off the table — the user
    already excluded them.
 3. **Never invent experience.** Every suggestion must be traceable to quoted
-   `cv.md` lines — the source-of-truth boundary applies to suggestions exactly
+   `resume.md` lines — the source-of-truth boundary applies to suggestions exactly
    as it does to CV content. Keywords get reformulated, never fabricated. If
-   the evidence isn't in `cv.md`, ask the user; don't stretch a quote to fit.
+   the evidence isn't in `resume.md`, ask the user; don't stretch a quote to fit.
 
 ## Confirm Gate — Writing Accepted Titles (HARD RULE)
 
@@ -137,7 +137,7 @@ explicit yes. There is no bulk "replace" and no silent rewrite — someone who
 spent an evening pruning 116 companies down to 30 must never find that work
 undone by a mode they ran to widen their search.
 
-**A keyword may be proposed for removal on exactly one ground: `cv.md` does not
+**A keyword may be proposed for removal on exactly one ground: `resume.md` does not
 support it.** Not "it looks unrelated", not "it seems too broad" — the same
 evidence bar the additions are held to, applied in the other direction. If you
 cannot say which line of the CV is missing, do not propose the removal.
@@ -146,7 +146,7 @@ cannot say which line of the CV is missing, do not propose the removal.
 word.** This is the same rule the suggestions run on — the market's word for a
 capability is usually not the CV's — and getting it backwards here is the way
 this feature does damage. Measured on one real setup: of 49 curated keywords,
-**39 do not appear anywhere in `cv.md` as a string**, and among those 39 are
+**39 do not appear anywhere in `resume.md` as a string**, and among those 39 are
 `AI Engineer`, `Deep Learning`, `Research Engineer`, `Compiler`, `MLIR` and
 `CUDA` — every one of them a legitimate target for a CV whose summary reads
 *"LLM inference optimization and on-device / edge AI deployment"* and whose
@@ -154,7 +154,7 @@ bullets describe *"kernel- and graph-level optimizations"*. A string test would
 have proposed deleting three quarters of a working filter.
 
 So before proposing any removal, ask the question in this form: **is there work
-in `cv.md` that would make this person a plausible candidate for a posting
+in `resume.md` that would make this person a plausible candidate for a posting
 carrying this keyword?** If yes, keep it, whatever words the CV used. Only when
 the answer is no — no line, no adjacent capability, nothing the keyword could
 be reaching for — is it a candidate for removal, and then it still goes through
@@ -205,10 +205,10 @@ a `-` at the start of a line.
 
 ## Error Handling
 
-- `cv.md` missing → stop and point at onboarding (`node doctor.mjs --json`).
+- `resume.md` missing → stop and point at onboarding (`node doctor.mjs --json`).
   There is no evidence base to suggest from, and inventing one is forbidden.
 - `portals.yml` missing, or `title_filter` / `title_filter.positive` absent or
-  empty → **derive the list from `cv.md` here rather than sending the user away
+  empty → **derive the list from `resume.md` here rather than sending the user away
   to copy an example.** An absent key and an empty list are the same thing to
   the scanner — both match every posting — so handle them the same way. An
   empty positive list means the scanner matches every posting, so it cannot be
@@ -223,6 +223,6 @@ a `-` at the start of a line.
 - `config/profile.yml` or `modes/_profile.md` missing → **hard stop**: do not
   generate suggestions. Point at onboarding (`node doctor.mjs --json`) and
   stop, then re-run this mode once both files exist. Unlike a missing
-  `portals.yml`, these files cannot be rebuilt from `cv.md`. Deal-breakers
+  `portals.yml`, these files cannot be rebuilt from `resume.md`. Deal-breakers
   live in `modes/_profile.md`, and suggestions generated without them can
   propose exactly what the user excluded.

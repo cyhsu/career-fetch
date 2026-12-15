@@ -8,7 +8,7 @@
 // does `words.some(...)`. An EMPTY list makes both unconditionally false, so
 // on a Cyrillic/Greek/Hebrew/Arabic/CJK CV the `existing` and
 // `supportedByResume` buckets are unreachable and every extracted claim lands
-// in `derived-unverified` — a figure sitting verbatim in cv.md included.
+// in `derived-unverified` — a figure sitting verbatim in resume.md included.
 //
 // That bucket is not a quiet one. AGENTS.md's "Confirmation UX invariant"
 // hands derived-unverified findings to the user to confirm or deny, and names
@@ -35,7 +35,7 @@ function verdict(storyBank, cv) {
   return hits[0][0];
 }
 
-// ── The number is in cv.md, in context, in a non-Latin script ──────────
+// ── The number is in resume.md, in context, in a non-Latin script ──────────
 
 test('a Cyrillic CV verifies a claim its own prose supports', () => {
   const cv = [
@@ -62,7 +62,7 @@ test('a Greek CV verifies a claim its own prose supports', () => {
 // ── …and the scoping guards still fire in those scripts ───────────────
 
 test('a bare digit coincidence in a Cyrillic CV is NOT verified', () => {
-  // 40 appears in cv.md, but as a page count in an unrelated sentence. This is
+  // 40 appears in resume.md, but as a page count in an unrelated sentence. This is
   // the #2947 CodeRabbit finding (unscoped number matching) expressed in
   // Cyrillic: keeping the letters must not also drop the context requirement.
   const cv = '# Иван Петров\n\n- Опубликовал руководство объёмом 40 страниц.';
@@ -83,18 +83,18 @@ test('an accented word is no longer re-cut into a different real word', () => {
 
 // ── supportedByResume: the second half of the same defect ─────────────
 //
-// hasContextOverlap searched cv.md with `\b${word}\b`, and `\b` is defined
+// hasContextOverlap searched resume.md with `\b${word}\b`, and `\b` is defined
 // against `\w` = [A-Za-z0-9_]. For a Cyrillic or Greek word BOTH sides of every
 // edge are non-word characters, so the assertion is never satisfied:
 //
 //   /\bсократил\b/i.test('сократил расходы')  ->  false
 //
 // Keeping the letters through the strip therefore was not enough on its own —
-// they still could not be FOUND in cv.md, so this bucket stayed unreachable and
+// they still could not be FOUND in resume.md, so this bucket stayed unreachable and
 // every claim fell to derived-unverified anyway.
 
-test('a Cyrillic claim cv.md supports but does not quantify is supportedByResume', () => {
-  // The NUMBER is absent from cv.md, so `existing` is correctly out of reach.
+test('a Cyrillic claim resume.md supports but does not quantify is supportedByResume', () => {
+  // The NUMBER is absent from resume.md, so `existing` is correctly out of reach.
   // The surrounding fact is there, which is exactly what this bucket means.
   const cv = '# Иван Петров\n\n- Отвечал за сокращение расходов на инфраструктуру платформы.';
   const story = '### [Impact] Снижение затрат\n\n**Result:** Сократил расходы на инфраструктуру на 40%.';
@@ -102,7 +102,7 @@ test('a Cyrillic claim cv.md supports but does not quantify is supportedByResume
   assert.equal(verdict(story, cv), 'supportedByResume');
 });
 
-test('a Greek claim cv.md supports but does not quantify is supportedByResume', () => {
+test('a Greek claim resume.md supports but does not quantify is supportedByResume', () => {
   const cv = '# Βιογραφικό\n\n- Υπεύθυνος για τη μείωση του κόστους υποδομής.';
   const story = '### [Impact] Μείωση κόστους\n\n**Result:** Μείωσε το κόστος υποδομής κατά 40%.';
 
@@ -111,7 +111,7 @@ test('a Greek claim cv.md supports but does not quantify is supportedByResume', 
 
 test('the boundary is still a boundary — a substring does not count as overlap', () => {
   // The replacement must not become a bare `includes`, so the fixture has to
-  // CONTAIN the substring case: the claim word "дизайн" sits inside cv.md's
+  // CONTAIN the substring case: the claim word "дизайн" sits inside resume.md's
   // "редизайн", and nothing else is shared. A whole-word matcher finds no
   // overlap; `includes` would return supportedByResume.
   const cv = '# CV\n\n- Выполнил редизайн макета.';
@@ -120,8 +120,8 @@ test('the boundary is still a boundary — a substring does not count as overlap
   assert.equal(verdict(story, cv), 'derivedUnverified');
 });
 
-test('a Turkish dotted capital in cv.md still matches a claim word', () => {
-  // Both sides have to be folded the SAME way. cv.md lowercases "İstanbul" to
+test('a Turkish dotted capital in resume.md still matches a claim word', () => {
+  // Both sides have to be folded the SAME way. resume.md lowercases "İstanbul" to
   // `i` + U+0307, and the claim window has already had that dot stripped — so
   // folding only the claim side leaves them unequal.
   //

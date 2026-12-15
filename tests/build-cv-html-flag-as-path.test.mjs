@@ -52,9 +52,9 @@ function workspace() {
 
 test('--markdown=<path> renders Markdown to <path>, like --markdown <path>', () => {
   const { dir, run, stray } = workspace();
-  const r = run('in.json', '--markdown=output/cv.md');
+  const r = run('in.json', '--markdown=output/resume.md');
   assert.equal(r.status, 0, describeSpawn(r));
-  assert.match(readFileSync(join(dir, 'output', 'cv.md'), 'utf8'), /^# Test Candidate/);
+  assert.match(readFileSync(join(dir, 'output', 'resume.md'), 'utf8'), /^# Test Candidate/);
   assert.deepEqual(stray(), []);
 });
 

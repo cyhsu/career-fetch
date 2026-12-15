@@ -2,10 +2,10 @@
 
 When the user runs `/career-fetch interview`, execute this interactive profile/CV interview flow.
 
-The purpose of this mode is to conduct a conversational interview to extract rich context, specific project tasks, technologies used, and measurable business impact to build or enhance `cv.md`, `config/profile.yml`, and `modes/_profile.md`.
+The purpose of this mode is to conduct a conversational interview to extract rich context, specific project tasks, technologies used, and measurable business impact to build or enhance `resume.md`, `config/profile.yml`, and `modes/_profile.md`.
 
 > **Non-negotiables (from the project's source-of-truth rules in `AGENTS.md`):**
-> - **Confirm before write.** Never touch `cv.md` / `config/profile.yml` /
+> - **Confirm before write.** Never touch `resume.md` / `config/profile.yml` /
 >   `modes/_profile.md` until the user approves the Step 5 preview.
 > - **Never fabricate.** Every bullet, metric, and date must come from the user's
 >   own words or a file they wrote. If the user doesn't know a number, it does
@@ -19,7 +19,7 @@ The purpose of this mode is to conduct a conversational interview to extract ric
 
 ### 1. Load Baseline Context
 
-- Read `cv.md` (if it exists) to understand the candidate's current professional profile.
+- Read `resume.md` (if it exists) to understand the candidate's current professional profile.
 - Read `config/profile.yml` (if it exists) to check current target roles, location settings, and compensation bounds.
 - Read `modes/_profile.md` (if it exists) to examine existing target archetypes and narrative alignments.
 
@@ -52,7 +52,7 @@ Ask about their most significant professional achievements:
 
 Recruiters and ATS scanners look for quantifiable metrics. For the achievements and projects mentioned in Step 2:
 - Ask: "What was the measurable outcome of this project? (e.g., % improvement, $ saved, latency reduction, user adoption numbers)"
-- If the user doesn't know the figure, do not estimate one and do not offer a number for them to confirm. Keep the achievement unquantified, describe the outcome in their words, and note it as a missing metric for the Step 5 summary so they can add the figure later. Never put a placeholder in `cv.md`; it would reach generated CVs.
+- If the user doesn't know the figure, do not estimate one and do not offer a number for them to confirm. Keep the achievement unquantified, describe the outcome in their words, and note it as a missing metric for the Step 5 summary so they can add the figure later. Never put a placeholder in `resume.md`; it would reach generated CVs.
 
 ### Step 4: Uncovering Hidden Skills
 
@@ -65,10 +65,10 @@ Ask about adjacent experience or forgotten skills:
 ## Step 5 — Apply Updates
 
 Once the interview is complete, or once enough new details have been collected:
-1. **Preview.** Show, as a diff-style preview, the exact changes proposed for `cv.md`, `config/profile.yml`, and `modes/_profile.md`. List the achievements left unquantified.
+1. **Preview.** Show, as a diff-style preview, the exact changes proposed for `resume.md`, `config/profile.yml`, and `modes/_profile.md`. List the achievements left unquantified.
 2. **Confirm gate.** Ask the user to approve, edit, or cancel. Do **not** proceed
    without an explicit yes. Apply only what they approve.
-3. **Update `cv.md`**: Update the professional summary, rewrite project bullet points to incorporate the new keywords and metrics, and append new skills.
+3. **Update `resume.md`**: Update the professional summary, rewrite project bullet points to incorporate the new keywords and metrics, and append new skills.
 4. **Update `config/profile.yml`**: Update the targets, compensation, and narrative sections.
 5. **Update `modes/_profile.md`**: Map the new projects/proof points to the target archetypes and update the adaptive framing rules.
 6. Run `node doctor.mjs` silently to verify project integrity.
@@ -77,4 +77,4 @@ Once the interview is complete, or once enough new details have been collected:
    > - **CV**: Refined summaries and project bullets with new metrics.
    > - **Profile config**: Updated target roles and comp expectations."
 
-   End with the list of missing metrics, if any, so the user can add the figures to `cv.md` themselves.
+   End with the list of missing metrics, if any, so the user can add the figures to `resume.md` themselves.

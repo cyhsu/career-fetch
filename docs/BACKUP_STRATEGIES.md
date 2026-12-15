@@ -45,7 +45,7 @@ dest="$HOME/career-data"
   fi
   # Move the User Layer files and folders you actually have, skipping any that
   # don't exist. Stop at the first move that fails.
-  for p in cv.md article-digest.md voice-dna.md portals.yml \
+  for p in resume.md article-digest.md voice-dna.md portals.yml \
            data reports output jds interview-prep documents writing-samples \
            config/profile.yml config/cv-facts.json config/benchmarks.yml config/plugins.yml \
            modes/_profile.md modes/_custom.md modes/_brief.md batch/tracker-additions; do
@@ -124,7 +124,7 @@ gh repo view career-data --json visibility -q .visibility   # must print PRIVATE
 
 The data folder is its own repository, so career-fetch's `.gitignore` does not apply to it
 and `git add -A` picks up everything. That is the reason for Step 0: if you instead make a
-second repository over the checkout, the project's `.gitignore` silently skips `cv.md`,
+second repository over the checkout, the project's `.gitignore` silently skips `resume.md`,
 `data/` and `reports/`, and the backup looks fine but holds none of your data.
 
 To back up later:

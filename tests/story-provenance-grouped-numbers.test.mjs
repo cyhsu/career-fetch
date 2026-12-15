@@ -1,9 +1,9 @@
 // tests/story-provenance-grouped-numbers.test.mjs — a figure written with
 // thousands separators ("1,200") is one number on both sides of the check.
 //
-// story-provenance-check.mjs scanned cv.md with /\d+(?:\.\d+)?/, which reads
+// story-provenance-check.mjs scanned resume.md with /\d+(?:\.\d+)?/, which reads
 // "1,200 employees" as 1 and "200 employees". A story claiming "200 employees"
-// was then sorted `existing`, as if cv.md backed it: the unbounded match
+// was then sorted `existing`, as if resume.md backed it: the unbounded match
 // negotiation-roi.mjs closed for its own gate in #7773. The claim side had the
 // mirror defect: "1,200 employees" in a story was the claim "200 employees".
 import { test, after } from 'node:test';
@@ -40,19 +40,19 @@ function check(cvLine, result) {
 }
 const claims = (out, bucket) => out[bucket].map((e) => e.claim);
 
-test('a smaller figure is not traced to the tail of a grouped one in cv.md', () => {
+test('a smaller figure is not traced to the tail of a grouped one in resume.md', () => {
   const out = check('Ran onboarding for 1,200 employees across EMEA.', 'Ran onboarding for 200 employees across EMEA.');
   assert.deepEqual(claims(out, 'existing'), []);
-  // cv.md supports the fact (onboarding, employees, EMEA), not the number.
+  // resume.md supports the fact (onboarding, employees, EMEA), not the number.
   assert.deepEqual(claims(out, 'supportedByResume'), ['200 employees']);
 });
 
-test('a grouped figure in a story is the whole number, and matches the same figure in cv.md', () => {
+test('a grouped figure in a story is the whole number, and matches the same figure in resume.md', () => {
   const out = check('Ran onboarding for 1,200 employees across EMEA.', 'Ran onboarding for 1,200 employees across EMEA.');
   assert.deepEqual(claims(out, 'existing'), ['1,200 employees']);
 });
 
-test('a grouped figure in a story is not traced to its own tail in cv.md', () => {
+test('a grouped figure in a story is not traced to its own tail in resume.md', () => {
   const out = check('Ran onboarding for 200 employees across EMEA.', 'Ran onboarding for 1,200 employees across EMEA.');
   assert.deepEqual(claims(out, 'existing'), []);
   assert.deepEqual(claims(out, 'supportedByResume'), ['1,200 employees']);

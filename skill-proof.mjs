@@ -4,7 +4,7 @@
  * concrete evidence in the candidate's GitHub repositories.
  *
  * Zero-LLM and deterministic. Target skills come from a JD (--jd), an
- * explicit list (--skills) or, by default, cv.md. For each repository in
+ * explicit list (--skills) or, by default, resume.md. For each repository in
  * scope it reads the git tree and a bounded set of files — root README,
  * dependency manifests, Dockerfiles and compose files — never general source
  * code. Every rule lives in skill-proof-core.mjs; this file is the GitHub
@@ -29,7 +29,7 @@
  * patterns and never sent to an LLM by this script.
  *
  * Usage:
- *   node skill-proof.mjs                          # skills from cv.md
+ *   node skill-proof.mjs                          # skills from resume.md
  *   node skill-proof.mjs --jd jds/acme.md         # skills from a JD
  *   node skill-proof.mjs --skills "Node.js,PostgreSQL,Redis,Docker"
  *   node skill-proof.mjs --repo owner/a,owner/b   # only these repositories
@@ -62,7 +62,7 @@ import {
 const KNOWN_FLAGS = ['--jd', '--skills', '--repo', '--max-repos', '--json', '--help', '-h'];
 const VALUE_FLAGS = ['--jd', '--skills', '--repo', '--max-repos'];
 const USAGE = `Usage:
-  node skill-proof.mjs                          # target skills from cv.md
+  node skill-proof.mjs                          # target skills from resume.md
   node skill-proof.mjs --jd jds/acme.md         # target skills from a JD file
   node skill-proof.mjs --skills "Node.js,PostgreSQL,Redis,Docker"
   node skill-proof.mjs --repo owner/a,owner/b   # inspect only these repositories
@@ -282,10 +282,10 @@ export function resolveTargetSkills({ args, dataRoot, cwd = process.cwd() }) {
       ? { skills: whole, source: `jd:${relative(dataRoot, path) || raw}`, note: 'No requirements section was recognized; skills were taken from the whole JD text.' }
       : { error: 'No skills could be extracted from the JD. Pass --skills explicitly.' };
   }
-  const cvPath = join(dataRoot, 'cv.md');
-  if (!existsSync(cvPath)) return { error: 'No --jd or --skills given and cv.md was not found in the data root.' };
+  const cvPath = join(dataRoot, 'resume.md');
+  if (!existsSync(cvPath)) return { error: 'No --jd or --skills given and resume.md was not found in the data root.' };
   const skills = [...extractSkills(readFileSync(cvPath, 'utf8'))];
-  return skills.length ? { skills, source: 'cv.md' } : { error: 'No known skills were found in cv.md. Pass --skills explicitly.' };
+  return skills.length ? { skills, source: 'resume.md' } : { error: 'No known skills were found in resume.md. Pass --skills explicitly.' };
 }
 
 function loadProfile(path) {

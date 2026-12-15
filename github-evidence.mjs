@@ -5,24 +5,24 @@
  *
  * `expand` reads the public repo list and READMEs with zero keys. That misses
  * the strongest evidence many candidates have — merged pull requests in other
- * people's projects — and never checks what cv.md already claims against what
+ * people's projects — and never checks what resume.md already claims against what
  * GitHub records. This script fills that gap through the user's existing,
  * already-authenticated `gh` CLI. No new token, no new dependency: when `gh` is
  * missing or not logged in it says so and exits 3 (2 when a GitHub query
  * fails), and on either the mode carries on with its zero-key behaviour
  * unchanged.
  *
- * Read-only. It never reads source code and never writes cv.md or
+ * Read-only. It never reads source code and never writes resume.md or
  * article-digest.md; candidates go through the mode's existing
  * confirm-before-write gate and add-entry.mjs. What it collects:
  *   - pull requests AUTHORED by the user (merged / open / closed unmerged), per repo
  *   - commits AUTHORED by the user on each repo's default branch: count, first
  *     and last date, so a repo pushed to directly, with no PR, is not invisible
  *   - each repo's visibility, fork flag and star count
- *   - a claim check: repos cv.md names vs. what GitHub records
+ *   - a claim check: repos resume.md names vs. what GitHub records
  *   - the README of each allowlisted repo (#5426), so expand can describe the
  *     user's own private projects that its zero-key public scan cannot see
- *   - what is new on repos cv.md or article-digest.md already names since the
+ *   - what is new on repos resume.md or article-digest.md already names since the
  *     previous scan (or --since), so an entry written once is not frozen there
  *
  * Evidence rules:
@@ -188,13 +188,13 @@ export function cleanReadme(raw) {
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * Whether cv.md names a repo, and on what. A literal, case-insensitive match
+ * Whether resume.md names a repo, and on what. A literal, case-insensitive match
  * bounded so `go` does not match inside `google`: the full `owner/repo` first,
  * then the repo name (3+ characters), then the owner. The match reason is
- * reported so an owner-only hit (an employer named in cv.md) can be told apart
+ * reported so an owner-only hit (an employer named in resume.md) can be told apart
  * from the project itself.
  *
- * @param {string} cvLower - cv.md, lowercased.
+ * @param {string} cvLower - resume.md, lowercased.
  * @param {string} repo - `owner/name`.
  * @returns {'repo'|'name'|'owner'|null}
  */
@@ -220,7 +220,7 @@ export function cvMention(cvLower, repo) {
  * @param {Set<string>} [input.allowlist] - Lowercase `owner/repo` private repos the user opted in.
  * @param {Map<string, {repo: string, text: string, truncated: boolean}>} [input.readmes]
  *   READMEs of allowlisted repos, keyed by lowercase `owner/repo`.
- * @param {string|null} [input.cvText] - cv.md, or null when there is none.
+ * @param {string|null} [input.cvText] - resume.md, or null when there is none.
  * @param {{merged?: boolean, open?: boolean, closed?: boolean}} [input.truncated]
  * @param {string} [input.generatedAt]
  * @param {{status: 'ok'|'partial'|'failed', total: number|null, read: number, detail: string|null}|null} [input.commitSearch]
@@ -711,7 +711,7 @@ export function collectCommits(user, runGh, { repoMeta = new Map(), allowlist = 
 }
 
 // ── new activity on repos already named (#5677) ─────────────────────
-// An entry in cv.md or article-digest.md is written once. Without this step a
+// An entry in resume.md or article-digest.md is written once. Without this step a
 // repo they name never comes up again: mergedNotNamed and commitsNotNamed skip
 // it by design, and add-entry.mjs treats its entry as a duplicate. So the entry
 // stays at whatever the first scan saw. These functions find what is new on
@@ -768,7 +768,7 @@ export function findPreviousScan(outDir, today) {
 }
 
 /**
- * Pure: repos that cv.md or article-digest.md already name, with the merged PRs
+ * Pure: repos that resume.md or article-digest.md already name, with the merged PRs
  * and commits that are new on them since `since.at`. Only `contributions` rows
  * qualify, so the evidence rules hold unchanged: never an own repo or a fork,
  * and a private repo only when allowlisted. Authorship is re-checked as in
@@ -863,7 +863,7 @@ function renderNamedActivity(result) {
   const { since } = result;
   const rows = result.claimCheck?.namedWithNewActivity;
   if (!since || !Array.isArray(rows)) return [];
-  const md = ['## Named in cv.md or article-digest.md: new activity', ''];
+  const md = ['## Named in resume.md or article-digest.md: new activity', ''];
   if (since.status !== 'ok') {
     md.push(`Skipped: ${since.detail}. Rerun with \`--since YYYY-MM-DD\` to compare against a date.`, '');
     return md;
@@ -871,7 +871,7 @@ function renderNamedActivity(result) {
   const from = since.source === 'flag' ? `--since ${since.date}` : `previous scan ${since.file}, ${since.at}`;
   md.push(`Since ${since.date} (${from})${since.detail ? `; ${since.detail}` : ''}. New merged PRs and new commits are separate figures, never added together.`, '');
   if (!rows.length) {
-    md.push('No new merged PRs or commits on repos cv.md or article-digest.md names.', '');
+    md.push('No new merged PRs or commits on repos resume.md or article-digest.md names.', '');
     return md;
   }
   const fmtNew = (c) => {
@@ -879,7 +879,7 @@ function renderNamedActivity(result) {
     if (!c.lowerBound) return String(c.count);
     return c.count === 0 ? '?' : `≥${c.count}`;
   };
-  md.push('| Repo | Visibility | Stars | cv.md | article-digest.md | New merged PRs | New commits |', '|---|---|---:|---|---|---:|---:|');
+  md.push('| Repo | Visibility | Stars | resume.md | article-digest.md | New merged PRs | New commits |', '|---|---|---:|---|---|---:|---:|');
   for (const r of rows) {
     const digest = r.digestEntries.map((e) => `${e.name} (${e.matchedOn})`).join('; ') || '—';
     md.push(`| ${cell(r.repo)} | ${cell(r.visibility)} | ${fmtStars(r.stars)} | ${cell(r.matchedOn ?? '—')} | ${cell(digest)} | ${r.newMerged} | ${fmtNew(r.newCommits)} |`);
@@ -913,17 +913,17 @@ export function renderMarkdown(result) {
     return c.count === 0 ? '?' : `≥${c.count}`;
   };
   const fmtDate = (d) => d ?? '—';
-  md.push('', '## Claim check against cv.md', '');
+  md.push('', '## Claim check against resume.md', '');
   if (!result.claimCheck.cvFound) {
-    md.push('cv.md not found: claim check skipped.', '');
+    md.push('resume.md not found: claim check skipped.', '');
   } else {
-    md.push('### Named in cv.md, no merged PR', '');
+    md.push('### Named in resume.md, no merged PR', '');
     md.push('| Repo | Matched on | Stars | Open | Closed unmerged | Commits |', '|---|---|---:|---:|---:|---:|');
     for (const c of result.claimCheck.namedNoMerge) md.push(`| ${cell(c.repo)} | ${cell(c.matchedOn)} | ${fmtStars(c.stars)} | ${c.open} | ${c.closedUnmerged} | ${fmtCommits(c.commits)} |`);
-    md.push('', '### Merged PRs, not named in cv.md', '');
+    md.push('', '### Merged PRs, not named in resume.md', '');
     md.push('| Repo | Visibility | Stars | Merged |', '|---|---|---:|---:|');
     for (const c of result.claimCheck.mergedNotNamed) md.push(`| ${cell(c.repo)} | ${cell(c.visibility)} | ${fmtStars(c.stars)} | ${c.merged} |`);
-    md.push('', '### Commits on the default branch, no merged PR, not named in cv.md', '');
+    md.push('', '### Commits on the default branch, no merged PR, not named in resume.md', '');
     md.push('| Repo | Visibility | Stars | Commits | First commit | Last commit |', '|---|---|---:|---:|---|---|');
     for (const c of result.claimCheck.commitsNotNamed) {
       md.push(`| ${cell(c.repo)} | ${cell(c.visibility)} | ${fmtStars(c.stars)} | ${fmtCommits(c.commits)} | ${fmtDate(c.commits.first)} | ${fmtDate(c.commits.last)} |`);
@@ -1366,14 +1366,14 @@ export function runCli({
     stderr(`github-evidence: commit search ${commits.commitSearch.status}: ${commits.commitSearch.detail}.\n`);
   }
 
-  const cvPath = join(dataRoot, 'cv.md');
+  const cvPath = join(dataRoot, 'resume.md');
   const cvText = existsSync(cvPath) ? readFileSync(cvPath, 'utf8') : null;
   const digestPath = join(dataRoot, 'article-digest.md');
   const digestText = existsSync(digestPath) ? readFileSync(digestPath, 'utf8') : null;
   // Read before this run writes today's file.
   since ??= findPreviousScan(join(dataRoot, 'output'), today);
   if (since.status !== 'ok') {
-    stderr(`github-evidence: ${since.detail}: skipping new activity on repos cv.md or article-digest.md already names.\n`);
+    stderr(`github-evidence: ${since.detail}: skipping new activity on repos resume.md or article-digest.md already names.\n`);
   }
   const result = withNamedActivity(buildEvidence({ user, ...data, ...commits, allowlist, cvText, generatedAt: today }), {
     scannedAt, since, merged: data.merged, commitItems: commits.commitItems, commitSearch: commits.commitSearch, cvText, digestText,

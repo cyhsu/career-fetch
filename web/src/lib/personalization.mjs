@@ -2,7 +2,7 @@
 // /api/personalization and the setPersonalization action.
 //
 // Why this exists: doctorState() lists four user-layer prerequisites, and the
-// web could already write three of them (cv.md via the CV editor,
+// web could already write three of them (resume.md via the CV editor,
 // config/profile.yml + portals.yml via the confirm-gated setProfile). The
 // fourth, modes/_profile.md, only ever received appended "web notes" — its
 // nine structured sections (archetypes, framing, level, narrative, comp, location…)
@@ -103,7 +103,7 @@ export function renderSection(id, value) {
       return [
         "| If the role is... | Emphasize about you... | Proof point sources |",
         "|-------------------|------------------------|---------------------|",
-        ...value.map((r) => `| ${cell(r.role)} | ${cell(r.emphasize)} | ${cell(r.proof) || "cv.md"} |`),
+        ...value.map((r) => `| ${cell(r.role)} | ${cell(r.emphasize)} | ${cell(r.proof) || "resume.md"} |`),
       ].join("\n");
     case "naturalLevel":
       return [

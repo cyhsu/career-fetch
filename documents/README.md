@@ -2,12 +2,12 @@
 
 Drop the documents you already have here, then ask your agent to run the
 `intake` mode (see `modes/intake.md`). It extracts text locally, proposes
-source-annotated additions to `config/profile.yml` / `cv.md` /
+source-annotated additions to `config/profile.yml` / `resume.md` /
 `modes/_profile.md`, and writes nothing without your explicit confirmation.
 
 | Folder | What goes here |
 |---|---|
-| `cv/` | Master CV (PDF, `.md`, `.tex`, or `.txt`) |
+| `resume/` | Every resume version you have (PDF, `.md`, `.tex`, or `.txt`). A `cv/` folder from before the rename is still read |
 | `linkedin/` | LinkedIn "Save to PDF" export |
 | `diplomas/` | Transcripts, degree certificates |
 | `references/` | Reference letters |

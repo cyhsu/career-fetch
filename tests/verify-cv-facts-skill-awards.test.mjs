@@ -13,7 +13,7 @@ import { verifyFacts } from '../verify-cv-facts.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'cv-skill-award-facts-'));
 process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
-const source = join(tmp, 'cv.md');
+const source = join(tmp, 'resume.md');
 writeFileSync(source, `# Fixture Person
 
 ## Experience

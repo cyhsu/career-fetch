@@ -3,7 +3,7 @@
 //
 // verify-cv-facts.mjs read every source through readIfExists(), so a
 // mistyped --source was empty evidence: every metric in the CV was "absent
-// from sources", the run blocked, and the advice said "cv.md and
+// from sources", the run blocked, and the advice said "resume.md and
 // article-digest.md do not contain these claims. Add career evidence to one of
 // them." The target path was already checked for existence; the sources were
 // not. generate-latex.mjs refuses a missing --source the same way.
@@ -19,7 +19,7 @@ const ok = (name, fn) => { try { fn(); pass(name); } catch (e) { fail(`${name} â
 const dir = mkdtempSync(join(tmpdir(), 'vcf-missing-source-'));
 try {
   const target = join(dir, 'cv.html');
-  const source = join(dir, 'cv.md');
+  const source = join(dir, 'resume.md');
   const config = join(dir, 'cv-facts.json');
   writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [], warn_phrases: [] }));
   writeFileSync(target, '<html><body><p>Led a team of 4 engineers and cut latency by 30%.</p></body></html>');
@@ -40,7 +40,7 @@ try {
   ok('a mistyped --source is refused by name, without blaming the CV', () => {
     const r = run(`${source}.typo`);
     assert.strictEqual(r.status, 1, r.out);
-    assert.match(r.out, /--source file not found: .*cv\.md\.typo/);
+    assert.match(r.out, /--source file not found: .*resume\.md\.typo/);
     assert.doesNotMatch(r.out, /Add career evidence/);
   });
 
