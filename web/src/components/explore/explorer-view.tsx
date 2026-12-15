@@ -248,10 +248,10 @@ export function ExplorerView({
               body={t("Discovery is free — loosen and re-cast as often as you want.")}
               note={scanNote}
               onRerun={() => {
-                setFilters({ ...filters, sinceDays: 30, block: [], allow: [] });
+                setFilters({ ...filters, sinceDays: 30, block: [] });
                 void discover();
               }}
-              rerunLabel={t("Widen to 30 days · clear location")}
+              rerunLabel={t("Look back 30 days")}
             />
           )}
           {phase === "degraded" && (

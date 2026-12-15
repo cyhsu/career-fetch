@@ -28,13 +28,20 @@ export type ExploreFilters = {
   limitPerAts: number;
 };
 
+/** career-fetch is for jobs in the United States, so every search starts there.
+ *  always_allow carries the country too: scan.mjs then also admits "City, ST". */
+export const US_LOCATIONS: readonly string[] = ["United States", "USA"];
+/** "Remote" counts as a US job. With the US also listed, scan.mjs still drops a
+ *  remote posting that names only another place ("Remote - Europe"). */
+export const US_ALLOW: readonly string[] = [...US_LOCATIONS, "Remote"];
+
 export const DEFAULT_FILTERS: ExploreFilters = {
   positive: [],
   negative: [],
-  allow: [],
+  allow: [...US_ALLOW],
   block: [],
   blockHard: [],
-  alwaysAllow: [],
+  alwaysAllow: [...US_LOCATIONS],
   sinceDays: 7,
   ats: [...ATS_SOURCES],
   limitPerAts: 150,
@@ -213,5 +220,7 @@ export function paramsToAi(sp: URLSearchParams): string | null {
 /** Is the search broad enough that "nothing found" means "you're current"
  *  (good news) rather than "loosen your filters" (actionable)? */
 export function isBroadSearch(f: ExploreFilters): boolean {
-  return f.positive.length <= 1 && f.block.length === 0 && f.allow.length === 0;
+  // The default US location is the whole market, not a narrowing.
+  const usOnly = f.allow.every((a) => US_ALLOW.includes(a));
+  return f.positive.length <= 1 && f.block.length === 0 && usOnly;
 }

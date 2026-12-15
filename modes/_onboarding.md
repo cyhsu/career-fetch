@@ -85,11 +85,10 @@ JSON
 
 - `portals.positive` is the title keywords. Default to the target roles and their common variants.
 - `portals.negative` is the titles they ruled out. The writer adds them to `title_filter.negative` and never replaces the list, so the template's junior, intern and German student entries (Werkstudent, Praktikant) stay.
-- `countries` and `cities` become a `location_filter` allow-list, so the first scan does not fill the pipeline with roles in places they ruled out. Countries go under both `always_allow` and `allow`, and cities under `allow` only. Leave both empty when they want anywhere.
-  - When they name only countries ("remote in the US", "anywhere in Canada"), pass those countries. For the United States, `always_allow` also admits "City, ST" locations. For other countries, add the main cities to `cities` too, since a posting may name only the city.
-  - When they name cities, pass the cities and leave `countries` empty, since a country in `always_allow` admits every city in it.
-  - "Remote" and "Hybrid" are not places, and the writer refuses them, because an allow-list entry like that admits every country.
-  - A posting labeled only "Remote" (no country) will not match a US `always_allow` / `allow` list. Tell the candidate that limitation during onboarding; do not add "Remote" as an unconditional country match. Titles that themselves signal remote work can still match on the title filter.
+- `countries` and `cities` become a `location_filter` allow-list, so the first scan does not fill the pipeline with roles in places they ruled out. Countries go under both `always_allow` and `allow`, and cities under `allow` only. career-fetch searches jobs in the United States: when they give no place, leave both empty and the writer sets `["United States", "USA"]`.
+  - When they name only the country ("remote in the US", "anywhere in the US"), pass `["United States", "USA"]`. `always_allow` then also admits "City, ST" locations.
+  - When they name US cities or states, pass them as `cities` and leave `countries` empty, since a country in `always_allow` admits every city in it.
+  - "Remote" and "Hybrid" are not places, and the writer refuses them as answers. For a US search the writer adds `Remote` to `allow` itself: a posting labeled only "Remote" counts as a US job, and one naming only another place ("Remote - Europe") is still dropped.
 - `candidate.years_of_experience` is optional. When they give it, also ask whether the scanner should check postings whose JD states a minimum above it, by how much they would stretch (default 1 year), and whether to mark those rows (the default) or drop them. A yes becomes `portals.experience_filter: { "stretch_years": 1 }` (add `"action": "drop"` only if they want those rows removed: a wrong drop silently costs a real job, a wrong label costs one glance). It reads each new posting's JD, marks (or with `drop`, removes) only a clearly stated minimum above the band, and keeps unclear or unread ones unmarked; it is independent of `skip_tiers`, which reads the title.
 - When `candidate.years_of_experience` is under 2 (or, when they gave none, `resume.md` shows under 2 years of work), or the archetypes they target are entry level (`level` Entry, Junior or Graduate), also ask whether every CV should fit on one page. A yes becomes `"cv": { "max_pages": 1 }`. Add `"strict_pages": true` only if they want a CV that runs over to fail rather than warn. Never set it without asking: with no answer, a CV may run to two pages.
 - `max_posting_age_days` defaults to 45. Tell them it also hides long-open roles on a company's own board. Set 0 only when they ask for older postings.
@@ -108,6 +107,7 @@ location_filter:
   allow:
     - "United States"
     - "USA"
+    - "Remote"
 max_posting_age_days: 45
 ```
 

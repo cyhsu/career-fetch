@@ -182,7 +182,7 @@ export function FilterBuilder({
         <KeywordField
           values={filters.allow}
           tone="inc"
-          placeholder={t("Toronto, \"Portland, OR\", Remote…")}
+          placeholder={t("Austin, \"Portland, OR\", Remote…")}
           ariaLabel={t("City or location")}
           describedBy={QUOTE_HINT_CITY}
           onChange={(v) => set({ allow: v })}
@@ -252,16 +252,16 @@ export function FilterBuilder({
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label hint={t("rescues a multi-location posting")}>{t("Always include")}</Label>
-              <KeywordField ariaLabel={t("Always include")} describedBy={QUOTE_HINT_MORE} values={filters.alwaysAllow} tone="inc" placeholder={t("Toronto…")} onChange={(v) => set({ alwaysAllow: v })} />
+              <KeywordField ariaLabel={t("Always include")} describedBy={QUOTE_HINT_MORE} values={filters.alwaysAllow} tone="inc" placeholder={t("Seattle…")} onChange={(v) => set({ alwaysAllow: v })} />
             </div>
             <div>
               <Label hint={t("unless Always include also matches")}>{t("Exclude locations")}</Label>
-              <KeywordField ariaLabel={t("Exclude locations")} describedBy={QUOTE_HINT_MORE} values={filters.block} tone="exc" placeholder={t("India…")} onChange={(v) => set({ block: v })} />
+              <KeywordField ariaLabel={t("Exclude locations")} describedBy={QUOTE_HINT_MORE} values={filters.block} tone="exc" placeholder={t("Florida…")} onChange={(v) => set({ block: v })} />
             </div>
           </div>
           <div>
             <Label hint={t("hard reject — overrides Always include")}>{t("Never include")}</Label>
-            <KeywordField ariaLabel={t("Never include")} describedBy={QUOTE_HINT_MORE} values={filters.blockHard} tone="exc" placeholder={t("USA, Brazil…")} onChange={(v) => set({ blockHard: v })} />
+            <KeywordField ariaLabel={t("Never include")} describedBy={QUOTE_HINT_MORE} values={filters.blockHard} tone="exc" placeholder={t("Alaska, Hawaii…")} onChange={(v) => set({ blockHard: v })} />
             <QuoteHint id={QUOTE_HINT_MORE} />
           </div>
           <div>
