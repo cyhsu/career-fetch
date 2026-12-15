@@ -113,7 +113,7 @@ test('a later no keeps the record that the count already went out', () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the shipped counter address is empty until the maintainer deploys one', async () => {
+test('the shipped counter address is the deployed HTTPS /ping endpoint', async () => {
   const { COUNTER_URL } = await import('../lib/usage-ping.mjs');
-  assert.equal(typeof COUNTER_URL, 'string');
+  assert.match(COUNTER_URL, /^https:\/\/[^/]+\/ping$/);
 });
