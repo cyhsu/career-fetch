@@ -44,7 +44,7 @@ const modeFiles = () => listTree(join(ROOT, 'modes'), { match: /\.md$/ });
 test('every mode that builds or writes a CV runs the fact gate', () => {
   const producers = modeFiles().filter(path => PRODUCER_RE.test(readFileSync(path, 'utf-8')));
   const names = producers.map(repoPath);
-  for (const expected of ['modes/pdf.md', 'modes/latex.md', 'modes/latex-tex.md', 'modes/text.md', 'modes/ats.md']) {
+  for (const expected of ['modes/prepare-resume.md', 'modes/latex.md', 'modes/latex-tex.md', 'modes/text.md', 'modes/ats.md']) {
     assert.ok(names.includes(expected), `the producer scan no longer finds ${expected}; fix PRODUCER_RE before trusting this test`);
   }
   const ungated = producers.filter(path => !GATE_RE.test(readFileSync(path, 'utf-8')));

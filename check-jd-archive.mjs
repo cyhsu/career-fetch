@@ -6,7 +6,7 @@
  * the day a posting closes or gets taken down, which reliably happens
  * somewhere in the weeks between applying and a later interview round. Prior
  * to this script, "also archive the JD" was a prompt-only instruction in
- * `modes/pdf.md` step 4 ("write the JD to jds/{slug}.md if it isn't already
+ * `modes/prepare-resume.md` step 4 ("write the JD to jds/{slug}.md if it isn't already
  * one") with zero code enforcement — on a real tracker with 7 saved reports,
  * `jds/` was completely empty. This is the watchdog: zero LLM, zero network,
  * zero writes.
@@ -14,7 +14,7 @@
  * A report counts as archived when EITHER holds:
  *   (a) it carries a `## Job Description` section (the primary mechanism —
  *       `## Job Description (archived verbatim)` per modes/oferta.md and
- *       modes/pdf.md) with substantive content, not an empty placeholder, or
+ *       modes/prepare-resume.md) with substantive content, not an empty placeholder, or
  *   (b) a corresponding jds/ capture exists for it.
  *
  * (b) reuses jd-capture.mjs's findCaptureForReport — the same report-number

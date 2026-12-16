@@ -6,7 +6,7 @@
 // in-file assertion can reach them. That gap is why the missing `lowConfidence`
 // key survived: diagnoseExtraction() was called only inside the --summary
 // branch, and the JSON branch — the one other tooling consumes, and the one
-// modes/pdf.md Step 4 gates on — printed bare empty arrays that read exactly
+// modes/prepare-resume.md Step 4 gates on — printed bare empty arrays that read exactly
 // like a clean bill of health.
 //
 // So this suite runs the real binary in a temp cwd and parses what it actually

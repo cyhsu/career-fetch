@@ -6,7 +6,7 @@
 // confirm a change, and the JD it reads is untrusted text, so a write from a
 // worker turns one posting into a standing rule for every later run. The batch
 // prompt forbade writes to resume.md and story-bank.md but not to these three, and
-// modes/_shared.md and modes/pdf.md told any agent to write "lasting preferences" to _custom.md
+// modes/_shared.md and modes/prepare-resume.md told any agent to write "lasting preferences" to _custom.md
 // with no interactive-only scope. The runner also gave workers no signal that
 // they run unattended.
 //
@@ -43,7 +43,7 @@ test('the batch worker prompt forbids writes to every user rule and profile file
   }
 });
 
-for (const file of ['modes/_shared.md', 'modes/pdf.md']) {
+for (const file of ['modes/_shared.md', 'modes/prepare-resume.md']) {
   test(`${file} sends a lasting preference through retro, and only in an interactive session`, () => {
     const sentences = read(file).split(/(?<=\.\*{0,2})\s+/);
     const direct = sentences.filter((s) => /write (it|them) (to|into) `modes\/_custom\.md`/.test(s));

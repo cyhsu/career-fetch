@@ -109,7 +109,7 @@ These files contain system logic, scripts, templates, and instructions. They cha
 | `modes/_profile.template.md` | Template seed for the user's `modes/_profile.md` |
 | `modes/_brief.template.md` | Template seed for the user's `modes/_brief.md` |
 | `modes/oferta.md` | Evaluation mode instructions |
-| `modes/pdf.md` | PDF generation instructions |
+| `modes/prepare-resume.md` | PDF generation instructions |
 | `modes/cover.md` | Cover letter generation instructions |
 | `modes/latex.md` | LaTeX/Overleaf CV export instructions |
 | `modes/text.md` | Tailored markdown CV instructions |

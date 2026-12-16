@@ -2627,7 +2627,7 @@ export function adoptionClaims(targetText, sourceText, language = 'en') {
 // vouch for this one.
 //
 // Words added in other positions are not blocked: injecting the JD's
-// vocabulary into an existing achievement is the reformulation modes/pdf.md
+// vocabulary into an existing achievement is the reformulation modes/prepare-resume.md
 // asks for, and the named-fact checks above already block an unsourced
 // employer, title or tool in those positions.
 

@@ -241,7 +241,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
    ' {json-file}
    ```
 
-   它以 JSON 输出所有路径，其中 `cv` → `tailored` → `html` 就是文档的路径，在磁盘上是 `cv/tailored/vNNN/cv.html`。`modes/pdf.md` 就是写到这里的。读取 `.html` 而不是 `.pdf`：内容相同，可以直接读。
+   它以 JSON 输出所有路径，其中 `cv` → `tailored` → `html` 就是文档的路径，在磁盘上是 `cv/tailored/vNNN/cv.html`。`modes/prepare-resume.md` 就是写到这里的。读取 `.html` 而不是 `.pdf`：内容相同，可以直接读。
 2. 有多个定制版本？bundle 用 `v001`、`v002` 等编号区分。取磁盘上存在的最高版本；需要它旁边的其他路径时，在 JSON 文件里加上 `"version": N`。
 3. 没有 bundle，就找平铺的 `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.html`。
    `data/pdf-index.tsv` 可以缩小搜索范围，但它只是线索，不是答案。它的列是 `report \t pdf \t html \t format \t date`，没有表示文档类型的列：`generate-pdf.mjs` 写入新行时会删掉同一报告编号之前的所有行，而 `generate-cover-letter.mjs` 用同一个函数、同一个报告编号渲染，所以某个报告对应的那一行可能指向自荐信而不是简历。信任这个路径之前先读一下，并记住 `cover-…` 文件绝不是简历。`node find.mjs {report#}` 从 tracker 一侧查到的也是同一份清单，并且只返回 PDF 路径，所以它同样无法告诉你那是哪种文档。通过 `latex` / `latex-tex` 路径生成的简历根本不在这份清单里，因为只有 `generate-pdf.mjs` 会写入它。

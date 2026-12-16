@@ -1,14 +1,14 @@
 # Career-Ops — ATS Lint Rules
 # Source of truth for atsLint() in cv-templates.mjs.
 #
-# Rule: the ATS rules live in modes/pdf.md as prose. This file is the machine-
+# Rule: the ATS rules live in modes/prepare-resume.md as prose. This file is the machine-
 # readable half of the SAME rules — it owns the rule set, the severities and the
 # "must not flag" contract. It does NOT invent policy: every rule's `source`
-# quotes the modes/pdf.md bullet it enforces, verbatim, and
+# quotes the modes/prepare-resume.md bullet it enforces, verbatim, and
 # tests/ats-lint.test.mjs fails when a quote no longer appears in that file.
 #
 # Quotes, not line numbers, on purpose. The citations in issue #3109 were
-# written as `modes/pdf.md:62-69`, and a single bullet inserted by #2504 moved
+# written as `modes/prepare-resume.md:62-69`, and a single bullet inserted by #2504 moved
 # five of seven of them. A line number is a coordinate that drifts silently; a
 # quote either matches the doc or fails a test.
 #
@@ -36,7 +36,7 @@
 #
 # See `cannot_catch` at the bottom before trusting a clean result.
 
-source_doc: modes/pdf.md
+source_doc: modes/prepare-resume.md
 
 rules:
   - id: single-column-layout

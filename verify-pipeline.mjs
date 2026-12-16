@@ -888,7 +888,7 @@ if (jdArchiveMissing.length === 0 && jdArchiveReviewDue.length === 0 && jdArchiv
 // judged. A name that starts with a report number is held to the standard.
 const outputNamesResult = checkOutputNames(join(CAREER_OPS, 'output'), REPORTS_DIR);
 for (const f of outputNamesResult.findings) warn(`output/${f.file}: ${f.message}`,
-  'run node check-output-names.mjs for details; see modes/pdf.md for the naming standard');
+  'run node check-output-names.mjs for details; see modes/prepare-resume.md for the naming standard');
 if (outputNamesResult.findings.length === 0) {
   ok(outputNamesResult.checked === 0
     ? 'No report-numbered artifacts in output/ — nothing to check for the filename standard'

@@ -91,7 +91,7 @@ test("buildPrompt: page_format auto asks for the country, not a size", () => {
   // Given a profile that defers the sheet to the employer's country
   const prompt = buildPrompt({ kind: "pdf", ...ARGS, pageFormat: { setting: "auto", letterCountries: ["CA", "US"] } });
 
-  // Then the agent declares a country code and no format, as modes/pdf.md step 6
+  // Then the agent declares a country code and no format, as modes/prepare-resume.md step 6
   // has the CLI agent do, and the Letter countries it is given decide the width
   assert.ok(prompt.includes(`${JSON_OPEN_MARK} country="DE">>`));
   assert.ok(!/format="(a4|letter)"/.test(prompt), "auto must not ask the agent for a format");
@@ -111,8 +111,8 @@ test("buildPrompt: the pdf prompt still pins tailoring to the real mode", () => 
   // Given a pdf run — the web orchestrates the engine, it does not reimplement it
   const prompt = buildPrompt({ kind: "pdf", ...ARGS });
 
-  // Then modes/pdf.md remains the authority, and the report number is threaded in
-  assert.match(prompt, /modes\/pdf\.md/);
+  // Then modes/prepare-resume.md remains the authority, and the report number is threaded in
+  assert.match(prompt, /modes\/prepare-resume\.md/);
   assert.match(prompt, /reports\/018-\*\.md/);
 });
 
@@ -449,7 +449,7 @@ test("buildPrompt: checkout-owned files are anchored to codeRoot, user files sta
   // The worker's cwd is the data root. Modes and scripts only exist in the checkout.
   const codeRoot = "/opt/career-fetch";
   const pdf = buildPrompt({ kind: "pdf", ...ARGS, codeRoot });
-  assert.match(pdf, /"\/opt\/career-fetch\/modes\/pdf\.md"/);
+  assert.match(pdf, /"\/opt\/career-fetch\/modes\/prepare-resume\.md"/);
   const cover = buildPrompt({ kind: "cover", ...ARGS, ...COVER_ARGS, codeRoot });
   assert.match(cover, /"\/opt\/career-fetch\/modes\/cover\.md"/);
   assert.match(cover, /"\/opt\/career-fetch\/modes\/_writing\.md"/);
@@ -466,7 +466,7 @@ test("buildPrompt: a codeRoot with unusual characters stays absolute, quoted per
   // back to the data root: the path is data in instructions and escaped for the shell.
   const codeRoot = "/srv/José/it's ($HOME)/career-fetch";
   const pdf = buildPrompt({ kind: "pdf", ...ARGS, codeRoot });
-  assert.ok(pdf.includes(JSON.stringify(`${codeRoot}/modes/pdf.md`)), "instruction paths are JSON-quoted data");
+  assert.ok(pdf.includes(JSON.stringify(`${codeRoot}/modes/prepare-resume.md`)), "instruction paths are JSON-quoted data");
   const portal = buildPrompt({ kind: "fix-portal", ...ARGS, input: "Acme", codeRoot });
   assert.ok(
     // The apostrophe is escaped for the shell in use (see the test below).
@@ -668,7 +668,7 @@ test("cvTemplateAbsolute: a user-template directory widens nothing for checkout 
 
 test("buildPrompt: the pdf prompt still forbids resolving a template in-agent", () => {
   // Given the guard the pinned sentence was carrying: pdf has no Bash, so an
-  // agent that follows modes/pdf.md's resolution step stalls on a tool it lacks.
+  // agent that follows modes/prepare-resume.md's resolution step stalls on a tool it lacks.
   const prompt = buildPrompt({ kind: "pdf", ...ARGS, cvTemplate: "templates/cv-template.mine.html" });
 
   assert.match(prompt, /cv-templates\.mjs/);

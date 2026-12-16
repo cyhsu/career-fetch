@@ -696,7 +696,7 @@ try {
   //
   // FIXTURE itself is deliberately NOT used as the "before" input here: its
   // order (Summary, Experience, Projects, Education, Certifications, Skills)
-  // is exactly the canonical modes/pdf.md tailoring order (#3640), so
+  // is exactly the canonical modes/prepare-resume.md tailoring order (#3640), so
   // validateCvSectionOrder() now accepts it against ANY resume.md — it would no
   // longer demonstrate a divergence the guard rejects. scrambledHtml instead
   // hoists Education/Certifications ahead of Experience/Projects, which
@@ -778,7 +778,7 @@ try {
     fail('the fixture no longer diverges from resume.md and the canonical order — the end-to-end assertion proves nothing');
   }
 
-  // ── #3640: the documented modes/pdf.md tailoring order is a second accepted
+  // ── #3640: the documented modes/prepare-resume.md tailoring order is a second accepted
   //    target, so it stops needing --allow-reorder on every standard render ──
 
   const titlesToHtml = titles => titles.map(t => `<div class="section-title">${t}</div>`).join('\n');
@@ -793,18 +793,18 @@ try {
   ].join('\n');
 
   // FIXTURE renders Summary -> Work Experience -> Projects -> Education ->
-  // Certifications -> Skills: exactly modes/pdf.md's documented "6-second
+  // Certifications -> Skills: exactly modes/prepare-resume.md's documented "6-second
   // recruiter scan" order (Education moved after Experience/Projects). Against
   // typicalCvMd this is the one divergence #3640 exists to stop rejecting.
   const pdfMdOrderRun = captureWarnings(() => validateCvSectionOrder(FIXTURE, typicalCvMd));
   if (pdfMdOrderRun.warnings.length === 0) {
-    pass('a CV rendered in the documented modes/pdf.md tailoring order passes with no warning and no --allow-reorder, even though it diverges from a typical resume.md (#3640)');
+    pass('a CV rendered in the documented modes/prepare-resume.md tailoring order passes with no warning and no --allow-reorder, even though it diverges from a typical resume.md (#3640)');
   } else {
-    fail(`the canonical modes/pdf.md order should need no warning: ${JSON.stringify(pdfMdOrderRun.warnings)}`);
+    fail(`the canonical modes/prepare-resume.md order should need no warning: ${JSON.stringify(pdfMdOrderRun.warnings)}`);
   }
 
   // A genuinely scrambled order — matching neither resume.md's order nor the
-  // canonical modes/pdf.md order — must still be rejected by default. #3640
+  // canonical modes/prepare-resume.md order — must still be rejected by default. #3640
   // narrows what the guard accepts; it must not disable the guard (#1646).
   const trulyScrambled = titlesToHtml(['Skills', 'Professional Summary', 'Projects', 'Education', 'Work Experience']);
 
@@ -815,7 +815,7 @@ try {
     scrambledThrew = true;
   }
   if (scrambledThrew) {
-    pass('a genuinely scrambled order (matching neither resume.md nor the canonical modes/pdf.md order) still throws by default (#1646 regression check)');
+    pass('a genuinely scrambled order (matching neither resume.md nor the canonical modes/prepare-resume.md order) still throws by default (#1646 regression check)');
   } else {
     fail('a genuinely scrambled order should still be rejected — #3640 must not have disabled the guard entirely');
   }

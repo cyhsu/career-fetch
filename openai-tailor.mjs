@@ -51,7 +51,7 @@ const DATA_ROOT = getCareerOpsRoot();
 const PATHS = {
   shared:   join(ROOT, 'modes', '_shared.md'),
   writing:  join(ROOT, 'modes', '_writing.md'),
-  pdfMode:  join(ROOT, 'modes', 'pdf.md'),
+  pdfMode:  join(ROOT, 'modes', 'prepare-resume.md'),
   cv:       join(DATA_ROOT, 'resume.md'),
   profile:  getProfilePath(),
   template: join(ROOT, 'templates', 'cv-template.html'),
@@ -219,7 +219,7 @@ const sharedContext  = readFile(PATHS.shared, 'modes/_shared.md', false);
 // _writing.md since #1710 — a CV-tailoring script needs them, unlike the eval
 // engines that read the eval-core _shared.md alone.
 const writingContext = readFile(PATHS.writing, 'modes/_writing.md', false);
-const pdfModeLogic   = readFile(PATHS.pdfMode, 'modes/pdf.md', false);
+const pdfModeLogic   = readFile(PATHS.pdfMode, 'modes/prepare-resume.md', false);
 // Opt-in privacy filter (privacy.redact_contact_info in config/profile.yml):
 // keep name/contact details out of the prompt sent to the model.
 const profileYmlRaw  = readFile(PATHS.profile, 'config/profile.yml', true);

@@ -245,11 +245,11 @@ export function validateTemplate(path, kind) {
 //
 // validateTemplate answers "are the required placeholders present". atsLint
 // answers a different question: does this template obey the ATS rules
-// modes/pdf.md already documents? A template can be placeholder-complete and
+// modes/prepare-resume.md already documents? A template can be placeholder-complete and
 // still be a two-column layout table.
 //
 // The rule set, the severities and the "must not flag" contract are DATA, in
-// templates/ats-rules.yml, which quotes the modes/pdf.md bullet each rule
+// templates/ats-rules.yml, which quotes the modes/prepare-resume.md bullet each rule
 // enforces. Detection is code: one detector per rule id, registered below and
 // dispatched by the rule's `detect` name. A rule with `detect: null` is agreed
 // policy with no detector yet; it is reported under `skipped`, never as a pass.
@@ -651,7 +651,7 @@ export function atsLint(path, kind, opts = {}) {
 // remote font renders without it and says nothing. renderLint says it. Same
 // posture as atsLint: warnings only, never throws, never blocks a render.
 // The rules live here rather than in templates/ats-rules.yml because they
-// describe the renderer, not modes/pdf.md.
+// describe the renderer, not modes/prepare-resume.md.
 // Stands in for the template's own file: URL when there is no remote <base>.
 const DOCUMENT_URL = 'file:///template/';
 // How many levels of iframe srcdoc markup are read; what lies deeper is reported, not skipped.

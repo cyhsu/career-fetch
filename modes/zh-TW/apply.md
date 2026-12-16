@@ -241,7 +241,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
    ' {json-file}
    ```
 
-   它以 JSON 輸出所有路徑，其中 `cv` → `tailored` → `html` 就是文件的路徑，在磁碟上是 `cv/tailored/vNNN/cv.html`。`modes/pdf.md` 就是寫到這裡的。讀取 `.html` 而不是 `.pdf`：內容相同，可以直接讀。
+   它以 JSON 輸出所有路徑，其中 `cv` → `tailored` → `html` 就是文件的路徑，在磁碟上是 `cv/tailored/vNNN/cv.html`。`modes/prepare-resume.md` 就是寫到這裡的。讀取 `.html` 而不是 `.pdf`：內容相同，可以直接讀。
 2. 有多個客製版本？bundle 用 `v001`、`v002` 等編號區分。取磁碟上存在的最高版本；需要它旁邊的其他路徑時，在 JSON 檔案裡加上 `"version": N`。
 3. 沒有 bundle，就找平鋪的 `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.html`。
    `data/pdf-index.tsv` 可以縮小搜尋範圍，但它只是線索，不是答案。它的欄位是 `report \t pdf \t html \t format \t date`，沒有表示文件類型的欄位：`generate-pdf.mjs` 寫入新列時會刪掉同一報告編號之前的所有列，而 `generate-cover-letter.mjs` 用同一個函式、同一個報告編號渲染，所以某個報告對應的那一列可能指向求職信而不是履歷。信任這個路徑之前先讀一下，並記住 `cover-…` 檔案絕不是履歷。`node find.mjs {report#}` 從 tracker 一側查到的也是同一份清單，並且只回傳 PDF 路徑，所以它同樣無法告訴你那是哪種文件。透過 `latex` / `latex-tex` 路徑產生的履歷根本不在這份清單裡，因為只有 `generate-pdf.mjs` 會寫入它。

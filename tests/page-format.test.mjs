@@ -6,7 +6,7 @@
  * fell back to letter's 8.5in body width; generate-pdf.mjs and
  * generate-cover-letter.mjs each fell back to a4. A payload declaring
  * `page_format: "letter"` therefore rendered a letter-width CV onto an A4 sheet,
- * and modes/pdf.md had to instruct the user to "Pass the SAME value" twice by
+ * and modes/prepare-resume.md had to instruct the user to "Pass the SAME value" twice by
  * hand.
  *
  * The seams: the module's own constants, the exported @page injector, the three

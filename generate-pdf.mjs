@@ -460,7 +460,7 @@ function extractSourceSectionOrder(markdown) {
 }
 
 /**
- * The section order `modes/pdf.md` documents under "Section order (optimized
+ * The section order `modes/prepare-resume.md` documents under "Section order (optimized
  * '6-second recruiter scan')" — Header, Professional Summary, Core
  * Competencies, Work Experience, Projects, Education & Certifications,
  * Skills — mapped through sectionKey()/SECTION_ALIASES the same way a
@@ -468,7 +468,7 @@ function extractSourceSectionOrder(markdown) {
  * that document's own heading text and already folds to 'education' via the
  * alias table (line above: `['education & certifications', 'education']`),
  * so no separate normalization is needed for it. `certifications`, `awards`
- * and `interests` are not named by modes/pdf.md's list — they are optional
+ * and `interests` are not named by modes/prepare-resume.md's list — they are optional
  * sections the shipped template (templates/cv-template.html) renders between
  * Education and Skills — so they are included here in that template's own
  * position to keep a real generated CV (which renders Education and
@@ -509,7 +509,7 @@ function findOrderDivergence(comparableSections, positions) {
  *   scrambled by an agent. See #1646.
  *
  *   A rendered order is accepted whenever it preserves the relative order of
- *   EITHER resume.md's own headings OR the canonical modes/pdf.md tailoring order
+ *   EITHER resume.md's own headings OR the canonical modes/prepare-resume.md tailoring order
  *   above — the documented default workflow always moves Education after
  *   Experience/Projects, which diverges from a typical resume.md on every
  *   standard-compliant generation, so resume.md's order alone can't be the only
@@ -528,7 +528,7 @@ export function validateCvSectionOrder(html, cvMarkdown, { allowReorder = false 
   if (findOrderDivergence(renderedComparable, sourcePositions) === -1) return;
 
   // Diverges from resume.md — but that alone isn't damning: it's also what every
-  // CV tailored per modes/pdf.md's documented order looks like. Only treat it
+  // CV tailored per modes/prepare-resume.md's documented order looks like. Only treat it
   // as a real problem if it ALSO fails to match that canonical order.
   const canonicalComparable = rendered.filter(section => CANONICAL_TAILORED_POSITIONS.has(section.key));
   if (canonicalComparable.length >= 2
@@ -1709,7 +1709,7 @@ export function resolveArtifactKind(explicit, outputPath) {
  * output name is tried first, then the input name. Directories are ignored.
  *
  * An ATS variant (an `ats` token in the name, including a `.ats.pdf` suffix)
- * is never inferred: modes/pdf.md renders it without --report on purpose,
+ * is never inferred: modes/prepare-resume.md renders it without --report on purpose,
  * because an indexed ATS PDF would replace the styled CV the dashboard opens
  * for that report.
  *
@@ -2142,14 +2142,14 @@ async function generatePDF() {
     console.error('');
     console.error('This script only converts an already-built HTML file to PDF.');
     console.error('The input HTML is produced by the pdf mode: the agent fills cv-template.html');
-    console.error('with content tailored to the specific job (see modes/pdf.md) — there is no');
+    console.error('with content tailored to the specific job (see modes/prepare-resume.md) — there is no');
     console.error('mechanical markdown-to-HTML step by design. Run `/career-fetch pdf` in your AI');
     console.error('CLI to drive the full flow end to end.');
     process.exit(1);
   }
 
   // No --report: take the 3-digit report number from the file names, the way
-  // modes/pdf.md names them (output/cv-{candidate}-{report}-{company}-...).
+  // modes/prepare-resume.md names them (output/cv-{candidate}-{report}-{company}-...).
   // Only for a single render; a batch carries reportNum per entry. Printed, so
   // a wrong guess is visible; --report always wins.
   if (!reportSupplied) {
@@ -2683,7 +2683,7 @@ export async function renderHtmlToPdf(html, outputPath, opts = {}) {
 //   - an image, font or stylesheet under the CV's own directory (symlinks
 //     resolved, so a link cannot point out of it), or
 //   - the image the user set as candidate.photo in config/profile.yml, which
-//     modes/pdf.md lets the agent reference by path.
+//     modes/prepare-resume.md lets the agent reference by path.
 // An image, font or stylesheet cannot paint a text file's contents, and a
 // frame or plugin object never loads. data: stays allowed (inlineLocalFonts
 // turns template fonts into data: URLs), and anything else is aborted, as before.

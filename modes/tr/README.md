@@ -59,7 +59,7 @@ career-fetch yönlendiricisi her oturumda `config/profile.yml` içindeki `langua
 | `email.md` | `modes/email.md` (EN) | E-posta taslakları |
 | `scan.md` | `modes/scan.md` (EN) | Portal Tarayıcı (İş Keşfi) |
 | `batch.md` | `modes/batch.md` (EN) | Toplu (Batch) değerlendirme çalıştırıcısı |
-| `pdf.md` | `modes/pdf.md` (EN) | Özgeçmiş PDF Üreticisi |
+| `pdf.md` | `modes/prepare-resume.md` (EN) | Özgeçmiş PDF Üreticisi |
 
 ## Türkiye'ye Özgü Piyasa Kapsamı
 

@@ -165,7 +165,7 @@ test('discovers language directories without treating mode groups or checkouts a
     'modes/zh/oferta.md': '# 评估',
     'modes/ar/fursah.md': '# تقييم',
     'modes/interview/plan.md': '# Plan',
-    'modes/pdf/hm-audit.md': '# Audit',
+    'modes/prepare-resume/hm-audit.md': '# Audit',
     'modes/fr/.git/HEAD': 'ref: refs/heads/main',
     'modes/fr/offre.md': '# Offre',
     'modes/de/.git': 'gitdir: /some/other/checkout',
