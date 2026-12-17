@@ -30,7 +30,7 @@ console.log('\nFact gate: missing config is a distinguishable state (#3894)');
 
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-facts-missing-config-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const presentConfig = join(tmp, 'cv-facts.json');
   const missingConfig = join(tmp, 'no-such-cv-facts.json');
   const target = join(tmp, 'cv.html');

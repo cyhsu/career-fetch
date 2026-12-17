@@ -38,12 +38,12 @@ Poi eseguire le verifiche **Geo-mismatch**, **Work-authorization** e **PcD-quota
 
 ## Blocco B -- Corrispondenza con il CV
 
-Una tabella, una riga per ogni requisito rilevante dell'annuncio, con l'evidenza esatta dai file primari (`cv.md` per primo, poi `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
+Una tabella, una riga per ogni requisito rilevante dell'annuncio, con l'evidenza esatta dai file primari (`resume.md` per primo, poi `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **Due passate:** prima compilare `Requirement`, `JD signal` e `Importance` dal solo annuncio, **prima** di leggere `cv.md`; poi `Match` e `Evidence / gap`. Importance non cambia mai nella seconda passata.
+- **Due passate:** prima compilare `Requirement`, `JD signal` e `Importance` dal solo annuncio, **prima** di leggere `resume.md`; poi `Match` e `Evidence / gap`. Importance non cambia mai nella seconda passata.
 - **Importance** = fascia + livello di evidenza: `critical (stated)`, `high (structural)`, `meaningful (inferred)`. Una riga `inferred` non è mai `critical` né `high`.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, solo dai file primari.
 - Al massimo 12 righe; ogni riga `critical` e `high` resta comunque. Ordine: Importance decrescente, a parità di fascia prima ciò che non è soddisfatto.

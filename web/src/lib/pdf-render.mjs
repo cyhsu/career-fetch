@@ -141,7 +141,7 @@ export function spawnGeneratePdf({ spawnFn, execPath, coreRoot, html, finalPdf, 
   return new Promise((resolve) => {
     const child = spawnFn(
       execPath,
-      // --allow-reorder: a real cv.md's section order can legitimately diverge
+      // --allow-reorder: a real resume.md's section order can legitimately diverge
       // from the template's fixed markup order, so this guard would otherwise
       // hard-fail every web-triggered render — same bypass a human already
       // applies manually via the CLI when this diverges.

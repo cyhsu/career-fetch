@@ -10,7 +10,7 @@
  *   interview_progress | offer_received | hired | offer_declined | rejected | no_response | interview_only
  *
  * Artifacts saved in data/outcomes/{num}_{company_slug}_{role_slug}/:
- *   - submitted_cv.md
+ *   - submitted_resume.md
  *   - submitted_cover_letter.md (if provided)
  *   - posting.pdf or posting_missing.md (explicit stub)
  *   - outcome.md (append-only outcome journal)
@@ -93,7 +93,7 @@ const USAGE = `Usage: node outcome.mjs <tracker#|company> <outcome_type> [option
   --feedback "..."   Verbatim candidate/recruiter feedback
   --note "..."       Custom note to append to tracker
   --role "..."       Disambiguate company match
-  --cv "..."         Path to submitted CV (relative to the tracker workspace; defaults to cv.md)
+  --cv "..."         Path to submitted CV (relative to the tracker workspace; defaults to resume.md)
   --cover "..."      Path to submitted cover letter (relative to the tracker workspace)
   --url "..."        Job posting URL (overrides auto-detection from tracker notes)
   --clean-output     Remove the tailored PDF/HTML from output/ once archived to data/outcomes/
@@ -337,7 +337,7 @@ if (flags.cv !== null) {
 // is eligible for cleanup as long as it resolves inside output/: that boundary,
 // not which case found it, is what keeps deletion scoped to generated CVs. An
 // explicit --cv pointing outside output/ (e.g. into the user's home directory)
-// is never a candidate, and neither is the cv.md fallback (Case D), since it
+// is never a candidate, and neither is the resume.md fallback (Case D), since it
 // never sets isPdf. pathIsInsideCanonical() (tracker-utils.mjs) is applied to
 // BOTH the PDF and its manifest-sourced HTML companion — the manifest is
 // host-writable data, so a malformed or manipulated html column must never be
@@ -443,7 +443,7 @@ try {
 try {
   try {
     if (cvResolvedPath && (flags.cv !== null || existsSync(cvResolvedPath))) {
-      const destName = isPdf ? 'submitted_cv.pdf' : 'submitted_cv.md';
+      const destName = isPdf ? 'submitted_cv.pdf' : 'submitted_resume.md';
       const cvDestPath = join(outcomeDir, destName);
       if (!existsSync(cvDestPath)) {
         if (flags.cv !== null) {
@@ -473,9 +473,9 @@ try {
       }
       if (isPdf) archivedCvPdfPath = cvDestPath;
     } else {
-      // Case D: Fallback to the master root cv.md.
-      const masterCv = resolve(repoRoot, 'cv.md');
-      const cvDestPath = join(outcomeDir, 'submitted_cv.md');
+      // Case D: Fallback to the master root resume.md.
+      const masterCv = resolve(repoRoot, 'resume.md');
+      const cvDestPath = join(outcomeDir, 'submitted_resume.md');
       if (!existsSync(cvDestPath)) {
         if (existsSync(masterCv)) {
           copyFileSync(masterCv, cvDestPath);

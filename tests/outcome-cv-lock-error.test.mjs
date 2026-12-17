@@ -15,7 +15,7 @@ for (const explicit of [true, false]) for (const timeout of [true, false]) for (
   const tracker = join(root, 'data', 'applications.md');
   const archive = join(root, 'data', 'outcomes', '1_fictional_engineer');
   const lock = join(archive, '.submitted-cv.lock');
-  const source = join(root, 'cv.md');
+  const source = join(root, 'resume.md');
   const bytes = '# Fictional selected CV\n';
   const owner = JSON.stringify({ pid: process.pid, token: 'fictional-holder', started_at: new Date().toISOString() });
   mkdirSync(archive, { recursive: true });
@@ -55,7 +55,7 @@ syncBuiltinESMExports();
     }
     assert.equal(readFileSync(tracker, 'utf8'), initial);
     assert.equal(readFileSync(source, 'utf8'), bytes);
-    assert.equal(existsSync(join(archive, 'submitted_cv.md')), false);
+    assert.equal(existsSync(join(archive, 'submitted_resume.md')), false);
     assert.equal(existsSync(join(archive, 'outcome.md')), false);
     assert.equal(existsSync(lock), timeout);
     if (timeout) assert.equal(readFileSync(join(lock, 'owner.json'), 'utf8'), owner);

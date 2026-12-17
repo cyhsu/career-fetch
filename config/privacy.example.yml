@@ -56,7 +56,7 @@ auto_detect:
 # The values below are FICTIONAL EXAMPLES. Replace them with your own, or
 # delete the keys you do not need. Any key you leave out is simply not guarded.
 protected:
-  # Your name, as it appears in cv.md. Kept here as an example of the
+  # Your name, as it appears in resume.md. Kept here as an example of the
   # free-form case — a name is not pattern-detectable, so if you want it
   # blocked you must list it.
   full_name: "Jordan A. Placeholder"
@@ -92,7 +92,7 @@ protected:
     - "555-01-0199"
 
 # Optional. Extra files `node pii-workspace.mjs scrub` tokenizes, relative to the
-# data root. cv.md, config/profile.yml, modes/_profile.md, article-digest.md and
+# data root. resume.md, config/profile.yml, modes/_profile.md, article-digest.md and
 # data/career-profile.yml are always covered. Paths outside the data root are
 # skipped, and a listed file that does not exist is reported. These are paths,
 # not protected values: keep this key at the top level, not under protected:.

@@ -12,7 +12,7 @@ mkdirSync(join(root, 'data'), { recursive: true });
 const tracker = join(root, 'data', 'applications.md');
 const initial = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-01-05 | Fictional | Engineer | 4/5 | Applied | — | — | notes |\n';
 writeFileSync(tracker, initial);
-writeFileSync(join(root, 'cv.md'), '# Fictional master CV\n');
+writeFileSync(join(root, 'resume.md'), '# Fictional master CV\n');
 const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, CAREER_OPS_TRACKER_LOCK_TIMEOUT_MS: '100', CAREER_OPS_TRACKER_LOCK_RETRY_MS: '10' };
 const run = (nodeArgs = [], flags = []) => spawnSync(process.execPath, [...nodeArgs, join(ROOT, 'outcome.mjs'), '1', 'hired', '--json', ...flags], { env, encoding: 'utf8' });
 function check(label, fn) { try { fn(); pass(label); } catch (e) { fail(`${label}: ${e.message}`); process.exitCode = 1; } }

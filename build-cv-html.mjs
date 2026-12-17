@@ -2,7 +2,7 @@
 
 // Deterministic HTML CV renderer (#557 — the HTML twin of build-cv-latex.mjs).
 //
-// The agent reads cv.md + config/profile.yml, tailors the content, and writes a
+// The agent reads resume.md + config/profile.yml, tailors the content, and writes a
 // compact JSON payload. This script merges that payload into the resolved CV
 // template (default templates/cv-template.html; pass a path resolved by
 // cv-templates.mjs to honor config-selectable templates, #1691) — it owns every
@@ -11,7 +11,7 @@
 // output tokens from full HTML markup down to the structured JSON payload while
 // producing byte-for-byte the same ATS-safe template the agent fills today.
 //
-// The script does NOT parse cv.md / YAML: the authoritative read of the source
+// The script does NOT parse resume.md / YAML: the authoritative read of the source
 // files stays in the agent (same contract as build-cv-latex.mjs / modes/latex.md).
 // generate-pdf.mjs remains the single PDF renderer and is unchanged.
 //
@@ -884,7 +884,7 @@ async function writeAndReport(html, absOutput, payload, extra = {}) {
   if (!existsSync(outDir)) await mkdir(outDir, { recursive: true });
 
   const lockedKeys = readLockedSections(PROFILE_PATH, sectionKey);
-  const cvPath = resolve(workspaceRoot, 'cv.md');
+  const cvPath = resolve(workspaceRoot, 'resume.md');
   const cvMarkdown = existsSync(cvPath) ? readFileSync(cvPath, 'utf-8') : '';
   validateLockedSections(html, cvMarkdown, lockedKeys);
 
@@ -915,7 +915,7 @@ async function writeAndReport(html, absOutput, payload, extra = {}) {
 // ── Markdown rendering (#4824) ──────────────────────────────────────────────
 //
 // A zero-token, read-only view of the same payload the HTML builder renders, so
-// a built CV can be reviewed or diffed against cv.md without a browser. It
+// a built CV can be reviewed or diffed against resume.md without a browser. It
 // resolves section titles exactly like renderReport() (DEFAULT_SECTION_TITLES
 // plus payload.sections) and applies the same entry filter (hasRequiredFields),
 // so the markdown lists what the PDF contains. Sections are emitted in the order

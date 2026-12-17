@@ -2,7 +2,7 @@
 
 ## Purpose
 
-career-fetch already *generates* ATS-optimized CVs (see `modes/pdf.md`) and guards *what* they claim (`verify-cv-facts.mjs`). This mode answers the other half of the question users keep asking: **"is my CV actually ATS-friendly?"** — i.e. will an Applicant Tracking System's parser read it correctly at all.
+career-fetch already *generates* ATS-optimized CVs (see `modes/prepare-resume.md`) and guards *what* they claim (`verify-cv-facts.mjs`). This mode answers the other half of the question users keep asking: **"is my CV actually ATS-friendly?"** — i.e. will an Applicant Tracking System's parser read it correctly at all.
 
 `verify-ats.mjs` is a **deterministic, read-only** checker (no LLM, no network, no writes). It reads a generated CV's HTML — the output of `pdf` mode, before PDF rendering — and reports an **ATS-friendliness score (0-100 + letter grade)** plus a list of concrete, fixable issues. Think `verify-cv-facts.mjs`, but for structure and parseability instead of facts. It is **advisory**: it is not wired into the `pdf` pipeline and never blocks CV generation.
 
@@ -17,7 +17,7 @@ The mode has **two stages**, because ATS parseability is decided in two places:
 
 ## Inputs
 
-- For the payload stage: a `build-cv-html.mjs` render payload (the compact JSON the `pdf` mode writes — see `modes/pdf.md` § "JSON Input Schema").
+- For the payload stage: a `build-cv-html.mjs` render payload (the compact JSON the `pdf` mode writes — see `modes/prepare-resume.md` § "JSON Input Schema").
 - For the HTML stage: a generated CV HTML file (e.g. `output/cv-{candidate}-{company}.html`).
 - Optional target keywords (`--keywords` / `--role`) for an advisory keyword-coverage read.
 
@@ -25,7 +25,7 @@ The mode has **two stages**, because ATS parseability is decided in two places:
 
 A template owns the DOM; it does not own what is in the payload, and some of what an ATS parser mishandles is in the payload. By the time a template sees `competencies: [...]` the decision that breaks parsing has already been made — so no template swap can fix it, and the HTML-stage score cannot see it.
 
-`ats-payload.mjs` is **zero-LLM, deterministic, offline and read-only** with respect to user-layer files: payload JSON in, payload JSON out on stdout, findings on stderr. It never writes back to `cv.md` or `config/profile.yml`.
+`ats-payload.mjs` is **zero-LLM, deterministic, offline and read-only** with respect to user-layer files: payload JSON in, payload JSON out on stdout, findings on stderr. It never writes back to `resume.md` or `config/profile.yml`.
 
 ```bash
 node ats-payload.mjs payload.json > payload-ats.json
@@ -43,7 +43,7 @@ Flags: `--summary` (human findings on stderr) · `--self-test` · `--help` / `-h
 
 `competencies[]` is folded into `skills[]` as one comma-delimited category, and the source array is emptied.
 
-`build-cv-html.mjs` renders competencies as bare tag spans into a container whose separation is entirely visual (`.competencies-grid { gap: 8px }`) — there is no delimiter *character* between one competency and the next, so the text layer runs adjacent items together into a single token. This is the class `modes/pdf.md` § "ATS Rules (clean parsing)" describes as outside a template lint's reach — nothing about the *rendered text layer* is visible in the HTML, so a clean lint and a clean score are both compatible with it — and it was reproduced with `pypdf` against a rendered PDF in #3251. The block also ships under `Core Competencies`, which parsers do not recognise as a section name, so it is frequently dropped whole rather than merely mangled. `Skills` **is** recognised, and already renders as `Category: a, b, c`. The same facts, expressed two ways, survive or don't depending on which array they sit in.
+`build-cv-html.mjs` renders competencies as bare tag spans into a container whose separation is entirely visual (`.competencies-grid { gap: 8px }`) — there is no delimiter *character* between one competency and the next, so the text layer runs adjacent items together into a single token. This is the class `modes/prepare-resume.md` § "ATS Rules (clean parsing)" describes as outside a template lint's reach — nothing about the *rendered text layer* is visible in the HTML, so a clean lint and a clean score are both compatible with it — and it was reproduced with `pypdf` against a rendered PDF in #3251. The block also ships under `Core Competencies`, which parsers do not recognise as a section name, so it is frequently dropped whole rather than merely mangled. `Skills` **is** recognised, and already renders as `Category: a, b, c`. The same facts, expressed two ways, survive or don't depending on which array they sit in.
 
 Pure data movement: nothing invented, reversible, and **idempotent** — a second run is a no-op, and re-added competencies merge into the existing category rather than duplicating it. A payload carrying a localized `sections.competencies` keeps its own label as the category name.
 
@@ -57,7 +57,7 @@ Each needs a decision only the user can make, which is where the no-fabrication 
 | `parenthetical-in-company` | `Globex (Cloud Platform Division)` — kept verbatim as part of the employer name, so the record matches no search for the employer | Stripping it is easy; deciding where that detail *goes* instead (role, location, a bullet) is authoring |
 | `multiple-date-ranges` | Two date ranges in one `experience[].dates` — two stints at one employer parse as one | Splitting them needs someone to decide which bullets belong to which stint. The tool can see the second range; it cannot allocate the bullets |
 
-A finding is a question for the user, not a task for you. Relay it, and if the user decides on a rewrite, the edit goes to the user-layer file it belongs in (`cv.md` / `config/profile.yml`) through the normal confirm-before-write path — never silently into the payload.
+A finding is a question for the user, not a task for you. Relay it, and if the user decides on a rewrite, the edit goes to the user-layer file it belongs in (`resume.md` / `config/profile.yml`) through the normal confirm-before-write path — never silently into the payload.
 
 ### Refused payload shapes
 
@@ -124,7 +124,7 @@ If the user only wants the score on an already-generated CV, steps 4-7 stand alo
 
 ## Rules
 
-- **Read-only.** The checker reads one HTML file and writes nothing. `ats-payload.mjs` consumes a payload and emits a new one, and writes nothing either — in particular never `cv.md` or `config/profile.yml`. Both respect `DATA_CONTRACT.md`.
+- **Read-only.** The checker reads one HTML file and writes nothing. `ats-payload.mjs` consumes a payload and emits a new one, and writes nothing either — in particular never `resume.md` or `config/profile.yml`. Both respect `DATA_CONTRACT.md`.
 - **Advisory, not a gate.** Unlike `verify-cv-facts.mjs`, neither tool is part of the `pdf` hard-gate chain. Surface the fold, the lint findings, the score and the issues to the user; do not block generation on any of them.
 - **Never apply a lint finding yourself.** The three lints exist precisely because each needs a judgement the user owns — an employer name inside a role, where a parenthetical detail belongs, which bullets belong to which stint. Rewriting a job title or an employer name on the user's behalf is fabrication under AGENTS.md § "Source-of-Truth Boundary", and a silent rewrite is worse than the mangling it prevents. Relay the finding; if the user decides, write the change to the user-layer file through the normal confirm-before-write path.
 - **Deterministic.** Same HTML in, same score out; same payload in, same payload out — no model calls, no network, in either tool.

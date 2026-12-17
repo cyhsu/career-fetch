@@ -3,7 +3,7 @@
  * user's edits on top.
  *
  * StudioDoc is derived and never stored. It is rebuilt from the tailored HTML,
- * cv.md, and the report's keywords on every load. StudioEdits is the only thing
+ * resume.md, and the report's keywords on every load. StudioEdits is the only thing
  * the Studio persists, and it is bound to the tailored HTML it was made
  * against through sourceHash, so a regenerated CV never inherits edits that
  * point at bullets it no longer has.

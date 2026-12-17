@@ -309,7 +309,7 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     ) {
       pass('snapshot filenames are collision-free hashes that never echo the source name');
     } else fail(`snapshot names: ${JSON.stringify(names)} contents: ${JSON.stringify(contents)}`);
-    if (intake.snapshotFileName('cv/CV.md').toLowerCase() !== intake.snapshotFileName('cv/cv.md').toLowerCase()) {
+    if (intake.snapshotFileName('cv/CV.md').toLowerCase() !== intake.snapshotFileName('cv/resume.md').toLowerCase()) {
       pass('case-variant source paths get different snapshot files on a case-insensitive disk');
     } else fail('case-variant paths share a snapshot name');
 
@@ -358,8 +358,8 @@ const intake = await import(pathToFileURL(join(ROOT, 'intake.mjs')).href);
     }
 
     // A master CV living outside the repo, linked in — the documented setup.
-    writeFileSync(join(outsideDir, 'real-cv.md'), '# Linked CV\n');
-    symlinkSync(join(outsideDir, 'real-cv.md'), join(docsDir, 'cv', 'linked.md'));
+    writeFileSync(join(outsideDir, 'real-resume.md'), '# Linked CV\n');
+    symlinkSync(join(outsideDir, 'real-resume.md'), join(docsDir, 'cv', 'linked.md'));
     const scan2 = JSON.parse(run(NODE, ['intake.mjs'], { env }) || 'null');
     const linked = scan2 && scan2.sources.find((s) => s.path === 'cv/linked.md');
     const text = run(NODE, ['intake.mjs', '--text', 'cv/linked.md'], { env });

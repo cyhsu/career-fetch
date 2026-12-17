@@ -54,7 +54,7 @@ Backend platform role focusing on distributed systems in Go and Node.js.
 ## B) Match with CV
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
-| Node.js | critical (stated) | ✅ Strong | "Expert Node.js" | cv.md: 5 years experience |
+| Node.js | critical (stated) | ✅ Strong | "Expert Node.js" | resume.md: 5 years experience |
 
 ## C) Level and Strategy
 Targeted at senior level with solid engineering ownership.
@@ -95,7 +95,7 @@ function workdir(t) {
   mkdirSync(join(dir, 'reports'), { recursive: true });
   mkdirSync(join(dir, 'data'), { recursive: true });
   writeFileSync(join(dir, 'data', 'applications.md'), '# Applications Tracker\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|------|---------|------|-------|--------|-----|--------|-------|\n');
-  writeFileSync(join(dir, 'cv.md'), '# Test Candidate\n');
+  writeFileSync(join(dir, 'resume.md'), '# Test Candidate\n');
   return dir;
 }
 

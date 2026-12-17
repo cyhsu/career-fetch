@@ -83,7 +83,7 @@ Kaydedilen rapora G Blok'u ekleyin. Rapor başlığına **URL:** {url} ve **Legi
 
 - `"latex"` ise, tam süreci `modes/latex.md` üzerinden yürütün
 - `"text"` ise, tam süreci `modes/text.md` üzerinden yürütün
-- Değilse (varsayılan), tam süreci `modes/pdf.md` üzerinden yürütün
+- Değilse (varsayılan), tam süreci `modes/prepare-resume.md` üzerinden yürütün
 
 ## Adım 4 — Başvuru Yanıtları Taslağı (yalnızca puan >= 4.5 ise)
 

@@ -9,7 +9,7 @@
 
 <p align="center">
 貼上一個職缺。它在你的機器上告訴你這個職缺是否還開著、是否適合你。<br>
-它幫你客製化履歷、草擬答案。<strong>按下送出的是你。</strong>
+它幫你客製化履歷、草擬答案。<strong>按下送出的是你</strong>，除非你指名啟動 <code>auto-apply</code>。
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@ claude   # 或 codex / agy / grok
 
 ## career-fetch 不做的事
 
-- **自動送出申請。** 它為每個欄位起草答案；你審閱，然後點擊送出。腳本從不發出 POST（`prepare-application.mjs`）。
+- **送出你沒要求它送出的申請。** 每個 mode 都為每個欄位起草答案，由你審閱並點擊送出。唯一的例外是 [`auto-apply`](modes/auto-apply.md)：你指名啟動、指定職缺後，它只在你設定的分數門檻與每日上限之內送出，送出前後各存一張截圖，遇到 CAPTCHA、登入或你的檔案無法回答的問題就停下。腳本從不發出 POST（`prepare-application.mjs`）。
 - **寄送郵件。** 只寫草稿。整個程式碼庫裡沒有任何郵件寄送模組。
 - **回傳資料。** 沒有遙測，不檢查更新，沒有我們的後端。你的履歷只從你的機器送往你選擇的 AI 供應商，不去任何別的地方。
 - **催你申請低於 4.0/5 的職缺。** 它會告訴你別申請。你可以不聽，它會明說。
@@ -59,7 +59,7 @@ claude   # 或 codex / agy / grok
 | 功能                     | 說明                                                                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **A-H 評估**             | 職缺摘要、履歷比對（標註每條要求在這個職缺裡有多重要，以及權重來自職缺描述的措辭、結構還是估算，逐條標註；估算永遠不能進入最高一級）、職級策略、薪酬調查、個人化、面試準備（STAR+R），再加上區塊 G 的職缺可信度檢查（是否仍在徵人、是否為重複刊登：只陳述觀察，不下定論），以及一個工作許可訊號（把明確不提供簽證擔保的職缺描述標記為硬性阻礙） |
-| **Human-in-the-Loop**    | AI 評估並推薦，你決定並行動。系統從不送出申請：最終決定權永遠在你手上 <!-- hitl: absolute guarantee. Do not add "automatically", "by itself", "without your permission" or any other hedge when translating this row. -->               |
+| **Human-in-the-Loop**    | AI 評估並推薦，你決定並行動。每個 mode 都在送出前停下，最終決定權在你手上；唯一的例外是 `auto-apply`，只有你指名啟動時才會送出 <!-- hitl: absolute guarantee. Keep "every mode stops before Submit" and the single named auto-apply exception; do not add "automatically", "by itself", "without your permission" or any other hedge when translating this row. -->               |
 | **ATS PDF 產生**         | ATS 可讀的履歷，根據你自己的經歷、針對每份職缺描述客製，採用 Space Grotesk + DM Sans 設計                                                  |
 | **求職信產生器**         | 基於調查的求職信：關鍵字呼應、四個互動式角度提問（為什麼／問題／方法／語氣）、在對話中審核草稿，以及透過與履歷相同的 HTML + Playwright 流程產生 A4 PDF。每次評估自動起草；用 `/career-fetch cover` 依需求完成並產生 |
 | **履歷之外**             | 企業調查（[`deep`](modes/deep.md)）揭示 AI 策略、近期動向、工程文化，以及你的履歷應該採取的角度。聯絡人探索（[`contacto`](modes/contacto.md)）找出值得聯絡的招募主管、招募人員或團隊成員，並草擬一則不超過 300 字元、針對聯絡人類型調整過的 LinkedIn 訊息。正式申請郵件草稿（[`email`](modes/email.md)）把已評估的報告或貼上的職缺描述變成主旨、內文和附件清單，不寄送、不送出、不點擊任何內容。申請讓你排進隊伍，調查讓你獲得對話。 |
@@ -77,7 +77,7 @@ claude   # 或 codex / agy / grok
 | **求職平台掃描器**       | 預先設定 100+ 家企業（Anthropic、OpenAI、ElevenLabs、Retool、n8n…）+ 跨 Ashby、Greenhouse、Lever、Wellfound 的自訂網頁搜尋查詢             |
 | **已募資企業探索**       | 以審閱為先的 `company:funded` 指令從結構化的公開資料來源列出近期獲得募資的企業與來源診斷，不更動你的資料                                    |
 | **批次處理**             | 用無頭 Claude Code worker（`claude -p`）並行評估，每個 worker 只能執行指定的 career-fetch 腳本                                                                                  |
-| **Dashboard TUI**        | 在終端機裡瀏覽、篩選和排序你的流程                                                                                                        |
+| **Web UI**               | 本機瀏覽器介面（只綁定 127.0.0.1），可瀏覽流程、改狀態、處理 Inbox、產生 PDF                                                               |
 | **流程完整性**           | 自動合併、去重、狀態正規化、健康檢查                                                                                                      |
 | **面試套件**             | 按時間區塊安排的準備計畫、附回饋的練習、面試後檢討（[`interview/`](modes/interview/README.md)），以及企業警訊偵測器（[`interview-redflag`](modes/interview-redflag.md)） |
 | **Offer 階段**           | 合約閱讀助手：逐條款解讀加上給律師的問題清單（[`offer-prep`](modes/offer-prep.md)），以及期望／公告／實際薪資差距分析器（`salary-gap.mjs`）   |
@@ -88,7 +88,7 @@ claude   # 或 codex / agy / grok
 
 ## 運作原理
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads resume.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
 ## 快速開始
 
@@ -153,6 +153,7 @@ npm ci --ignore-scripts
 | `scan` | 掃描你的求職平台以發現新職缺，並加入收件匣（`data/pipeline.md`） |
 | `pipeline` | 處理收件匣中等待的連結（standard 與 premium 層級可能略過明顯不合的） |
 | `apply` | 與你一起逐欄填寫申請表。送出前會停下 |
+| `auto-apply` | 替你填寫並送出申請（需指名啟動；分數門檻與每日上限設定在 `config/profile.yml`） |
 | `tracker` | 每份申請目前的進度 |
 | `followup` | 哪些申請該跟進了，並附草稿 |
 
@@ -186,15 +187,17 @@ npm ci --ignore-scripts
 
 | 命令 | 作用 |
 | --- | --- |
-| [`pdf`](modes/pdf.md) | ATS 最佳化履歷，輸出為 PDF |
+| [`prepare-resume`](modes/prepare-resume.md) | 為單一職缺產出 ATS 最佳化履歷 PDF（別名：`pdf`） |
+| [`prepare-all`](modes/prepare-all.md) | 為單一職缺準備客製化履歷、求職信與草擬答案。不開瀏覽器、不送出 |
 | [`ats`](modes/ats.md) | 檢查產生的履歷對 ATS 是否友善：評分及可修正的問題 |
-| [`text`](modes/text.md) | 客製化的 markdown 履歷（與 `cv.md` 一致，不產生 PDF） |
+| [`text`](modes/text.md) | 客製化的 markdown 履歷（與 `resume.md` 一致，不產生 PDF） |
 | [`latex`](modes/latex.md) | 把履歷匯出為 LaTeX/Overleaf 的 `.tex` |
-| [`latex-tex`](modes/latex-tex.md) | 就地客製化你自己的 `resume.tex`（需主動啟用；預設仍是 `cv.md`） |
+| [`latex-tex`](modes/latex-tex.md) | 就地客製化你自己的 `resume.tex`（需主動啟用；預設仍是 `resume.md`） |
 | [`cover`](modes/cover.md) | 求職信，根據貼上的職缺描述或已評估的報告（`cover {slug}`） |
 | [`email`](modes/email.md) | 正式的求職郵件草稿。僅限草稿：絕不寄出、提交或點擊 |
 | [`contacto`](modes/contacto.md) | 找到用人主管、招募人員或同業，並草擬一則 LinkedIn 訊息 |
 | [`apply`](modes/apply.md) | 即時申請助手（使用此儲存庫中的 Playwright）。不會送出 |
+| [`auto-apply`](modes/auto-apply.md) | 不經審閱就填寫並送出申請。只能指名啟動：分數門檻、每日上限、送出前後截圖；遇到 CAPTCHA、登入或無法回答的問題就停下 |
 
 **面試**
 
@@ -268,18 +271,16 @@ node scan.mjs --verify          # zero-token discovery + Playwright liveness che
 
 驗證是循序執行的，而且只針對新職缺（去重之後），所以成本是有上限的。
 
-## 儀表板 TUI
+## Web UI
 
-內建的終端機儀表板讓你以視覺化方式瀏覽你的流程：
+本機網頁介面，可以瀏覽流程、修改應徵狀態、處理 Inbox、產生 CV。它讀寫的檔案跟 CLI 相同，只綁定 127.0.0.1，不會把資料送到任何地方。
 
 ```bash
-npm run serve:dashboard   # launch the TUI
-npm run build:dashboard   # optional: build the standalone binary
+npm --prefix web ci --ignore-scripts   # 只需一次
+npm run ui                             # 啟動並打開瀏覽器
 ```
 
-功能：10 個篩選分頁、8 種排序模式、分組／平鋪檢視、延遲載入預覽、行內狀態修改。
-
-還有一個**實驗性的 Web UI**（alpha 版，選用：除非你主動啟動，否則不會執行任何東西）：見 [`web/README.md`](web/README.md)。
+`npm run ui` 跑的是開發伺服器，每頁第一次打開時才編譯；日常使用建議裝成開機服務（`node web/scripts/web-service.mjs install`），它跑的是正式建置版。目前是 alpha 版，選用：除非你主動啟動，否則不會執行任何東西。參數和開機自動啟動的設定見 [`web/README.md`](web/README.md) 與 [`docs/WEB_UI.md`](docs/WEB_UI.md)。
 
 ## 專案結構
 
@@ -289,7 +290,7 @@ career-fetch/
 ├── CLAUDE.md                    # Claude Code wrapper (imports AGENTS.md)
 ├── CODEX.md                     # Codex wrapper (imports AGENTS.md)
 ├── GEMINI.md                    # Legacy no-op guard to avoid Antigravity duplicate context
-├── cv.md                        # Your CV (create this)
+├── resume.md                        # Your CV (create this)
 ├── article-digest.md            # Your proof points (optional)
 ├── config/
 │   └── profile.example.yml      # Template for your profile
@@ -309,7 +310,6 @@ career-fetch/
 ├── batch/
 │   ├── batch-prompt.md          # Self-contained worker prompt
 │   └── batch-runner.sh          # Orchestrator script
-├── dashboard/                   # Go TUI pipeline viewer
 ├── data/                        # Your tracking data (gitignored)
 ├── reports/                     # Evaluation reports (gitignored)
 ├── output/                      # Generated PDFs (gitignored)
@@ -320,7 +320,7 @@ career-fetch/
 
 ## 外部資料目錄（選用）
 
-預設情況下，使用者層資料（如 `cv.md`、`portals.yml`，以及 `data/`、`reports/`、`output/` 資料夾）位於專案根目錄內。
+預設情況下，使用者層資料（如 `resume.md`、`portals.yml`，以及 `data/`、`reports/`、`output/` 資料夾）位於專案根目錄內。
 
 為了把個人資料和程式碼分開（更方便切換分支、拉取更新或測試多個個人資料），你可以按以下優先順序設定一個外部資料目錄：
 
@@ -340,14 +340,13 @@ career-fetch/
 - **追蹤檔覆寫下的 PDF：** `generate-pdf.mjs` 會先解析 `CAREER_OPS_TRACKER`，再推導工作區，所以設定了覆寫時，工作區就是存放該追蹤檔的資料夾（如果追蹤檔位於 `data/` 資料夾中，則是它的上一層資料夾）。這時履歷的 HTML 和每個 PDF 都必須位於該工作區內，清單也會移到它的 `data/pdf-index.tsv`。求職信仍以 `{DATA_ROOT}/output/` 為目標，所以當該資料夾不在追蹤檔的工作區內時，求職信會被拒絕寫入。
 - **程式碼層維持不動：** `node_modules/`、`providers/`、`modes/` 以及腳本本身一律相對於儲存庫解析，從不相對於資料根目錄。
 
-Go 版儀表板 TUI、Node.js 腳本和 AI 代理模式都會自動遵循這個解析層級。
+Web UI、Node.js 腳本和 AI 代理模式都會自動遵循這個解析層級。
 
 ## 技術堆疊
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat&logo=playwright&logoColor=white)
-![Go](https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white)
-![Bubble Tea](https://img.shields.io/badge/Bubble_Tea-FF75B5?style=flat&logo=go&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat&logo=next.js&logoColor=white)
 
 支援的 CLI：Claude Code、Codex、Antigravity CLI、Grok Build CLI。
 
@@ -357,7 +356,7 @@ Go 版儀表板 TUI、Node.js 腳本和 AI 代理模式都會自動遵循這個�
 career-fetch 是一個開源的 AI 求職工具，在你的 AI 程式碼 CLI（Claude Code、Codex、Antigravity 或 Grok）裡於本機執行，把每一個決定都留給你。它依你的履歷評估職缺、產生適配 ATS 的 PDF、找出該聯絡的對象，並在一個地方追蹤所有進度。它從 [career-ops](https://github.com/career-ops-hq/career-ops) 複製而來，之後獨立維護（見 [NOTICE](NOTICE)）。
 
 **客製化履歷會捏造內容嗎？**
-不應該，提示詞裡也這麼寫：只改寫，絕不捏造。`generate-pdf` 會擋下數字或事實在你的資料來源中找不到的履歷，除非你傳入 `--skip-fact-check`。`pdf` 模式還會執行 `cv-title-check.mjs`：它依公司和日期，把客製化履歷中的每個職稱與 cv.md 中同一份工作的職稱比對，有不同就請你決定保留還是改回。它只提醒、不阻擋，因為調整職稱的寫法有時是你自己的選擇。目前還沒有任何檢查評判改寫：[#1411](https://github.com/career-ops-hq/career-ops/issues/1411)（不通過即阻止的真實性檢查）在追蹤這一點。在此之前，每份履歷送出前都請自己讀一遍。[法律聲明](LEGAL_DISCLAIMER.md) 用更長的篇幅說了同樣的話。
+不應該，提示詞裡也這麼寫：只改寫，絕不捏造。`generate-pdf` 會擋下數字或事實在你的資料來源中找不到的履歷，除非你傳入 `--skip-fact-check`。`prepare-resume` 模式還會執行 `cv-title-check.mjs`：它依公司和日期，把客製化履歷中的每個職稱與 resume.md 中同一份工作的職稱比對，有不同就請你決定保留還是改回。它只提醒、不阻擋，因為調整職稱的寫法有時是你自己的選擇。目前還沒有任何檢查評判改寫：[#1411](https://github.com/career-ops-hq/career-ops/issues/1411)（不通過即阻止的真實性檢查）在追蹤這一點。在此之前，每份履歷送出前都請自己讀一遍。[法律聲明](LEGAL_DISCLAIMER.md) 用更長的篇幅說了同樣的話。
 
 **我可以免費執行 career-fetch，或改用較便宜／本機的模型嗎？**
 可以。Antigravity CLI 有免費額度（[docs/FREE_TIER.md](docs/FREE_TIER.md)），預算指南也說明了較便宜的模型和本機端點。完整設定見 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)。
@@ -375,7 +374,7 @@ Claude Code、Codex、Antigravity CLI 和 Grok Build CLI。四個都能互動式
 career-fetch 可以在 Windows 上執行。平台相關的設定和已知的坑（Git Bash 偵測、行尾符號、工作排程器）在 [docs/WINDOWS.md](docs/WINDOWS.md)。如果安裝過程中技能因 symlink 錯誤而載入失敗，解法在 [docs/FAQ.md](docs/FAQ.md)。完整步驟見 [docs/SETUP.md](docs/SETUP.md)。
 
 **career-fetch 會自動幫我投遞職缺嗎？**
-不會。career-fetch 是篩選器，不是亂槍打鳥的自動投遞工具。AI 負責評估、排序與草擬；審閱與決定由你來做。它會草擬、填寫，但從不送出。由你按下送出。這種保留人工把關的設計，正是整套系統的重點。
+只有在你指名要求時才會。career-fetch 是篩選器，不是亂槍打鳥的自動投遞工具。AI 負責評估、排序與草擬；審閱與決定由你來做，由你按下送出。唯一的例外是 `auto-apply`：你為指定的職缺啟動它，它只送出分數達到門檻（預設 4.0）的職缺，每天最多送到你設的上限（預設 30），每次送出前後各存一張截圖。
 
 **career-fetch 是免費且開源的嗎？**
 是。程式碼採 MIT 授權，[`employers/`](employers/) 裡的雇主資料採 CC BY 4.0，沒有付費方案。

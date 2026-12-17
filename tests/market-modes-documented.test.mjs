@@ -12,7 +12,7 @@
 // zh-TW, ko, id — were invisible to the system that would have used them.
 //
 // A set is "shipped" when it has _shared.md, which is what makes it a market
-// set rather than a subdirectory like modes/interview/ or modes/pdf/.
+// set rather than a subdirectory like modes/interview/ or modes/prepare-resume/.
 //
 // Run:  node --test tests/market-modes-documented.test.mjs
 

@@ -22,7 +22,7 @@ fs.writeFileSync(path.join(root, "data/applications.md"), `# Fictional browser f
 | 27 | 2026-11-02 | Fixture Missing | Support | Leipzig | 3.0/5 | Evaluated | — | | Fictional fixture only | ${job("missing")} |
 `);
 fs.writeFileSync(path.join(root, "reports/021-fixture-near.md"), `# Fixture Near — Engineer\n\n**URL:** ${job("near")}\n\nFictional browser test report.\n`);
-fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 // The plugin's own columns. Edge sits exactly on the 45 min limit the suite
 // uses, Far one minute over it. Stale was computed for a place the posting has
 // since left. The last lines are malformed and must not break the page.

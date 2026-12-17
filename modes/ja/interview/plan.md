@@ -10,7 +10,7 @@
 2. **面接の日時**（必須）— 残り時間を計算するため
 3. **面接官の氏名と役割**（判明していれば）— 準備の深さとトーンを左右する。後半のラウンド（panel / onsite loop）では、複数の面接官が同時に名前を挙げられることが多い。名前の出所は、ユーザー本人、貼り付けられたカレンダー招待、日程調整メールなど。2 名以上の面接官が挙がっている場合は、Step 2 の Panel Intel の注記を参照。
 4. **ラウンド種別**（判明していれば）— screening、technical/domain-specific、design/case study、behavioral panel
-5. **CV**（`cv.md`）+ `article-digest.md`（存在すれば）— 経験・スキル・proof point を読み取る
+5. **CV**（`resume.md`）+ `article-digest.md`（存在すれば）— 経験・スキル・proof point を読み取る
 6. **プロファイル**（`config/profile.yml` + `modes/_profile.md`）— narrative、archetype、ターゲットを読み取る
 7. **ストーリーバンク**（`interview-prep/story-bank.md`）— 既存の STAR+R ストーリー（その数値は Rules の provenance ルールに従う）
 8. **質問バンク**（`interview-prep/question-bank.md`）— 既存のギャップ（ファイルが存在すれば）
@@ -29,7 +29,7 @@ CV と JD を読む。2 列の評価を出す：
 
 正直に。ギャップはギャップとして、はっきり示す — そうすれば準備時間を正しい場所に配分できる。
 
-**相手が「必要だ」と言ったこと（Input 10 で述べられた優先事項が見つかった場合のみ）。** これをプランの冒頭、強み / ギャップの 2 列より前に置く。各優先事項を、発言者・ラウンド・日付付きの短い引用として示す。例：`"..." — Hiring manager, hiring-manager round, 2026-06-01`。発言者が不明なら `speaker not recorded` と出力し、項目は残す。候補者に尋ねず、推測もしない。そのうえで各優先事項について、`interview-prep/story-bank.md`、`cv.md`、`article-digest.md` のどの既存ストーリーまたは proof point がそれに応えるかを挙げる。該当がなければ「記録に該当する経験なし」と記し、捏造した詳細で埋めるのではなく、正直に向き合うべきギャップとして扱う。強みのどれを前面に出すか、どのトピックを準備するかの順序づけでは、優先事項を 🔴 ギャップと同列に並べる。
+**相手が「必要だ」と言ったこと（Input 10 で述べられた優先事項が見つかった場合のみ）。** これをプランの冒頭、強み / ギャップの 2 列より前に置く。各優先事項を、発言者・ラウンド・日付付きの短い引用として示す。例：`"..." — Hiring manager, hiring-manager round, 2026-06-01`。発言者が不明なら `speaker not recorded` と出力し、項目は残す。候補者に尋ねず、推測もしない。そのうえで各優先事項について、`interview-prep/story-bank.md`、`resume.md`、`article-digest.md` のどの既存ストーリーまたは proof point がそれに応えるかを挙げる。該当がなければ「記録に該当する経験なし」と記し、捏造した詳細で埋めるのではなく、正直に向き合うべきギャップとして扱う。強みのどれを前面に出すか、どのトピックを準備するかの順序づけでは、優先事項を 🔴 ギャップと同列に並べる。
 
 ---
 
@@ -177,5 +177,5 @@ Block 7 — バッファ + 休息
 - **必ず休息時間を入れる。** 休息を取った候補者は、詰め込んだ候補者より良いパフォーマンスを出す。
 - **偽の企業情報を生成しない。** リサーチがなければそう言う — 企業の文化や技術的な詳細を捏造してはいけない。
 - **Block 4 の前に、実際に報告されている質問を確認する。** `interview-prep/{company-slug}-{role-slug}.md` があれば再利用する。なければ `interview-prep.md` の Step 1 クエリをこのラウンド向けに絞って実行する。タグ付けの規律は `interview-prep.md` と同じ — 出典付きは引用を添え、何も見つからなければ `[inferred from JD]` とする。これは上記「偽の企業情報を生成しない」の事前対応版である。推測にフォールバックする前に、実在する情報を確認する。
-- **候補者の主張を捏造しない。** 速査ページ（Step 4）のアンカー文と面接前トークポイントは、候補者が実際に持っているものに根拠を置かなければならない。`cv.md`、`article-digest.md`、あるいは下記の provenance ルールに従ったストーリーバンクである。候補者が持っていない経験や指標を前提とした主張を書いてはいけない。ある主張が `interview-prep/retracted-claims.md` に載っているなら、決して含めない。
-- **ストーリーバンクの数値には provenance が必要。** ストーリーバンクが提供するのは narrative と言い回しであり、その数字は `cv.md` と同等ではない（AGENTS.md、Source-of-Truth Boundary）。ストーリーバンクの数値をアンカー文、トークポイント、学習ブロックに入れる前に、`node story-provenance-check.mjs --summary` を実行し、その数値のバケットに従う：`existing` は使ってよい。`supportedByResume` と `derived-unverified` は決して事実として言い直さない。数字を外すか、誘導的な「これで合っていますか？」ではなく AGENTS.md の 4 つの選択肢（記載どおりと確認する、正しい数字を示す、narrative のみ、「分からない」）で候補者に尋ねる。`user-cannot-confirm` は数値としては決して使わず、narrative としてのみ使う。このモードは `**Provenance:**` マーカーを書き込まない。候補者の回答はこのセッション内でのみ有効である。
+- **候補者の主張を捏造しない。** 速査ページ（Step 4）のアンカー文と面接前トークポイントは、候補者が実際に持っているものに根拠を置かなければならない。`resume.md`、`article-digest.md`、あるいは下記の provenance ルールに従ったストーリーバンクである。候補者が持っていない経験や指標を前提とした主張を書いてはいけない。ある主張が `interview-prep/retracted-claims.md` に載っているなら、決して含めない。
+- **ストーリーバンクの数値には provenance が必要。** ストーリーバンクが提供するのは narrative と言い回しであり、その数字は `resume.md` と同等ではない（AGENTS.md、Source-of-Truth Boundary）。ストーリーバンクの数値をアンカー文、トークポイント、学習ブロックに入れる前に、`node story-provenance-check.mjs --summary` を実行し、その数値のバケットに従う：`existing` は使ってよい。`supportedByResume` と `derived-unverified` は決して事実として言い直さない。数字を外すか、誘導的な「これで合っていますか？」ではなく AGENTS.md の 4 つの選択肢（記載どおりと確認する、正しい数字を示す、narrative のみ、「分からない」）で候補者に尋ねる。`user-cannot-confirm` は数値としては決して使わず、narrative としてのみ使う。このモードは `**Provenance:**` マーカーを書き込まない。候補者の回答はこのセッション内でのみ有効である。

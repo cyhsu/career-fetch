@@ -9,17 +9,17 @@ console.log('\nAn employer named by "at <Name>, I ..."');
 
 // The employer pattern reads a name only after "worked at", "joined", "Employer:"
 // or "Company:". A letter usually says it another way, so a made-up employer in
-// these sentences was never compared with cv.md (#6371):
+// these sentences was never compared with resume.md (#6371):
 //
 //   "At Globex Corporation, I cut claim-form rendering 92%."
 //   "In my current role as a Data Scientist at Globex, I have shipped ..."
 //
 // The other half of this file matters as much. A letter also names the company
-// it is addressed to, which cv.md never contains, so a sentence that only
+// it is addressed to, which resume.md never contains, so a sentence that only
 // mentions a company must stay unread or a truthful letter stops generating.
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-at-employer-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const config = join(tmp, 'cv-facts.json');
   const writeConfig = (allowFacts = []) => writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: allowFacts, forbidden_phrases: [], warn_phrases: [] }));
   writeConfig();
@@ -126,13 +126,13 @@ try {
   claims('two employers are read apart', 'At Microsoft and Amazon, I led the team.', ['microsoft', 'amazon']);
   claims('"The" is not part of the name', 'At The Home Depot, I led the team.', ['home depot']);
 
-  // A truthful letter still passes: the gate only asks that cv.md names it.
+  // A truthful letter still passes: the gate only asks that resume.md names it.
   passes('a backed employer passes', 'At Acme, I cut duplicate records 92%.');
   passes('a backed employer with its legal form passes', 'At Acme Corp, I cut duplicate records 92%.');
   passes('"The" does not stop a backed employer', 'At The Home Depot, I led the team.', '### Home Depot\n\n- Led the team.');
   passes('both of two backed employers pass', 'At Acme and Initech, I led the team.', '### Acme\n\n### Initech\n\n- Led the team.');
-  passes('a curly apostrophe matches a straight one in cv.md', 'At Macy’s, I led the team.', "### Macy's\n\n- Led the team.");
-  passes('a straight apostrophe matches a curly one in cv.md', "At Macy's, I led the team.", '### Macy’s\n\n- Led the team.');
+  passes('a curly apostrophe matches a straight one in resume.md', 'At Macy’s, I led the team.', "### Macy's\n\n- Led the team.");
+  passes('a straight apostrophe matches a curly one in resume.md', "At Macy's, I led the team.", '### Macy’s\n\n- Led the team.');
   passes('a backed "&" name passes when the letter escapes it', '<p>At Johnson &amp; Johnson, I led the team.</p>', '### Johnson & Johnson\n\n- Led the team.');
   blocksOn('only the unbacked one of two employers blocks', 'At Acme and Globex, I led the team.', ['globex']);
   writeConfig(['globex']);
@@ -140,7 +140,7 @@ try {
   writeConfig();
 
   // The addressed company. None of these says the candidate worked there, and
-  // cv.md will not name it. Each would block a truthful letter if it were read.
+  // resume.md will not name it. Each would block a truthful letter if it were read.
   for (const sentence of [
     'At Stripe, I would start by reading the incident reviews.',
     'At Stripe, I will start by reading the incident reviews.',
@@ -212,7 +212,7 @@ try {
   ]) {
     noClaim(`a denial claims nothing: "${sentence}"`, sentence);
   }
-  passes('a denial about a company cv.md never names passes', 'At Stripe, I have never worked as an employee.');
+  passes('a denial about a company resume.md never names passes', 'At Stripe, I have never worked as an employee.');
 
   // A job word has to be what leads to the name. The first of these is from a
   // real letter: past tense, first person, and still about the addressed company.
@@ -270,12 +270,12 @@ try {
   claims('the older trigger and the new one agree on one claim', 'I worked at Globex, where I led the team.', ['globex']);
 
   // The way a letter reaches the gate: rendered from its payload, addressed to a
-  // company cv.md never names.
+  // company resume.md never names.
   const letter = fields => buildHtml({
     candidate: { name: 'Jane Doe' },
     letter: { role_title: 'Engineer', company: 'Stripe', city: 'Dublin', opening: 'I am applying for the Engineer role at Stripe.', profile_intro: 'Profile.', ...fields },
   });
-  passes('a letter to a company cv.md never names passes',
+  passes('a letter to a company resume.md never names passes',
     letter({ profile_intro: 'At Acme, I cut duplicate records 92%. At Stripe, I would start with the incident reviews.' }));
   blocksOn('a letter with a made-up employer blocks',
     letter({ profile_intro: 'In my current role at Globex, I cut duplicate records 92%. At Stripe, I would start with the incident reviews.' }), ['globex']);

@@ -7,12 +7,12 @@ Kullanıcı belirli bir şirket+rol için ya da bir iş ilanı URL'sinin arkası
 1. **Şirket adı** ve **rol başlığı** (gerekli)
 2. `reports/` içindeki **Değerlendirme raporu** (varsa) — arketip, eksikler ve eşleşen kanıt noktaları için oku
 3. `interview-prep/story-bank.md` adresindeki **Story bank** — mevcut hazırlanmış hikayeler için oku
-4. `cv.md` + `article-digest.md` içindeki **CV** — kanıt noktaları için oku
+4. `resume.md` + `article-digest.md` içindeki **CV** — kanıt noktaları için oku
 5. `config/profile.yml` + `modes/_profile.md` içindeki **Profil** — aday bağlamı için oku
 6. Varsa değerlendirme/PDF/başvuru akışındaki **İşe alım uzmanı (recruiter) tarafı risk haritası** — mülakat sürecinin çözmesi gereken risk kategorileri için `modes/heuristics/recruiter-side.md` dosyasını kullan
 7. Kullanıcıda varsa bu şirket için **kahve sohbeti (coffee chat) notları** (isteğe bağlı — aşağıdaki "Kahve Sohbeti Çapraz Kontrolü" bölümüne bak)
 8. **Daha önce söylenen maaş** — tracker# biliniyorsa `node salary-gap.mjs --stated-for <tracker#>` çalıştır (sıfır token). Önceki her `stated` gözlemi, daha önceki bir turda belirli bir görüşmeciye zaten söylenmiş bir rakamdır — adayın tutarlı kalması için bunu Süreç Özeti'nde (Adım 2) veya İK / İşe Alım Uzmanı paketinde (Adım 4) "daha önce konuşuldu" hatırlatması olarak göster.
-9. **HM denetimi** — varsa değerlendirme raporunun `## HM Audit` bölümü (`modes/pdf/hm-audit.md` tarafından yazılır). İnceleyici personasını, onun dayandığı kaynakları ve o inceleyicinin hangi CV maddelerini çıkaracağını içerir. İşe alım yöneticisini sıfırdan yeniden araştırmak yerine bunu kullan.
+9. **HM denetimi** — varsa değerlendirme raporunun `## HM Audit` bölümü (`modes/prepare-resume/hm-audit.md` tarafından yazılır). İnceleyici personasını, onun dayandığı kaynakları ve o inceleyicinin hangi CV maddelerini çıkaracağını içerir. İşe alım yöneticisini sıfırdan yeniden araştırmak yerine bunu kullan.
 
 ## Kahve Sohbeti Çapraz Kontrolü (isteğe bağlı, Kuzey Amerika'ya özgü)
 
@@ -195,7 +195,7 @@ O turun Platform'u "HireVue" olduğunda (tespit edildi ama `isAIInterviewerPlatf
 
 ## Adım 4 — Olası Sorular (kitleye göre)
 
-Keşfedilen ve çıkarılan tüm soruları soru türüne göre değil, soruyu soran kitleye göre gruplandır. Her kitle içinde, `cv.md`, `article-digest.md`, `config/profile.yml` ve `modes/_profile.md` kullanarak adaya özel yanıtlar hazırla. **Asla soru uydurma** — kaynaklı sorular kaynak belirtmeli, çıkarılan sorular `[inferred from JD]` olarak etiketlenmelidir.
+Keşfedilen ve çıkarılan tüm soruları soru türüne göre değil, soruyu soran kitleye göre gruplandır. Her kitle içinde, `resume.md`, `article-digest.md`, `config/profile.yml` ve `modes/_profile.md` kullanarak adaya özel yanıtlar hazırla. **Asla soru uydurma** — kaynaklı sorular kaynak belirtmeli, çıkarılan sorular `[inferred from JD]` olarak etiketlenmelidir.
 
 Eğer o profil dosyalarından herhangi biri eksik, tamamlanmamış veya güncel değilse, boşluğu satır içinde (inline) belirt (örn. "maaş hedefi bilinmiyor — İK'nın bandına bırak (defer to recruiter band)") ve hazırlığı engellemek yerine elde olanlarla devam et. Modun değeri kısmi ama dürüst bir çıktı sağlamaktır, mükemmel-veya-hiçbir-şey değil.
 
@@ -218,7 +218,7 @@ Bu durum özellikle kıdemli (senior), teknik ve liderlik cevapları için önem
 - **Lokasyon / uzaktan / vize** — `config/profile.yml` içindeki lokasyon politikası ve ilan edilen rolün politikasından türetilen cevap. İşe alım uzmanının doğru yönlendirebilmesi için `modes/_profile.md` dosyasındaki kırmızı çizgileri (deal-breakers) işaretle.
 - **Zaman çizelgesi / müsaitlik / ihbar süresi** — hisler değil, rakamlar.
 - **Devam eden diğer süreçler** — sadece önerilen çerçeveleme; adayı asla yalan söylemeye itme.
-- **Geçmişte olası uyarı işaretleri (red flags)** — boşluklar, geçişler, `cv.md` + `_profile.md`'den gelen olağandışı unsurlar. Dürüst, belirgin, ileriye dönük çerçeveleme — asla savunmacı olma.
+- **Geçmişte olası uyarı işaretleri (red flags)** — boşluklar, geçişler, `resume.md` + `_profile.md`'den gelen olağandışı unsurlar. Dürüst, belirgin, ileriye dönük çerçeveleme — asla savunmacı olma.
 
 ### Kitle: `hiring-manager`
 
@@ -283,7 +283,7 @@ Bu eşleştirmeyi Adım 4'teki **her kitle paketi (audience pack) başına** ça
 
 Tabloyu doldurmadan önce `node story-provenance-check.mjs --summary` çalıştır. Bir hikaye anlatısıyla eşleşir; içindeki rakamlar ayrı bir sorudur. Rakamları `supportedByResume` veya `derived-unverified` olan her eşleşmiş hikaye için bunu Boşluk/Eksik? sütununda belirt ("rakam doğrulanmadı: {rakam}"), böylece aday ya AGENTS.md'deki dört sonuçla rakamı doğrular ya da hikayeyi rakamsız anlatır. `user-cannot-confirm` olan bir hikaye yalnızca anlatısıyla eşleşir, rakamlarıyla asla. Doğrulanmamış bir rakamı bu hazırlık belgesinde kesinmiş gibi asla tekrar yazma: buraya yazılan bir rakam, bir tahminin story bank'e gerçek olarak geri dönmesinin yoludur.
 
-Her eksik için şunları öner: "{konu} hakkında bir hikayeye ihtiyacınız var. Şunu düşünün: {cv.md'den STAR+R hikayesi olabilecek belirli bir deneyim}."
+Her eksik için şunları öner: "{konu} hakkında bir hikayeye ihtiyacınız var. Şunu düşünün: {resume.md'den STAR+R hikayesi olabilecek belirli bir deneyim}."
 
 Kullanıcı eksik hikayeleri taslağa dökmek isterse, STAR+R formatını oluşturmalarına yardımcı ol ve bunları `interview-prep/story-bank.md` dosyasına, `templates/story-bank.template.md` biçimiyle birebir aynı bir `### ` bloğu olarak ekle (dosya yoksa o şablondan oluştur). Etiketleri İngilizce bırak, `**A (Action):**` satırını her zaman ekle ve `**Provenance:**` satırı ekleme.
 
@@ -318,7 +318,7 @@ Söylenecek, yapılacak ve kaçınılacak şeyler — kimin dinlediğine göre b
 
 ### Teknik Değerlendirme / Ekip Görüşmesine (peer / technical panel)
 
-- **Giriş yapılacak konu (lead with)**: `cv.md` / `article-digest.md` içindeki stack ile alakalı kanıt noktaları.
+- **Giriş yapılacak konu (lead with)**: `resume.md` / `article-digest.md` içindeki stack ile alakalı kanıt noktaları.
 - **Kaçınılması gerekenler**: bu şirkete özel Glassdoor / Blind incelemelerinde işaretlenen anti-pattern'ler.
 - **Ters sorular (Reverse questions)**: nöbet rotasyonu, kod inceleme normları, deployment ritmi, katıldıklarında onları nelerin şaşırttığı.
 

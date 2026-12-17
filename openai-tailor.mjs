@@ -51,8 +51,8 @@ const DATA_ROOT = getCareerOpsRoot();
 const PATHS = {
   shared:   join(ROOT, 'modes', '_shared.md'),
   writing:  join(ROOT, 'modes', '_writing.md'),
-  pdfMode:  join(ROOT, 'modes', 'pdf.md'),
-  cv:       join(DATA_ROOT, 'cv.md'),
+  pdfMode:  join(ROOT, 'modes', 'prepare-resume.md'),
+  cv:       join(DATA_ROOT, 'resume.md'),
   profile:  getProfilePath(),
   template: join(ROOT, 'templates', 'cv-template.html'),
   output:   join(DATA_ROOT, 'output'),
@@ -219,11 +219,11 @@ const sharedContext  = readFile(PATHS.shared, 'modes/_shared.md', false);
 // _writing.md since #1710 — a CV-tailoring script needs them, unlike the eval
 // engines that read the eval-core _shared.md alone.
 const writingContext = readFile(PATHS.writing, 'modes/_writing.md', false);
-const pdfModeLogic   = readFile(PATHS.pdfMode, 'modes/pdf.md', false);
+const pdfModeLogic   = readFile(PATHS.pdfMode, 'modes/prepare-resume.md', false);
 // Opt-in privacy filter (privacy.redact_contact_info in config/profile.yml):
 // keep name/contact details out of the prompt sent to the model.
 const profileYmlRaw  = readFile(PATHS.profile, 'config/profile.yml', true);
-const cvContent      = redactIfEnabled(readFile(PATHS.cv, 'cv.md', true), profileYmlRaw);
+const cvContent      = redactIfEnabled(readFile(PATHS.cv, 'resume.md', true), profileYmlRaw);
 const profileContent = redactIfEnabled(profileYmlRaw, profileYmlRaw);
 const templateHtml   = readFile(PATHS.template, 'templates/cv-template.html', true);
 
@@ -257,7 +257,7 @@ ${templateHtml}
 ═══════════════════════════════════════════════════════
 CANDIDATE BASE CV & PROFILE
 ═══════════════════════════════════════════════════════
-[cv.md]
+[resume.md]
 ${cvContent}
 
 [config/profile.yml]
@@ -342,7 +342,7 @@ if (!(maxTokens > 0)) {
   process.exit(1);
 }
 
-console.log(`\n🔒  Privacy: your cv.md + JD will be sent to ${endpointHost}.`);
+console.log(`\n🔒  Privacy: your resume.md + JD will be sent to ${endpointHost}.`);
 console.log(`🤖  Calling ${modelName} via ${endpointHost} (output cap ${maxTokens} tokens)... this may take a minute.\n`);
 
 const headers = { 'Content-Type': 'application/json' };

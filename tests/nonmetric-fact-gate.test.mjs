@@ -8,7 +8,7 @@ console.log('\nNon-metric fact gate');
 
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-nonmetric-facts-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const config = join(tmp, 'cv-facts.json');
   writeFileSync(source, 'Senior Platform Engineer at Acme Labs. Built using React and Docker. Cut spend to $120k and closed a €90,000 deal.');
   writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [] }));
@@ -703,7 +703,7 @@ Cut latency by 33\%.
   // Scope-verb inflation and unsourced adoption claims (#3685), end to end
   // through verifyFacts and its real source files. Both cases below were passed
   // by the gate in a real run and had to be caught by hand.
-  const scopeSource = join(tmp, 'scope-cv.md');
+  const scopeSource = join(tmp, 'scope-resume.md');
   writeFileSync(scopeSource, [
     'Contributed to the migration to a service architecture.',
     'Implemented the ingest pipeline for the analytics team.',
@@ -738,7 +738,7 @@ Cut latency by 33\%.
 
   // "worked on" is the participation wording #3685 names beside "contributed
   // to". Reading it as no-evidence let every stronger rewrite of it through.
-  const workedOnSource = join(tmp, 'worked-on-cv.md');
+  const workedOnSource = join(tmp, 'worked-on-resume.md');
   writeFileSync(workedOnSource, 'Worked on the migration.\nWorked at Acme Labs as a Platform Engineer.');
   const workedOn = verifyFacts('Led the migration.', {
     sourcePaths: [workedOnSource], configPath: config,
@@ -752,7 +752,7 @@ Cut latency by 33\%.
 
   // Employment wording is not a scope claim, so it must not become the weaker
   // side of a comparison for anything it shares a noun with.
-  const employmentOnly = join(tmp, 'employment-cv.md');
+  const employmentOnly = join(tmp, 'employment-resume.md');
   writeFileSync(employmentOnly, 'Worked at Acme Labs on the billing migration.');
   const employment = verifyFacts('Led the billing migration.', {
     sourcePaths: [employmentOnly], configPath: config,
@@ -765,7 +765,7 @@ Cut latency by 33\%.
 
   // A verb binds to its own work item. The strong half of a compound source
   // sentence must not vouch for the weak half.
-  const compoundSource = join(tmp, 'compound-cv.md');
+  const compoundSource = join(tmp, 'compound-resume.md');
   writeFileSync(compoundSource, 'Contributed to the billing migration and led the payments rewrite.');
   const compoundWeak = verifyFacts('Led the billing migration.', {
     sourcePaths: [compoundSource], configPath: config,
@@ -788,7 +788,7 @@ Cut latency by 33\%.
     ['Built the customer support dashboard.', 'Developed the customer support dashboard.', 'a tier word inside the object is not the source verb'],
     ['Led the onboarding platform team.', 'Customer Support Lead for the onboarding platform.', 'a title in the source supports the claim'],
   ];
-  const unrankedSource = join(tmp, 'unranked-cv.md');
+  const unrankedSource = join(tmp, 'unranked-resume.md');
   for (const [target, sourceLine, label] of unrankedCases) {
     writeFileSync(unrankedSource, sourceLine);
     const result = verifyFacts(target, { sourcePaths: [unrankedSource], configPath: config });
@@ -817,9 +817,9 @@ Cut latency by 33\%.
 
   // The scope and adoption word lists are English. On another language the
   // checks do not run, and coverage says so instead of reporting a clean pass.
-  const englishSource = join(tmp, 'english-cv.md');
+  const englishSource = join(tmp, 'english-resume.md');
   writeFileSync(englishSource, 'Contributed to the billing migration for the payments team.');
-  const germanSource = join(tmp, 'german-cv.md');
+  const germanSource = join(tmp, 'german-resume.md');
   writeFileSync(germanSource, 'Mitarbeit an der Migration der Abrechnung für das Team und die Kunden.');
   const languageCases = [
     ['Lideré la migración de facturación para el equipo de pagos.', englishSource, 'a non-English document is reported as not checked'],
@@ -837,10 +837,10 @@ Cut latency by 33\%.
   }
 
   // Simplified Chinese has its own profile (#5290), so a Chinese CV checked
-  // against a Chinese cv.md is read. Any other pairing keeps the warning: a
-  // Chinese CV with an English cv.md, and Traditional Chinese or Japanese,
+  // against a Chinese resume.md is read. Any other pairing keeps the warning: a
+  // Chinese CV with an English resume.md, and Traditional Chinese or Japanese,
   // which have no profile.
-  const zhSource = join(tmp, 'zh-cv.md');
+  const zhSource = join(tmp, 'zh-resume.md');
   writeFileSync(zhSource, '## 工作经历\n- 参与了计费系统迁移，协助完成数据库切换。\n- 贡献了内部工具的部分功能。\n');
   const zhResult = verifyFacts(
     '<html lang="zh-CN"><body><ul><li>主导了计费系统迁移，独立完成数据库切换。</li>'
@@ -862,9 +862,9 @@ Cut latency by 33\%.
   } else {
     fail(`a truthful Chinese CV did not pass: ${JSON.stringify(zhTruthful)}`);
   }
-  const hantSource = join(tmp, 'zh-hant-cv.md');
+  const hantSource = join(tmp, 'zh-hant-resume.md');
   writeFileSync(hantSource, '- 參與了計費系統遷移，協助完成資料庫切換。');
-  const jaSource = join(tmp, 'ja-cv.md');
+  const jaSource = join(tmp, 'ja-resume.md');
   writeFileSync(jaSource, '- 請求システムの移行に参加しました。');
   const zhLanguageCases = [
     ['主导了计费系统迁移。', englishSource, 'a Chinese document with an English source is reported as not checked'],
@@ -884,7 +884,7 @@ Cut latency by 33\%.
   }
 
   // A line that opens with the adjective "Driven" asserts no ownership.
-  const drivenSource = join(tmp, 'driven-cv.md');
+  const drivenSource = join(tmp, 'driven-resume.md');
   writeFileSync(drivenSource, 'Contributed to billing systems.');
   const drivenAdjective = verifyFacts('Driven backend engineer focused on billing systems.', {
     sourcePaths: [drivenSource], configPath: config,
@@ -920,7 +920,7 @@ Cut latency by 33\%.
 
   // The source side is a lemma, so a truthful CV that paraphrases its own
   // source is not punished for the rewording.
-  const paraphrased = join(tmp, 'paraphrase-cv.md');
+  const paraphrased = join(tmp, 'paraphrase-resume.md');
   writeFileSync(paraphrased, 'Three teams adopted the tool. The rollout went across the whole company.');
   const paraphrase = verifyFacts('Adopted by 3 teams. Rolled out company-wide.', {
     sourcePaths: [paraphrased], configPath: config,
@@ -931,7 +931,7 @@ Cut latency by 33\%.
     fail(`a paraphrased adoption claim was blocked: ${JSON.stringify(paraphrase)}`);
   }
 
-  const sourcedAdoption = join(tmp, 'adoption-cv.md');
+  const sourcedAdoption = join(tmp, 'adoption-resume.md');
   writeFileSync(sourcedAdoption, 'Implemented the ingest pipeline, used daily by the analytics team.');
   const adoptionAllowed = verifyFacts('Implemented the ingest pipeline, used daily by the analytics team.', {
     sourcePaths: [sourcedAdoption], configPath: config,
@@ -973,9 +973,9 @@ Cut latency by 33\%.
     fail(`allow_facts did not reach the scope check: ${JSON.stringify(allowed)}`);
   }
 
-  // generate-pdf.mjs normalizes the document before the gate reads it, and cv.md
+  // generate-pdf.mjs normalizes the document before the gate reads it, and resume.md
   // keeps its glyphs: a title copied verbatim must still pass (#6352).
-  const atsSource = join(tmp, 'ats-cv.md');
+  const atsSource = join(tmp, 'ats-resume.md');
   const roleWarnings = (sourceRole, printedRole) => {
     writeFileSync(atsSource, `### Acme \u2014 ${sourceRole}\n`);
     return verifyFacts(`<div class="job-role">${printedRole}</div>`, {
@@ -993,7 +993,7 @@ Cut latency by 33\%.
   ]) {
     const warnings = roleWarnings(sourceRole, printedRole);
     if (warnings.length === 0) {
-      pass(`a title with a ${glyph} in cv.md matches its ATS-normalized form`);
+      pass(`a title with a ${glyph} in resume.md matches its ATS-normalized form`);
     } else {
       fail(`${glyph} title read as unsourced: ${JSON.stringify(warnings)}`);
     }

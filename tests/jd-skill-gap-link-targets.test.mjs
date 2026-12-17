@@ -1,8 +1,8 @@
 // tests/jd-skill-gap-link-targets.test.mjs — jd-skill-gap reads a markdown
-// link's text, not its target, when it looks for a skill in cv.md.
+// link's text, not its target, when it looks for a skill in resume.md.
 //
 // "[infrastructure modules](https://github.com/jane/terraform-modules)" put
-// Terraform in supportedByResume through its URL alone. modes/pdf.md offers
+// Terraform in supportedByResume through its URL alone. modes/prepare-resume.md offers
 // supportedByResume skills to the tailored CV's Skills section, so a CV that
 // never names Terraform could gain it there. verify-cv-facts.mjs already reads
 // link text only (#6606).

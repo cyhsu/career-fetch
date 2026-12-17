@@ -39,7 +39,7 @@ Modalità interattiva per quando il candidato compila un modulo di candidatura (
 
 ## Fase 3 -- Rilevare variazioni nel ruolo
 
-Questa fase vale solo finché il modulo è ancora l'annuncio del report: stesso datore di lavoro e stesso annuncio (`modes/apply.md` → Step 5 → **Posting identity**); il titolo non conta. Verificarlo per ogni modulo, anche se il titolo non è cambiato e un solo report corrisponde all'azienda: un altro annuncio può avere lo stesso titolo, e allora il report non va usato. Se più report corrispondono all'azienda, prendere prima quello il cui URL o req ID è questo annuncio, e chiedere al candidato se non è chiaro. Un altro datore di lavoro, o un altro annuncio dello stesso datore di lavoro, non è un cambio di ruolo: non adattarvi mai le risposte del report. Scegliere invece **Evaluate as new** (valutarlo come nuovo annuncio: auto-pipeline, report proprio) oppure **Draft without saving** (redigere risposte senza salvarle in alcun report). Con **Draft without saving**, mettere da parte il report trovato, le sue risposte e il suo CV adattato, e redigere solo dall'annuncio visibile, da `cv.md` e dal profilo; i passi seguenti che leggono il report non si applicano.
+Questa fase vale solo finché il modulo è ancora l'annuncio del report: stesso datore di lavoro e stesso annuncio (`modes/apply.md` → Step 5 → **Posting identity**); il titolo non conta. Verificarlo per ogni modulo, anche se il titolo non è cambiato e un solo report corrisponde all'azienda: un altro annuncio può avere lo stesso titolo, e allora il report non va usato. Se più report corrispondono all'azienda, prendere prima quello il cui URL o req ID è questo annuncio, e chiedere al candidato se non è chiaro. Un altro datore di lavoro, o un altro annuncio dello stesso datore di lavoro, non è un cambio di ruolo: non adattarvi mai le risposte del report. Scegliere invece **Evaluate as new** (valutarlo come nuovo annuncio: auto-pipeline, report proprio) oppure **Draft without saving** (redigere risposte senza salvarle in alcun report). Con **Draft without saving**, mettere da parte il report trovato, le sue risposte e il suo CV adattato, e redigere solo dall'annuncio visibile, da `resume.md` e dal profilo; i passi seguenti che leggono il report non si applicano.
 
 Se il ruolo a schermo differisce da quello valutato:
 - **Avvisare il candidato:** "Il ruolo rilevato è [Y], il report fa riferimento a [X]. Vuoi che riesegua la valutazione o che adatti le risposte al nuovo titolo?"
@@ -51,7 +51,7 @@ Se il ruolo a schermo differisce da quello valutato:
 
 ## Fase 4 -- Analizzare le domande del modulo
 
-Con **Draft without saving**, questa fase non usa né il report trovato né le sue `## Application Answers` né il Blocco H: trattare ogni domanda come nuova e lavorare dall'annuncio visibile, da `cv.md` e dal profilo.
+Con **Draft without saving**, questa fase non usa né il report trovato né le sue `## Application Answers` né il Blocco H: trattare ogni domanda come nuova e lavorare dall'annuncio visibile, da `resume.md` e dal profilo.
 
 Identificare tutte le domande visibili a schermo:
 - Campi di testo libero (lettera di presentazione, "perché questa posizione", motivazione, ecc.)
@@ -62,11 +62,11 @@ Identificare tutte le domande visibili a schermo:
 
 Classificare ogni domanda:
 - **Già in `## Application Answers` o nel Blocco H:** riprendere la risposta esistente
-- **Nuova domanda:** generare la risposta partendo dal report e da `cv.md`
+- **Nuova domanda:** generare la risposta partendo dal report e da `resume.md`
 
 ## Fase 5 -- Generare le risposte
 
-Con **Draft without saving**, questa fase non usa né il report trovato né le sue `## Application Answers` né il Blocco H: trattare ogni domanda come nuova e lavorare dall'annuncio visibile, da `cv.md` e dal profilo.
+Con **Draft without saving**, questa fase non usa né il report trovato né le sue `## Application Answers` né il Blocco H: trattare ogni domanda come nuova e lavorare dall'annuncio visibile, da `resume.md` e dal profilo.
 
 Per ogni domanda, costruire la risposta seguendo questo schema:
 

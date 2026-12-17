@@ -1,6 +1,6 @@
 # Mod: followup -- Takip Ritmi (Cadence) İzleyici
 
-> **`voice-dna.md` dosyasını (varsa) oku ve oluşturulan her e-posta/LinkedIn taslağına uygula.** Bu mod bağımsızdır — `_shared.md` dosyasını YÜKLEMEZ, bu yüzden `voice-dna.md` dosyasını doğrudan oku. Takip taslakları sohbete dayalıdır (conversational), bu nedenle tam korumayı (guardrail) uygula: yasaklı kelimeler/ifadeler/kalıplar, m-tire (em-dash) yok, olumsuz paralellikler yok (§3-4) VE sohbete dayalı üslup — kısaltmalar, değişken ritim, doğrudan "Ben"/"Sen" kullanımı (§1-2). Asla `cv.md` içindeki gerçek bir metriği stil uğruna çıkarma veya yumuşatma.
+> **`voice-dna.md` dosyasını (varsa) oku ve oluşturulan her e-posta/LinkedIn taslağına uygula.** Bu mod bağımsızdır — `_shared.md` dosyasını YÜKLEMEZ, bu yüzden `voice-dna.md` dosyasını doğrudan oku. Takip taslakları sohbete dayalıdır (conversational), bu nedenle tam korumayı (guardrail) uygula: yasaklı kelimeler/ifadeler/kalıplar, m-tire (em-dash) yok, olumsuz paralellikler yok (§3-4) VE sohbete dayalı üslup — kısaltmalar, değişken ritim, doğrudan "Ben"/"Sen" kullanımı (§1-2). Asla `resume.md` içindeki gerçek bir metriği stil uğruna çıkarma veya yumuşatma.
 
 ## Amaç
 
@@ -15,7 +15,7 @@ Aktif başvurular için takip ritmini (cadence) izle. Gecikmiş (overdue) takipl
 - `data/follow-ups.md` — Takip geçmişi (ilk kullanımda oluşturulur)
 - `reports/` — Değerlendirme raporları (taslaklarda bağlam için)
 - `config/profile.yml` — Kullanıcı profili (isim, kimlik)
-- `cv.md` — Taslaklardaki kanıt noktaları için CV
+- `resume.md` — Taslaklardaki kanıt noktaları için CV
 
 ## Adım 0: Takiplerin açık olduğunu kontrol et
 
@@ -86,14 +86,14 @@ Görsel göstergeler kullan:
 Yalnızca her **gecikmiş (overdue)** veya **acil (urgent)** giriş için:
 
 1. Şirket bağlamı için bağlantılı raporu (JSON içindeki `reportPath`) oku
-2. Kanıt noktaları için `cv.md` dosyasını oku
+2. Kanıt noktaları için `resume.md` dosyasını oku
 3. Aday ismi ve kimliği için `config/profile.yml` dosyasını oku
 
 **Ajans aracılı başvurular (#1596):** girişin `via` alanı ayarlıysa (ritim JSON'u doğrudan başvurular için `via: null` verir), takip hedefi şirket değil **ajans kişisidir** (notlarda/kişilerde adı geçen işe alım uzmanı); müşteri ilişkisinin sahibi odur ve yanıt vermek için kendi nedeni vardır. Role ajansın çerçevesiyle atıfta bulun.
 
 **Son işveren bilinmiyorsa (şirket `?`), bu dal aşağıdaki çerçeve kurallarının YERİNE GEÇER; onlara düşme.** Anılacak bir şirket adı ve şirkete özel atıfta bulunulacak bir şey yoktur, bu yüzden bunun yerine:
 - 1. cümle role **ajansın çerçevesiyle** (ilan başlıkları + işe alım uzmanının adı) **ve ne zaman başvurduğunla** atıfta bulunur; başvuru tarihi, çerçevenin istediği gibi girişte kalır; yalnızca şirket atfı değiştirilir, asla yer tutucu bir şirket adıyla değil.
-- 2. cümledeki katkı, ilandaki haliyle role uyan cv.md/rapor kanıt noktalarından gelir; "O şirkete özel" kuralını atla.
+- 2. cümledeki katkı, ilandaki haliyle role uyan resume.md/rapor kanıt noktalarından gelir; "O şirkete özel" kuralını atla.
 - Müşteri adı isteğini ekle: son işverenin adını takibin doğal bir parçası olarak iste ("doğru hazırlanabilmem için bu rolün hangi şirkette olduğunu paylaşabilir misiniz?"). Bu bilgi, takipçide kanallar arası yinelenen kayıt tespitini açan şeydir.
 
 `via` ayarlı ama işveren BİLİNİYORSA, alıcı dışında aşağıdaki çerçeveyi değiştirmeden kullan: işe alım uzmanına hitap et, müşteri şirketi adıyla an.
@@ -103,7 +103,7 @@ Yalnızca her **gecikmiş (overdue)** veya **acil (urgent)** giriş için:
 3-4 cümlelik bir e-posta oluştur:
 
 1. **1. Cümle:** Belirli role + ne zaman başvurduğuna atıfta bulun. Belirgin ol — şirket adını ve rol başlığını belirt.
-2. **2. Cümle:** Raporun B Bloğu eşleşmesinden somut bir değer katan nokta veya cv.md'den bir kanıt noktası. Mümkünse nicelleştir (quantify).
+2. **2. Cümle:** Raporun B Bloğu eşleşmesinden somut bir değer katan nokta veya resume.md'den bir kanıt noktası. Mümkünse nicelleştir (quantify).
 3. **3. Cümle:** Yumuşak bir istek + müsaitlik durumu. ("Bu hafta" veya "önümüzdeki Salı" gibi) spesifik bir zaman aralığı sun.
 4. **4. Cümle (İsteğe bağlı):** İlgili yeni bir proje veya başarıdan kısaca bahset.
 

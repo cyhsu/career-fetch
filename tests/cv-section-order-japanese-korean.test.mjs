@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml warned that it
 // "matched no section in this CV" and the configured order was silently not
 // applied, and the order guard compared raw titles instead of the canonical
-// modes/pdf.md order.
+// modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-japanese-korean.test.mjs
 
@@ -40,7 +40,7 @@ test('sectionKey resolves the Japanese and Korean spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('A Japanese and Korean CV in the documented modes/pdf.md order is accepted', () => {
+test('A Japanese and Korean CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(["職務要約", "コアスキル", "職務経歴", "学歴", "資格", "スキル"]),
     cvMd,
@@ -51,7 +51,7 @@ test('a genuinely scrambled Japanese and Korean CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## 職務要約\n\n## コアスキル\n\n## 職務経歴\n\n## 学歴\n';
   assert.throws(
     () => validateCvSectionOrder(html(["学歴", "職務経歴", "コアスキル", "職務要約"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

@@ -159,14 +159,14 @@ Quando condicionado, escaneie o corpo do JD (case-insensitive) por uma declaraç
 
 ## Bloco B — Match com o Currículo
 
-Uma tabela, uma linha por requisito significativo do JD, mapeada para evidência exata nos arquivos primários (`cv.md` primeiro, depois `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). O Bloco B **é** o mapeamento requisito→evidência para todo o report: nunca emita uma segunda matriz que reenumere os mesmos requisitos, porque nada mantém duas listas sincronizadas e a primeira discordância entre elas contradiz o report de uma forma que nenhum teste pode capturar.
+Uma tabela, uma linha por requisito significativo do JD, mapeada para evidência exata nos arquivos primários (`resume.md` primeiro, depois `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). O Bloco B **é** o mapeamento requisito→evidência para todo o report: nunca emita uma segunda matriz que reenumere os mesmos requisitos, porque nada mantém duas listas sincronizadas e a primeira discordância entre elas contradiz o report de uma forma que nenhum teste pode capturar.
 
 Quaisquer linhas de sinalização das verificações de geo-mismatch e work-authorization do Bloco A ficam acima da tabela, inalteradas.
 
 ### Regra de duas passagens (a ordem de geração é o mecanismo)
 
-1. **Passagem 1 — Apenas JD.** Preencha `Requisito`, `Sinal do JD` e `Importância` a partir do texto do JD apenas, **antes de ler `cv.md`**.
-2. **Passagem 2 — Currículo.** Então leia `cv.md` (e os outros arquivos primários) e preencha `Match` e `Evidência / gap`. **Importância nunca é revisada na passagem 2.**
+1. **Passagem 1 — Apenas JD.** Preencha `Requisito`, `Sinal do JD` e `Importância` a partir do texto do JD apenas, **antes de ler `resume.md`**.
+2. **Passagem 2 — Currículo.** Então leia `resume.md` (e os outros arquivos primários) e preencha `Match` e `Evidência / gap`. **Importância nunca é revisada na passagem 2.**
 
 A tabela Sources of Truth de `_shared.md` marca os arquivos primários `ALWAYS`, o que declara **escopo** — o que pode respaldar uma afirmação — não ordem de leitura. A Passagem 1 é o único ponto na avaliação onde a ordem de leitura carrega significado, então é declarada aqui em vez de deixada para aquela tabela.
 
@@ -183,7 +183,7 @@ A ordem das colunas é deliberada: o que é pedido, quanto pesa, se o candidato 
 - **Importância** — a banda mais seu tier de evidência entre parênteses: `critical (stated)`, `high (structural)`, `meaningful (inferred)`.
 - **Match** — ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A. Use `➖ N/A` apenas quando o requisito não é uma afirmação sobre as habilidades do candidato e a resposta ainda vale a pena mostrar — um gate de autorização de trabalho ou idioma que o candidato já satisfaz, por exemplo. Um requisito que simplesmente não se aplica é omitido em vez de exibido como um encolher de ombros.
 - **Sinal do JD** — a redação em que a importância se baseia: uma citação **verbatim** do JD para `stated`, uma referência de seção/estrutura para `structural`, `—` para `inferred` (que é `jd_signal: null` no Machine Summary).
-- **Evidência / gap** — a linha exata que respalda um ✅, citada de qualquer arquivo primário que a contenha (`cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) e nomeando esse arquivo quando não for `cv.md`; caso contrário, o que está ausente.
+- **Evidência / gap** — a linha exata que respalda um ✅, citada de qualquer arquivo primário que a contenha (`resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) e nomeando esse arquivo quando não for `resume.md`; caso contrário, o que está ausente.
 
 **Orçamento de linhas:** no máximo **12 linhas**. Um JD de 30 bullets emitiria 30 linhas em cada avaliação, tiers batch e economy inclusos, para uma tabela que ninguém lê até o fim. Quando o JD gerar mais, mantenha as linhas de maior importância e, dentro da banda que atravessa o corte, não atendido antes de atendido — então anote a contagem descartada (`+7 requisitos de menor importância não listados`).
 
@@ -234,7 +234,7 @@ A assimetria é deliberada e corre em um sentido. Importância inflada em um req
 
 ### Coluna Match — fronteira source-of-truth
 
-`Match` é uma afirmação sobre o candidato, então vem apenas de arquivos **primários**: `cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. Um `✅ Strong` **não** pode se basear em um dado de `interview-prep/story-bank.md` que está marcado, ou tem como padrão, `derived-unverified` ou `user-cannot-confirm` — tal linha é `⚠️ Partial`.
+`Match` é uma afirmação sobre o candidato, então vem apenas de arquivos **primários**: `resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. Um `✅ Strong` **não** pode se basear em um dado de `interview-prep/story-bank.md` que está marcado, ou tem como padrão, `derived-unverified` ou `user-cannot-confirm` — tal linha é `⚠️ Partial`.
 
 Uma tabela de match compacta é exatamente a superfície onde um número não verificado é lavado para se tornar um fato estabelecido: é escaneável, parece autoritativa, e usuários a colam na preparação de entrevista. Veja a Source-of-Truth Boundary em `AGENTS.md`, que nomeia este caminho de deriva.
 
@@ -378,7 +378,7 @@ A coluna **Reflection** captura o que foi aprendido ou o que seria feito diferen
 **Best for questions about:** …
 ```
 
-Nunca cole linhas de tabela no banco. Sempre preencha `**A (Action):**`: um bloco sem ele é invisível para os leitores. Mantenha o cabeçalho `### ` e os rótulos dos campos em inglês qualquer que seja o idioma de saída. Não adicione uma linha `**Provenance:**`: a avaliação não pode atestar seus próprios números. Sem ela, `story-provenance-check.mjs` classifica cada número por `cv.md` (`existing` quando o mesmo número aparece lá em contexto, `supportedByResume` quando `cv.md` suporta o fato mas não o número, caso contrário `derived-unverified`), e apenas o usuário adiciona um marcador, na forma que `templates/story-bank.template.md` fornece. Com o tempo, isso constrói um banco reutilizável de 5-10 histórias-mestre que podem ser adaptadas para qualquer pergunta de entrevista.
+Nunca cole linhas de tabela no banco. Sempre preencha `**A (Action):**`: um bloco sem ele é invisível para os leitores. Mantenha o cabeçalho `### ` e os rótulos dos campos em inglês qualquer que seja o idioma de saída. Não adicione uma linha `**Provenance:**`: a avaliação não pode atestar seus próprios números. Sem ela, `story-provenance-check.mjs` classifica cada número por `resume.md` (`existing` quando o mesmo número aparece lá em contexto, `supportedByResume` quando `resume.md` suporta o fato mas não o número, caso contrário `derived-unverified`), e apenas o usuário adiciona um marcador, na forma que `templates/story-bank.template.md` fornece. Com o tempo, isso constrói um banco reutilizável de 5-10 histórias-mestre que podem ser adaptadas para qualquer pergunta de entrevista.
 
 **Selecionadas e enquadradas conforme o arquétipo:**
 - FDE → enfatizar velocidade de entrega e proximidade com cliente
@@ -606,10 +606,10 @@ Após salvar o report e registrar no tracker, anexe um rascunho de carta de apre
 
 **Como gerar o rascunho:**
 
-1. Leia `cv.md` — selecione 4 bullets de conquistas mais relevantes para os requisitos principais do JD (redação exata, apenas métricas reais)
+1. Leia `resume.md` — selecione 4 bullets de conquistas mais relevantes para os requisitos principais do JD (redação exata, apenas métricas reais)
 2. Leia `config/profile.yml` — extraia nome do candidato, cargo atual, anos de experiência
 3. Escreva uma abertura de 2 frases baseada no título do cargo e na linguagem de missão do JD
-4. Escreva uma introdução de perfil de 1 parágrafo a partir do summary do cv.md, adaptada ao domínio do JD
+4. Escreva uma introdução de perfil de 1 parágrafo a partir do summary do resume.md, adaptada ao domínio do JD
 5. Deixe a seção "Problemas / Por que esta empresa / Abordagem" como placeholder — isto requer input do usuário
 6. Detecte e sinalize quaisquer gaps (descompasso de domínio, requisito de idioma, urgência de data de início) para que o usuário os veja imediatamente
 
@@ -627,13 +627,13 @@ Após salvar o report e registrar no tracker, anexe um rascunho de carta de apre
 {abertura de 2 frases baseada no título do cargo do JD e linguagem de missão}
 
 **Introdução do perfil**
-{1 parágrafo do summary do cv.md, adaptado ao domínio do JD e competências exigidas}
+{1 parágrafo do summary do resume.md, adaptado ao domínio do JD e competências exigidas}
 
-**Conquistas principais** *(selecionadas do cv.md — redação exata preservada)*
-- **{lead do cv.md},** {frase de impacto com métrica}.
-- **{lead do cv.md},** {frase de impacto com métrica}.
-- **{lead do cv.md},** {frase de impacto com métrica}.
-- **{lead do cv.md},** {frase de impacto com métrica}.
+**Conquistas principais** *(selecionadas do resume.md — redação exata preservada)*
+- **{lead do resume.md},** {frase de impacto com métrica}.
+- **{lead do resume.md},** {frase de impacto com métrica}.
+- **{lead do resume.md},** {frase de impacto com métrica}.
+- **{lead do resume.md},** {frase de impacto com métrica}.
 
 **Problemas que resolverei** *(placeholder — requer pesquisa da empresa + seu input)*
 > A completar: quais desafios a {empresa} enfrenta que você resolveria? Como você os abordaria?
@@ -789,7 +789,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 ' {json-file}
 ```
 
-Por padrão, isto escaneia o `cv.md` base — leia-o como uma **lista de gaps pré-personalização** (quais keywords do JD incorporar durante a personalização), não um veredito sobre o documento que você enviará; a saída rotula o que foi escaneado. Para verificar o currículo personalizado final, adicione `"cv": "{path}"` ao arquivo JSON (o modo `pdf` faz isso contra o HTML gerado).
+Por padrão, isto escaneia o `resume.md` base — leia-o como uma **lista de gaps pré-personalização** (quais keywords do JD incorporar durante a personalização), não um veredito sobre o documento que você enviará; a saída rotula o que foi escaneado. Para verificar o currículo personalizado final, adicione `"cv": "{path}"` ao arquivo JSON (o modo `pdf` faz isso contra o HTML gerado).
 
 **Apenas diagnóstico:** lista as palavras-chave que a verificação não encontrou. O currículo pode descrever a mesma habilidade com outras palavras. Nunca fabrique — adicione uma keyword apenas se ela refletir a experiência real do usuário (veja `modes/_shared.md`).
 

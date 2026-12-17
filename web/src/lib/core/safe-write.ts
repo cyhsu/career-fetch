@@ -72,7 +72,7 @@ export function atomicWrite(file: string, content: string): void {
     fs.renameSync(tmp, file);
   } catch (err) {
     // MANDATORY, and the core does the same. The temp file holds a byte-for-byte
-    // copy of what was about to become cv.md / profile.yml / portals.yml, so a
+    // copy of what was about to become resume.md / profile.yml / portals.yml, so a
     // rename that throws — Windows contention for the destination handle
     // (#3006/#3046), ENOSPC, a read-only mount — leaves the user's own CV lying
     // in the repo under a second filename, one per failure, forever. Nothing

@@ -3,12 +3,12 @@
 //
 // SECTION_ALIASES had no Spanish entries, so every Spanish title fell through
 // sectionKey()'s "return the normalized title" branch. The guard then never
-// reached its canonical modes/pdf.md order (Experience before Education), and a
+// reached its canonical modes/prepare-resume.md order (Experience before Education), and a
 // Spanish CV rendered in exactly that documented order was rejected against a
-// cv.md that lists Formación first:
+// resume.md that lists Formación first:
 //
-//   CV section order diverges from cv.md: rendered perfil profesional ->
-//   competencias -> experiencia profesional -> formación; cv.md perfil
+//   CV section order diverges from resume.md: rendered perfil profesional ->
+//   competencias -> experiencia profesional -> formación; resume.md perfil
 //   profesional -> formación -> competencias -> experiencia profesional
 //
 // The only way through was --allow-reorder, which also silences a genuinely
@@ -23,7 +23,7 @@ import { validateCvSectionOrder, sectionKey } from '../generate-pdf.mjs';
 const html = titles => titles.map(t => `<div class="section-title">${t}</div>`).join('\n');
 const cvMd = '# CV\n\n## Perfil Profesional\n\n## Formación\n\n## Competencias\n\n## Experiencia Profesional\n';
 
-test('a Spanish CV in the documented modes/pdf.md order is accepted', () => {
+test('a Spanish CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(['Perfil Profesional', 'Competencias Clave', 'Experiencia Profesional', 'Formación', 'Certificaciones', 'Habilidades']),
     cvMd,
@@ -31,12 +31,12 @@ test('a Spanish CV in the documented modes/pdf.md order is accepted', () => {
 });
 
 test('a genuinely scrambled Spanish CV is still rejected', () => {
-  // Diverges from cv.md (Experiencia before Competencias) AND from the canonical
+  // Diverges from resume.md (Experiencia before Competencias) AND from the canonical
   // order (Competencias after Experiencia), so neither target accepts it.
   const expFirstMd = '# CV\n\n## Perfil Profesional\n\n## Competencias\n\n## Experiencia Profesional\n\n## Formación\n';
   assert.throws(
     () => validateCvSectionOrder(html(['Formación', 'Experiencia Profesional', 'Competencias', 'Perfil Profesional']), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

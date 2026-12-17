@@ -157,6 +157,34 @@ function listOrFallback(jobList, portalsList) {
   return Array.isArray(portalsList) ? portalsList : [];
 }
 
+const WORKPLACE = new Set(["remote", "hybrid", "onsite"]);
+const EMPLOYMENT = new Set(["full_time", "part_time", "contract", "temporary", "internship"]);
+const nameList = (v) => (Array.isArray(v) ? v.filter((s) => typeof s === "string" && s.trim()).map((s) => s.trim()) : []);
+
+/**
+ * The job's salary, workplace, employment-type and company settings as
+ * portals.yml blocks, the keys scan.mjs and scan-ats-full.mjs read. A setting
+ * the job leaves empty keeps the block portals.yml already has. A posting that
+ * states no salary, workplace or type is still kept, as in Explore.
+ */
+export function postingFilterBlocks(filters, base = {}) {
+  const out = {};
+  const min = numericFilter(filters.salaryMin, 0, 0, 2_000_000);
+  const max = numericFilter(filters.salaryMax, 0, 0, 2_000_000);
+  if (min || max) out.salary_filter = { min, max: max && max >= min ? max : 0, currency: "USD" };
+  const workplace = nameList(filters.workplace).filter((w) => WORKPLACE.has(w));
+  if (workplace.length) out.workplace_filter = { allow: workplace, include_unknown: true };
+  const employment = nameList(filters.employment).filter((e) => EMPLOYMENT.has(e));
+  if (employment.length) out.employment_type_filter = { allow: employment, include_unknown: true };
+  const only = nameList(filters.onlyCompanies);
+  const exclude = nameList(filters.excludeCompanies);
+  if (only.length || exclude.length) {
+    const prev = base.company_filter && typeof base.company_filter === "object" ? base.company_filter : {};
+    out.company_filter = { only: only.length ? only : nameList(prev.only), exclude: exclude.length ? exclude : nameList(prev.exclude) };
+  }
+  return out;
+}
+
 export function writeJobPortals(root, job) {
   if (!isSafeScheduledId(job.id)) throw new Error("Invalid scheduled job identifier.");
   const portalsPath = path.join(root, "portals.yml");
@@ -192,6 +220,8 @@ export function writeJobPortals(root, job) {
     block_hard: listOrFallback(filters.blockHard, base.location_filter?.block_hard),
     always_allow: listOrFallback(filters.alwaysAllow, base.location_filter?.always_allow),
   };
+
+  Object.assign(base, postingFilterBlocks(filters, base));
 
   const tempDir = path.join(root, "data", "tmp");
   // The overlay carries the user's own title and location filters. Owner-only

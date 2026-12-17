@@ -29,7 +29,7 @@ const initialKit = {
   answers: [],
   coverLetter: "",
   tailoredCvMarkdown: "# CV",
-  cvFile: "data/application-kits/kit-1-cv.md",
+  cvFile: "data/application-kits/kit-1-resume.md",
 };
 
 process.env.CAREER_OPS_ROOT = root;
@@ -77,7 +77,7 @@ test("PATCH persists valid edits and leaves unsupported report conclusions absen
     coverLetter: "A truthful letter.",
     outreach: { postApplicationEmail: "Thanks for your time." },
     answers: [{ question: "Why?", answer: "Because", needsConfirmation: false }],
-    cvFile: "data/application-kits/kit-1-cv.md",
+    cvFile: "data/application-kits/kit-1-resume.md",
   });
   assert.equal(response.status, 200);
   const data = await response.json();
@@ -89,8 +89,8 @@ test("PATCH persists valid edits and leaves unsupported report conclusions absen
 });
 
 test("missing application-kit source files produce actionable errors", () => {
-  assert.equal(missingKitSource(root, () => false), "Create cv.md first.");
-  assert.equal(missingKitSource(root, (filePath) => filePath.endsWith("cv.md")), "Create the configured profile first.");
+  assert.equal(missingKitSource(root, () => false), "Create resume.md first.");
+  assert.equal(missingKitSource(root, (filePath) => filePath.endsWith("resume.md")), "Create the configured profile first.");
   assert.equal(missingKitSource(root, () => true), null);
 });
 

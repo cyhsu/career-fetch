@@ -61,7 +61,7 @@ test("toolScopeFor: NO kind leaves a write-capable tool merely unmentioned", () 
 });
 
 test("toolScopeFor: pdf can still read what it needs to tailor", () => {
-  // Given pdf must read modes/pdf.md, cv.md, profile.yml, the report and template
+  // Given pdf must read modes/prepare-resume.md, resume.md, profile.yml, the report and template
   // When resolving its tool scope
   const allowed = toolNames(toolScopeFor("pdf").allowed);
 

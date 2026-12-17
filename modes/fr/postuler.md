@@ -44,7 +44,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 ## Etape 3 -- Detecter les changements de role
 
-Cette etape ne s'applique que tant que le formulaire correspond encore a l'offre du report : meme employeur et meme offre (`modes/apply.md` -> Step 5 -> **Posting identity**) ; le titre ne compte pas. Le verifier pour chaque formulaire, meme si le titre n'a pas change et qu'un seul report correspond a l'entreprise : une autre offre peut porter le meme titre, et le report ne doit alors pas etre utilise. Si plusieurs reports correspondent a l'entreprise, prendre d'abord celui dont l'URL ou le req ID est cette offre, et demander au candidat si ce n'est pas clair. Un autre employeur, ou une autre offre chez le meme employeur, n'est pas un changement de role : ne jamais y adapter les reponses du report. Choisir plutot **Evaluate as new** (l'evaluer comme une nouvelle offre : auto-pipeline, son propre report) ou **Draft without saving** (rediger des reponses sans les enregistrer dans aucun report). Avec **Draft without saving**, mettre de cote le report trouve, ses reponses et son CV adapte, et rediger uniquement a partir de l'offre visible, de `cv.md` et du profil ; les etapes ci-dessous qui lisent le report ne s'appliquent pas.
+Cette etape ne s'applique que tant que le formulaire correspond encore a l'offre du report : meme employeur et meme offre (`modes/apply.md` -> Step 5 -> **Posting identity**) ; le titre ne compte pas. Le verifier pour chaque formulaire, meme si le titre n'a pas change et qu'un seul report correspond a l'entreprise : une autre offre peut porter le meme titre, et le report ne doit alors pas etre utilise. Si plusieurs reports correspondent a l'entreprise, prendre d'abord celui dont l'URL ou le req ID est cette offre, et demander au candidat si ce n'est pas clair. Un autre employeur, ou une autre offre chez le meme employeur, n'est pas un changement de role : ne jamais y adapter les reponses du report. Choisir plutot **Evaluate as new** (l'evaluer comme une nouvelle offre : auto-pipeline, son propre report) ou **Draft without saving** (rediger des reponses sans les enregistrer dans aucun report). Avec **Draft without saving**, mettre de cote le report trouve, ses reponses et son CV adapte, et rediger uniquement a partir de l'offre visible, de `resume.md` et du profil ; les etapes ci-dessous qui lisent le report ne s'appliquent pas.
 
 Si le role a l'ecran differe de celui evalue :
 - **Alerter le candidat** : "Le role a change de [X] a [Y]. Souhaites-tu que je reevalue ou que j'adapte les reponses au nouveau titre ?"
@@ -56,7 +56,7 @@ Si le role a l'ecran differe de celui evalue :
 
 ## Etape 4 -- Analyser les questions du formulaire
 
-Avec **Draft without saving**, cette etape n'utilise ni le report trouve, ni ses `## Application Answers`, ni le Bloc H : traiter chaque question comme nouvelle et travailler a partir de l'offre visible, de `cv.md` et du profil.
+Avec **Draft without saving**, cette etape n'utilise ni le report trouve, ni ses `## Application Answers`, ni le Bloc H : traiter chaque question comme nouvelle et travailler a partir de l'offre visible, de `resume.md` et du profil.
 
 Identifier TOUTES les questions visibles :
 - Champs de texte libre (lettre de motivation, "pourquoi ce poste", motivation, etc.)
@@ -67,11 +67,11 @@ Identifier TOUTES les questions visibles :
 
 Classifier chaque question :
 - **Deja repondue dans `## Application Answers` ou le Bloc H** -> reprendre la reponse existante
-- **Nouvelle question** -> generer la reponse depuis le report + `cv.md`
+- **Nouvelle question** -> generer la reponse depuis le report + `resume.md`
 
 ## Etape 5 -- Generer les reponses
 
-Avec **Draft without saving**, cette etape n'utilise ni le report trouve, ni ses `## Application Answers`, ni le Bloc H : traiter chaque question comme nouvelle et travailler a partir de l'offre visible, de `cv.md` et du profil.
+Avec **Draft without saving**, cette etape n'utilise ni le report trouve, ni ses `## Application Answers`, ni le Bloc H : traiter chaque question comme nouvelle et travailler a partir de l'offre visible, de `resume.md` et du profil.
 
 Pour chaque question, construire la reponse selon ce schema :
 

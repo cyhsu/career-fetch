@@ -21,7 +21,7 @@ test("application-kit PATCH validation accepts the editable kit shape", () => {
     coverLetter: "Hello",
     outreach: { postApplicationEmail: "Thanks" },
     answers: [{ question: "Why?", answer: "Because", needsConfirmation: false }],
-    cvFile: "data/application-kits/kit-1-cv.md",
+    cvFile: "data/application-kits/kit-1-resume.md",
   });
   assert.deepEqual(result.value.id, "kit-1");
   assert.equal(result.value.answers[0].answer, "Because");
@@ -30,9 +30,9 @@ test("application-kit PATCH validation accepts the editable kit shape", () => {
 test("application-kit PATCH validation normalizes Windows backslashes in cvFile", () => {
   const result = validatePatchPayload({
     id: "kit-windows",
-    cvFile: "data\\application-kits\\kit-windows-cv.md",
+    cvFile: "data\\application-kits\\kit-windows-resume.md",
   });
-  assert.equal(result.value.cvFile, "data/application-kits/kit-windows-cv.md");
+  assert.equal(result.value.cvFile, "data/application-kits/kit-windows-resume.md");
 });
 
 test("application-kit PATCH validation rejects malformed, unexpected, and oversized values", () => {

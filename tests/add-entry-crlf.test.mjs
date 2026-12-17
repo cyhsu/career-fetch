@@ -1,4 +1,4 @@
-// tests/add-entry-crlf.test.mjs: add-entry.mjs on a CRLF cv.md and
+// tests/add-entry-crlf.test.mjs: add-entry.mjs on a CRLF resume.md and
 // article-digest.md must insert CRLF lines, not a bare LF among CRLF lines.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,11 +8,11 @@ const CV = ['# CV', '', '## Experience', '', '- Job A', '', '## Projects', '', '
 const DIGEST = ['# Digest', '', '## Old -- thing', '', 'body', ''].join('\r\n');
 const noBareLf = (text) => !/[^\r]\n/.test(text);
 
-test('a CRLF cv.md keeps CRLF after an insert, and dedup still sees the old entry', () => {
+test('a CRLF resume.md keeps CRLF after an insert, and dedup still sees the old entry', () => {
   const out = applyAdd({ cv: { section: 'Projects', dedupKey: 'New', entry: '- **New** thing' } }, { cvText: CV });
   assert.equal(out.result.cv.status, 'added');
   assert.ok(out.cv.includes('- **New** thing'));
-  assert.ok(noBareLf(out.cv), 'every cv.md line must still end in CRLF');
+  assert.ok(noBareLf(out.cv), 'every resume.md line must still end in CRLF');
   const again = applyAdd({ cv: { section: 'Projects', dedupKey: 'Old', entry: '- **Old** thing' } }, { cvText: CV });
   assert.equal(again.result.cv.status, 'duplicate');
 });

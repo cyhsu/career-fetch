@@ -385,7 +385,7 @@ export function analyzeCoverage(keywords, cvText) {
  * The keyword section's heading as each evaluation mode writes it. Only
  * modes/oferta.md, modes/ar/fursah.md and modes/ja/kyujin.md use the English
  * title; the other sixteen modes translate it, so their reports had no block
- * this reader could find and the coverage check modes/pdf.md runs on the
+ * this reader could find and the coverage check modes/prepare-resume.md runs on the
  * tailored CV exited 1 on every one of them.
  *
  * Each title is copied from the mode that writes it, never translated here, the
@@ -1109,7 +1109,7 @@ async function runKeywordMatch(args) {
   const cvArg = args.cvPath;
   const cvPath = cvArg
     ? resolveUserPath(cvArg, getCareerOpsRoot())
-    : join(getCareerOpsRoot(), 'cv.md');
+    : join(getCareerOpsRoot(), 'resume.md');
 
   // Thrown, not process.exit(1): with --url this runs after the request.
   if (!existsSync(cvPath) || !statSync(cvPath).isFile()) {
@@ -1124,9 +1124,9 @@ async function runKeywordMatch(args) {
   }
   // The words a reader sees. htmlToText() already drops an HTML CV's hrefs; a
   // markdown CV kept its link targets, so "[modules](https://…/terraform-modules)"
-  // counted Terraform as present in cv.md and missing in the same CV as HTML.
+  // counted Terraform as present in resume.md and missing in the same CV as HTML.
   const cvText = /\.html?$/i.test(cvPath) ? htmlToText(rawCv) : collapseMarkdownLinks(rawCv);
-  const sourceLabel = cvArg ? basename(cvPath) : 'cv.md (base CV, before per-role tailoring)';
+  const sourceLabel = cvArg ? basename(cvPath) : 'resume.md (base CV, before per-role tailoring)';
 
   const result = {
     ...analyzeCoverage(keywords, cvText),

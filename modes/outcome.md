@@ -17,7 +17,7 @@ Record the outcome of an application conversationally, archive per-application a
 ## Inputs
 
 - `data/applications.md` — Application tracker
-- `cv.md` — Active CV (submitted CV snapshot)
+- `resume.md` — Active CV (submitted CV snapshot)
 - `templates/states.yml` — Canonical tracker states
 - User input — Selector (report # or company name), outcome type, stage reached, verbatim feedback, notes
 
@@ -49,7 +49,7 @@ node outcome.mjs <tracker#|company> <outcome_type> [--stage "..."] [--feedback "
 - `--feedback "..."`: Verbatim feedback from recruiter or interviewer (never paraphrased)
 - `--note "..."`: Note to append to tracker row in `data/applications.md`
 - `--role "..."`: Disambiguate when multiple applications share the same company
-- `--cv "..."`: Custom CV file path (defaults to `cv.md`)
+- `--cv "..."`: Custom CV file path (defaults to `resume.md`)
 - `--cover "..."`: Custom cover letter file path (if available)
 - `--url "..."`: Job posting URL (overrides auto-detection from tracker notes)
 - `--clean-output`: Once the tailored CV is archived, remove its generated PDF/HTML from `output/` (see below)
@@ -60,7 +60,7 @@ node outcome.mjs <tracker#|company> <outcome_type> [--stage "..."] [--feedback "
 
 Each invocation creates or appends to `data/outcomes/{num}_{company_slug}_{role_slug}/`:
 
-1. `submitted_cv.md` — Snapshot of CV at application/outcome time
+1. `submitted_resume.md` — Snapshot of CV at application/outcome time
 2. `submitted_cover_letter.md` — Snapshot of cover letter (if provided)
 3. `posting.pdf` — Job posting PDF snapshot via `archive-posting.mjs` (or `posting_missing.md` stub if unavailable)
 4. `outcome.md` — Append-only outcome journal logging date, status transition, stage, verbatim feedback, and notes
@@ -84,6 +84,6 @@ Each invocation creates or appends to `data/outcomes/{num}_{company_slug}_{role_
 
 **Permanently opt-in, not a default-on candidate.** `output/*` is user layer (`DATA_CONTRACT.md`) — the system never deletes it unless explicitly asked, every single time. This is deliberate: `outcome.mjs` deletes nothing without `--clean-output`, and a `--no-clean-output` escape hatch would not help, since whoever needed it would only find out after the file was already gone.
 
-**Eligibility is the `output/` boundary, not which flag resolved the path.** A PDF is a cleanup candidate whenever it resolves *inside* `output/` — whether `outcome.mjs` auto-detected it from the tracker's PDF column, from `data/pdf-index.tsv`, or the user pointed at it explicitly with `--cv`. An explicit `--cv` pointing anywhere *outside* `output/` (e.g. a path in the user's home directory) is never touched — `--cv` accepts any path, so without that boundary the blast radius would stop being "the output directory" and become "wherever the user pointed." The `cv.md` fallback (no PDF resolved at all) is likewise never eligible.
+**Eligibility is the `output/` boundary, not which flag resolved the path.** A PDF is a cleanup candidate whenever it resolves *inside* `output/` — whether `outcome.mjs` auto-detected it from the tracker's PDF column, from `data/pdf-index.tsv`, or the user pointed at it explicitly with `--cv`. An explicit `--cv` pointing anywhere *outside* `output/` (e.g. a path in the user's home directory) is never touched — `--cv` accepts any path, so without that boundary the blast radius would stop being "the output directory" and become "wherever the user pointed." The `resume.md` fallback (no PDF resolved at all) is likewise never eligible.
 
 The containment check itself uses `path.relative()` plus Node's own `path.isAbsolute()` (platform-independent — works the same on POSIX and Windows separators, including Windows drive-absolute and UNC paths) rather than a hand-rolled string-prefix comparison, and it is applied separately to **both** the PDF and its manifest-sourced HTML companion. `data/pdf-index.tsv` is host-writable data, not a trusted boundary in itself — a malformed or manipulated `html` column is never treated as inside `output/` just because its paired PDF is; each path is checked independently before either can become a deletion candidate.

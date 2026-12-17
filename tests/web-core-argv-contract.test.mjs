@@ -319,7 +319,7 @@ export function runWebCoreArgvContract() {
     // probe asserts the argv and the JSON shape, and a run with no overlap at
     // all would exercise a narrower path than the web's.
     writeFileSync(
-      join(sandbox, 'cv.md'),
+      join(sandbox, 'resume.md'),
       '# Fixture CV\n\nBackend engineer. Go and PostgreSQL in production.\n',
       'utf-8',
     );
@@ -343,7 +343,7 @@ export function runWebCoreArgvContract() {
     const row = lines.map((line) => parseTrackerRow(line, columns)).find((candidate) => candidate?.num === 1);
     const fixtures = new Map([
       ['{{report}}', reportFile],
-      ['{{cv}}', join(sandbox, 'cv.md')],
+      ['{{cv}}', join(sandbox, 'resume.md')],
       ['{{tracker-identity}}', trackerRowIdentity(row)],
     ]);
 

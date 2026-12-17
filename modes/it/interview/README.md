@@ -22,7 +22,7 @@ Queste competenze presuppongono l'esistenza dei seguenti file (valori predefinit
 
 | File | Scopo |
 |---|---|
-| `cv.md` | CV del candidato — fonte di verità per l'esperienza e i punti di prova |
+| `resume.md` | CV del candidato — fonte di verità per l'esperienza e i punti di prova |
 | `article-digest.md` | Punti di prova sintetizzati dal portfolio (opzionale) |
 | `config/profile.yml` | Profilo del candidato — ruoli target, compenso, narrativa |
 | `modes/_profile.md` | Archetipi del candidato, narrativa e fattori escludenti |

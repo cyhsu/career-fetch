@@ -94,7 +94,7 @@ test("a draft written on top of the file comes back, and a draft for an older fi
   assert.equal(editorStatus(stale).label, "Saved");
 });
 
-test("an empty editor does not say Saved when cv.md does not exist", () => {
+test("an empty editor does not say Saved when resume.md does not exist", () => {
   const state = editorReducer(initialEditor(), { type: "loaded", content: "", exists: false, draft: null });
   assert.equal(state.exists, false);
   assert.equal(editorStatus(state).label, "No file yet");
@@ -143,7 +143,7 @@ test("a conflicting save keeps the draft and does not write again", () => {
   state = editorReducer(state, {
     type: "save-failed",
     content: "C",
-    error: "cv.md changed somewhere else. Your text is still in this tab.",
+    error: "resume.md changed somewhere else. Your text is still in this tab.",
     conflict: true,
   });
   assert.equal(state.content, "D");
@@ -163,7 +163,7 @@ test("reverting to the saved text during a conflict does not look saved", () => 
   state = editorReducer(state, {
     type: "save-failed",
     content: "B",
-    error: "cv.md changed somewhere else. Your text is still in this tab.",
+    error: "resume.md changed somewhere else. Your text is still in this tab.",
     conflict: true,
   });
   assert.equal(state.content, "A");

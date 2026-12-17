@@ -40,7 +40,7 @@ Bağlam: [company] şirketindeki [role] rolü için bir adaylığı değerlendir
 - Rakiplere kıyasla nasıl konumlanıyorlar?
 
 ### 6. Adayın bakış açısı
-Profilim göz önüne alındığında (belirli deneyimler için cv.md ve profile.yml dosyalarından oku):
+Profilim göz önüne alındığında (belirli deneyimler için resume.md ve profile.yml dosyalarından oku):
 - Bu ekibe kattığım özgün değer nedir?
 - Hangi projelerim en çok ilgili?
 - Mülakatta hangi hikayeyi anlatmalıyım?

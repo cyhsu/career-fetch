@@ -18,10 +18,10 @@ import { cvOutputReader } from "@/lib/cv/ingest-output.mjs";
 // then auto-approves (#2185, #2507).
 const ADVISOR_SCOPE = scopeFrom("Read,Glob,Grep");
 
-// Parse a CV into clean cv.md markdown using the user's configured CLI.
+// Parse a CV into clean resume.md markdown using the user's configured CLI.
 // PDF text extraction happens locally; conversion follows that CLI's provider.
 // This route is a
-// PROPOSER: it produces candidate markdown only; the actual write to cv.md happens
+// PROPOSER: it produces candidate markdown only; the actual write to resume.md happens
 // via the existing POST /api/cv after the user confirms (propose-then-confirm).
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,7 +46,7 @@ function ingestPrompt(source: string): string {
   }
   // Fallback mirrors the canonical examples/cv-example.md format (the SSOT the
   // project ships) so a web-parsed CV is the same shape as a hand-written one.
-  return `You convert a person's CV into clean cv.md markdown that EXACTLY mirrors career-fetch's reference format.
+  return `You convert a person's CV into clean resume.md markdown that EXACTLY mirrors career-fetch's reference format.
 
 FORMAT (match exactly; omit a section if the source lacks it; INVENT NOTHING):
 \`# CV -- {Full Name}\`

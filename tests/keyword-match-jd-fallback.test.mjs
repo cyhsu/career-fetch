@@ -2,7 +2,7 @@
 // still gets a coverage check, read from its archived JD, and says so loudly.
 //
 // Before this, keyword-match.mjs exited 1 with one stderr line. An agent running
-// modes/pdf.md Step 22 in a batch could drop that line and report no coverage
+// modes/prepare-resume.md Step 22 in a batch could drop that line and report no coverage
 // at all, so the tailored CV shipped without a keyword check.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -19,7 +19,7 @@ function check(label, run) {
 }
 
 const dir = mkdtempSync(join(tmpdir(), 'kw-fallback-'));
-const cvPath = join(dir, 'cv.md');
+const cvPath = join(dir, 'resume.md');
 writeFileSync(cvPath, '# Candidate\n\nBuilt Python services and Docker images.\n');
 
 function run(reportText, extraArgs = []) {

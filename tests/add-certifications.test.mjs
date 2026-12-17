@@ -22,7 +22,7 @@ test('modes/add.md maps certifications to Certifications (create if absent)', ()
 test('add-entry.mjs creates ## Certifications and deduplicates on re-run', () => {
   const dir = mkdtempSync(join(tmpdir(), 'add-cert-'));
   try {
-    const cvPath = join(dir, 'cv.md');
+    const cvPath = join(dir, 'resume.md');
     const payloadPath = join(dir, 'payload.json');
     writeFileSync(cvPath, '# Candidate\n\n## Projects\n- **Demo** — example\n');
     writeFileSync(payloadPath, JSON.stringify({

@@ -44,7 +44,7 @@ const modeFiles = () => listTree(join(ROOT, 'modes'), { match: /\.md$/ });
 test('every mode that builds or writes a CV runs the fact gate', () => {
   const producers = modeFiles().filter(path => PRODUCER_RE.test(readFileSync(path, 'utf-8')));
   const names = producers.map(repoPath);
-  for (const expected of ['modes/pdf.md', 'modes/latex.md', 'modes/latex-tex.md', 'modes/text.md', 'modes/ats.md']) {
+  for (const expected of ['modes/prepare-resume.md', 'modes/latex.md', 'modes/latex-tex.md', 'modes/text.md', 'modes/ats.md']) {
     assert.ok(names.includes(expected), `the producer scan no longer finds ${expected}; fix PRODUCER_RE before trusting this test`);
   }
   const ungated = producers.filter(path => !GATE_RE.test(readFileSync(path, 'utf-8')));
@@ -102,7 +102,7 @@ const tex = (company, bullet) => String.raw`\documentclass{article}
 function workspace({ withCv = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'career-ops-latex-gate-'));
   mkdirSync(join(root, 'output'));
-  if (withCv) writeFileSync(join(root, 'cv.md'), CV);
+  if (withCv) writeFileSync(join(root, 'resume.md'), CV);
   return root;
 }
 
@@ -179,7 +179,7 @@ test('generate-latex names a --source file that does not exist', (t) => {
   assert.equal(result.report.engine, undefined, 'compilation was attempted after a missing --source');
 });
 
-test('generate-latex --skip-fact-check and a missing cv.md skip the gate', (t) => {
+test('generate-latex --skip-fact-check and a missing resume.md skip the gate', (t) => {
   const root = workspace();
   const bare = workspace({ withCv: false });
   t.after(() => { rmSync(root, { recursive: true, force: true }); rmSync(bare, { recursive: true, force: true }); });
@@ -192,5 +192,5 @@ test('generate-latex --skip-fact-check and a missing cv.md skip the gate', (t) =
 
   const noCv = runLatex(bare, 'output/cv.tex');
   assert.equal(noCv.report?.factCheck?.verdict, 'skipped', noCv.stdout + noCv.stderr);
-  assert.match(noCv.report.factCheck.reason, /no cv\.md/);
+  assert.match(noCv.report.factCheck.reason, /no resume\.md/);
 });

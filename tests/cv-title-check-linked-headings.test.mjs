@@ -1,4 +1,4 @@
-// tests/cv-title-check-linked-headings.test.mjs — a cv.md whose experience
+// tests/cv-title-check-linked-headings.test.mjs — a resume.md whose experience
 // headings link the company (`### [Acme Corp](https://acme.example) — Remote`)
 // must still pair with a tailored payload that names the plain company.
 //

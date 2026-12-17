@@ -145,7 +145,7 @@ test("a malformed local: input is never written into the notes", async () => {
   const root = scratchRoot("## Pending\n\n## Processed\n");
   const { spawnFn } = routerSpawn(routes());
   try {
-    const result = await persistEvaluation({ spawnFn, execPath: "node", root, coreRoot, markdown: REPORT, url: "local:jds/../cv.md", today: "2026-11-20" });
+    const result = await persistEvaluation({ spawnFn, execPath: "node", root, coreRoot, markdown: REPORT, url: "local:jds/../resume.md", today: "2026-11-20" });
     assert.equal(result.ok, true, result.error);
     const { fields, map } = addition(root);
     assert.doesNotMatch(fields[map.notes] ?? "", /local:/);

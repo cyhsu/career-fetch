@@ -97,7 +97,7 @@ test('CLI fail-open leaves an existing discard log byte-for-byte unchanged', () 
   const log = join(root, 'data/discard.log');
   mkdirSync(join(root, 'config'));
   mkdirSync(join(root, 'data'));
-  writeFileSync(join(root, 'cv.md'), 'Python\n');
+  writeFileSync(join(root, 'resume.md'), 'Python\n');
   const original = Buffer.from('2026-01-01\thttps://example.invalid/prior\tprior reason\n');
   writeFileSync(log, original);
   const cli = (settings, jd) => {
@@ -183,7 +183,7 @@ test('CLI preferred technical heading proceeds at the requested threshold', () =
   const selected = join(root, 'config/profile.yml');
   mkdirSync(join(root, 'config'));
   writeFileSync(selected, JSON.stringify(profile));
-  writeFileSync(join(root, 'cv.md'), 'Python\n');
+  writeFileSync(join(root, 'resume.md'), 'Python\n');
   try {
     for (const newline of ['\n', '\r\n']) {
       const input = ['Title: Backend Developer', '## Requirements', '- Python', '## Preferred technical skills:', '- Rust', '- Docker'].join(newline);

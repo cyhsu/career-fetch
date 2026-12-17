@@ -23,7 +23,7 @@ Diese Fähigkeiten setzen voraus, dass die folgenden Dateien vorhanden sind (car
 
 | Datei | Zweck |
 |---|---|
-| `cv.md` | Lebenslauf des Kandidaten, die Hauptquelle für Erfahrungen und Nachweise |
+| `resume.md` | Lebenslauf des Kandidaten, die Hauptquelle für Erfahrungen und Nachweise |
 | `article-digest.md` | Komprimierte Nachweise aus dem Portfolio (optional) |
 | `config/profile.yml` | Kandidatenprofil mit Zielrollen, Vergütung und Erzählung |
 | `modes/_profile.md` | Kandidatenarchetypen, Erzählung und Ausschlusskriterien |

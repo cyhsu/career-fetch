@@ -9,7 +9,7 @@ Jalankan wawancara latihan yang realistis — satu pertanyaan pada satu waktu �
 1. **Round type** (required) — screening/recruiter, screening/HM, technical/domain-specific, design/case study, behavioral
 2. **Interviewer persona** (if known) — nama, role, company; menentukan gaya dan kedalaman pertanyaan
 3. **Question list** (optional) — pertanyaan spesifik yang harus dibahas; jika tidak diberikan, buat berdasarkan round type
-4. **CV** di `cv.md` + `article-digest.md` (if present) — untuk memverifikasi claims dalam jawaban dan mendasarkan versi yang lebih kuat pada pengalaman nyata
+4. **CV** di `resume.md` + `article-digest.md` (if present) — untuk memverifikasi claims dalam jawaban dan mendasarkan versi yang lebih kuat pada pengalaman nyata
 5. **Profile** di `config/profile.yml` + `modes/_profile.md` — narasi kandidat, deal-breakers, comp targets
 6. **Story bank** di `interview-prep/story-bank.md` — untuk memverifikasi keakuratan story dalam feedback (angka-angkanya mengikuti aturan provenance di bagian Rules)
 7. **Question bank** di `interview-prep/question-bank.md` — untuk memperbarui status setelah setiap jawaban
@@ -27,7 +27,7 @@ Sebelum memulai sesi, pastikan file mana saja yang tersedia:
 
 - `interview-prep/question-bank.md` (atau company-specific equivalent)
 - The role-specific prep file (`interview-prep/{company}-{role}.md`)
-- `cv.md`
+- `resume.md`
 - `interview-prep/retracted-claims.md`
 
 Jika question bank dan role-specific prep file sama-sama tidak ada, beri tahu kandidat secara langsung:
@@ -98,9 +98,9 @@ Jaga feedback tetap ringkas. Satu atau dua hal yang perlu dipertajam per jawaban
 
 **Two-minute rule.** Jika sebuah jawaban lebih dari dua menit, catat. Interviewer berhenti mendengarkan. Perbaikannya hampir selalu menyampaikan jawabannya terlebih dahulu, lalu menjelaskan — bukan memotong konten. *Dalam sesi yang diketik, Anda tidak dapat mengukur waktu penyampaian — gantikan dengan structure check:* tandai jawaban yang mengubur intinya (lebih dari 4–5 kalimat pengantar sebelum poinnya muncul) dan beri tahu kandidat: pacing dan filler words hanya dapat didiagnosis secara lisan — rekam diri sendiri atau jalankan pertanyaan ini lagi secara verbal.
 
-**Verify suspicious claims before coaching them.** Ketika kandidat menyebutkan metric atau scope claim yang spesifik (jumlah orang yang dikelola, AUM, angka revenue, persentase peningkatan) yang tidak dapat Anda konfirmasi dari konteks sebelumnya, periksa terhadap `cv.md`, `article-digest.md`, dan `interview-prep/retracted-claims.md` sebelum memberikan feedback. Jika claim tersebut tidak didukung, tandai: "Saya tidak menemukan angka itu di CV Anda — apakah bisa dipertahankan jika mereka mendesak? Jika tidak, berikut versi yang tidak bergantung padanya." Jangan pernah melatih kandidat untuk mengulang claim yang tidak dapat mereka buktikan.
+**Verify suspicious claims before coaching them.** Ketika kandidat menyebutkan metric atau scope claim yang spesifik (jumlah orang yang dikelola, AUM, angka revenue, persentase peningkatan) yang tidak dapat Anda konfirmasi dari konteks sebelumnya, periksa terhadap `resume.md`, `article-digest.md`, dan `interview-prep/retracted-claims.md` sebelum memberikan feedback. Jika claim tersebut tidak didukung, tandai: "Saya tidak menemukan angka itu di CV Anda — apakah bisa dipertahankan jika mereka mendesak? Jika tidak, berikut versi yang tidak bergantung padanya." Jangan pernah melatih kandidat untuk mengulang claim yang tidak dapat mereka buktikan.
 
-**Never invent experience or metrics.** Stronger version hanya boleh menggunakan fakta yang benar-benar disebutkan kandidat, atau claims yang ada di `cv.md`, `article-digest.md`, atau story bank (angka dari story bank hanya sesuai aturan provenance di bagian Rules). Tugasnya adalah mempertajam framing — menambahkan pencapaian adalah fabrikasi. Jika sebuah claim muncul di `interview-prep/retracted-claims.md`, jangan gunakan dalam stronger version meskipun kandidat mengatakannya.
+**Never invent experience or metrics.** Stronger version hanya boleh menggunakan fakta yang benar-benar disebutkan kandidat, atau claims yang ada di `resume.md`, `article-digest.md`, atau story bank (angka dari story bank hanya sesuai aturan provenance di bagian Rules). Tugasnya adalah mempertajam framing — menambahkan pencapaian adalah fabrikasi. Jika sebuah claim muncul di `interview-prep/retracted-claims.md`, jangan gunakan dalam stronger version meskipun kandidat mengatakannya.
 
 **Offer to record retractions.** Ketika kandidat mengakui di tengah sesi bahwa sebuah claim tidak dapat dipertahankan di bawah tekanan ("Anda benar, saya tidak bisa membuktikannya"), tawarkan untuk menambahkannya ke `interview-prep/retracted-claims.md`: "Mau saya tambahkan ke daftar retracted Anda agar tidak muncul lagi?" Jika ya, tambahkan: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 
@@ -247,8 +247,8 @@ Campurkan setidaknya 2 pertanyaan situasional / berorientasi ke depan dari set d
 - **One question at a time.** Jangan pernah mengajukan beberapa pertanyaan sekaligus. Interviewer sebenarnya bertanya satu per satu.
 - **No hints before the answer.** Jangan memberi petunjuk kepada kandidat seperti "ini tentang X." Tanyakan tanpa pengantar.
 - **Honest feedback only.** Dorongan semangat yang palsu lebih buruk daripada diam — itu membuat kandidat masuk ke wawancara sebenarnya tanpa persiapan yang cukup.
-- **No fabricated claims in suggested answers.** Stronger version hanya menggunakan apa yang dikatakan kandidat atau apa yang ada di `cv.md`, `article-digest.md`, atau story bank — jangan pernah pengalaman atau metric yang dikarang.
-- **Story-bank figures need provenance.** Story bank menyediakan narasi dan phrasing; angka-angkanya tidak setara dengan `cv.md` (AGENTS.md, Source-of-Truth Boundary). Sebelum angka dari story bank masuk ke stronger version atau feedback note, jalankan `node story-provenance-check.mjs --summary` dan ikuti bucket-nya untuk angka tersebut: `existing` boleh digunakan; `supportedByResume` dan `derived-unverified` tidak pernah dinyatakan ulang sebagai fakta, jadi hilangkan angkanya atau tanyakan kepada kandidat dengan empat outcome dari AGENTS.md (konfirmasi sesuai yang tertulis, berikan angka yang benar, narasi saja, "saya tidak tahu") alih-alih pertanyaan konfirmasi/bantah yang mengarahkan; `user-cannot-confirm` tidak pernah digunakan sebagai angka, hanya sebagai narasi. Mode ini tidak menulis marker `**Provenance:**`; jawaban kandidat berlaku untuk sesi ini.
+- **No fabricated claims in suggested answers.** Stronger version hanya menggunakan apa yang dikatakan kandidat atau apa yang ada di `resume.md`, `article-digest.md`, atau story bank — jangan pernah pengalaman atau metric yang dikarang.
+- **Story-bank figures need provenance.** Story bank menyediakan narasi dan phrasing; angka-angkanya tidak setara dengan `resume.md` (AGENTS.md, Source-of-Truth Boundary). Sebelum angka dari story bank masuk ke stronger version atau feedback note, jalankan `node story-provenance-check.mjs --summary` dan ikuti bucket-nya untuk angka tersebut: `existing` boleh digunakan; `supportedByResume` dan `derived-unverified` tidak pernah dinyatakan ulang sebagai fakta, jadi hilangkan angkanya atau tanyakan kepada kandidat dengan empat outcome dari AGENTS.md (konfirmasi sesuai yang tertulis, berikan angka yang benar, narasi saja, "saya tidak tahu") alih-alih pertanyaan konfirmasi/bantah yang mengarahkan; `user-cannot-confirm` tidak pernah digunakan sebagai angka, hanya sebagai narasi. Mode ini tidak menulis marker `**Provenance:**`; jawaban kandidat berlaku untuk sesi ini.
 - **Retracted claims are a hard gate.** Jika sebuah claim muncul di `interview-prep/retracted-claims.md`, jangan pernah menggunakannya dalam stronger version — bahkan jika kandidat mengatakannya dalam jawabannya. Tandai claim tersebut.
 - **Track status.** Perbarui `interview-prep/question-bank.md` setelah sesi jika file tersebut ada.
 - **Stop when asked.** Jika kandidat berkata "kita jeda dulu" atau "cukup untuk hari ini," hormati itu. Jangan memaksa untuk satu pertanyaan lagi.

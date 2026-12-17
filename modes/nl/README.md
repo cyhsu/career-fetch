@@ -52,7 +52,7 @@ De andere modi (`scan`, `batch`, `pdf`, `tracker`, `auto-pipeline`, `deep`, `con
 
 Opzettelijk niet vertaald vanwege standaard technische woordenschat:
 
-- `cv.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`
+- `resume.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`
 - Toolnamen (`Playwright`, `WebSearch`, `WebFetch`, `Read`, `Write`, `Edit`, `Bash`)
 - Statuswaarden in de tracker (`Evaluated`, `Applied`, `Interview`, `Offer`, `Rejected`)
 - Codefragmenten, paden, opdrachten

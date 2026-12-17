@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml warned that it
 // "matched no section in this CV" and the configured order was silently not
 // applied, and the order guard compared raw titles instead of the canonical
-// modes/pdf.md order.
+// modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-nordic.test.mjs
 
@@ -41,7 +41,7 @@ test('sectionKey resolves the Danish and Norwegian spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('A Danish and Norwegian CV in the documented modes/pdf.md order is accepted', () => {
+test('A Danish and Norwegian CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(["Sammenfatning", "Kernekompetencer", "Erhvervserfaring", "Uddannelse", "Certificeringer", "Kompetencer"]),
     cvMd,
@@ -52,7 +52,7 @@ test('a genuinely scrambled Danish and Norwegian CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Sammenfatning\n\n## Kernekompetencer\n\n## Erhvervserfaring\n\n## Uddannelse\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Uddannelse", "Erhvervserfaring", "Kernekompetencer", "Sammenfatning"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

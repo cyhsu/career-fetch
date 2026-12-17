@@ -1,0 +1,8 @@
+name = "count"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "career-fetch-count"
+database_id = "ac796632-f761-4186-9d09-d767937021df"

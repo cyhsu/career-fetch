@@ -113,7 +113,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
   const runStream = useCallback(async (init: RequestInit) => {
     setShowConfigLink(false);
     setPhase("parsing");
-    setTrace(t("Reading your CV…"));
+    setTrace(t("Reading your resume…"));
     setErr("");
     setMd("");
     setSeed(null);
@@ -149,7 +149,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
           await reader.cancel();
           return;
         }
-        if (parsed.trace) setTrace(parsed.trace.split("\n").filter(Boolean).slice(-1)[0] || t("Reading your CV…"));
+        if (parsed.trace) setTrace(parsed.trace.split("\n").filter(Boolean).slice(-1)[0] || t("Reading your resume…"));
         if (parsed.markdown) setMd(parsed.markdown);
         if (parsed.seed) setSeed(parsed.seed);
       }
@@ -239,7 +239,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
     if (!plan.post) {
       setSaveErr(
         plan.reason === "conflict"
-          ? t("cv.md changed somewhere else. Load the current file, then save again if you still want to replace it.")
+          ? t("resume.md changed somewhere else. Load the current file, then save again if you still want to replace it.")
           : t("The current CV was not read. Load it before saving."),
       );
       setPhase("review");
@@ -304,7 +304,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
             onKeyDown={(e) => {
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && paste.trim()) ingestText(paste.trim());
             }}
-            placeholder={t("Paste your CV here — or drop a PDF, TeX or Markdown file below. We'll convert it to cv.md.")}
+            placeholder={t("Paste your resume here — or drop a PDF, TeX or Markdown file below. We'll convert it to resume.md.")}
             className="h-32 w-full resize-none bg-transparent text-[14px] leading-relaxed outline-none placeholder:text-faint"
           />
           <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-3">
@@ -315,7 +315,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
             >
               <Upload className="size-3.5" /> {t("Choose file")}
             </button>
-            <input ref={fileRef} aria-label={t("Upload CV file")} type="file" accept={CV_UPLOAD_ACCEPT} hidden onChange={(e) => {
+            <input ref={fileRef} aria-label={t("Upload resume file")} type="file" accept={CV_UPLOAD_ACCEPT} hidden onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
               if (file) ingestFile(file);
@@ -329,7 +329,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
               onClick={() => ingestText(paste.trim())}
               className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground shadow-sm transition hover:brightness-110 disabled:opacity-50 max-sm:min-h-[44px]"
             >
-              {t("Read my CV")} <ArrowRight className="size-4" />
+              {t("Read my resume")} <ArrowRight className="size-4" />
             </button>
           </div>
         </div>
@@ -392,7 +392,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
           <>
             <div className="flex items-center gap-2.5">
               <Loader2 className="size-4 animate-spin text-brand-text" />
-              <span className={`${instrumentSerif.className} text-lg text-foreground`}>{trace || t("Reading your CV…")}</span>
+              <span className={`${instrumentSerif.className} text-lg text-foreground`}>{trace || t("Reading your resume…")}</span>
             </div>
             <p className="mt-3 text-xs text-muted">{t("Converting to Markdown with your configured AI CLI…")}</p>
             {md && <div className="co-cvtrace mt-4 max-h-40 overflow-hidden rounded-lg border border-border bg-surface/40 p-3 text-[11px] text-faint">{md.slice(0, 400)}…</div>}
@@ -408,7 +408,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
       <style>{STYLE}</style>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <FileText className="size-4 text-brand-text" />
-        <h3 className={`${instrumentSerif.className} text-lg text-foreground`}>{t("Here's your CV — review and save")}</h3>
+        <h3 className={`${instrumentSerif.className} text-lg text-foreground`}>{t("Here's your resume — review and save")}</h3>
         {readiness && (
           <span
             className={cn(
@@ -458,7 +458,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
           className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm transition hover:brightness-110 disabled:opacity-60"
         >
           {phase === "saving" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-          {phase === "saving" ? t("Saving…") : variant === "editor" ? t("Update cv.md") : t("Save & find my matches")}
+          {phase === "saving" ? t("Saving…") : variant === "editor" ? t("Update resume.md") : t("Save & find my matches")}
         </button>
         <button
           type="button"
@@ -469,7 +469,7 @@ export function CvIngest({ onSaved, onSavingChange, variant = "onboarding" }: { 
           <RotateCcw className="size-3.5" /> {t("Start over")}
         </button>
         <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-faint">
-          <Lock className="size-3" /> {variant === "editor" ? t("Save updates cv.md and backs up the previous version") : t("Nothing is saved until you click Save.")}
+          <Lock className="size-3" /> {variant === "editor" ? t("Save updates resume.md and backs up the previous version") : t("Nothing is saved until you click Save.")}
         </span>
       </div>
     </div>

@@ -4,7 +4,7 @@
 // Three things drift here if nothing watches them, and each has a test below:
 //
 //   1. A rule's citation. The issue that designed this file cited
-//      `modes/pdf.md:62-69`, and one bullet inserted by #2504 moved five of the
+//      `modes/prepare-resume.md:62-69`, and one bullet inserted by #2504 moved five of the
 //      seven anchors. Every `source` entry is now the bullet's own TEXT, and
 //      "the doc still says this" is a string search, not a line count.
 //   2. The detector map. A rule naming a detector that does not exist would be
@@ -56,8 +56,8 @@ test('ats-rules.yml: every rule carries the fields the contract promises', () =>
   }
 });
 
-test('ats-rules.yml: every source quote still appears verbatim in modes/pdf.md', () => {
-  assert.equal(sourceDoc, 'modes/pdf.md');
+test('ats-rules.yml: every source quote still appears verbatim in modes/prepare-resume.md', () => {
+  assert.equal(sourceDoc, 'modes/prepare-resume.md');
   const doc = readFileSync(join(ROOT, sourceDoc), 'utf-8');
   for (const rule of rules) {
     for (const quote of rule.source) {
@@ -74,7 +74,7 @@ test('ats-rules.yml: no accepted section header is invented past the doc', () =>
   const rule = rules.find((r) => r.id === 'standard-section-headers');
   const cited = rule.source.join('\n');
   for (const header of rule.headers) {
-    assert.ok(cited.includes(header), `"${header}" is accepted by the lint but is named in no cited modes/pdf.md bullet`);
+    assert.ok(cited.includes(header), `"${header}" is accepted by the lint but is named in no cited modes/prepare-resume.md bullet`);
   }
 });
 

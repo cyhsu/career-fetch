@@ -4,7 +4,7 @@
  * pdf mode used to hand the agent `Write`/`Edit` so it could save the tailored
  * CV itself. Tool grants are tool-name-only, not path-scoped, so a prompt
  * injection in a job posting or an evaluation report — both of which enter that
- * agent's context — could redirect a write to cv.md, data/applications.md or
+ * agent's context — could redirect a write to resume.md, data/applications.md or
  * .env. Rather than fence those writes, pdf mode no longer grants them: the
  * agent emits the tailored HTML inline in a `<<cv-html …>>` envelope and the
  * BACKEND persists it. That completes the arc #2182 started, which moved
@@ -63,7 +63,7 @@ const CLOSER_ALL = new RegExp(CLOSER_SRC, "gm");
  * sheet the backend will print, from the same stance:
  * - `a4` / `letter`: that format, no choice left to the agent.
  * - `auto`: the agent names the hiring entity's country and the backend maps it,
- *   as modes/pdf.md step 6 does on the CLI. The Letter countries come from the
+ *   as modes/prepare-resume.md step 6 does on the CLI. The Letter countries come from the
  *   core, so this prompt carries no copy of the list.
  * - nothing stated: the agent picks, as before.
  * The fallback for an agent that declares nothing is a different question,
@@ -80,7 +80,7 @@ const CLOSER_ALL = new RegExp(CLOSER_SRC, "gm");
  * @returns {string}
  */
 export function cvEnvelopeInstruction({ setting = null, letterCountries = [] } = {}) {
-  return `Do NOT save or edit any file. The platform persists your output for you. Instead OUTPUT one JSON object, the modes/pdf.md JSON Input Schema, between two marker lines. ${pageFormatSentences(setting, letterCountries)} Then the JSON object alone, with no markdown fence and no HTML, then a final line containing only \`${JSON_CLOSE_MARK}\`. Each marker appears exactly once. The platform builds the HTML from this JSON and runs the same checks as the CLI. Keep experience roles newest-first. Reorder bullets inside a role, never the roles themselves.`;
+  return `Do NOT save or edit any file. The platform persists your output for you. Instead OUTPUT one JSON object, the modes/prepare-resume.md JSON Input Schema, between two marker lines. ${pageFormatSentences(setting, letterCountries)} Then the JSON object alone, with no markdown fence and no HTML, then a final line containing only \`${JSON_CLOSE_MARK}\`. Each marker appears exactly once. The platform builds the HTML from this JSON and runs the same checks as the CLI. Keep experience roles newest-first. Reorder bullets inside a role, never the roles themselves.`;
 }
 
 function pageFormatSentences(setting, letterCountries) {

@@ -181,7 +181,7 @@ test("POST /api/followups/cadence refuses to overwrite a malformed override prof
 
 test("doctorState does not report the profile missing when CAREER_OPS_PROFILE names an existing file", async () => {
   await withProfiles(({ root, a }) => {
-    writeFileSync(path.join(root, "cv.md"), "# CV\n");
+    writeFileSync(path.join(root, "resume.md"), "# CV\n");
     mkdirSync(path.join(root, "modes"));
     writeFileSync(path.join(root, "modes", "_profile.md"), "# profile\n");
     writeFileSync(path.join(root, "portals.yml"), "companies: []\n");
@@ -195,7 +195,7 @@ test("doctorState does not report the profile missing when CAREER_OPS_PROFILE na
 test("doctorState still reports the profile missing when the override file does not exist", async () => {
   await withProfiles(
     ({ root, a }) => {
-      writeFileSync(path.join(root, "cv.md"), "# CV\n");
+      writeFileSync(path.join(root, "resume.md"), "# CV\n");
       mkdirSync(path.join(root, "modes"));
       writeFileSync(path.join(root, "modes", "_profile.md"), "# profile\n");
       writeFileSync(path.join(root, "portals.yml"), "companies: []\n");

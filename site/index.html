@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>career-fetch</title>
+<meta name="description" content="Local-first AI job search for people looking for work in the United States. Runs inside Claude Code, Codex or Antigravity on your own machine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column that reads like a terminal session: the pitch, the
+   pipeline a posting walks through, the install command, then the counts. */
+:root {
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --ink: #17201b;
+  --muted: #5a665f;
+  --line: #d9ded8;
+  --accent: #1f7a52;
+  --accent-soft: #e3f1e9;
+  --code-bg: #17201b;
+  --code-ink: #e9efe9;
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1411; --surface: #161d19; --ink: #e6ece7; --muted: #9aa8a0; --line: #27312b;
+    --accent: #5cc893; --accent-soft: #173225; --code-bg: #0a0e0c; --code-ink: #d9e3dc; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1411; --surface: #161d19; --ink: #e6ece7; --muted: #9aa8a0; --line: #27312b;
+  --accent: #5cc893; --accent-soft: #173225; --code-bg: #0a0e0c; --code-ink: #d9e3dc; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--body);
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.wrap {
+  max-width: 46rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 3.5rem 4rem;
+  display: grid; gap: 3.25rem;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 0.78rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 1.1rem; }
+.lede { font-size: 1.15rem; color: var(--muted); }
+.lede strong { color: var(--ink); font-weight: 600; }
+section { display: grid; gap: 1rem; }
+
+/* The pipeline a posting walks through: the one place with visual weight. */
+.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 2px solid var(--line); }
+.flow li { position: relative; padding: 0 0 1.1rem 1.4rem; display: grid; gap: 0.15rem; }
+.flow li:last-child { padding-bottom: 0; }
+.flow li::before {
+  content: ""; position: absolute; left: -7px; top: 0.45rem; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--bg); border: 2px solid var(--accent);
+}
+.flow li.you::before { background: var(--accent); }
+.flow b { font-weight: 600; }
+.flow span { color: var(--muted); font-size: 0.95rem; }
+.fit { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem; }
+.fit i { font: 500 0.75rem/1 var(--mono); font-style: normal; padding: 0.35rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.fit i.top { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+pre {
+  margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px;
+  padding: 1rem 1.1rem; font: 0.9rem/1.7 var(--mono); overflow-x: auto;
+}
+pre .c { color: #7f9187; }
+.copy-row { display: flex; justify-content: flex-end; }
+button.copy {
+  font: 500 0.8rem/1 var(--body); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.8rem; cursor: pointer;
+}
+button.copy:hover { border-color: var(--accent); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; display: grid; gap: 0.2rem; min-width: 0; }
+.stat .n { font: 700 1.8rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 0.85rem; color: var(--muted); }
+.note { font-size: 0.85rem; color: var(--muted); }
+footer { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .stat .n { transition: opacity 0.3s ease; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <span class="eyebrow">Job search · United States</span>
+    <h1>Paste a job. Know tonight if it's worth applying.</h1>
+    <p class="lede">career-fetch is a job search assistant that runs inside <strong>Claude Code, Codex or Antigravity</strong> on your own computer. It reads your resume and your job email, finds US roles that fit, and drafts the application. <strong>You press Submit.</strong></p>
+  </header>
+
+  <section aria-labelledby="how">
+    <h2 id="how">What it does with one posting</h2>
+    <ol class="flow">
+      <li><b>Finds it</b><span>Scans company job boards for US and remote roles that match the keywords from your experience.</span></li>
+      <li><b>Checks it is still open</b><span>A closed posting is dropped before you spend an evening on it.</span>
+      </li>
+      <li><b>Scores the fit</b><span>Against your real resume, never an invented one.</span>
+        <div class="fit" aria-label="Match levels"><i>Low</i><i>Medium</i><i>High</i><i class="top">Perfect fit · 90%+</i></div>
+      </li>
+      <li><b>Drafts the application</b><span>Tailored resume, cover letter and form answers.</span></li>
+      <li class="you"><b>You review and send</b><span>It never submits or sends anything for you.</span></li>
+      <li><b>Reads the replies</b><span>Sorts rejections, interviews and offers from your email, if you connect it, and shows what the pattern says.</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="start">
+    <h2 id="start">Start</h2>
+    <p>You need Git, Node.js 22.13 or newer, and one AI coding app.</p>
+    <pre id="install"><span class="c"># download and install</span>
+git clone https://github.com/cyhsu/career-fetch.git career-fetch
+cd career-fetch &amp;&amp; npm ci --ignore-scripts
+<span class="c"># open your AI app in the folder; it walks you through setup</span>
+claude</pre>
+    <div class="copy-row"><button class="copy" id="copy-install" type="button">Copy commands</button></div>
+  </section>
+
+  <section aria-labelledby="usage">
+    <h2 id="usage">How many people use it</h2>
+    <div class="stats">
+      <div class="stat"><span class="n" id="installs">—</span><span class="l">installs counted</span></div>
+      <div class="stat"><span class="n" id="stars">—</span><span class="l">GitHub stars</span></div>
+      <div class="stat"><span class="n" id="forks">—</span><span class="l">forks</span></div>
+    </div>
+    <p class="note" id="usage-note">Installs are counted only when a user agrees to send one anonymous count. It holds no name, email or resume, so the real number of users is higher.</p>
+  </section>
+
+  <footer>
+    <a href="https://github.com/cyhsu/career-fetch">Source on GitHub</a>
+    <span>MIT license</span>
+    <span>Local-first: your files stay on your computer.</span>
+  </footer>
+</main>
+<script>
+// The counter's GET /count address (counter/README.md).
+const COUNT_URL = "https://count.career-fetch.workers.dev/count";
+const REPO_API = "https://api.github.com/repos/cyhsu/career-fetch";
+const fmt = (n) => Number(n).toLocaleString("en-US");
+const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+fetch(REPO_API)
+  .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  .then((d) => { set("stars", fmt(d.stargazers_count)); set("forks", fmt(d.forks_count)); })
+  .catch(() => { set("stars", "n/a"); set("forks", "n/a"); });
+
+if (COUNT_URL) {
+  fetch(COUNT_URL)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((d) => set("installs", fmt(d.total)))
+    .catch(() => set("installs", "n/a"));
+} else {
+  set("installs", "Soon");
+  set("usage-note", "The install counter is not running yet. Once it is, this shows how many users agreed to send one anonymous count.");
+}
+
+document.getElementById("copy-install").addEventListener("click", async (e) => {
+  const text = document.getElementById("install").innerText.split("\n").filter((l) => l && !l.startsWith("#")).join("\n");
+  try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById("install")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.target.textContent = "Selected: press Ctrl+C"; }
+  setTimeout(() => { e.target.textContent = "Copy commands"; }, 2000);
+});
+</script>
+</body>
+</html>

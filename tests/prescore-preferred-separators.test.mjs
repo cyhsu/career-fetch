@@ -80,7 +80,7 @@ test('CLI honors CAREER_OPS_PROFILE and fails open on comment-only YAML', () => 
   try {
     mkdirSync(join(root, 'config'));
     writeFileSync(join(root, 'config/profile.yml'), 'pipeline: {prescore: {enabled: false}}\n');
-    writeFileSync(join(root, 'cv.md'), 'Python\n');
+    writeFileSync(join(root, 'resume.md'), 'Python\n');
     writeFileSync(join(root, 'jd.md'), 'Title: Registered Nurse\n## Requirements\n- Nursing\n');
     const profile = join(root, 'selected.yml');
     const cli = () => spawnSync(process.execPath, [fileURLToPath(new URL('../prescore.mjs', import.meta.url)), join(root, 'jd.md')], {

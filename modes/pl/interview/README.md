@@ -22,7 +22,7 @@ Te skille zakładają, że istnieją następujące pliki (domyślne w career-fet
 
 | Plik | Przeznaczenie |
 |---|---|
-| `cv.md` | CV kandydata — źródło prawdy o doświadczeniu i dowodach osiągnięć |
+| `resume.md` | CV kandydata — źródło prawdy o doświadczeniu i dowodach osiągnięć |
 | `article-digest.md` | Zwięzłe dowody osiągnięć z portfolio (opcjonalnie) |
 | `config/profile.yml` | Profil kandydata — docelowe role, wynagrodzenie, narracja |
 | `modes/_profile.md` | Archetypy kandydata, narracja i deal-breakery |

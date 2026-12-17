@@ -129,7 +129,7 @@ test('resolveWorkspaceRootFor keeps a symlinked data/ inside the repo (#3169)', 
     assert.equal(realpathSync(resolveWorkspaceRoot(resolveTrackerPath(repo))), canonicalExternal);
 
     // resolveWorkspaceRootFor derives from the uncanonicalized path and stays in
-    // the repo, where cv.md and config/ actually live.
+    // the repo, where resume.md and config/ actually live.
     assert.equal(realpathSync(resolveWorkspaceRootFor(repo)), canonicalRepo);
     assert.notEqual(realpathSync(resolveWorkspaceRootFor(repo)), canonicalExternal);
 

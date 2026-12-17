@@ -4,11 +4,11 @@
  * test-all.mjs — Comprehensive test suite for career-fetch
  *
  * Run before merging any PR or pushing changes.
- * Tests: syntax, scripts, dashboard, data contract, personal data, paths.
+ * Tests: syntax, scripts, data contract, personal data, paths.
  *
  * Usage:
  *   node test-all.mjs                        # Run all tests
- *   node test-all.mjs --quick                # Skip dashboard build (faster)
+ *   node test-all.mjs --quick                # Skip the slow suites (faster)
  *   node test-all.mjs --only <substring>      # Run ONLY discovered tests/**\/*.test.mjs
  *                                             # files whose path contains <substring>
  *                                             # (e.g. --only providers/themuse).
@@ -41,7 +41,7 @@
  *   about what failed.
  *
  *   LOUD WARNING: `--only` and `--needs` run ONLY discovered tests/ files —
- *   every inline core section above (syntax, scripts, dashboard, data
+ *   every inline core section above (syntax, scripts, data
  *   contract, personal data, paths, etc.) is SKIPPED. A green `--only` run
  *   is NOT a green suite. Always run the full suite (no flags) before pushing.
  *
@@ -671,7 +671,7 @@ const KNOWN_FLAGS = new Set([...FLAGS_WITH_VALUE, '--quick', '--help']);
 const USAGE = [
   'Usage:',
   '  node test-all.mjs                       Run all tests',
-  '  node test-all.mjs --quick               Skip the dashboard build',
+  '  node test-all.mjs --quick               Skip the slow suites (PDF text checks)',
   '  node test-all.mjs --only <substring>    Run only the discovered tests/**/*.test.mjs whose path matches',
   '  node test-all.mjs --needs <tool,...>    Run only the suites that declare one of these tools',
   '  node test-all.mjs --jobs <N>            At most N discovered suites at a time',
@@ -1006,7 +1006,7 @@ function crashedBeforeRunning(failure) {
 }
 
 const scripts = [
-  { name: 'cv-sync-check.mjs', expectExit: 1, allowFail: true }, // fails without cv.md (normal in repo)
+  { name: 'cv-sync-check.mjs', expectExit: 1, allowFail: true }, // fails without resume.md (normal in repo)
   { name: 'verify-pipeline.mjs', expectExit: 0 },
   // --dry-run: these scripts resolve ROOT from import.meta.url and write
   // data/applications.md (or data/pipeline.md) in place. On a provisioned working
@@ -1263,7 +1263,7 @@ try {
       // is fine". A script that dies with an uncaught exception did not run at
       // all, and reporting that as the expected failure is how #3440 sat in
       // main: cv-sync-check.mjs threw a ReferenceError at module scope, exited
-      // 1 like a missing cv.md, and the suite printed the reassuring warning
+      // 1 like a missing resume.md, and the suite printed the reassuring warning
       // for a script that never reached a single check.
       fail(`${name} crashed before running — allowFail covers an expected exit, not an uncaught error${formatRunFailure()}`);
     } else {
@@ -1404,10 +1404,10 @@ try {
     hiddenScriptMetric,
     '<html><body><script>const claim = "500 users";</script\t\n bar><p>Generated CV</p></body></html>'
   );
-  // The metric must be one NO real cv.md can support. verify-cv-facts.mjs
+  // The metric must be one NO real resume.md can support. verify-cv-facts.mjs
   // validates against the LIVE source files, so a plausible fixture number
   // silently inverts this assertion for any user whose CV happens to contain
-  // it: on a checkout whose cv.md read "~500 active users/month", the old
+  // it: on a checkout whose resume.md read "~500 active users/month", the old
   // "500 users" fixture was genuinely SUPPORTED, verify-cv-facts correctly
   // declined to flag it, and this test reported that correct behaviour as a
   // miss. The test passed or failed depending on whose CV was checked out.
@@ -1415,10 +1415,10 @@ try {
     visibleMetric,
     '<html><body><p>Improved onboarding for 918273645 users.</p></body></html>'
   );
-  // The suite pins CAREER_OPS_ROOT at a temp dir with no cv.md. Without a
+  // The suite pins CAREER_OPS_ROOT at a temp dir with no resume.md. Without a
   // source file the script exits 1 and says so, and a check that only looks
   // at the status reports that as "script contents were visible".
-  writeFileSync(join(tmp, 'cv.md'), '# Jordan Example\n\n- Led a team of 4 engineers.\n');
+  writeFileSync(join(tmp, 'resume.md'), '# Jordan Example\n\n- Led a team of 4 engineers.\n');
   const factEnv = { ...process.env, CAREER_OPS_ROOT: tmp, CAREER_OPS_DATA_DIR: '' };
 
   const hiddenResult = run(NODE, ['verify-cv-facts.mjs', hiddenScriptMetric], {
@@ -2445,46 +2445,6 @@ try {
   fail(`archive-posting egress guard tests crashed: ${e.message}`);
 }
 
-// ── 4. DASHBOARD BUILD ──────────────────────────────────────────
-
-if (!QUICK) {
-  console.log('\n4. Dashboard build');
-  let hasGo = false;
-  try {
-    execSync('go version', { stdio: 'ignore' });
-    hasGo = true;
-  } catch {}
-  if (!hasGo) {
-    warn('Dashboard build skipped — go compiler not in env');
-  } else {
-    const isWindows = process.platform === 'win32';
-    const dashboardBuildTmp = mkdtempSync(join(tmpdir(), 'career-dashboard-build-'));
-    const outPath = join(dashboardBuildTmp, isWindows ? 'career-dashboard-test.exe' : 'career-dashboard-test');
-    const goEnv = { ...process.env };
-    if (isWindows && !goEnv.GOCACHE) {
-      goEnv.GOCACHE = join(tmpdir(), 'career-ops-go-build-cache');
-    }
-    if (goEnv.GOCACHE) {
-      try { mkdirSync(goEnv.GOCACHE, { recursive: true }); } catch (e) {}
-    }
-    const goBuild = run('go', ['build', '-o', outPath, '.'], {
-      cwd: join(ROOT, 'dashboard'),
-      env: goEnv,
-      stdio: ['pipe', 'pipe', 'pipe'],
-      timeout: 60000,
-    });
-    if (goBuild !== null) {
-      pass('Dashboard compiles');
-      try { rmSync(outPath, { force: true }); } catch (e) {}
-    } else {
-      fail('Dashboard build failed');
-    }
-    try { rmSync(dashboardBuildTmp, { recursive: true, force: true }); } catch (e) {}
-  }
-} else {
-  console.log('\n4. Dashboard build (skipped --quick)');
-}
-
 // ── 5. DATA CONTRACT ────────────────────────────────────────────
 
 console.log('\n5. Data contract validation');
@@ -2493,7 +2453,7 @@ console.log('\n5. Data contract validation');
 const systemFiles = [
   'CLAUDE.md', 'CODEX.md', 'VERSION', 'DATA_CONTRACT.md', 'docs/CODEX.md',
   'modes/_shared.md', 'modes/_profile.template.md',
-  'modes/oferta.md', 'modes/pdf.md', 'modes/scan.md',
+  'modes/oferta.md', 'modes/prepare-resume.md', 'modes/scan.md',
   'modes/heuristics/recruiter-side.md',
   'templates/states.yml', 'templates/cv-template.html',
   '.claude/skills/career-fetch/SKILL.md',
@@ -2900,9 +2860,9 @@ if (generatePdfScript.includes('--allow-reorder')) {
 try {
   const { validateCvSectionOrder } = await import(pathToFileURL(join(ROOT, 'generate-pdf.mjs')).href);
   const cvMarkdown = '# Education\ntext\n# Work Experience\ntext\n# Projects\ntext';
-  // Education first, then Projects, then Experience last: diverges from cv.md
+  // Education first, then Projects, then Experience last: diverges from resume.md
   // (which puts Education before Experience before Projects) AND from the
-  // canonical modes/pdf.md tailoring order (#3640, which puts Experience
+  // canonical modes/prepare-resume.md tailoring order (#3640, which puts Experience
   // before Projects before Education) — genuinely scrambled rather than the
   // one documented reorder pdf.md always produces, which #3640 makes this
   // guard stop rejecting. `<div class="section-title">Projects</div><div
@@ -2922,7 +2882,7 @@ try {
   if (threw) {
     pass('validateCvSectionOrder throws on a genuinely scrambled CV by default (--allow-reorder unset)');
   } else {
-    fail('validateCvSectionOrder should throw by default when section order diverges from cv.md AND the canonical modes/pdf.md order');
+    fail('validateCvSectionOrder should throw by default when section order diverges from resume.md AND the canonical modes/prepare-resume.md order');
   }
 
   const originalWarn = console.warn;
@@ -3338,7 +3298,7 @@ if (machineSummaryFenceCount >= 2) {
 
 // SECTION_ALIASES held English titles only, so a CV rendered in one of the
 // shipped non-English modes produced zero sections comparable against the
-// English cv.md: validateCvSectionOrder() saw fewer than two comparable
+// English resume.md: validateCvSectionOrder() saw fewer than two comparable
 // sections and early-returned, and the guard silently did nothing. Polish
 // (modes/pl) is covered here — a Polish CV that hoisted Education above
 // Doświadczenie zawodowe used to render without complaint while the identical
@@ -3346,7 +3306,7 @@ if (machineSummaryFenceCount >= 2) {
 
 console.log('\n7e. CV section order check is language-aware');
 
-// The table moved to lib/cv-section-aliases.mjs so the cv.md checks read the
+// The table moved to lib/cv-section-aliases.mjs so the resume.md checks read the
 // same names; generate-pdf.mjs imports it from there.
 const sectionAliasesSource = readFile('lib/cv-section-aliases.mjs');
 
@@ -3413,8 +3373,8 @@ if (pdfModule) {
   }
   if (keysOk) pass(`sectionKey resolves all ${keyCases.length} PL/EN/ZH heading spellings`);
 
-  // Hermetic cv.md stand-in: passed in directly, so the test does not depend on
-  // a cv.md existing in the checkout (it is gitignored).
+  // Hermetic resume.md stand-in: passed in directly, so the test does not depend on
+  // a resume.md existing in the checkout (it is gitignored).
   const cvMd = [
     '# CV', '## Professional Summary', '## Work Experience',
     '## Education', '## Certifications', '## Skills',
@@ -3451,9 +3411,9 @@ if (pdfModule) {
   }
 
   if (!throws(plCorrect)) {
-    pass('Polish CV in cv.md order is accepted');
+    pass('Polish CV in resume.md order is accepted');
   } else {
-    fail('Polish CV in cv.md order was wrongly rejected');
+    fail('Polish CV in resume.md order was wrongly rejected');
   }
 
   if (throws(enMisordered)) {
@@ -3469,9 +3429,9 @@ if (pdfModule) {
   }
 
   if (!throws(zhCorrect)) {
-    pass('Simplified Chinese CV in cv.md order is accepted');
+    pass('Simplified Chinese CV in resume.md order is accepted');
   } else {
-    fail('Simplified Chinese CV in cv.md order was wrongly rejected');
+    fail('Simplified Chinese CV in resume.md order was wrongly rejected');
   }
 
   // --allow-reorder must keep downgrading the divergence to a warning now that
@@ -3488,11 +3448,11 @@ if (pdfModule) {
 console.log('\n8. Mode file integrity');
 
 const expectedModes = [
-  '_shared.md', '_profile.template.md', 'oferta.md', 'pdf.md', 'scan.md',
+  '_shared.md', '_profile.template.md', 'oferta.md', 'prepare-resume.md', 'scan.md',
   'batch.md', 'apply.md', 'auto-pipeline.md', 'contacto.md', 'deep.md',
   'ofertas.md', 'pipeline.md', 'project.md', 'tracker.md', 'training.md',
   'interview.md', 'latex.md', 'latex-tex.md', 'email.md', 'add.md', 'titles.md',
-  'expand.md', 'discover.md', 'gambit.md',
+  'expand.md', 'discover.md', 'gambit.md', 'prepare-all.md', 'auto-apply.md',
   'regional/eu-swe.md',
 ];
 
@@ -3614,7 +3574,7 @@ if (shared.includes('_profile.md')) {
 
 // --- _custom.md must be READ, not just written (#1388): Sources of Truth row +
 // honor rule in _shared.md, and an explicit pre-generation read in pdf.md ---
-const pdfModeCustom = readFile('modes/pdf.md');
+const pdfModeCustom = readFile('modes/prepare-resume.md');
 const markersAppearInOrder = (text, markers) => {
   let cursor = -1;
   for (const marker of markers) {
@@ -3675,7 +3635,7 @@ if (
   emailMode.includes('candidate.wechat') &&
   emailMode.includes('data/pdf-index.tsv') &&
   emailMode.includes('voice-dna.md') &&
-  emailMode.includes('cv.md') &&
+  emailMode.includes('resume.md') &&
   emailMode.includes('article-digest.md') &&
   emailMode.includes('config/profile.yml') &&
   emailMode.includes('modes/_profile.md')
@@ -6088,171 +6048,6 @@ try {
     fail(`tracker writers bypass shared transaction scope: ${unsafeWriters.join(', ')}`);
   }
 
-  // The dashboard must use the same canonical writer as the CLI. Keep this
-  // boundary check beside the root-writer contract so a future UI refactor
-  // cannot silently reintroduce a direct tracker mutation that skips the
-  // shared lock, lifecycle ledger, or follow-up transaction.
-  const dashboardWriter = readFile('dashboard/internal/data/status_writer.go');
-  const runWriterStart = dashboardWriter.indexOf('func runStatusWriter(');
-  const runWriterBody = runWriterStart === -1 ? '' : dashboardWriter.slice(runWriterStart);
-  // The row selector moved out of the writer into career.go's
-  // trackerIdentities, which names a row by its report link or, for a row with
-  // no report, by its tracker # — so check the flags there, not a literal in
-  // the writer. The selector must still be one of those two: a write that named
-  // a row any other way would be matching on something the tracker does not
-  // guarantee.
-  //
-  // Read the argv slice, not the whole function: `includes('ids[0].flag')` over
-  // the body also matches the parameter list, so an argv that hardcoded a flag
-  // and ignored the one it was handed would still have passed. And every
-  // selector-returning line must RESOLVE — an unparseable one fails the guard
-  // instead of being skipped, because a skipped bad branch beside a good one
-  // reads as a pass (#7331 review).
-  const dashboardSelector = readFile('dashboard/internal/data/career.go');
-  const selectorStart = dashboardSelector.indexOf('func trackerIdentities(');
-  // A function with nothing after it ends at EOF, not at index -1, which would
-  // silently drop its last character.
-  const selectorEnd = dashboardSelector.indexOf('\nfunc ', selectorStart + 1);
-  const selectorBody = selectorStart === -1
-    ? ''
-    : dashboardSelector.slice(selectorStart, selectorEnd === -1 ? undefined : selectorEnd);
-  // EVERY flag-shaped literal in the function, however it is written: a regex
-  // keyed to one return shape skips a branch spelled differently, and a skipped
-  // bad branch beside a good one reads as a pass.
-  const selectorSource = selectorBody.replace(/^\s*\/\/.*$/gm, '');
-  const selectorFlags = [...selectorSource.matchAll(/"(--[a-z-]+)"/g)].map((m) => m[1]);
-  // A flag-shaped literal ANYWHERE in the function is not the flag that gets
-  // sent: that is whatever sits in the first field of each trackerIdentity
-  // construction, and an expression there can rewrite a literal which still
-  // reads as correct — `strings.Replace("--row", "row", "report", 1)` keeps the
-  // `--row` the check above wants and sends `--report` (#7331 review). So read
-  // that field and require a BARE literal: an expression the guard cannot
-  // resolve fails it, rather than passing on the literal inside it.
-  // Keyed fields are a legitimate spelling and carry no order (`{value: v,
-  // flag: "--row"}` is the same selector), so find the named field wherever it
-  // sits and fall back to the first positional field.
-  const identityField = (construction, name, position) => {
-    const fields = construction.split(',').map((f) => f.trim());
-    const keyed = fields.find((f) => new RegExp(`^${name}\\s*:`).test(f));
-    if (keyed !== undefined) return keyed.replace(new RegExp(`^${name}\\s*:\\s*`), '');
-    // A positional construction cannot mix in keys: Go rejects that outright.
-    if (fields.some((f) => /^[a-z]\w*\s*:/.test(f))) return null;
-    return fields[position] ?? null;
-  };
-  const identityFlagField = (construction) => {
-    const flag = identityField(construction, 'flag', 0);
-    const bare = flag === null ? null : flag.match(/^"(--[a-z-]+)"$/);
-    return bare ? bare[1] : null;
-  };
-  const selectorIdentities = [...selectorSource.matchAll(/trackerIdentity\{([^}]*)\}/g)]
-    .map((m) => ({
-      flag: identityFlagField(m[1]),
-      value: identityField(m[1], 'value', 1),
-    }));
-  const selectorFlagFields = selectorIdentities.map((id) => id.flag);
-  // Presence of both flags is not enough: branches that SWAP their flag
-  // literals while keeping their values pass every presence check, and then a
-  // report linked as #7 on tracker row #32 sends `--row 7`, which the CLI
-  // accepts as a tracker selector (#7331 review). So pair each flag with the
-  // field it must carry.
-  // Matched as a whole field reference, not a substring: `app.ReportNumber`
-  // CONTAINS `Number`, so a substring test would accept
-  // `trackerIdentity{"--row", app.ReportNumber}` — a one-sided swap, which is
-  // the half of the swap the two-sided check would miss (#7331 review).
-  const selectorPairs = {
-    '--report-link': /\bapp\.ReportNumber\b/,
-    '--row': /\bapp\.Number\b/,
-  };
-  const mispaired = selectorIdentities
-    .filter(({ flag, value }) => flag !== null
-      && (value === null || !(selectorPairs[flag] ?? /(?!)/).test(value)))
-    .map(({ flag }) => flag);
-  const argsStart = runWriterBody.indexOf('args := []string{');
-  const argvLiteral = argsStart === -1
-    ? ''
-    : runWriterBody.slice(argsStart, runWriterBody.indexOf('}', argsStart) + 1);
-  // Presence of each token is not enough: the two checks below are independent,
-  // so `{script, ids[0].value, ids[0].flag, status, ...}` passes both while
-  // sending the status as the selector value (#7331 review). The flag must be
-  // the element immediately before its value — an argv the guard cannot split
-  // into elements resolves to none and fails closed.
-  const selectorArgvAdjacent = (literal) => {
-    const open = literal.indexOf('{');
-    if (open === -1 || !literal.endsWith('}')) return false;
-    const elements = literal.slice(open + 1, -1).split(',').map((f) => f.trim());
-    const flagAt = elements.indexOf('ids[0].flag');
-    return flagAt !== -1 && elements[flagAt + 1] === 'ids[0].value';
-  };
-  const delegatesToCanonicalWriter = runWriterBody.includes('set-status.mjs')
-    && runWriterBody.includes('exec.CommandContext')
-    && argvLiteral.includes('ids[0].flag')
-    && argvLiteral.includes('ids[0].value')
-    && selectorArgvAdjacent(argvLiteral)
-    && !/"--(?:row|report|report-link)"/.test(argvLiteral)
-    && selectorFlags.every((flag) => flag === '--report-link' || flag === '--row')
-    // Every identity the selector builds must name its flag with a literal the
-    // guard can read, and there must be at least the two.
-    && selectorFlagFields.length >= 2
-    && selectorFlagFields.every((flag) => flag === '--report-link' || flag === '--row')
-    // Both must survive: losing --row is the bug #7331 fixed, and losing
-    // --report-link would renumber every existing row's writes.
-    && selectorFlagFields.includes('--report-link')
-    && selectorFlagFields.includes('--row')
-    && mispaired.length === 0
-    && !/writeFile(?:Atomic|Sync)\s*\(/.test(runWriterBody);
-  if (delegatesToCanonicalWriter) {
-    pass('dashboard status writer delegates tracker mutations to set-status.mjs transaction scope');
-  } else {
-    fail('dashboard status writer bypasses the shared set-status transaction scope');
-  }
-
-  // The guard above is only as good as that flag-field read, and its failure
-  // mode is silent: a selector it cannot resolve would pass on a literal that
-  // merely sits nearby. So check the read itself against the shapes that
-  // motivated it — each one sends a flag the repo does not accept while leaving
-  // an acceptable literal in the text (#7331 review).
-  const resolvableFlagFields = [
-    ['a bare literal', '"--row", strconv.Itoa(app.Number)', '--row'],
-    ['keyed fields', 'flag: "--report-link", value: app.ReportNumber', '--report-link'],
-    ['keyed fields in the other order', 'value: strconv.Itoa(app.Number), flag: "--row"', '--row'],
-    ['rewritten at runtime', 'strings.Replace("--row", "row", "report", 1), strconv.Itoa(app.Number)', null],
-    ['built from a variable', 'rowFlag, strconv.Itoa(app.Number)', null],
-    ['concatenated', '"--" + "report", strconv.Itoa(app.Number)', null],
-    ['parenthesized', '("--report"), strconv.Itoa(app.Number)', null],
-  ];
-  // Pairing is checked on the same principle: each shape below sends a flag the
-  // repo does not accept while leaving an acceptable literal in the text.
-  const pairedValues = [
-    ['the row value', '--row', 'strconv.Itoa(app.Number)', true],
-    ['the report value', '--report-link', 'app.ReportNumber', true],
-    ['the report field under --row', '--row', 'app.ReportNumber', false],
-    ['the row field under --report-link', '--report-link', 'strconv.Itoa(app.Number)', false],
-    ['a value that names neither field', '--row', 'app.Company', false],
-  ];
-  const pairingMisreads = pairedValues
-    .filter(([, flag, value, want]) => (selectorPairs[flag] ?? /(?!)/).test(value) !== want)
-    .map(([name]) => name);
-  // Arrangement is checked on the same principle: each shape below contains
-  // both selector tokens, so the presence checks accept every one of them.
-  const argvArrangements = [
-    ['the flag before its value', 'args := []string{script, ids[0].flag, ids[0].value, status, "--json"}', true],
-    ['the flag and its value swapped', 'args := []string{script, ids[0].value, ids[0].flag, status, "--json"}', false],
-    ['the status between the two', 'args := []string{script, ids[0].flag, status, ids[0].value, "--json"}', false],
-    ['the value as the last element', 'args := []string{script, ids[0].flag, status, "--json", ids[0].value}', false],
-    ['an unsplittable argv', 'args := []string{script, ids[0].flag, ids[0].value', false],
-  ];
-  const argvMisreads = argvArrangements
-    .filter(([, literal, want]) => selectorArgvAdjacent(literal) !== want)
-    .map(([name]) => name);
-  const flagFieldMisreads = resolvableFlagFields
-    .filter(([, construction, want]) => identityFlagField(construction) !== want)
-    .map(([name]) => name);
-  const guardSelfCheck = [...flagFieldMisreads, ...pairingMisreads, ...argvMisreads];
-  if (guardSelfCheck.length === 0) {
-    pass('dashboard selector guard resolves every tracker-identity flag and value, or fails closed');
-  } else {
-    fail(`dashboard selector guard misreads a tracker identity: ${guardSelfCheck.join(', ')}`);
-  }
 
 } catch (e) {
   fail(`tracker writer lock contract tests crashed: ${e.message}`);
@@ -7245,7 +7040,7 @@ if (
 
 const criticalRoutingContracts = [
   ['paste-a-JD auto-pipeline', /Pastes JD or URL\s*\|\s*auto-pipeline/],
-  ['PDF mode', /generate CV\/PDF\s*\|\s*`pdf`/i],
+  ['prepare-resume (PDF) mode', /tailored CV\/PDF for one posting\s*\|\s*`prepare-resume`/i],
   ['language modes_dir override', /language\.modes_dir:\s*modes\/(?:\{lang\}|de)/],
   ['doctor --json onboarding', /node doctor\.mjs --json/],
 ];
@@ -10184,11 +9979,11 @@ try {
   if (articleDigestHasEntry(added.articleDigest, 'fraud shield')) pass('articleDigestHasEntry matches normalized heading');
   else fail('articleDigestHasEntry failed to match');
 
-  // guardrails: cv add against a missing cv.md throws; empty payload throws
+  // guardrails: cv add against a missing resume.md throws; empty payload throws
   let threwNoCv = false;
   try { applyAdd({ cv: { section: 'Projects', dedupKey: 'X', entry: '- x' } }, { cvText: null }); } catch { threwNoCv = true; }
-  if (threwNoCv) pass('applyAdd refuses to add to a missing cv.md');
-  else fail('applyAdd should throw when cv.md is absent');
+  if (threwNoCv) pass('applyAdd refuses to add to a missing resume.md');
+  else fail('applyAdd should throw when resume.md is absent');
 
   let threwEmpty = false;
   try { applyAdd({}, { cvText: sampleCv }); } catch { threwEmpty = true; }
@@ -10220,7 +10015,7 @@ try {
   // idempotent. Exercised against isolated fixture files via env overrides.
   const cliTmp = mkdtempSync(join(tmpdir(), 'career-ops-add-cli-'));
   try {
-    const cvPath = join(cliTmp, 'cv.md');
+    const cvPath = join(cliTmp, 'resume.md');
     const adPath = join(cliTmp, 'article-digest.md');
     writeFileSync(cvPath, '# CV\n\n## Projects\n\n- **Existing** (OSS) -- here\n');
     const payloadPath = join(cliTmp, 'payload-with-dash.json');
@@ -10270,7 +10065,7 @@ try {
     const realOut = JSON.parse(execFileSync(NODE, [join(ROOT, 'add-entry.mjs'), payloadPath], { env, encoding: 'utf-8' }));
     if (realOut.cv.status === 'added' && realOut.articleDigest.status === 'created' &&
         readFileSync(cvPath, 'utf-8').includes('- **CliProj**') && readFileSync(adPath, 'utf-8').includes('## CliProj')) {
-      pass('add-entry CLI real run writes cv.md + creates article-digest.md');
+      pass('add-entry CLI real run writes resume.md + creates article-digest.md');
     } else {
       fail(`add-entry CLI real run => ${JSON.stringify(realOut)}`);
     }
@@ -10290,7 +10085,7 @@ try {
   {
     const jpTmp = mkdtempSync(join(tmpdir(), 'career-ops-add-jp-'));
     try {
-      const cvPath = join(jpTmp, 'cv.md');
+      const cvPath = join(jpTmp, 'resume.md');
       writeFileSync(cvPath, '# CV\n\n## \u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\n\n- \u65E2\u5B58\n\n## \u8077\u52D9\u7D4C\u6B74\n\n- \u65E2\u5B58\n');
       const payloadPath = join(jpTmp, 'p.json');
       writeFileSync(payloadPath, JSON.stringify({ cv: {
@@ -12583,52 +12378,6 @@ try {
   fail(`non-Latin via guard tests crashed: ${e.message}`);
 }
 
-// ── GO STATUS LITERALS MUST BE states.yml ALIASES (#2704) ─────────
-// The Go dashboard's NormalizeStatus grew its own, larger alias table: it knew
-// every Turkish spelling while states.yml did not, so ONE tracker row
-// normalized three different ways — the TUI read `Mülakat` as interview, the
-// core left it as `mülakat` (matching no ACTIONABLE/ADVANCED set, so the row
-// vanished from the funnel), and the web rejected it on writeback. We ship
-// modes/tr/, so this was live for Turkish users.
-//
-// Guard the direction that actually drifts: every status literal Go matches on
-// must be resolvable through states.yml. Go may still hold MORE matching logic
-// (it uses substring Contains for some), but it must not know a spelling the
-// source of truth has never heard of.
-console.log('\n🧪 Testing Go status literals against states.yml (#2704)...');
-try {
-  const { loadCanonicalStates } = await import(pathToFileURL(join(ROOT, 'tracker-utils.mjs')).href);
-  const states = loadCanonicalStates(join(ROOT, 'templates', 'states.yml'));
-  const known = new Set();
-  for (const st of states) {
-    known.add(st.id.toLowerCase());
-    if (st.label) known.add(st.label.toLowerCase());
-    for (const a of st.aliases) known.add(String(a).toLowerCase());
-  }
-
-  const goPath = join(ROOT, 'dashboard', 'internal', 'data', 'career.go');
-  if (!existsSync(goPath)) {
-    pass('dashboard/internal/data/career.go absent — Go status guard skipped');
-  } else {
-    const go = readFileSync(goPath, 'utf-8');
-    const fnStart = go.indexOf('func NormalizeStatus');
-    const body = fnStart === -1 ? '' : go.slice(fnStart, go.indexOf('\nfunc ', fnStart + 1));
-    // Only the literals used for status matching (== or Contains), not any
-    // other string in the function.
-    const literals = [...body.matchAll(/(?:s == |Contains\(s, )"([^"]+)"/g)].map((m) => m[1].toLowerCase());
-    const unknown = [...new Set(literals)].filter((l) => !known.has(l));
-    if (literals.length === 0) {
-      fail('could not extract any status literals from Go NormalizeStatus — the guard is not actually checking anything (#2704)');
-    } else if (unknown.length === 0) {
-      pass(`every Go status literal (${new Set(literals).size}) resolves through states.yml (#2704)`);
-    } else {
-      fail(`Go NormalizeStatus knows spellings states.yml does not — add them to templates/states.yml: ${unknown.join(', ')}`);
-    }
-  }
-} catch (e) {
-  fail(`Go status literal guard crashed: ${e.message}`);
-}
-
 // ── TURKISH DOTTED-CAPITAL CASING (#2704 review) ──────────────────
 // JS lowercases `İ` (U+0130) to `i` + COMBINING DOT ABOVE (U+0307) and the mark
 // survives, so `TEKLİF` became `tekli\u0307f` and matched no alias. Uppercase
@@ -13762,7 +13511,7 @@ try {
   const ready = mkdtempSync(join(tmpdir(), 'co-ready-'));
   mkdirSync(join(ready, 'config'), { recursive: true });
   mkdirSync(join(ready, 'modes'), { recursive: true });
-  for (const f of ['cv.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml']) {
+  for (const f of ['resume.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml']) {
     writeFileSync(join(ready, f), 'x');
   }
   const r = JSON.parse(run(NODE, ['doctor.mjs', '--json', '--target', ready]) || '{}');
@@ -13778,7 +13527,7 @@ try {
   const autoCopy = mkdtempSync(join(tmpdir(), 'co-autocopy-'));
   mkdirSync(join(autoCopy, 'config'), { recursive: true });
   mkdirSync(join(autoCopy, 'modes'), { recursive: true });
-  for (const f of ['cv.md', 'config/profile.yml', 'portals.yml']) {
+  for (const f of ['resume.md', 'config/profile.yml', 'portals.yml']) {
     writeFileSync(join(autoCopy, f), 'x');
   }
   writeFileSync(join(autoCopy, 'modes/_profile.template.md'), '# profile template\n');
@@ -13816,7 +13565,7 @@ try {
     /"autoCopied"\s*:\s*\[\.\.\.\]/.test(onboardingDoc) &&
     claudeWrapperLines[0] === '@AGENTS.md' &&
     claudeWrapperLines.length <= 8 &&
-    !/Does\s+`cv\.md`\s+exist\?/i.test(claudeDoc)
+    !/Does\s+`resume\.md`\s+exist\?/i.test(claudeDoc)
   ) {
     pass('AGENTS.md delegates onboarding state and autoCopied to doctor --json; CLAUDE.md stays thin');
   } else {
@@ -14717,8 +14466,8 @@ try {
 
   // Traversal outside fonts/ must never be inlined — neither via ".."
   // segments nor via absolute names (resolve() returns those verbatim).
-  const traversal = await inlineLocalFonts(`<style>src: url('./fonts/../cv.md');</style>`);
-  if (traversal.includes(`url('./fonts/../cv.md')`)) {
+  const traversal = await inlineLocalFonts(`<style>src: url('./fonts/../resume.md');</style>`);
+  if (traversal.includes(`url('./fonts/../resume.md')`)) {
     pass('path traversal outside fonts/ is not inlined');
   } else {
     fail('path traversal escaped the fonts/ directory');
@@ -16748,28 +16497,20 @@ try {
   // changed is the cell, which merge-tracker now writes as `[label](href)`.
   //
   // This belongs in the freeze section for the reason the section exists: the
-  // cell is read by three surfaces outside merge-tracker — the shared Node row
-  // parser, the Go dashboard (tier 0 of its JobURL chain since #3452), and,
+  // cell is read outside merge-tracker by the shared Node row parser and,
   // were the web ever to start reading it, the web. A reader that has not
   // learned the link form does not fail loudly; `normalizeUrl('[l](u)')` is '',
   // and '' means "no URL", so the row silently loses its exact-match dedup
-  // tier. Freezing the writer AND both readers here makes any future change to
+  // tier. Freezing the writer AND its readers here makes any future change to
   // the form edit this assertion.
   const mergeSrc = readFileSync(join(ROOT, 'merge-tracker.mjs'), 'utf-8');
   const parseSrc = readFileSync(join(ROOT, 'tracker-parse.mjs'), 'utf-8');
-  const goCareerSrc = readFileSync(join(ROOT, 'dashboard', 'internal', 'data', 'career.go'), 'utf-8');
   const historySeedsSrc = readFileSync(join(ROOT, 'history-ats-seeds.mjs'), 'utf-8');
   const urlCellReaders = [
     ["tracker-parse.mjs exports the shared extractor", /export function extractCellUrl\(/.test(parseSrc)],
     ["merge-tracker.mjs writes the cell through formatUrlCell", /put\('url', formatUrlCell\(/.test(mergeSrc)],
     ["merge-tracker.mjs reads the href before keying", /url: COLMAP\.url != null \? extractCellUrl\(/.test(mergeSrc)],
     ["tracker-parse.mjs returns the href on parsed rows", /url: extractCellUrl\(at\('url'\)\)/.test(parseSrc)],
-    // JobURL goes through trackerPostingURL, which reads the cell with
-    // extractCellURL and then drops a "—"/"N/A"/local:jds/ value that names no
-    // posting: kept, it switched off every JobURL enrichment tier.
-    ["the Go dashboard extracts the href", /func extractCellURL\(/.test(goCareerSrc)
-      && /JobURL:\s+trackerPostingURL\(at\("url"\)\)/.test(goCareerSrc)
-      && /func trackerPostingURL\(cell string\) string \{\s*value := extractCellURL\(cell\)/.test(goCareerSrc)],
     // history-ats-seeds reads the cell directly rather than through
     // parseTrackerRow, so it is listed on its own.
     ["history-ats-seeds.mjs extracts the href", /extractCellUrl\(cells\[columns\.url\]\)/.test(historySeedsSrc)],
@@ -17114,13 +16855,13 @@ try {
   //
   //   the gate      — importance may only create obligations from JD-stated or
   //                   JD-structural evidence, never a market-weight guess
-  //   the two-pass  — importance is fixed from the JD BEFORE cv.md is read, so
+  //   the two-pass  — importance is fixed from the JD BEFORE resume.md is read, so
   //                   rule            a written "Strong" cannot anchor it
   const blockBPromises = [
     ['inferred cap', /can \*\*never\*\* be `critical` or `high`/],
     ['gate statement', /never from a market-weight guess/],
     ['hard_stops exclusion', /`inferred` row never contributes to `hard_stops`/],
-    ['two-pass rule', /before reading `cv\.md`/],
+    ['two-pass rule', /before reading `resume\.md`/],
     ['no revision after pass 2', /never revised in pass 2/],
     ['verbatim quote for stated', /\*\*verbatim\*\* JD quote/],
     ['score neutrality', /does \*\*not\*\* affect the 1-5 global score/],
@@ -17138,7 +16879,7 @@ try {
   const batchGatePromises = [
     ['inferred cap', /can \*\*never\*\* be `critical` or `high`/],
     ['gate statement', /never from a market-weight guess/],
-    ['two-pass rule', /before reading `cv\.md`/],
+    ['two-pass rule', /before reading `resume\.md`/],
   ];
   const brokenBatchPromises = batchGatePromises.filter(([, re]) => !re.test(batchPromptSrc)).map(([name]) => name);
   if (brokenBatchPromises.length === 0) {
@@ -17149,27 +16890,27 @@ try {
 
   // 55.4d The two-pass rule is only real if nothing loads candidate evidence
   // BEFORE Block B's first pass. batch-prompt.md's Step 2 preamble used to open
-  // with "Read `cv.md`, `article-digest.md`, ..." for every block at once, which
+  // with "Read `resume.md`, `article-digest.md`, ..." for every block at once, which
   // made the rule unachievable on the batch path however carefully Block B
   // worded it — the ordering was lost two sections earlier. Asserted on the
   // preamble's text because that is where the regression would reappear: any
   // future edit that hoists the CV read back up to Step 2 silently re-anchors
   // every batch evaluation's importance column.
   const step2Preamble = batchPromptSrc.match(/### Step 2 — Evaluate A-G[\s\S]*?\n#### Block B /)?.[0] ?? '';
-  const hoistsCvRead = /Read `cv\.md`/.test(step2Preamble);
-  const defersCvRead = /\*\*Do not read `cv\.md` or `article-digest\.md` yet\.\*\*/.test(step2Preamble);
-  const namesLoadPoint = /\*\*Load\*\* `cv\.md` and `article-digest\.md` now/.test(batchPromptSrc);
+  const hoistsCvRead = /Read `resume\.md`/.test(step2Preamble);
+  const defersCvRead = /\*\*Do not read `resume\.md` or `article-digest\.md` yet\.\*\*/.test(step2Preamble);
+  const namesLoadPoint = /\*\*Load\*\* `resume\.md` and `article-digest\.md` now/.test(batchPromptSrc);
   // The Sources of Truth table is the SECOND place the ordering can be lost:
-  // its "When" column said `cv.md` → "Always" under a heading that reads "read
+  // its "When" column said `resume.md` → "Always" under a heading that reads "read
   // before evaluating", which contradicts the deferral in Step 2 just as
   // effectively. Both hoist points are asserted, or fixing one leaves the other.
   const sourcesTable = batchPromptSrc.match(/## Sources of Truth[\s\S]*?\nRules:/)?.[0] ?? '';
-  const cvRow = sourcesTable.match(/^\| CV \| `cv\.md` \|(.*)\|$/m)?.[1] ?? '';
+  const cvRow = sourcesTable.match(/^\| CV \| `resume\.md` \|(.*)\|$/m)?.[1] ?? '';
   const cvRowDefers = /Deferred to Block B pass 2/.test(cvRow);
   if (!step2Preamble) {
     fail('batch/batch-prompt.md Step 2 → Block B region not found — the #2330 two-pass ordering freeze cannot verify');
   } else if (!cvRow) {
-    fail('batch/batch-prompt.md Sources of Truth has no `cv.md` row — the #2330 two-pass ordering freeze cannot verify');
+    fail('batch/batch-prompt.md Sources of Truth has no `resume.md` row — the #2330 two-pass ordering freeze cannot verify');
   } else if (!hoistsCvRead && defersCvRead && namesLoadPoint && cvRowDefers) {
     pass('batch/batch-prompt.md defers the CV read until Block B pass 2 at both hoist points, so the two-pass rule is achievable (#2330)');
   } else {
@@ -17198,7 +16939,7 @@ try {
   // The web's "pdf" agent tailors content and nothing else: it emits the CV
   // through a <<cv-html>> envelope and the BACKEND writes every file. A write
   // grant here would be unscoped, so a prompt injection in a posting or report
-  // (both enter that agent's context) could redirect it at cv.md.
+  // (both enter that agent's context) could redirect it at resume.md.
   //
   // Asserted on VALUES — the built argv and the built prompt. FIVE source-text
   // versions of this guard were defeated by rewriting route.ts around them (see
@@ -17744,7 +17485,7 @@ try {
     const r = JSON.parse(run(NODE, ['doctor.mjs', '--json'], {
       env: { ...process.env, CAREER_OPS_ROOT: tempTarget, CAREER_OPS_DATA_DIR: '' },
     }) || '{}');
-    if (r.onboardingNeeded === true && r.missing.includes('cv.md')) {
+    if (r.onboardingNeeded === true && r.missing.includes('resume.md')) {
       pass('doctor.mjs respects CAREER_OPS_ROOT default root check');
     } else {
       fail(`doctor.mjs with CAREER_OPS_ROOT override failed: ${JSON.stringify(r)}`);
@@ -17754,7 +17495,7 @@ try {
     const rDataDir = JSON.parse(run(NODE, ['doctor.mjs', '--json'], {
       env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: tempTarget },
     }) || '{}');
-    if (rDataDir.onboardingNeeded === true && rDataDir.missing.includes('cv.md')) {
+    if (rDataDir.onboardingNeeded === true && rDataDir.missing.includes('resume.md')) {
       pass('doctor.mjs respects CAREER_OPS_DATA_DIR override check');
     } else {
       fail(`doctor.mjs with CAREER_OPS_DATA_DIR override failed: ${JSON.stringify(rDataDir)}`);
@@ -18025,13 +17766,13 @@ try {
   }
 
   if (
-    titlesMode.includes('cv.md') &&
+    titlesMode.includes('resume.md') &&
     titlesMode.includes('config/profile.yml') &&
     titlesMode.includes('title_filter.positive')
   ) {
-    pass('titles mode reads cv.md, profile archetypes, and the current title_filter.positive');
+    pass('titles mode reads resume.md, profile archetypes, and the current title_filter.positive');
   } else {
-    fail('titles mode missing required inputs (cv.md / config/profile.yml / title_filter.positive)');
+    fail('titles mode missing required inputs (resume.md / config/profile.yml / title_filter.positive)');
   }
 
   if (
@@ -18059,7 +17800,7 @@ try {
   ) {
     pass('titles mode hard-stops on missing config/profile.yml or modes/_profile.md (deal-breakers unavailable)');
   } else {
-    fail('titles mode should hard stop (not best-effort from cv.md) when config/profile.yml or modes/_profile.md is missing');
+    fail('titles mode should hard stop (not best-effort from resume.md) when config/profile.yml or modes/_profile.md is missing');
   }
 
   if (titlesMode.includes('#1353')) {
@@ -18081,20 +17822,20 @@ try {
     titlesMode.includes('onboarding') &&
     titlesMode.includes('templates/portals.example.yml')
   ) {
-    pass('titles mode handles missing cv.md (onboarding) and missing portals.yml (create from template)');
+    pass('titles mode handles missing resume.md (onboarding) and missing portals.yml (create from template)');
   } else {
-    fail('titles mode missing error handling for absent cv.md / portals.yml');
+    fail('titles mode missing error handling for absent resume.md / portals.yml');
   }
 
   // A mode that can only ADD keeps whatever the list started as — on day zero
   // that is the template's 37, copied on doctor's instruction. #2751.
   if (
     titlesFlat.includes('may be proposed for removal on exactly one ground') &&
-    titlesFlat.includes('`cv.md` does not support it')
+    titlesFlat.includes('`resume.md` does not support it')
   ) {
     pass('titles mode can retire a keyword, on CV evidence alone');
   } else {
-    fail('titles mode should be able to propose removals, grounded in cv.md');
+    fail('titles mode should be able to propose removals, grounded in resume.md');
   }
 
   // The user-layer guarantee. portals.yml may hold an evening of hand-pruning,
@@ -18110,9 +17851,9 @@ try {
 
   // Emptying `positive` makes the scanner match every posting on every board —
   // strictly worse than the wrong keyword the removal was meant to fix.
-  // The failure mode that makes removal dangerous: reading "cv.md does not
+  // The failure mode that makes removal dangerous: reading "resume.md does not
   // support it" as a string test. On one real setup 39 of 49 curated keywords
-  // are absent from cv.md as strings, and most of them are correct. #2751.
+  // are absent from resume.md as strings, and most of them are correct. #2751.
   if (
     titlesFlat.includes('never that it contains the word') &&
     titlesFlat.includes('plausible candidate for a posting carrying this keyword')
@@ -18172,12 +17913,12 @@ try {
   // The way out of an empty list is the CV this mode already reads; the
   // template is the second option, not the first (#2751).
   if (
-    titlesFlat.includes('derive the list from `cv.md` here rather than sending the user away') &&
+    titlesFlat.includes('derive the list from `resume.md` here rather than sending the user away') &&
     titlesFlat.includes('or start from an example and edit it')
   ) {
-    pass('titles mode answers an empty positive list from cv.md, with the template offered second');
+    pass('titles mode answers an empty positive list from resume.md, with the template offered second');
   } else {
-    fail('titles mode should derive from cv.md on an empty list rather than pointing at the template first');
+    fail('titles mode should derive from resume.md on an empty list rather than pointing at the template first');
   }
 
   if (titlesFlat.includes('ONE diff under separate headings')) {
@@ -18554,7 +18295,7 @@ console.log('\n62. User path drift-guard (no codebase-root path resolution for u
 try {
   const USER_SEGMENTS = [
     'data', 'reports', 'output',
-    'cv.md', 'article-digest.md', 'portals.yml',
+    'resume.md', 'article-digest.md', 'portals.yml',
     'config/profile.yml',
     'applications.md', 'pipeline.md', 'active-interviews.md', 'follow-ups.md',
     'scan-history.tsv', 'scan-runs.tsv', 'salary-observations.tsv',

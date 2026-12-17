@@ -20,7 +20,7 @@ console.log('\nModel runners — .env is read from the data root');
 // setting would hide the file under test: these are removed, not blanked.
 const OWNED = /^(GEMINI_|OPENAI_|OLLAMA_|OPENROUTER_|CAREER_OPS_)/;
 
-const CONTEXT = { 'cv.md': '# CV\n', 'modes/_profile.md': '# Profile\n', 'config/profile.yml': 'candidate:\n  full_name: Test\n' };
+const CONTEXT = { 'resume.md': '# CV\n', 'modes/_profile.md': '# Profile\n', 'config/profile.yml': 'candidate:\n  full_name: Test\n' };
 
 /**
  * Run `script` from an empty working directory against a fresh data root.

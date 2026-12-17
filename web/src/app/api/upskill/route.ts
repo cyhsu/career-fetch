@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 // is worth checking per script rather than copying.
 //
 // Never writes. upskill.mjs's own header is explicit that it never adds a claim
-// to cv.md, and this route only reads its verdict.
+// to resume.md, and this route only reads its verdict.
 export async function GET() {
   const script = rootScript("upskill");
   if (!fs.existsSync(script)) return Response.json({ available: false, reason: "no-script", data: null });

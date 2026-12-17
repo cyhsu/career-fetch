@@ -59,7 +59,7 @@ career-fetch yönlendiricisi her oturumda `config/profile.yml` içindeki `langua
 | `email.md` | `modes/email.md` (EN) | E-posta taslakları |
 | `scan.md` | `modes/scan.md` (EN) | Portal Tarayıcı (İş Keşfi) |
 | `batch.md` | `modes/batch.md` (EN) | Toplu (Batch) değerlendirme çalıştırıcısı |
-| `pdf.md` | `modes/pdf.md` (EN) | Özgeçmiş PDF Üreticisi |
+| `pdf.md` | `modes/prepare-resume.md` (EN) | Özgeçmiş PDF Üreticisi |
 
 ## Türkiye'ye Özgü Piyasa Kapsamı
 
@@ -81,7 +81,7 @@ career-fetch yönlendiricisi her oturumda `config/profile.yml` içindeki `langua
 
 Kasıtlı olarak çevrilmedi — standart teknik kelime dağarcığı:
 
-- `cv.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
+- `resume.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
 - Araç adları (`Playwright`, `WebSearch`, `WebFetch`, `Read`, `Write`, `Edit`, `Bash`)
 - Takipçideki durum değerleri (`Evaluated`, `Applied`, `Interview`, `Offer`, `Rejected`)
 - Kod parçacıkları, dosya yolları, komutlar

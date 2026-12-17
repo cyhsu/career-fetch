@@ -22,7 +22,7 @@
 
 | Файл | Назначение |
 |---|---|
-| `cv.md` | CV кандидата — источник истины об опыте и proof points |
+| `resume.md` | CV кандидата — источник истины об опыте и proof points |
 | `article-digest.md` | Краткие proof points из портфолио (опционально) |
 | `config/profile.yml` | Профиль кандидата — целевые роли, компенсация, narrative |
 | `modes/_profile.md` | Archetypes кандидата, narrative и deal-breakers |

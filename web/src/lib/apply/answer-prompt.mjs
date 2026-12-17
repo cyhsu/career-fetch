@@ -49,11 +49,11 @@ import { DEFAULT_PROFILE_REF } from "../core/profile-path.mjs";
  * route attaches). The tailoring is the whole point of it: bullets are
  * reselected per offer, role framing is rewritten toward the employer's domain,
  * and engagements may be regrouped under an umbrella firm. The reviewer reads
- * the structured fields beside the attachment, so drafting from master cv.md
+ * the structured fields beside the attachment, so drafting from master resume.md
  * contradicts the resume stapled to the form and discards the tailoring that
  * made the application relevant. The ownership split below mirrors modes/apply.md Step
  * 4b, which settles the same question on the CLI path. Null when no tailored CV
- * exists for this application, and only then does cv.md own the answers.
+ * exists for this application, and only then does resume.md own the answers.
  *
  * @param {{title: string, fields: PromptField[], memory?: string, cvSource?: string | null, profile?: string}} opts
  * `profile` is how the prompt names the profile file: profileRef() in core/profile-path.mjs.
@@ -81,8 +81,8 @@ export function buildAnswerPrompt({ title, fields, memory = "", cvSource = null,
     ? `SOURCES. The document being attached to this form is the tailored CV at ${cvSource} — read it, and read ${profile}. If a matching report for this company exists in reports/, read it too.
 - ${profile} owns name, email, phone, address, links, work authorization, visa status and comp expectations. It is authoritative; no CV overrides it.
 - The tailored CV owns employer names, job titles, dates, locations, role descriptions, achievements, education, certifications, skills and the summary. The reviewer is holding it, so every experience answer must describe the roles as it states them.
-- cv.md is the fallback only: read it for a whole section the tailored CV omits, never to top up a role the tailored CV already covers. Where the two disagree, the tailored CV wins.`
-    : `SOURCES. No tailored CV was found for this application. Read cv.md and ${profile}; if a matching report for this company exists in reports/, read it too. ${profile} owns name, email, phone, address, links, work authorization, visa status and comp expectations, and is authoritative over cv.md.`;
+- resume.md is the fallback only: read it for a whole section the tailored CV omits, never to top up a role the tailored CV already covers. Where the two disagree, the tailored CV wins.`
+    : `SOURCES. No tailored CV was found for this application. Read resume.md and ${profile}; if a matching report for this company exists in reports/, read it too. ${profile} owns name, email, phone, address, links, work authorization, visa status and comp expectations, and is authoritative over resume.md.`;
 
   return `You are pre-filling a job application for the user. The company and role are the "title" in the form data below.
 

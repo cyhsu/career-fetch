@@ -1,7 +1,7 @@
 // tests/cv-latex-paper-size.test.mjs — the LaTeX path must honor the same sheet
 // the HTML path does.
 //
-// modes/pdf.md tells the reader that a `page_format` in config/profile.yml "is
+// modes/prepare-resume.md tells the reader that a `page_format` in config/profile.yml "is
 // the user's standing answer and it already reaches every renderer". It did not:
 // templates/cv-template.tex hardcoded `\documentclass[letterpaper,11pt]`, and
 // build-cv-latex.mjs had no PAPER substitution, so a candidate in DACH who set
@@ -114,7 +114,7 @@ test('the CJK template honors page_format too', () => {
   writeFileSync(input, JSON.stringify({ ...BASE, page_format: 'a4' }));
   execFileSync(process.execPath, [join(ROOT, 'build-cv-latex.mjs'), input, out, '--template=cjk'], {
     cwd: ROOT, encoding: 'utf-8',
-    // An empty root too: with the user's real cv.md the fact gate would run
+    // An empty root too: with the user's real resume.md the fact gate would run
     // against unrelated data and could fail this synthetic payload.
     env: { ...process.env, CAREER_OPS_PROFILE: join(dir, 'absent.yml'), CAREER_OPS_ROOT: dir },
     maxBuffer: 10 * 1024 * 1024,

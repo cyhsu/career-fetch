@@ -344,7 +344,7 @@ function sandbox() {
     'candidate:', '  full_name: "Jane Doe"', `  github: "github.com/${USER}"`,
     'github_evidence:', '  private_allowlist:', `    - "${USER}/allowed-private"`, '    - "clientco/app"', '',
   ].join('\n'));
-  writeFileSync(join(root, 'cv.md'), '# CV\n\n## Projects\n- Something else.\n');
+  writeFileSync(join(root, 'resume.md'), '# CV\n\n## Projects\n- Something else.\n');
   return root;
 }
 
@@ -428,7 +428,7 @@ function cli(root, runGh) {
       'every other key of the report is the same whether the listing works or fails');
     check(same(JSON.parse(good.out), goodJson), '--json prints the same report, documents included');
     const md = readFileSync(join(root, 'output', 'diagnostics', 'github-evidence-2026-10-23.md'), 'utf8');
-    check(md.includes('## Claim check against cv.md') && md.includes('## Documents on default branches (names only, never opened)')
+    check(md.includes('## Claim check against resume.md') && md.includes('## Documents on default branches (names only, never opened)')
       && md.indexOf('## Documents on default branches') > md.indexOf('## Your own repos'),
       'the Markdown report keeps its sections and adds the document section last');
   } finally {

@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml warned that it
 // "matched no section in this CV" and the configured order was silently not
 // applied, and the order guard compared raw titles instead of the canonical
-// modes/pdf.md order.
+// modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-hindi.test.mjs
 
@@ -38,7 +38,7 @@ test('sectionKey resolves the Hindi spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('A Hindi CV in the documented modes/pdf.md order is accepted', () => {
+test('A Hindi CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(["सारांश", "मुख्य दक्षताएं", "कार्य अनुभव", "शिक्षा", "प्रमाणपत्र", "कौशल"]),
     cvMd,
@@ -49,7 +49,7 @@ test('a genuinely scrambled Hindi CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## सारांश\n\n## मुख्य दक्षताएं\n\n## कार्य अनुभव\n\n## शिक्षा\n';
   assert.throws(
     () => validateCvSectionOrder(html(["शिक्षा", "कार्य अनुभव", "मुख्य दक्षताएं", "सारांश"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

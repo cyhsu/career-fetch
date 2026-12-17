@@ -20,7 +20,7 @@ function fixture(t) {
     const root = join(dir, name);
     mkdirSync(join(root, 'interview-prep'), { recursive: true });
     const story = join(root, 'interview-prep', 'story-bank.md');
-    const cv = join(root, 'cv.md');
+    const cv = join(root, 'resume.md');
     writeFileSync(story, [
       `### [Impact] ${name} uncertain costs`,
       '**Result:** Reduced infrastructure costs by 40%.',
@@ -149,13 +149,13 @@ test('an explicit relative story-bank overrides only that input and stays cwd-re
 
 test('an explicit relative CV overrides only that input and stays cwd-relative', (t) => {
   const f = fixture(t);
-  check(f, { env: { CAREER_OPS_ROOT: f.data.root }, args: ['--cv=cv.md'], cvPath: 'cv.md', bucket: 'supportedByResume' });
+  check(f, { env: { CAREER_OPS_ROOT: f.data.root }, args: ['--cv=resume.md'], cvPath: 'resume.md', bucket: 'supportedByResume' });
 });
 
 test('both explicit relative inputs override the configured data root', (t) => {
   const f = fixture(t);
   const storyPath = join('interview-prep', 'story-bank.md');
-  check(f, { env: { CAREER_OPS_ROOT: f.data.root }, args: ['--story-bank', storyPath, '--cv', 'cv.md'], source: f.cwd, storyPath, cvPath: 'cv.md' });
+  check(f, { env: { CAREER_OPS_ROOT: f.data.root }, args: ['--story-bank', storyPath, '--cv', 'resume.md'], source: f.cwd, storyPath, cvPath: 'resume.md' });
 });
 
 test('absolute input flags override the configured data root', (t) => {

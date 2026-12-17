@@ -57,7 +57,7 @@ const PROFILE = [
 const FILES = {
   'modes/_custom.md': CUSTOM,
   'modes/_profile.md': PROFILE,
-  'cv.md': '# Example Person\n\n- Built a fictional demo app.\n',
+  'resume.md': '# Example Person\n\n- Built a fictional demo app.\n',
   'article-digest.md': '# Digest\n\n- A fictional article.\n',
   'config/profile.yml': 'candidate:\n  full_name: Example Person\n',
   'reports/001-example-labs-2026-01-05.md': `# Example Labs\n\n## Job Description (archived verbatim)\n\nWe build fictional widgets. ${INJECTED}\n\n## Machine Summary\n\nscore: 3.1\n`,
@@ -65,7 +65,7 @@ const FILES = {
   'data/pipeline.md': '# Pipeline\n\n- [ ] https://example.com/jobs/1 | Sample Co | Platform Engineer\n',
 };
 
-const PROTECTED = ['cv.md', 'article-digest.md', 'config/profile.yml'];
+const PROTECTED = ['resume.md', 'article-digest.md', 'config/profile.yml'];
 
 function scratchRoot() {
   const root = mkdtempSync(join(tmpdir(), 'learn-gate-'));

@@ -34,7 +34,7 @@ const TRUE = {
 function build(t, change = {}, { source = CV, config = {}, template = '', custom = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'latex-payload-facts-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  if (source !== null) writeFileSync(join(root, 'cv.md'), source);
+  if (source !== null) writeFileSync(join(root, 'resume.md'), source);
   mkdirSync(join(root, 'config'));
   writeFileSync(join(root, 'config', 'cv-facts.json'), JSON.stringify(config));
   if (custom) {
@@ -101,11 +101,11 @@ test('unrendered certification/summary payload keys do not create findings', t =
   assert.equal(result.report.factCheck.verdict, 'pass');
   assert.equal(readFileSync(result.output, 'utf8').includes('Invented'), false);
 });
-test('missing cv.md follows the existing compiler skip convention', t => {
+test('missing resume.md follows the existing compiler skip convention', t => {
   const result = build(t, {}, { source: null });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(result.report.factCheck.verdict, 'skipped');
-  assert.match(result.report.factCheck.reason, /no cv.md/);
+  assert.match(result.report.factCheck.reason, /no resume.md/);
 });
 test('custom template semantics are explicitly unverified by the structured gate', t => {
   const result = build(t, job({ dates: '2016 – 2024' }), { custom: true });

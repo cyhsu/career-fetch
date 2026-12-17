@@ -57,7 +57,7 @@ installPiiInterceptor();
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const DATA_ROOT = getCareerOpsRoot();
 export const PATHS = {
-  cv:          join(DATA_ROOT, 'cv.md'),
+  cv:          join(DATA_ROOT, 'resume.md'),
   // DATA_ROOT, not ROOT. modes/_profile.md is USER LAYER in the Data Contract
   // — doctor.mjs auto-copies it into the user's root from
   // modes/_profile.template.md — and it carries the archetypes and North Star
@@ -263,7 +263,7 @@ export function loadContext(mode = 'full') {
   currentEvalMode = mode;
   if (mode === 'match' || mode === 'single-pass') {
     console.log('📂 Loading context for single-pass CV-match mode...');
-    const cvContent = readFile(PATHS.cv, 'cv.md');
+    const cvContent = readFile(PATHS.cv, 'resume.md');
     // #5297: match mode never shows the model the user profile (_profile.md,
     // _custom.md, the targeting or compensation in profile.yml), so none of it
     // can move the score. The one setting it takes is language.output, which
@@ -281,7 +281,7 @@ exactly as specified below. The output language must not affect the match score.
 Your objective is to extract candidate CV facts and evaluate candidate alignment with the Job Description in a single, fast inference call to minimize token overhead, bypassing the multi-step reasoning chain (Blocks A through G).
 
 ═══════════════════════════════════════════════════════
-CANDIDATE RESUME (cv.md)
+CANDIDATE RESUME (resume.md)
 ═══════════════════════════════════════════════════════
 ${cvContent}
 ${languageSection}
@@ -313,7 +313,7 @@ LEGITIMACY: <High Confidence | Proceed with Caution | Suspicious>
   }
 
   console.log('📂 Loading context files...');
-  const cvContent      = readFile(PATHS.cv, 'cv.md');
+  const cvContent      = readFile(PATHS.cv, 'resume.md');
   const profileContent = readFile(PATHS.profile, '_profile.md');
   const profileYml     = readFile(PATHS.profileYml, 'profile.yml');
   // language.modes_dir picks the market layers read on top of the English canon.
@@ -347,7 +347,7 @@ EVALUATION MODE (oferta.md)
 ${ofertaLogic}
 
 ═══════════════════════════════════════════════════════
-CANDIDATE RESUME (cv.md)
+CANDIDATE RESUME (resume.md)
 ═══════════════════════════════════════════════════════
 ${cvContent}
 

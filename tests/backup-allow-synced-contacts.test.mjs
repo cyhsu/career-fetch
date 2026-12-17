@@ -15,7 +15,7 @@ try {
   const b = await import(pathToFileURL(join(ROOT, 'backup.mjs')).href);
   const root = join(tmp, 'root');
   mkdirSync(join(root, 'data'), { recursive: true });
-  writeFileSync(join(root, 'cv.md'), 'cv');
+  writeFileSync(join(root, 'resume.md'), 'cv');
   writeFileSync(join(root, 'data/contacts.tsv'), 'contacts');
   // A Dropbox folder under a fake home, so the destination is recognized as synced.
   const fakeHome = join(tmp, 'home');

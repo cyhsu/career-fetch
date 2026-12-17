@@ -1,5 +1,5 @@
 <!--
-Source-of-truth fixture for tests/cv-quality-gates-i18n.test.mjs — the cv.md the
+Source-of-truth fixture for tests/cv-quality-gates-i18n.test.mjs — the resume.md the
 Arabic CV is checked against. The counts are written in ASCII digits here while
 the CV writes them in Arabic-Indic ones, which is realistic and is the point:
 foldDigits() has to bring both sides to the same number before the noun lexicon

@@ -1,5 +1,5 @@
 // tests/github-evidence-named-activity.test.mjs — new activity on repos that
-// cv.md or article-digest.md already name, since the previous scan or --since
+// resume.md or article-digest.md already name, since the previous scan or --since
 // (#5677).
 // Every gh call goes through an injected runner: nothing here spawns gh or
 // reaches the network.
@@ -13,7 +13,7 @@ import {
   startOfLocalDay, renderMarkdown, runCli,
 } from '../github-evidence.mjs';
 
-console.log('\ngithub-evidence.mjs — new activity on repos cv.md or article-digest.md already names');
+console.log('\ngithub-evidence.mjs — new activity on repos resume.md or article-digest.md already names');
 
 const check = (ok, msg) => (ok ? pass(msg) : fail(msg));
 const USER = 'jane-doe';
@@ -115,7 +115,7 @@ function evidence({ since = SINCE, commitSearch = { status: 'ok', total: 7, read
   check(widgets?.newCommits?.count === 2 && widgets.newCommits.lowerBound === false,
     `named repo: commits applied after the baseline count once each, a rebased one included (got ${JSON.stringify(widgets?.newCommits)})`);
   check(widgets?.matchedOn === 'repo' && JSON.stringify(widgets.digestEntries) === JSON.stringify([{ name: 'Widgets', matchedOn: 'repo' }]),
-    'named repo: says where it is named, in cv.md and by article-digest entry');
+    'named repo: says where it is named, in resume.md and by article-digest entry');
   check(widgets && !Object.values(widgets).includes(4) && !('newActivity' in widgets),
     'no summing: new merged PRs (2) and new commits (2) stay separate figures, never a 4');
 
@@ -128,7 +128,7 @@ function evidence({ since = SINCE, commitSearch = { status: 'ok', total: 7, read
   check(!json.includes('2026-10-18T03:04:05') && !json.includes('COMMIT-MESSAGE'), 'commit times and messages stay out of the report');
 
   const md = renderMarkdown(result);
-  check(md.includes('## Named in cv.md or article-digest.md: new activity') && md.includes('Since 2026-10-15 (previous scan output/github-evidence-2026-10-15.json'),
+  check(md.includes('## Named in resume.md or article-digest.md: new activity') && md.includes('Since 2026-10-15 (previous scan output/github-evidence-2026-10-15.json'),
     'Markdown: the section names the baseline');
   check(md.includes('| acme/widgets | public | 1.2K | repo | Widgets (repo) | 2 | 2 |') && md.includes('- acme/widgets: merged #4 (2026-10-20): Evaluation harness'),
     'Markdown: one table row per repo, then the new titles');
@@ -142,7 +142,7 @@ function evidence({ since = SINCE, commitSearch = { status: 'ok', total: 7, read
   check(!repos.includes('quietco/lib'), 'a named repo with no new merged PR and no new commit is not listed');
   check(!repos.includes('unnamed/thing'), 'a repo neither file names is not listed (mergedNotNamed covers it)');
   check(repos.includes('ClientCo/App') && list.find((r) => r.repo === 'ClientCo/App').visibility === 'private',
-    'an allowlisted private repo named in cv.md is listed');
+    'an allowlisted private repo named in resume.md is listed');
   check(!repos.includes('forker/widgets-fork') && !repos.includes('jane-doe/tool'), 'forks and own repos are never listed');
   check(JSON.stringify(repos) === JSON.stringify(['acme/widgets', 'ClientCo/App', 'digestco/engine']),
     `sorted by new merged PRs, then new commits, then name (got ${repos})`);
@@ -155,7 +155,7 @@ function evidence({ since = SINCE, commitSearch = { status: 'ok', total: 7, read
   const json = JSON.stringify(result);
   const md = renderMarkdown(result);
   check(!result.claimCheck.namedWithNewActivity.some((r) => r.repo === 'secretco/payroll'),
-    'private, not allowlisted, named in cv.md, new PR: not listed');
+    'private, not allowlisted, named in resume.md, new PR: not listed');
   check(!json.includes('SECRET-NEW-TITLE') && !md.includes('SECRET-NEW-TITLE'), 'and its new title appears nowhere in the JSON or Markdown');
   check(result.privateNotAllowlisted.some((r) => r.repo === 'secretco/payroll' && !('recentMerged' in r)),
     'it stays in privateNotAllowlisted by name and count only');
@@ -191,7 +191,7 @@ function evidence({ since = SINCE, commitSearch = { status: 'ok', total: 7, read
   const fw = failed.claimCheck.namedWithNewActivity.find((r) => r.repo === 'acme/widgets');
   check(fw?.newCommits === null && fw.newMerged === 2, 'a failed commit search: new commits unknown (null), new merged PRs unaffected');
 
-  check(evidence({ cvText: null, digestText: null }).claimCheck.namedWithNewActivity.length === 0, 'neither cv.md nor article-digest.md: nothing is named');
+  check(evidence({ cvText: null, digestText: null }).claimCheck.namedWithNewActivity.length === 0, 'neither resume.md nor article-digest.md: nothing is named');
 }
 
 // ── 5. --since and the previous-scan lookup ─────────────────────────
@@ -253,7 +253,7 @@ function sandbox({ previous = { 'github-evidence-2026-10-15.json': { status: 'ok
   const root = mkdtempSync(join(tmpdir(), 'co-gh-named-'));
   mkdirSync(join(root, 'config'), { recursive: true });
   writeFileSync(join(root, 'config', 'profile.yml'), 'candidate:\n  github: "github.com/jane-doe"\ngithub_evidence:\n  private_allowlist:\n    - "clientco/app"\n');
-  writeFileSync(join(root, 'cv.md'), CV);
+  writeFileSync(join(root, 'resume.md'), CV);
   writeFileSync(join(root, 'article-digest.md'), DIGEST);
   mkdirSync(join(root, 'output'));
   for (const [name, body] of Object.entries(previous)) writeFileSync(join(root, 'output', name), JSON.stringify(body));
@@ -281,7 +281,7 @@ function cli(root, args = ['--json'], runGh = fakeGh().runner) {
       'CLI: the written report has scannedAt and uses the previous scan as its baseline');
     const w = written.claimCheck.namedWithNewActivity.find((r) => r.repo === 'acme/widgets');
     check(w?.newMerged === 2 && w.newCommits?.count === 2, `CLI: commit times come through the commit search (got ${JSON.stringify(w && { m: w.newMerged, c: w.newCommits })})`);
-    check(readFileSync(join(root, 'output', 'diagnostics', 'github-evidence-2026-10-22.md'), 'utf8').includes('## Named in cv.md or article-digest.md: new activity'),
+    check(readFileSync(join(root, 'output', 'diagnostics', 'github-evidence-2026-10-22.md'), 'utf8').includes('## Named in resume.md or article-digest.md: new activity'),
       'CLI: the Markdown report has the section');
     check(readFileSync(join(root, 'article-digest.md'), 'utf8') === digestBefore, 'CLI: article-digest.md is never modified');
 

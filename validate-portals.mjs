@@ -235,6 +235,7 @@ export const PORTAL_TOP_LEVEL_KEYS = [
   'employment_type_filter',
   'staffing_agency_filter',
   'workplace_filter',
+  'company_filter',
   'experience_filter',
   'portal_prune_quiet_days',
   'max_posting_age_days',
@@ -565,6 +566,21 @@ export async function validatePortalsConfig(config, { providerIds = new Set() } 
               add(errors, `workplace_filter.allow[${i}]`, `invalid workplace type "${v}" — must be one of: remote, hybrid, onsite`);
             }
           }
+        }
+      }
+    }
+  }
+
+  if (config.company_filter !== undefined) {
+    if (!isObject(config.company_filter)) {
+      add(errors, 'company_filter', 'company_filter must be an object');
+    } else {
+      const cf = config.company_filter;
+      rejectUnknownFields(cf, 'company_filter', ['only', 'exclude'], errors);
+      for (const k of ['only', 'exclude']) {
+        if (cf[k] === undefined) continue;
+        if (!Array.isArray(cf[k]) || cf[k].some((v) => typeof v !== 'string')) {
+          add(errors, `company_filter.${k}`, `company_filter.${k} must be an array of company names`);
         }
       }
     }

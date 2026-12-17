@@ -6,7 +6,7 @@
 // first check and printed a stack instead of a report.
 //
 // It sat because a crash and a correct run look identical from outside. The
-// script exits 1 when cv.md is missing — which is normal in this repo — and
+// script exits 1 when resume.md is missing — which is normal in this repo — and
 // exits 1 on a ReferenceError too. test-all.mjs's own entry says as much:
 //
 //   { name: 'cv-sync-check.mjs', expectExit: 1, allowFail: true }
@@ -64,14 +64,14 @@ test('it reaches its checks instead of throwing at module scope', () => {
   }
 });
 
-test('a missing cv.md is reported as an error, not a crash', () => {
+test('a missing resume.md is reported as an error, not a crash', () => {
   // The legitimate non-zero exit, which is what makes the crash invisible: both
   // leave status 1. The difference is that this one says something useful.
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-sync-check-'));
   try {
     const r = runAgainst(dir);
     assert.equal(r.status, 1, describeSpawn(r));
-    assert.match(r.stdout, /cv\.md not found/);
+    assert.match(r.stdout, /resume\.md not found/);
     assert.ok(!looksLikeCrash(r.all));
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 10 });
@@ -83,7 +83,7 @@ test('a complete setup passes', () => {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-sync-check-'));
   try {
     mkdirSync(join(dir, 'config'), { recursive: true });
-    writeFileSync(join(dir, 'cv.md'), `# Jane Roe\n\n## Experience\n\n${'Backend engineer. '.repeat(12)}\n`);
+    writeFileSync(join(dir, 'resume.md'), `# Jane Roe\n\n## Experience\n\n${'Backend engineer. '.repeat(12)}\n`);
     writeFileSync(join(dir, 'config', 'profile.yml'),
       'candidate:\n  full_name: "Jane Roe"\n  email: jane@example.com\n  location: Lisbon\n');
     const r = runAgainst(dir);
@@ -156,7 +156,7 @@ function runWithProfile(profileBody) {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-sync-check-'));
   try {
     mkdirSync(join(dir, 'config'), { recursive: true });
-    writeFileSync(join(dir, 'cv.md'), `# Jane Roe\n\n## Experience\n\n${'Backend engineer. '.repeat(12)}\n`);
+    writeFileSync(join(dir, 'resume.md'), `# Jane Roe\n\n## Experience\n\n${'Backend engineer. '.repeat(12)}\n`);
     writeFileSync(join(dir, 'config', 'profile.yml'), profileBody);
     return runAgainst(dir);
   } finally {
@@ -267,12 +267,12 @@ test('a comment-only profile warns about the missing field, not a parse error', 
 test('directories at the CV and profile paths are reported together', () => {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-sync-check-'));
   try {
-    mkdirSync(join(dir, 'cv.md'));
+    mkdirSync(join(dir, 'resume.md'));
     mkdirSync(join(dir, 'config', 'profile.yml'), { recursive: true });
     const result = runAgainst(dir);
     assert.equal(result.status, 1, describeSpawn(result));
     assert.match(result.stdout, /career-fetch sync check/);
-    assert.match(result.stdout, /cv\.md.*not a regular file/);
+    assert.match(result.stdout, /resume\.md.*not a regular file/);
     assert.match(result.stdout, /config\/profile\.yml.*not a regular file/);
     assert.ok(!looksLikeCrash(result.all), describeSpawn(result));
   } finally {

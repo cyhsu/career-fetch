@@ -13,7 +13,7 @@ import {
   cleanReadme, MAX_README_LENGTH,
 } from '../github-evidence.mjs';
 
-console.log('\ngithub-evidence.mjs — authored-PR and commit evidence + cv.md claim check');
+console.log('\ngithub-evidence.mjs — authored-PR and commit evidence + resume.md claim check');
 
 const check = (ok, msg) => (ok ? pass(msg) : fail(msg));
 const USER = 'jane-doe';
@@ -67,7 +67,7 @@ for (const [raw, want] of userCases) {
 check(cleanTitle('Fix\nthe | parser\u0007  now') === 'Fix the | parser now', 'cleanTitle folds newlines and control characters to one line');
 check(cleanTitle('x'.repeat(500)).length === 200, 'cleanTitle caps length');
 
-// ── 2. cv.md mention matching ───────────────────────────────────────
+// ── 2. resume.md mention matching ───────────────────────────────────────
 
 {
   const cv = 'contributed to acme/widgets and the framework project at bigco. built a toolkit. worked at globex.';
@@ -156,13 +156,13 @@ const CV = '# CV\n\n## Projects\n- Contributor to acme/widgets.\n- Merged fixes 
   // Claim check: third-party, non-fork, visible repos only.
   const named = result.claimCheck.namedNoMerge.map((c) => c.repo);
   const unnamed = result.claimCheck.mergedNotNamed.map((c) => c.repo);
-  check(result.claimCheck.cvFound === true, 'claim check runs when cv.md exists');
-  check(named.length === 1 && named[0] === 'namedco/library', `namedNoMerge lists repos cv.md names with no merged PR (got ${named})`);
+  check(result.claimCheck.cvFound === true, 'claim check runs when resume.md exists');
+  check(named.length === 1 && named[0] === 'namedco/library', `namedNoMerge lists repos resume.md names with no merged PR (got ${named})`);
   check(result.claimCheck.namedNoMerge[0].open === 1 && result.claimCheck.namedNoMerge[0].closedUnmerged === 1,
     'namedNoMerge carries the open and closed-unmerged counts');
   check(JSON.stringify(unnamed) === JSON.stringify(['bigco/framework', 'starco/engine', 'ClientCo/App']),
     `mergedNotNamed: unnamed merged repos, most-starred first (got ${unnamed})`);
-  check(!unnamed.includes('acme/widgets'), 'a repo cv.md names is not in mergedNotNamed');
+  check(!unnamed.includes('acme/widgets'), 'a repo resume.md names is not in mergedNotNamed');
   check(!unnamed.includes('jane-doe/tool') && !unnamed.includes('forker/widgets-fork') && !unnamed.includes('secretco/payroll'),
     'own repos, forks and non-allowlisted private repos stay out of the claim check');
   check(md.includes('Untrusted external content'), 'the Markdown report is labelled as untrusted external content');
@@ -171,8 +171,8 @@ const CV = '# CV\n\n## Projects\n- Contributor to acme/widgets.\n- Merged fixes 
 {
   const result = buildEvidence({ user: USER, ...fixture(), cvText: null });
   check(result.claimCheck.cvFound === false && result.claimCheck.mergedNotNamed.length === 0,
-    'no cv.md -> claim check skipped, not "everything is unnamed"');
-  check(renderMarkdown(result).includes('cv.md not found'), 'and the report says so');
+    'no resume.md -> claim check skipped, not "everything is unnamed"');
+  check(renderMarkdown(result).includes('resume.md not found'), 'and the report says so');
 }
 
 {
@@ -424,7 +424,7 @@ function sandbox({ github = 'github.com/jane-doe', cv = CV, allowlist = ['client
   if (allowlist) lines.push('github_evidence:', '  private_allowlist:', ...allowlist.map((r) => `    - "${r}"`));
   if (readReadmes) lines.push('  read_readmes: true');
   writeFileSync(join(root, 'config', 'profile.yml'), `${lines.join('\n')}\n`);
-  if (cv !== null) writeFileSync(join(root, 'cv.md'), cv);
+  if (cv !== null) writeFileSync(join(root, 'resume.md'), cv);
   return root;
 }
 
@@ -505,7 +505,7 @@ const legacyFiles = (root) => (existsSync(join(root, 'output')) ? readdirSync(jo
 
 {
   const root = sandbox();
-  const cvBefore = readFileSync(join(root, 'cv.md'), 'utf8');
+  const cvBefore = readFileSync(join(root, 'resume.md'), 'utf8');
   try {
     const { runner, calls } = fakeGh(readmeFixture());
     const res = cli(root, runner);
@@ -520,7 +520,7 @@ const legacyFiles = (root) => (existsSync(join(root, 'output')) ? readdirSync(jo
     check(written.contributions.some((c) => c.repo === 'ClientCo/App'), 'the profile allowlist reaches the report');
     check(!calls.some((a) => String(a[1]).endsWith('/readme')) && written.readmes.length === 0,
       'CLI: README reads stay off by default, despite an allowlisted repo');
-    check(readFileSync(join(root, 'cv.md'), 'utf8') === cvBefore, 'cv.md is never modified');
+    check(readFileSync(join(root, 'resume.md'), 'utf8') === cvBefore, 'resume.md is never modified');
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
@@ -668,7 +668,7 @@ const countTarget = (a) => /^repos\/([^/]+\/[^/?]+)\/commits\?/.exec(String(a[1]
   check(pushed && pushed.commits.count === 3 && pushed.commits.first === '2026-09-24' && pushed.commits.last === '2026-10-20' && pushed.commits.exact === false,
     `commits: count, first and last date from the search, other authors and duplicates dropped (got ${JSON.stringify(pushed?.commits)})`);
   check(byRepo(result.claimCheck.commitsNotNamed, 'pushco/service')?.commits.count === 3 && !byRepo(result.claimCheck.mergedNotNamed, 'pushco/service'),
-    'claim check: a commits-only repo cv.md does not name is in commitsNotNamed, never in mergedNotNamed');
+    'claim check: a commits-only repo resume.md does not name is in commitsNotNamed, never in mergedNotNamed');
 
   const hidden = byRepo(result.privateNotAllowlisted, 'orgco/internal');
   check(hidden && hidden.visibility === 'private' && hidden.commits.count === 2 && !('first' in hidden.commits) && !('last' in hidden.commits),
@@ -717,7 +717,7 @@ const countTarget = (a) => /^repos\/([^/]+\/[^/?]+)\/commits\?/.exec(String(a[1]
   check(calls.filter(countTarget).every((a) => /\?author=jane-doe&per_page=1(&page=\d+)?$/.test(String(a[1] === '-i' ? a[2] : a[1]))),
     'calls: count reads filter by author on the default branch, one commit per page');
 
-  const commitsTable = md.split('### Commits on the default branch, no merged PR, not named in cv.md')[1]?.split('\n## ')[0] || '';
+  const commitsTable = md.split('### Commits on the default branch, no merged PR, not named in resume.md')[1]?.split('\n## ')[0] || '';
   check(commitsTable.includes('| pushco/service | public | ? | 3 | 2026-09-24 | 2026-10-20 |') && !/merged/i.test(commitsTable.split('\n').slice(3).join('\n')),
     'Markdown: commits-only repos get their own table, with no "merged" wording');
   check(md.includes('| orgco/internal | 0 | 0 | 0 | 2 | — | — |'), 'Markdown: a non-allowlisted private repo row shows the commit count and no dates');

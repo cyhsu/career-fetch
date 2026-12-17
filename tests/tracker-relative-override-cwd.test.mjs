@@ -2,17 +2,14 @@
 // names one file, whatever directory the process starts in.
 //
 // DATA_CONTRACT.md → "Tracker Path & Writes": a relative override resolves
-// against the repository root in the CLI scripts, the web UI and the Go
-// dashboard. Before that held, the CLI resolved it against cwd and the
+// against the repository root in the CLI scripts and the web UI. Before that held, the CLI resolved it against cwd and the
 // web against <checkout>/web, so the web UI read one tracker while set-status
 // wrote another, with no error.
 //
 // Node and web are checked here from several working directories. The web leg
 // runs the way the web UI runs: web/server.mjs pins cwd to web/ wherever it is
 // launched from, and a deployment outside the checkout names it with
-// CAREER_OPS_CODE_ROOT. The Go leg is
-// dashboard/internal/data/repo_root_test.go
-// (TestRelativeTrackerOverrideResolvesAgainstTheCheckoutFromAnyDepth).
+// CAREER_OPS_CODE_ROOT.
 import { pass, fail, ROOT, NODE } from './helpers.mjs';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, rmSync } from 'fs';
@@ -44,7 +41,7 @@ function resolveFrom(cwd, modulePath, extraEnv = {}) {
 
 try {
   const cases = [
-    ...[elsewhere, ROOT, join(ROOT, 'web'), join(ROOT, 'dashboard')].map((cwd) => ({
+    ...[elsewhere, ROOT, join(ROOT, 'web')].map((cwd) => ({
       label: `CLI (path-resolver.mjs) from ${cwd === elsewhere ? 'outside the checkout' : `<checkout>${cwd.slice(ROOT.length)}`}`,
       got: resolveFrom(cwd, 'path-resolver.mjs'),
     })),

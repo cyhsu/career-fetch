@@ -41,19 +41,19 @@ export const LOCALES = {
   '': {
     input: 'You paste a job URL or description', pill: 360,
     s1: 'Archetype Detection', n1: 'Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation',
-    s2: 'A-H Evaluation', sub2: 'reads cv.md', n2: 'Match, gaps, comp research, STAR stories, legitimacy',
+    s2: 'A-H Evaluation', sub2: 'reads resume.md', n2: 'Match, gaps, comp research, STAR stories, legitimacy',
     outs: ['Report', 'Tailored CV', 'Tracker'],
   },
   id: {
     input: 'Anda menempelkan URL atau deskripsi lowongan', pill: 440,
     s1: 'Deteksi Arketipe', n1: 'Mengklasifikasikan: LLMOps / Agentic / PM / SA / FDE / Transformation',
-    s2: 'Evaluasi A-H', sub2: 'membaca cv.md', n2: 'Kecocokan, gap, riset kompensasi, cerita STAR, keabsahan lowongan',
+    s2: 'Evaluasi A-H', sub2: 'membaca resume.md', n2: 'Kecocokan, gap, riset kompensasi, cerita STAR, keabsahan lowongan',
     outs: ['Laporan', 'CV yang disesuaikan', 'Entri Tracker'],
   },
   vi: {
     input: 'Bạn dán URL hoặc mô tả tin tuyển dụng', pill: 400,
     s1: 'Archetype Detection', n1: 'Phân loại: LLMOps / Agentic / PM / SA / FDE / Transformation',
-    s2: 'A-H Evaluation', sub2: 'reads cv.md', n2: 'Match, khoảng trống, nghiên cứu lương, câu chuyện STAR, độ tin cậy',
+    s2: 'A-H Evaluation', sub2: 'reads resume.md', n2: 'Match, khoảng trống, nghiên cứu lương, câu chuyện STAR, độ tin cậy',
     outs: ['Report', 'CV tùy chỉnh', 'Tracker'],
   },
 };
@@ -66,7 +66,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export function altText(lang) {
   if (!lang) {
     return 'How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. '
-      + 'The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. '
+      + 'The A-H Evaluation reads resume.md and covers match, gaps, comp research, STAR stories and legitimacy. '
       + 'It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md).';
   }
   const L = LOCALES[lang];

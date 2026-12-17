@@ -12,7 +12,7 @@
  * never writes the tracker, a report or any other file.
  *
  * PRIMARY SOURCES (the AGENTS.md "Primary / user-authored" tier that carries
- * facts): `cv.md`, `article-digest.md`, `config/profile.yml` (through
+ * facts): `resume.md`, `article-digest.md`, `config/profile.yml` (through
  * getProfilePath(), so CAREER_OPS_PROFILE is honored) and `modes/_profile.md`,
  * all under the data root. A missing file is reported and ignored.
  *
@@ -73,7 +73,7 @@ const STATES_FILE = join(CODE_ROOT, 'templates/states.yml');
 export const DEFAULT_STATUS = 'Evaluated';
 
 /** Primary sources, by the name the output uses. Order is the display order. */
-export const SOURCE_NAMES = ['cv.md', 'article-digest.md', 'config/profile.yml', 'modes/_profile.md'];
+export const SOURCE_NAMES = ['resume.md', 'article-digest.md', 'config/profile.yml', 'modes/_profile.md'];
 
 /** Only the report header is read; a report's archived JD can run long. */
 const MAX_REPORT_BYTES = 64 * 1024;
@@ -137,7 +137,7 @@ function git(cwd, args) {
 /**
  * When one source file last changed.
  *
- * @param {string} name - Display name (`cv.md`).
+ * @param {string} name - Display name (`resume.md`).
  * @param {string} path - Where the file is expected.
  * @returns {{source: string, path: string, exists: boolean, changed?: string,
  *   changedAt?: string, basis?: 'git'|'mtime', note?: string}}
@@ -202,7 +202,7 @@ export function sourceChange(name, path) {
 /** Every primary source under the data root, with its last-change day. */
 export function primarySourceChanges(dataRoot, { profilePath = getProfilePath() } = {}) {
   const paths = {
-    'cv.md': join(dataRoot, 'cv.md'),
+    'resume.md': join(dataRoot, 'resume.md'),
     'article-digest.md': join(dataRoot, 'article-digest.md'),
     'config/profile.yml': profilePath,
     'modes/_profile.md': join(dataRoot, 'modes', '_profile.md'),
@@ -395,7 +395,7 @@ const USAGE = `Usage:
   node reeval-candidates.mjs --help                # show this message
 
 Lists tracker rows whose last evaluation predates the latest change to
-cv.md, article-digest.md, config/profile.yml or modes/_profile.md (git commit
+resume.md, article-digest.md, config/profile.yml or modes/_profile.md (git commit
 date when the file is committed, file mtime otherwise). Read-only: it never
 re-evaluates and never writes to the tracker, a report or any other file.`;
 

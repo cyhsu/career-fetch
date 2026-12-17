@@ -40,7 +40,7 @@ const CANONICAL_HEADING = `## ${MARKER} (CRITICAL)`;
 // ── Derivation, not a hardcoded roster ────────────────────────────────────
 // COVERED_MODES used to be a hand-maintained list. A hardcoded coverage list
 // can only ever chase reality: #2368 named 10 modes, #2461 had to append 4,
-// and while that PR was open `modes/pdf/hm-audit.md` landed ingesting
+// and while that PR was open `modes/prepare-resume/hm-audit.md` landed ingesting
 // WebSearch results — with this validator staying green throughout. So the
 // roster is now DERIVED: any mode naming a fetch primitive is required to
 // carry the marker, which makes a newly-added ingesting mode fail closed
@@ -187,7 +187,7 @@ if (isMainModule(import.meta.url)) {
       'modes/uses-webfetch.md': 'Step 2 — WebFetch the posting URL.',
       'modes/uses-websearch.md': 'Research the company with WebSearch.',
       'modes/uses-playwright.md': 'Fall back to Playwright when JS-rendered.',
-      'modes/no-ingestion.md': 'Reads cv.md and config/profile.yml only.',
+      'modes/no-ingestion.md': 'Reads resume.md and config/profile.yml only.',
       'modes/batch.md': 'Runs the batch workers.',
       'modes/reply-watch.md': 'Classifies replies.',
       'modes/offer-prep.md': 'This mode must not call WebSearch or WebFetch.',
@@ -243,7 +243,7 @@ if (isMainModule(import.meta.url)) {
     // user's own copy is off-limits.
     assert(userDerived.includes('modes/_profile.template.md'), 'the shipped template is SYSTEM layer and stays required');
     // Derived from USER_PATHS, so a fourth user file is covered automatically.
-    assert(isUserLayerPath('cv.md') && isUserLayerPath('data/applications.md'),
+    assert(isUserLayerPath('resume.md') && isUserLayerPath('data/applications.md'),
       'isUserLayerPath must follow USER_PATHS, including its directory entries');
 
     console.log('ALL SELF-TESTS PASSED');

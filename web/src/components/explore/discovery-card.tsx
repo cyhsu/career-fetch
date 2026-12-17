@@ -5,7 +5,7 @@ import { ExternalLink, Plus, Check, Loader2, ShieldQuestion, Sparkles, Coins, Ci
 import { cn } from "@/lib/cn";
 import { instrumentSerif } from "@/lib/fonts";
 import { ATS_LABEL, type AtsSource, type DiscoveredOffer } from "@/lib/explore";
-import { CHINA_SOURCES, EMPLOYER_LABEL } from "@/lib/employer-preset.mjs";
+import { salaryLabel } from "@/lib/offer-filters.mjs";
 import { evaluationGateForJob } from "@/lib/job-gate.mjs";
 import { postedAgo } from "@/lib/inbox";
 import { useJobs } from "@/components/jobs/job-store";
@@ -53,14 +53,65 @@ function workerLabel(t: T, kind?: string): string {
 
 function fitBandLabel(t: T, band: string): string {
   switch (band) {
-    case "strong":
-      return t("strong fit");
-    case "related":
-      return t("related fit");
-    case "weak":
-      return t("weak fit");
+    case "perfect":
+      return t("Perfect fit");
+    case "high":
+      return t("High fit");
+    case "medium":
+      return t("Medium fit");
+    case "low":
+      return t("Low fit");
     default:
       return `${band} fit`;
+  }
+}
+
+const FIT_STYLE: Record<string, string> = {
+  perfect: "border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
+  high: "border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400",
+  medium: "border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+  low: "border-border text-faint",
+};
+
+function fitTooltip(t: T, fit: NonNullable<DiscoveredOffer["fit"]>): string {
+  const lines = [
+    fit.basis === "skills"
+      ? t("Free estimate: 40% posting title vs your target roles, 60% the posting's skills vs your resume and verified master profile.")
+      : t("Free estimate from the title only: the posting's description could not be read or names too few skills."),
+    t("Not an evaluation. Evaluate gives the real A–F score."),
+  ];
+  if (fit.matched?.length) lines.push(t("You have: {skills}", { skills: fit.matched.join(", ") }));
+  if (fit.missing?.length) lines.push(t("Not in your experience: {skills}", { skills: fit.missing.join(", ") }));
+  return lines.join("\n");
+}
+
+function workplaceLabel(t: T, w: string): string {
+  switch (w) {
+    case "remote":
+      return t("Remote");
+    case "hybrid":
+      return t("Hybrid");
+    case "onsite":
+      return t("On-site");
+    default:
+      return w;
+  }
+}
+
+export function employmentLabel(t: T, e: string): string {
+  switch (e) {
+    case "full_time":
+      return t("Full-time");
+    case "part_time":
+      return t("Part-time");
+    case "contract":
+      return t("Contract");
+    case "temporary":
+      return t("Temporary");
+    case "internship":
+      return t("Internship");
+    default:
+      return e;
   }
 }
 
@@ -96,8 +147,8 @@ export function DiscoveryCard({
   const isAdded = added.has(offer.url) || inPipeline;
   const isAdding = adding.has(offer.url);
   const unverified = offer.verification === "unconfirmed";
-  const employer = CHINA_SOURCES.includes(offer.source);
   const fresh = postedAgo(offer.postedAt, Date.now()) || offer.postedHint || "";
+  const pay = salaryLabel(offer.salary);
 
   const evaluate = () => {
     addToPipeline([offer]); // evaluating implies it's in the pipeline — record it
@@ -112,12 +163,12 @@ export function DiscoveryCard({
       )}
     >
       <div className={cn("flex items-start gap-3", row && "min-w-0 flex-1 basis-60")}>
-        {employer ? <div aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-text">{offer.company.charAt(0)}</div> : <Logo company={offer.company} />}
+        <Logo company={offer.company} />
         <a href={offer.url} target="_blank" rel="noopener noreferrer" className="block min-w-0 flex-1 max-sm:min-h-[44px]">
           <h3 className={`${instrumentSerif.className} truncate text-[17px] leading-tight text-foreground transition-colors group-hover:text-brand-text`}>{offer.title}</h3>
           <p className="mt-0.5 truncate text-[13px] text-muted">
             {offer.company}
-            {(offer.location || employer) && <span className="text-faint"> · {offer.location || t("Location unknown")}</span>}
+            {offer.location && <span className="text-faint"> · {offer.location}</span>}
           </p>
         </a>
         <a
@@ -133,8 +184,8 @@ export function DiscoveryCard({
       </div>
 
       <div className={cn("flex flex-wrap items-center gap-1.5 text-[11px]", row && "shrink-0 basis-72")}>
-        <span className="rounded border border-border px-1.5 py-0.5 font-medium text-muted">{ATS_LABEL[offer.ats as AtsSource] ?? EMPLOYER_LABEL[offer.ats as keyof typeof EMPLOYER_LABEL] ?? offer.ats}</span>
-        {(fresh || employer) && <span className="text-faint">{fresh || t("Posting date unknown")}</span>}
+        <span className="rounded border border-border px-1.5 py-0.5 font-medium text-muted">{ATS_LABEL[offer.ats as AtsSource] ?? offer.ats}</span>
+        {fresh && <span className="text-faint">{fresh}</span>}
         {unverified && (
           <span
             className="inline-flex items-center gap-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 font-medium text-amber-800 dark:text-amber-300"
@@ -150,17 +201,20 @@ export function DiscoveryCard({
         )}
         {offer.fit && (
           <span
-            className={cn(
-              "rounded border px-1 py-0.5 text-[11px] font-medium",
-              offer.fit.band === "strong"
-                ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400"
-                : "text-faint",
-            )}
-            title={t("Free keyword-level estimate: posting title vs your profile's target roles (config/profile.yml). Not an evaluation — Evaluate still gives the real A–F fit score.")}
+            className={cn("whitespace-pre-line rounded border px-1 py-0.5 text-[11px] font-medium", FIT_STYLE[offer.fit.band] ?? "text-faint")}
+            title={fitTooltip(t, offer.fit)}
           >
-            · {fitBandLabel(t, offer.fit.band)}
+            {fitBandLabel(t, offer.fit.band)} · {offer.fit.score}%
+            {offer.fit.basis === "title" && <span className="font-normal opacity-75"> · {t("title only")}</span>}
           </span>
         )}
+        {pay ? (
+          <span className="rounded border border-border px-1.5 py-0.5 text-muted">{pay}</span>
+        ) : (
+          !unverified && <span className="text-faint">{t("no salary listed")}</span>
+        )}
+        {offer.workplaceType && <span className="text-faint">· {workplaceLabel(t, offer.workplaceType)}</span>}
+        {offer.employmentType && <span className="text-faint">· {employmentLabel(t, offer.employmentType)}</span>}
       </div>
 
       {offer.why && (

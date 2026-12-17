@@ -92,7 +92,7 @@ test("a JSON envelope builds HTML and warns on a drifted title without an ATS si
     mkdirSync(path.join(dir, "reports"), { recursive: true });
     mkdirSync(path.join(dir, "output"), { recursive: true });
     writeFileSync(path.join(dir, "config", "profile.yml"), "name: Jane Doe\n");
-    writeFileSync(path.join(dir, "cv.md"), CV_MD);
+    writeFileSync(path.join(dir, "resume.md"), CV_MD);
     writeFileSync(path.join(dir, "reports", "001-acme-2026-01-01.md"), "# Acme\n\n## Keywords extracted\n\n- Zorblax\n");
     const htmlPath = path.join(dir, ".career-ops-web", "pdf-tmp", "cv-web-018.html");
     const finalPdf = path.join(dir, "output", "cv-jane-doe-018-acme-2026-11-05.pdf");
@@ -140,7 +140,7 @@ test("a marker format replaces a disagreeing page_format in the built CV", async
   try {
     mkdirSync(path.join(dir, "config"), { recursive: true });
     writeFileSync(path.join(dir, "config", "profile.yml"), "name: Jane Doe\n");
-    writeFileSync(path.join(dir, "cv.md"), CV_MD);
+    writeFileSync(path.join(dir, "resume.md"), CV_MD);
     const body = payload();
     body.page_format = "letter";
     const htmlPath = path.join(dir, "cv.html");
@@ -191,7 +191,7 @@ test("two builds of one report keep their own CV", async () => {
   const savedRoot = process.env.CAREER_OPS_ROOT;
   process.env.CAREER_OPS_ROOT = dir;
   try {
-    writeFileSync(path.join(dir, "cv.md"), CV_MD);
+    writeFileSync(path.join(dir, "resume.md"), CV_MD);
     const htmlPath = path.join(dir, "cv.html");
     const finalPdf = path.join(dir, "out.pdf");
     const one = payload();
@@ -240,7 +240,7 @@ test("an ATS payload that cannot be saved still returns the styled CV", async (t
     return realWrite(file, data, ...rest);
   });
   try {
-    writeFileSync(path.join(dir, "cv.md"), CV_MD);
+    writeFileSync(path.join(dir, "resume.md"), CV_MD);
     const result = await materializeTailoredCv({
       envelope: { ok: true, kind: "json", format: "letter", payload: payload(), warnings: [] },
       coreRoot: CORE,
@@ -280,7 +280,7 @@ test("a payload the title check cannot read stops the render", async () => {
   const savedRoot = process.env.CAREER_OPS_ROOT;
   process.env.CAREER_OPS_ROOT = dir;
   try {
-    writeFileSync(path.join(dir, "cv.md"), CV_MD);
+    writeFileSync(path.join(dir, "resume.md"), CV_MD);
     const broken = payload();
     delete broken.experience[0].dates;
     const result = await materializeTailoredCv({
@@ -323,7 +323,7 @@ async function buildWithBullets(bullets, { cvMd = DRIFT_CV_MD, experience = null
   try {
     mkdirSync(path.join(dir, "config"), { recursive: true });
     writeFileSync(path.join(dir, "config", "profile.yml"), "name: Jane Doe\n");
-    writeFileSync(path.join(dir, "cv.md"), cvMd);
+    writeFileSync(path.join(dir, "resume.md"), cvMd);
     for (const [name, text] of Object.entries(files)) writeFileSync(path.join(dir, name), text);
     const body = payload();
     body.experience = experience ?? [{
@@ -356,12 +356,12 @@ async function buildWithBullets(bullets, { cvMd = DRIFT_CV_MD, experience = null
 const DRIFTED = "Ran a third-party NLP engine to classify support tickets";
 const SOURCE_WORDING = "Worked with a third-party NLP engine to classify support tickets";
 
-test("a bullet whose verb drifted from cv.md gets the cv.md wording and a warning naming both", async () => {
+test("a bullet whose verb drifted from resume.md gets the resume.md wording and a warning naming both", async () => {
   const { result, envelope } = await buildWithBullets([DRIFTED, "Shipped the weekly report"]);
   assert.equal(result.ok, true, result.error);
-  assert.ok(result.html.includes(SOURCE_WORDING), "cv.md wording is rendered");
+  assert.ok(result.html.includes(SOURCE_WORDING), "resume.md wording is rendered");
   assert.ok(!result.html.includes(DRIFTED), "drifted wording is gone");
-  const warning = result.warnings.find((w) => /Restored the cv\.md wording/.test(w));
+  const warning = result.warnings.find((w) => /Restored the resume\.md wording/.test(w));
   assert.ok(warning, "a restore warning is returned");
   assert.ok(warning.includes(DRIFTED) && warning.includes(SOURCE_WORDING));
   assert.equal(envelope.payload.experience[0].bullets[0], DRIFTED, "the envelope payload is not mutated");
@@ -371,17 +371,17 @@ test("a payload with no drift is returned unchanged with no restore warning", as
   const { result } = await buildWithBullets([SOURCE_WORDING, "Shipped the weekly report"]);
   assert.equal(result.ok, true, result.error);
   assert.ok(result.html.includes(SOURCE_WORDING));
-  assert.ok(!result.warnings.some((w) => /Restored the cv\.md wording/.test(w)));
+  assert.ok(!result.warnings.some((w) => /Restored the resume\.md wording/.test(w)));
 });
 
-test("a bullet that does not link to any cv.md line is left alone", async () => {
+test("a bullet that does not link to any resume.md line is left alone", async () => {
   const { result } = await buildWithBullets(["Orchestrated unrelated quarterly gardening"]);
   assert.equal(result.ok, true, result.error);
   assert.ok(result.html.includes("Orchestrated unrelated quarterly gardening"));
-  assert.ok(!result.warnings.some((w) => /Restored the cv\.md wording/.test(w)));
+  assert.ok(!result.warnings.some((w) => /Restored the resume\.md wording/.test(w)));
 });
 
-test("a drift anchored to one sentence of a two-sentence cv.md bullet restores the whole bullet", async () => {
+test("a drift anchored to one sentence of a two-sentence resume.md bullet restores the whole bullet", async () => {
   const cvMd = DRIFT_CV_MD.replace(
     "- Worked with a third-party NLP engine to classify support tickets\n",
     "- Worked with a third-party NLP engine to classify support tickets. Cut triage time by 40%.\n",
@@ -390,7 +390,7 @@ test("a drift anchored to one sentence of a two-sentence cv.md bullet restores t
   assert.equal(result.ok, true, result.error);
   assert.ok(!result.html.includes(DRIFTED), "drifted wording is gone");
   assert.ok(result.html.includes(SOURCE_WORDING), "the anchored sentence is restored");
-  assert.ok(result.html.includes("Cut triage time by 40%"), "the bullet's other cv.md sentence is kept");
+  assert.ok(result.html.includes("Cut triage time by 40%"), "the bullet's other resume.md sentence is kept");
 });
 
 test("every bullet matching a drift is restored, in every role", async () => {
@@ -409,10 +409,10 @@ test("every bullet matching a drift is restored, in every role", async () => {
   const { result } = await buildWithBullets(null, { cvMd, experience });
   assert.equal(result.ok, true, result.error);
   assert.ok(!result.html.includes(DRIFTED), "no drifted copy is left");
-  assert.equal(result.warnings.filter((w) => /Restored the cv\.md wording/.test(w)).length, 3);
+  assert.equal(result.warnings.filter((w) => /Restored the resume\.md wording/.test(w)).length, 3);
 });
 
-test("two roles sharing a drifted sentence each get their own cv.md figure back", async () => {
+test("two roles sharing a drifted sentence each get their own resume.md figure back", async () => {
   const cvMd = `## Experience
 
 ### Globex -- Remote
@@ -448,11 +448,11 @@ test("a drift whose wording exists only in article-digest.md is left for the gat
   const files = { "article-digest.md": `- ${SOURCE_WORDING}. Cut triage time by 40%.\n` };
   const { result } = await buildWithBullets([DRIFTED, "Shipped the weekly report"], { cvMd, files });
   assert.equal(result.ok, true, result.error);
-  assert.ok(!result.warnings.some((w) => /Restored the cv\.md wording/.test(w)), "no bullet is replaced from article-digest.md");
+  assert.ok(!result.warnings.some((w) => /Restored the resume\.md wording/.test(w)), "no bullet is replaced from article-digest.md");
   assert.ok(!result.html.includes("Cut triage time by 40%"), "digest text is not written into the CV");
 });
 
-test("a cv.md bullet soft-wrapped over two lines is restored whole", async () => {
+test("a resume.md bullet soft-wrapped over two lines is restored whole", async () => {
   const cvMd = DRIFT_CV_MD.replace(
     "- Worked with a third-party NLP engine to classify support tickets\n",
     "- Worked with a third-party NLP engine to classify support tickets.\n  Cut triage time by 40%.\n",
@@ -468,6 +468,6 @@ test("a trademark sign in a tailored bullet does not stop it matching its drift 
   const drifted = "Ran a third-party NLP™ engine to classify support tickets";
   const { result } = await buildWithBullets([drifted, "Shipped the weekly report"]);
   assert.equal(result.ok, true, result.error);
-  assert.ok(result.html.includes(SOURCE_WORDING), "cv.md wording is rendered");
+  assert.ok(result.html.includes(SOURCE_WORDING), "resume.md wording is rendered");
   assert.ok(!result.html.includes("Ran a third-party"), "drifted wording is gone");
 });

@@ -152,7 +152,7 @@ function runLetter({ opening, withProfile }) {
   try {
     mkdirSync(join(dir, 'output'));
     mkdirSync(join(dir, 'data'));
-    writeFileSync(join(dir, 'cv.md'), 'Jane Doe builds systems.\n');
+    writeFileSync(join(dir, 'resume.md'), 'Jane Doe builds systems.\n');
     if (withProfile) writeFileSync(join(dir, 'data', 'writing-profile.json'), JSON.stringify(buildProfile([{ file: 'a.txt', text: sample(12) }])));
     writeFileSync(join(dir, 'payload.json'), JSON.stringify({
       candidate: { name: 'Jane Doe' },

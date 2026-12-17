@@ -42,9 +42,9 @@ check('verbatim ordered bullets, precise mapping, pure inputs and preserved iden
   assert.deepEqual(validatePayload(result.payload, 'html').errors, []);
   assert.deepEqual(result.mapping.bullets, [
     { experience_index: 0, bullet_index: 0, profile_entry_id: 'exp-acme-recent', fact_id: 'fact-chinese',
-      text_sha256: selectionDigest('维护 A&B <组件> 的告警规则。'), evidence: { source: 'cv.md', quote: '维护 A&B <组件> 的告警规则。' } },
+      text_sha256: selectionDigest('维护 A&B <组件> 的告警规则。'), evidence: { source: 'resume.md', quote: '维护 A&B <组件> 的告警规则。' } },
     { experience_index: 0, bullet_index: 1, profile_entry_id: 'exp-acme-recent', fact_id: 'fact-team',
-      text_sha256: selectionDigest('Managed 20 people.'), evidence: { source: 'cv.md', quote: 'Managed 20 people.' } },
+      text_sha256: selectionDigest('Managed 20 people.'), evidence: { source: 'resume.md', quote: 'Managed 20 people.' } },
   ]);
   assert.equal(verifyCvSelection(original, result), true);
 });
@@ -178,9 +178,9 @@ try {
   save('data/career-profile.yml', original.profile); // JSON is valid YAML.
   save('base.json', original.basePayload);
   save('selection.json', original.selection);
-  writeFileSync(join(root, 'cv.md'), fixture.primary_cv);
+  writeFileSync(join(root, 'resume.md'), fixture.primary_cv);
   save('config/cv-facts.json', { allow_metrics: [], allow_facts: [], forbidden_phrases: [], warn_phrases: [] });
-  const sourceFiles = ['data/career-profile.yml', 'base.json', 'selection.json', 'cv.md', 'config/cv-facts.json'];
+  const sourceFiles = ['data/career-profile.yml', 'base.json', 'selection.json', 'resume.md', 'config/cv-facts.json'];
   const before = sourceFiles.map(file => readFileSync(join(root, file), 'utf8'));
   const args = ['--payload', 'base.json', '--selection=selection.json'];
 

@@ -36,11 +36,11 @@ const applyCommand = commands.find((c) => c.startsWith('node learn.mjs apply'));
 const FILES = {
   'modes/_custom.md': '# Custom Instructions\n\n## House Rules\n\n- Write dates as YYYY-MM-DD.\n\n## Output Preferences\n\n(none yet)\n\n## Off-Limits\n\n(none yet)\n',
   'modes/_profile.md': '# Profile customization\n\n## Your Location Policy\n\n- Remote first.\n',
-  'cv.md': '# Example Person\n\n- Built a fictional demo app.\n',
+  'resume.md': '# Example Person\n\n- Built a fictional demo app.\n',
   'article-digest.md': '# Digest\n\n- A fictional article.\n',
   'config/profile.yml': 'candidate:\n  full_name: Example Person\n',
 };
-const PROTECTED = ['cv.md', 'article-digest.md', 'config/profile.yml'];
+const PROTECTED = ['resume.md', 'article-digest.md', 'config/profile.yml'];
 const REPLY = 'accept 1, reject 2. "Thanks" $(touch pwned) `id`, it\'s fine';
 
 function scratchRoot() {

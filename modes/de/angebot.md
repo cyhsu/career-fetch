@@ -38,12 +38,12 @@ Danach die **Geo-mismatch**-, **Work-authorization**- und **PcD-quota**-Checks a
 
 ## Block B — Match mit dem Lebenslauf
 
-Eine Tabelle, eine Zeile pro wesentlicher Anforderung der Stellenanzeige, mit exakter Evidenz aus den Primärdateien (`cv.md` zuerst, dann `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
+Eine Tabelle, eine Zeile pro wesentlicher Anforderung der Stellenanzeige, mit exakter Evidenz aus den Primärdateien (`resume.md` zuerst, dann `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **Zwei Durchgänge:** zuerst nur aus der Stellenanzeige `Requirement`, `JD signal` und `Importance` füllen, **bevor** `cv.md` gelesen wird; danach `Match` und `Evidence / gap`. Importance wird im zweiten Durchgang nie geändert.
+- **Zwei Durchgänge:** zuerst nur aus der Stellenanzeige `Requirement`, `JD signal` und `Importance` füllen, **bevor** `resume.md` gelesen wird; danach `Match` und `Evidence / gap`. Importance wird im zweiten Durchgang nie geändert.
 - **Importance** = Band + Evidenzstufe: `critical (stated)`, `high (structural)`, `meaningful (inferred)`. Eine `inferred`-Zeile ist nie `critical` oder `high`.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, nur aus Primärdateien.
 - Höchstens 12 Zeilen; jede `critical`- und `high`-Zeile bleibt trotzdem. Sortierung: Importance absteigend, innerhalb eines Bands Unerfülltes zuerst.

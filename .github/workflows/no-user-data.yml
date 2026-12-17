@@ -43,6 +43,7 @@ jobs:
             const USER_PATHS = [
               /^\.env$/,
               /^\.claude\/settings\.local\.json$/,
+              /^resume\.md$/,
               /^cv\.md$/,
               /^config\/profile\.yml$/,
               /^config\/plugins\.yml$/,

@@ -1,4 +1,4 @@
-// A missing default cv.md used to be reported as invented metrics.
+// A missing default resume.md used to be reported as invented metrics.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -17,13 +17,13 @@ function run(root, ...args) {
   });
 }
 
-test('a missing default cv.md is named and is not an invented-metric list', () => {
+test('a missing default resume.md is named and is not an invented-metric list', () => {
   const root = mkdtempSync(join(tmpdir(), 'cv-facts-missing-'));
   try {
     writeFileSync(join(root, 'letter.md'), 'Reached 16,181 users.\n');
     const r = run(root, 'letter.md', '--json');
     assert.equal(r.status, 1, `${r.stdout}\n${r.stderr}`);
-    assert.match(r.stderr, /cv\.md not found/);
+    assert.match(r.stderr, /resume\.md not found/);
     assert.doesNotMatch(`${r.stdout}\n${r.stderr}`, /invented|16181/);
   } finally {
     rmSync(root, { recursive: true, force: true });

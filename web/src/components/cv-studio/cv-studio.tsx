@@ -321,7 +321,7 @@ function Studio({ n, data, reference }: { n: string; data: Loaded; reference: St
       </header>
 
       {data.stale && <Notice tone="warn">This CV was regenerated since your last visit, so earlier edits were cleared.</Notice>}
-      {!data.hasBase && <Notice tone="warn">No cv.md found, so changes cannot be compared with your base CV.</Notice>}
+      {!data.hasBase && <Notice tone="warn">No resume.md found, so changes cannot be compared with your base CV.</Notice>}
       {save.kind === "saved" && (
         <Notice tone={save.indexed ? "ok" : "warn"}>
           {save.indexed ? (

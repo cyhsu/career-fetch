@@ -30,7 +30,7 @@ function fixture({ dataRootProfile, overrideProfile, envFileOnly }) {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), "career-ops-doctor-parity-")));
   mkdirSync(path.join(root, "config"));
   mkdirSync(path.join(root, "modes"));
-  writeFileSync(path.join(root, "cv.md"), "# CV\n");
+  writeFileSync(path.join(root, "resume.md"), "# CV\n");
   writeFileSync(path.join(root, "modes", "_profile.md"), "# profile\n");
   writeFileSync(path.join(root, "portals.yml"), "companies: []\n");
   const named = path.join(root, "elsewhere", "me.yml");

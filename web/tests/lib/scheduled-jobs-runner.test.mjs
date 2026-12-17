@@ -29,6 +29,7 @@ import {
   recordCompletion,
   runnerResourcePath,
   writeJobPortals,
+  postingFilterBlocks,
   SCAN_TIMEOUT_MS,
   scanTimeoutMs,
   touchTick,
@@ -1238,4 +1239,27 @@ test("the runner stamps its tick on every scheduled start", () => {
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
+});
+
+test("writeJobPortals carries the salary, workplace, type and company settings", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "career-ops-scheduled-overlay-"));
+  try {
+    fs.writeFileSync(path.join(root, "portals.yml"), "title_filter:\n  positive: [engineer]\ncompany_filter:\n  exclude: [Initech]\n");
+    const file = writeJobPortals(root, {
+      id: "11111111-2222-4333-8444-555555555556",
+      filters: { salaryMin: 150000, salaryMax: 0, workplace: ["remote", "moon"], employment: ["full_time"], onlyCompanies: ["Stripe"] },
+    });
+    const written = yaml.load(fs.readFileSync(file, "utf8"));
+    assert.deepEqual(written.salary_filter, { min: 150000, max: 0, currency: "USD" });
+    assert.deepEqual(written.workplace_filter, { allow: ["remote"], include_unknown: true });
+    assert.deepEqual(written.employment_type_filter, { allow: ["full_time"], include_unknown: true });
+    assert.deepEqual(written.company_filter, { only: ["Stripe"], exclude: ["Initech"] }, "an empty job list keeps portals.yml's");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("postingFilterBlocks writes nothing for a job with none of these settings", () => {
+  assert.deepEqual(postingFilterBlocks({ positive: ["x"] }), {});
+  assert.deepEqual(postingFilterBlocks({ salaryMin: 200000, salaryMax: 100000 }).salary_filter, { min: 200000, max: 0, currency: "USD" });
 });

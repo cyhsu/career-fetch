@@ -136,7 +136,7 @@ test("resolveRenderPageFormat: auto with a malformed country takes the default a
 });
 
 test("resolveRenderPageFormat: with nothing stated the agent's pick is used", async () => {
-  // No page_format in the profile: modes/pdf.md step 6 has the agent choose, on
+  // No page_format in the profile: modes/prepare-resume.md step 6 has the agent choose, on
   // the CLI and here alike. A country the agent named is ignored.
   assert.deepEqual(await resolveRenderPageFormat(CORE, { setting: null, declared: "a4", country: "US" }), { format: "a4", warnings: [] });
   assert.deepEqual(await resolveRenderPageFormat(CORE, { setting: null, declared: "letter" }), { format: "letter", warnings: [] });

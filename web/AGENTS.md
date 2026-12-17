@@ -11,7 +11,7 @@ before changing anything under `web/`.
    halves start disagreeing, and the disagreement is always silent.
    `web/src/lib/core/` holds the access layer for exactly this.
 
-2. **Markdown is the source of truth.** `data/applications.md`, `cv.md`, `reports/`
+2. **Markdown is the source of truth.** `data/applications.md`, `resume.md`, `reports/`
    are canonical; anything else is a derived index. Status changes go through
    `/api/status`, which delegates to the root `set-status.mjs`. That is the single
    write path, and it is single on purpose. Never write a user's file from a route

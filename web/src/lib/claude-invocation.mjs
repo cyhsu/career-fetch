@@ -24,7 +24,7 @@
 import { capabilitiesFor } from "./worker-capabilities.mjs";
 
 /**
- * Tools that can modify the user's files. `Bash` counts: `sh -c '> cv.md'` is a
+ * Tools that can modify the user's files. `Bash` counts: `sh -c '> resume.md'` is a
  * write, which is why pdf lost Bash in #2172 and must never regain it. Anything
  * added here is automatically denied to every read-only kind.
  */
@@ -94,14 +94,14 @@ export function scopeFrom(allowed) {
  * `persisting` is the writing record (fix-portal runs verify-portals.mjs). pdf
  * and evaluate emit their artifact inline and the backend persists it, so they
  * take a read-only scope. evaluate still fetches the posting. A posting is
- * untrusted input, and Write or Bash on that run could be aimed at cv.md.
+ * untrusted input, and Write or Bash on that run could be aimed at resume.md.
  *
  * The split between the two read-only scopes is the network axis. It used to be
  * absent: a single `readOnly` scope granted WebFetch/WebSearch to every
  * non-writing kind, so pdf declared `network: false`, was DNS-blocked under
  * Codex's sandbox, and could still fetch on Claude — the drift the shared policy
  * exists to prevent, surviving on the axis nobody had wired up. pdf reads
- * modes/pdf.md, cv.md, the profile, the report and the template; it has no reason
+ * modes/prepare-resume.md, resume.md, the profile, the report and the template; it has no reason
  * to reach the network on either runtime.
  *
  * @type {{persisting: ToolScope, networkReadOnly: ToolScope, localReadOnly: ToolScope}}

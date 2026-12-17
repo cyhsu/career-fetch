@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 320;
 
 // AI pre-fill (STREAMING NDJSON). The user's BYO CLI (read-only PLANNER — no
-// browser access) drafts an answer per field from cv.md / profile / the job's
+// browser access) drafts an answer per field from resume.md / profile / the job's
 // report. We stream a live diagnostic log of every step (spawn, heartbeats,
 // exit code/signal, parse outcome) so a stuck/empty prefill is observable on the
 // page AND written to <root>/.career-ops-web/apply-prefill.log for debugging.
@@ -101,7 +101,7 @@ export async function POST(req: Request) {
       const prompt = buildAnswerPrompt({ title: s.title, fields: s.fields, memory: mem, cvSource, profile: profileRef(careerOpsRoot()) });
 
       log(`Form: "${s.title}" · ${s.fields.length} fields · prompt ${prompt.length} chars · memory ${mem.length} chars`);
-      log(`CV source: ${cvSource ?? "none found — answers will come from cv.md"}`);
+      log(`CV source: ${cvSource ?? "none found — answers will come from resume.md"}`);
       log(`Planner: ${cliId} (${binPath})`);
       const result = await runPlanner({
         cliId,

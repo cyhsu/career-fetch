@@ -43,9 +43,9 @@ type PatchPayload = {
 };
 
 export function missingKitSource(root: string, exists: (filePath: string) => boolean = fs.existsSync) {
-  const cvPath = path.join(root, "cv.md");
+  const cvPath = path.join(root, "resume.md");
   const profilePath = getProfilePath(root);
-  if (!exists(cvPath)) return "Create cv.md first.";
+  if (!exists(cvPath)) return "Create resume.md first.";
   if (!exists(profilePath)) return "Create the configured profile first.";
   return null;
 }
@@ -453,7 +453,7 @@ export async function POST(req: Request) {
   const root = careerOpsRoot();
   const missingSource = missingKitSource(root);
   if (missingSource) return Response.json({ error: missingSource }, { status: 400 });
-  const cvPath = path.join(root, "cv.md");
+  const cvPath = path.join(root, "resume.md");
   const profilePath = getProfilePath(root);
   const cv = fs.readFileSync(cvPath, "utf8");
   const profile = fs.readFileSync(profilePath, "utf8");
@@ -540,7 +540,7 @@ ${formQuestions || "No questions supplied."}`;
   const id = `${new Date().toISOString().replace(/[:.]/g, "-").toLowerCase()}-${safeCompany.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
   const dir = kitsDir();
   fs.mkdirSync(dir, { recursive: true });
-  const cvFile = path.join(dir, `${id}-cv.md`);
+  const cvFile = path.join(dir, `${id}-resume.md`);
   const kitFile = path.join(dir, `${id}.json`);
   const kit = {
     id,

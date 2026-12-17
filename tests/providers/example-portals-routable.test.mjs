@@ -65,7 +65,9 @@ try {
 // A guard on the guard: with no entries, every assertion below holds trivially
 // and reports as coverage.
 const enabledCount = entries.filter((e) => e && typeof e === 'object' && e.enabled !== false).length;
-if (enabledCount >= 80) {
+// 40, not 80: the template ships with its non-US employers disabled (career-fetch
+// targets US jobs), which left 57 enabled. Below 40 means the read broke.
+if (enabledCount >= 40) {
   pass(`${enabledCount} enabled entries in the shipped template`);
 } else {
   fail(`only ${enabledCount} enabled entries parsed — the template read has lost its subject`);

@@ -1,11 +1,11 @@
-// tests/cv-checks-section-aliases.test.mjs — the cv.md checks read every
+// tests/cv-checks-section-aliases.test.mjs — the resume.md checks read every
 // Experience and Skills title the PDF build reads.
 //
 // generate-pdf.mjs's SECTION_ALIASES maps German, French, Dutch, Danish,
 // Norwegian, Russian, Ukrainian, Japanese, Korean, Turkish, Vietnamese,
 // Indonesian, Hindi and Arabic titles to `experience` and `skills`, but
 // lib/cv-markdown.mjs and jd-skill-gap.mjs kept their own lists, which knew
-// English, Spanish, Chinese, Polish, Portuguese and Italian only. A cv.md whose
+// English, Spanish, Chinese, Polish, Portuguese and Italian only. A resume.md whose
 // Experience section is "## Berufserfahrung" rendered as Experience, while
 // cv-title-check reported "title check did not run", verify-cv-structure
 // reported UNVERIFIED and doctor warned that no Experience section was found.
@@ -111,10 +111,10 @@ for (const lang of LANGUAGES) {
   });
 }
 
-test('doctor finds the Experience section of a German cv.md', () => {
+test('doctor finds the Experience section of a German resume.md', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cv-checks-aliases-'));
   dirs.push(dir);
-  writeFileSync(join(dir, 'cv.md'), cv(LANGUAGES[0]));
+  writeFileSync(join(dir, 'resume.md'), cv(LANGUAGES[0]));
   const env = { ...process.env };
   // Inherited overrides would point the run at the developer's own files, and
   // environment names are case-insensitive on Windows.
@@ -124,8 +124,8 @@ test('doctor finds the Experience section of a German cv.md', () => {
   assert.equal(r.error, undefined, describeSpawn(r));
   assert.doesNotMatch(r.stdout + r.stderr, /no Experience section the CV checks recognize/, describeSpawn(r));
   // The check ran and passed, not merely stayed silent: an early exit before
-  // the cv.md check would also leave the warning out.
-  assert.match(r.stdout, /cv\.md: Experience section recognized \(1 entry\)/, describeSpawn(r));
+  // the resume.md check would also leave the warning out.
+  assert.match(r.stdout, /resume\.md: Experience section recognized \(1 entry\)/, describeSpawn(r));
 });
 
 // generate-pdf.mjs's sectionKey() strips emphasis markers before its lookup,

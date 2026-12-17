@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml warned that it
 // "matched no section in this CV" and the configured order was silently not
 // applied, and the order guard compared raw titles instead of the canonical
-// modes/pdf.md order.
+// modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-russian-ukrainian.test.mjs
 
@@ -39,7 +39,7 @@ test('sectionKey resolves the Russian and Ukrainian spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('A Russian and Ukrainian CV in the documented modes/pdf.md order is accepted', () => {
+test('A Russian and Ukrainian CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(["О себе", "Ключевые навыки", "Опыт работы", "Образование", "Сертификаты", "Навыки"]),
     cvMd,
@@ -50,7 +50,7 @@ test('a genuinely scrambled Russian and Ukrainian CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## О себе\n\n## Ключевые навыки\n\n## Опыт работы\n\n## Образование\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Образование", "Опыт работы", "Ключевые навыки", "О себе"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

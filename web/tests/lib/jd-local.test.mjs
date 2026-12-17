@@ -20,7 +20,7 @@ const JD = `Senior Engineer\n\n${"Own the platform and the deploy pipeline. ".re
 function root() {
   const r = mkdtempSync(join(sandbox, "root-"));
   mkdirSync(join(r, "jds"));
-  writeFileSync(join(r, "cv.md"), "# Secret CV\n".repeat(50));
+  writeFileSync(join(r, "resume.md"), "# Secret CV\n".repeat(50));
   return r;
 }
 
@@ -48,7 +48,7 @@ test("a saved capture is read back, line endings normalized", () => {
 
 test("traversal and malformed references are refused before the filesystem", () => {
   const r = root();
-  for (const ref of ["local:jds/../cv.md", "local:jds/sub/x.md", "local:cv.md", "local:jds/.hidden.md", "https://example.com/a.md", 12, null]) {
+  for (const ref of ["local:jds/../resume.md", "local:jds/sub/x.md", "local:resume.md", "local:jds/.hidden.md", "https://example.com/a.md", 12, null]) {
     const result = readLocalJd(r, ref);
     assert.equal(result.ok, false, String(ref));
     assert.match(result.error, /No AI run was started\./);
@@ -64,7 +64,7 @@ test("a missing capture says so", () => {
 
 test("a symlink inside jds/ pointing at the CV is refused, not read", (t) => {
   const r = root();
-  if (!trySymlink(t, join(r, "cv.md"), join(r, "jds", "cv-link.md"))) return;
+  if (!trySymlink(t, join(r, "resume.md"), join(r, "jds", "cv-link.md"))) return;
   const result = readLocalJd(r, "local:jds/cv-link.md");
   assert.equal(result.ok, false);
   assert.match(result.error, /link, not a file/);
@@ -81,8 +81,8 @@ test("a jds/ that is itself a link (the user's own setup) is read the way the wr
   if (!trySymlink(t, elsewhere, join(r, "jds"))) return;
   assert.equal(readLocalJd(r, "local:jds/acme.md").ok, true);
   // ...while a file link inside it is still refused.
-  writeFileSync(join(r, "cv.md"), "# Secret CV\n".repeat(50));
-  if (!trySymlink(t, join(r, "cv.md"), join(elsewhere, "cv-link.md"))) return;
+  writeFileSync(join(r, "resume.md"), "# Secret CV\n".repeat(50));
+  if (!trySymlink(t, join(r, "resume.md"), join(elsewhere, "cv-link.md"))) return;
   assert.match(readLocalJd(r, "local:jds/cv-link.md").error, /link, not a file/);
 });
 

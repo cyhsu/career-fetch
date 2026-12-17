@@ -230,13 +230,13 @@ async function main() {
   const bundledTemplates = [TEMPLATE_PATH, resolve(__dirname, 'templates', 'cv-template.cjk.tex')];
   if (bundledTemplates.includes(resolve(TEMPLATE_PATH_RESOLVED))) {
     const root = getCareerOpsRoot();
-    if (!existsSync(join(root, 'cv.md'))) {
-      factCheck = { verdict: 'skipped', reason: `no cv.md in ${root}` };
+    if (!existsSync(join(root, 'resume.md'))) {
+      factCheck = { verdict: 'skipped', reason: `no resume.md in ${root}` };
     } else {
       const { assertFacts, printFactWarnings } = await import('./verify-cv-facts.mjs');
       try {
         const result = assertFacts(latexPayloadFactHtml(payload, template), {
-          sourcePaths: [join(root, 'cv.md'), join(root, 'article-digest.md')],
+          sourcePaths: [join(root, 'resume.md'), join(root, 'article-digest.md')],
           configPath: join(root, 'config', 'cv-facts.json'), label: basename(absOutput),
         });
         factCheck = { verdict: result.verdict, configMissing: result.configMissing };
@@ -264,7 +264,7 @@ async function main() {
     // explicit payload `page_format` outranks the profile, and `auto` hands it
     // to the employer's country. The template used to hardcode letterpaper, so
     // a `page_format: a4` user got a Letter sheet from the LaTeX path while the
-    // HTML path beside it honored the setting (modes/pdf.md promises it
+    // HTML path beside it honored the setting (modes/prepare-resume.md promises it
     // "already reaches every renderer").
     PAPER: resolvePageFormat(payload.page_format, {
       profilePath: getProfilePath(),

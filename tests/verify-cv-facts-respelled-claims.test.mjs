@@ -45,7 +45,7 @@ test('currency codes and words fold onto the symbol form', () => {
 test('a source with € or £ after the amount backs the code the text pass prints', async () => {
   // generate-pdf.mjs prints € as "EUR " and £ as "GBP ", and the gate reads the
   // printed text. French, German and Spanish write the symbol after the amount,
-  // which the metric patterns do not read, so cv.md read only as written backed
+  // which the metric patterns do not read, so resume.md read only as written backed
   // nothing (#6361).
   const { normalizeTextForATS } = await import('../generate-pdf.mjs');
   const printed = (text) => normalizeTextForATS(`<p>${text}</p>`).html;

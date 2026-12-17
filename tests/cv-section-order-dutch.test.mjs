@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml
 // warned that it "matched no section in this CV" and the configured order was
 // silently not applied, and the order guard compared raw titles instead of the
-// canonical modes/pdf.md order.
+// canonical modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-dutch.test.mjs
 
@@ -40,7 +40,7 @@ test('sectionKey resolves the Dutch spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('a Dutch CV in the documented modes/pdf.md order is accepted', () => {
+test('a Dutch CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(['Profiel', 'Kerncompetenties', 'Werkervaring', 'Opleiding', 'Certificaten', 'Vaardigheden']),
     cvMd,
@@ -51,7 +51,7 @@ test('a genuinely scrambled Dutch CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Profiel\n\n## Competenties\n\n## Werkervaring\n\n## Opleiding\n';
   assert.throws(
     () => validateCvSectionOrder(html(['Opleiding', 'Werkervaring', 'Competenties', 'Profiel']), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

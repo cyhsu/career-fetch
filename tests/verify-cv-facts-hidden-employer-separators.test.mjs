@@ -5,7 +5,7 @@
 // withheldNames() split the heading on "--" and an em dash only. Under
 // "### TechFin Corp – Austin, TX" or "### **TechFin Corp** --- Austin, TX" the
 // employer was never a name of its own, so a CV whose summary said
-// "previously at TechFin Corp" passed the fact gate although cv.md marks the
+// "previously at TechFin Corp" passed the fact gate although resume.md marks the
 // entry hidden. The same entry under an em dash blocked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,8 +37,8 @@ test('a CV that names a hidden employer is blocked under every separator', () =>
     writeFileSync(join(dir, 'cv-facts.json'), JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [] }));
     const html = '<div class="summary-text">Platform engineer; previously at TechFin Corp.</div>';
     for (const heading of SEPARATED) {
-      writeFileSync(join(dir, 'cv.md'), `# Jane Doe\n\n## Experience\n\n${heading}\n<!-- visibility: hidden -->\n\n**Senior Engineer**\n2020 - 2024\n\n- Built the ledger\n`);
-      const result = verifyFacts(html, { sourcePaths: [join(dir, 'cv.md')], configPath: join(dir, 'cv-facts.json') });
+      writeFileSync(join(dir, 'resume.md'), `# Jane Doe\n\n## Experience\n\n${heading}\n<!-- visibility: hidden -->\n\n**Senior Engineer**\n2020 - 2024\n\n- Built the ledger\n`);
+      const result = verifyFacts(html, { sourcePaths: [join(dir, 'resume.md')], configPath: join(dir, 'cv-facts.json') });
       assert.equal(result.verdict, 'block', heading);
       assert.ok(result.unsupportedFacts.some((fact) => fact.kind === 'hidden'), `${heading}: ${JSON.stringify(result.unsupportedFacts)}`);
     }

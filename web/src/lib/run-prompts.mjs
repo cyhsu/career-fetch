@@ -139,9 +139,9 @@ function isUserTemplate(value, dir) {
 /**
  * Where the worker is told to find a file the CODE CHECKOUT owns (modes/, templates/,
  * core scripts). The worker's cwd is the DATA root, which on a split-layout install
- * has none of them, so a bare `modes/pdf.md` would point at nothing. With `codeRoot`
+ * has none of them, so a bare `modes/prepare-resume.md` would point at nothing. With `codeRoot`
  * the path is anchored to the checkout; without it (single-root layout) the relative
- * path is already right. User-layer files (cv.md, modes/_profile.md, reports/) are
+ * path is already right. User-layer files (resume.md, modes/_profile.md, reports/) are
  * deliberately NOT routed through here: they live under the data root.
  *
  * The path is kept whatever characters the checkout lives under (`é`, `(`, `$`,
@@ -288,13 +288,13 @@ Target: ${input}`;
     // different reason (#2185): tool grants are tool-name-only, so the Write/Edit
     // this step used to need was unscoped, and a prompt injection in the posting
     // or the report — both of which land in this agent's context — could aim it at
-    // cv.md or data/applications.md. The agent now emits the CV inline and the
+    // resume.md or data/applications.md. The agent now emits the CV inline and the
     // backend (a plain Node process, no CLI sandbox) writes and renders it, so
     // pdf mode runs with no write tool at all.
-    return `${profileLine}You are tailoring the user's ATS-optimized CV for application #${input}, headless, on their machine. Run the REAL career-fetch "pdf" mode's CONTENT step: follow modes/pdf.md's TAILORING rules exactly (do not improvise your own scoring or format). Apply its CONTENT rules. Keyword injection, the competency grid, project selection, and its never-invent-a-skill rule all apply. Keep every role newest-first. Reorder bullets inside a role, never the roles. Do not run the mode's shell steps. The platform builds the HTML, runs the title, structure, and keyword checks, and renders the PDF.
-1. Read ${fromCheckout("modes/pdf.md", codeRoot)}, cv.md, ${profile}, and the evaluation report at ${JSON.stringify(reportFile ?? `reports/${input}-*.md`)} (for the JD keywords + analysis).
-2. Tailor the CV per modes/pdf.md: inject the JD's keywords into the summary + first bullets, reorder bullets within each experience entry by relevance, build the competency grid, pick the top 3-4 projects. Keep entire Work Experience entries in reverse-chronological order (newest start date first), preserving company, title, and dates from cv.md. Never promote an older role above a newer role for relevance. Before emitting the JSON, check the job-period sequence is newest-first; move whole entries with their bullets and dates if needed. NEVER invent skills. Only reword REAL experience using the JD's vocabulary.
-3. Emit the tailored CV as one JSON object matching the JSON Input Schema in modes/pdf.md. Do not fill an HTML template and do not emit HTML. Do NOT run modes/pdf.md's template-resolution step. The platform already resolved the template through cv-templates.mjs and builds the HTML itself. ${cvEnvelopeInstruction(pageFormat)}
+    return `${profileLine}You are tailoring the user's ATS-optimized CV for application #${input}, headless, on their machine. Run the REAL career-fetch "pdf" mode's CONTENT step: follow modes/prepare-resume.md's TAILORING rules exactly (do not improvise your own scoring or format). Apply its CONTENT rules. Keyword injection, the competency grid, project selection, and its never-invent-a-skill rule all apply. Keep every role newest-first. Reorder bullets inside a role, never the roles. Do not run the mode's shell steps. The platform builds the HTML, runs the title, structure, and keyword checks, and renders the PDF.
+1. Read ${fromCheckout("modes/prepare-resume.md", codeRoot)}, resume.md, ${profile}, and the evaluation report at ${JSON.stringify(reportFile ?? `reports/${input}-*.md`)} (for the JD keywords + analysis).
+2. Tailor the CV per modes/prepare-resume.md: inject the JD's keywords into the summary + first bullets, reorder bullets within each experience entry by relevance, build the competency grid, pick the top 3-4 projects. Keep entire Work Experience entries in reverse-chronological order (newest start date first), preserving company, title, and dates from resume.md. Never promote an older role above a newer role for relevance. Before emitting the JSON, check the job-period sequence is newest-first; move whole entries with their bullets and dates if needed. NEVER invent skills. Only reword REAL experience using the JD's vocabulary.
+3. Emit the tailored CV as one JSON object matching the JSON Input Schema in modes/prepare-resume.md. Do not fill an HTML template and do not emit HTML. Do NOT run modes/prepare-resume.md's template-resolution step. The platform already resolved the template through cv-templates.mjs and builds the HTML itself. ${cvEnvelopeInstruction(pageFormat)}
 4. Emit the envelope EXACTLY ONCE. The platform writes the HTML, renders the PDF, and updates the tracker's PDF column itself, only after a confirmed successful render. Do not submit anything anywhere.
 
 After the envelope, end with EXACTLY one final line: VERDICT: {5 if the complete JSON envelope was emitted, else 1}/5 — {a one-line summary, ≤12 words}`;
@@ -338,7 +338,7 @@ End with EXACTLY one final line: VERDICT: {5 if now live, else 1}/5 — {what yo
   // The agent used to reserve a number, write reports/, and append a tracker
   // TSV. That is why it held Write and Bash. A posting is untrusted input, and
   // those tools are unscoped, so an injected instruction could aim them at
-  // cv.md. report-persist.mjs writes the report and the headered TSV. This
+  // resume.md. report-persist.mjs writes the report and the headered TSV. This
   // prompt must not ask the agent to do either.
   //
   // It also does not enumerate the report's sections. That list lives in the
@@ -378,7 +378,7 @@ ${postingInput}`;
   }
   return `${profileLine}You are running the OFFICIAL career-fetch job evaluation, HEADLESS, on the user's own machine. Today is ${today}. Run the REAL career-fetch evaluation — do NOT improvise your own scoring.
 
-1. Read ${fromCheckout(resolvedLang.evalModeFile, codeRoot)} and follow it EXACTLY — EVERY section its report template specifies, in its order, including the Machine Summary. Do not treat any list of sections in THIS prompt as the set to produce; that file is the only source of truth for which sections exist. Ground the fit in THIS person: read cv.md, ${profile} and modes/_profile.md.
+1. Read ${fromCheckout(resolvedLang.evalModeFile, codeRoot)} and follow it EXACTLY — EVERY section its report template specifies, in its order, including the Machine Summary. Do not treat any list of sections in THIS prompt as the set to produce; that file is the only source of truth for which sections exist. Ground the fit in THIS person: read resume.md, ${profile} and modes/_profile.md.
 
    ${localJd ? localJdStep(localJd) : prefetchedJd ? prefetchedJdStep(prefetchedJd) : closedEvidence ? closedPostingStep(closedEvidence) : `Use WebFetch to read the posting (you are headless — Playwright is unavailable), and mark the report header "Verification: unconfirmed (batch mode)".
 

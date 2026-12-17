@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml warned that it
 // "matched no section in this CV" and the configured order was silently not
 // applied, and the order guard compared raw titles instead of the canonical
-// modes/pdf.md order.
+// modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-arabic.test.mjs
 
@@ -38,7 +38,7 @@ test('sectionKey resolves the Arabic spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('An Arabic CV in the documented modes/pdf.md order is accepted', () => {
+test('An Arabic CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(["ملخص", "الكفاءات الأساسية", "الخبرات المهنية", "التعليم", "الشهادات", "المهارات"]),
     cvMd,
@@ -49,7 +49,7 @@ test('a genuinely scrambled Arabic CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## ملخص\n\n## الكفاءات الأساسية\n\n## الخبرات المهنية\n\n## التعليم\n';
   assert.throws(
     () => validateCvSectionOrder(html(["التعليم", "الخبرات المهنية", "الكفاءات الأساسية", "ملخص"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

@@ -6,23 +6,23 @@
  * Companion to jd-skill-gap.mjs (read that file first — this one deliberately
  * follows its shape: regex-based extraction, no LLM call, classify-and-report
  * only, never auto-edits the user's data files). Where jd-skill-gap.mjs
- * classifies JD *skills* against cv.md in three buckets (existing /
+ * classifies JD *skills* against resume.md in three buckets (existing /
  * supportedByResume / gap), this script classifies *numeric claims found in
- * interview-prep/story-bank.md* against cv.md in FOUR buckets — the extra
+ * interview-prep/story-bank.md* against resume.md in FOUR buckets — the extra
  * state is the whole point of this checker (see "Why four buckets" below).
  *
  * ── Background (issue #2947) ─────────────────────────────────────────
  *
- * `cv.md` is user-authored. `story-bank.md` is *accumulated* — commonly
+ * `resume.md` is user-authored. `story-bank.md` is *accumulated* — commonly
  * extracted from past interview-prep documents, which are themselves
  * AI-written mappings of the user's experience onto a specific job posting's
  * language. AGENTS.md used to say story-bank.md carries "the same trust
- * level as cv.md". It doesn't, in practice: nothing enforced that a
+ * level as resume.md". It doesn't, in practice: nothing enforced that a
  * story-bank claim traces back to a user-authored file. That is the
  * unguarded channel this script exists to catch:
  *
  *   JD-shaped phrasing in a prep doc -> absorbed into story-bank.md as a
- *   standalone story -> treated as cv.md-equivalent fact -> surfaces in CV
+ *   standalone story -> treated as resume.md-equivalent fact -> surfaces in CV
  *   bullets, cover letters, and interview talk tracks -> drifts further on
  *   reuse.
  *
@@ -31,9 +31,9 @@
  *
  * ── Why four buckets, not jd-skill-gap.mjs's three ────────────────────
  *
- * jd-skill-gap.mjs only ever asks "does cv.md have a trace of this or not" —
+ * jd-skill-gap.mjs only ever asks "does resume.md have a trace of this or not" —
  * a binary trace/no-trace question is enough there because nothing is ever
- * auto-added to cv.md either way. This problem needs a state jd-skill-gap.mjs
+ * auto-added to resume.md either way. This problem needs a state jd-skill-gap.mjs
  * has no equivalent for: not "no trace found (yet)" but "asked, and the user
  * genuinely could not confirm it". A binary verified/unverified flag can't
  * represent that — a scale figure from a job years ago may simply be
@@ -44,23 +44,23 @@
  * back into either "verified" or "not yet checked" through repetition.
  *
  *   existing            — the claim's number (or, for a range, both its
- *                          endpoints, in one sentence) appears in cv.md
+ *                          endpoints, in one sentence) appears in resume.md
  *                          counting the same unit, in a sentence that shares
  *                          context with the claim's, OR the story-bank
  *                          entry's own Provenance field explicitly reads
  *                          `user-stated YYYY-MM-DD` (the user has already
- *                          confirmed this figure even though cv.md's prose
+ *                          confirmed this figure even though resume.md's prose
  *                          doesn't carry that precision — AGENTS.md's tiering
  *                          language allows a claim to satisfy this bar by
  *                          tracing to a primary file OR carrying an explicit
  *                          provenance marker, not only the former).
- *   supportedByResume    — the number itself isn't in cv.md, but cv.md's
+ *   supportedByResume    — the number itself isn't in resume.md, but resume.md's
  *                          prose describes the same underlying fact/role
  *                          closely enough (word-overlap heuristic) that the
  *                          claim reads as plausible-adjacent, just unverified
  *                          at this precision.
  *   derived-unverified    — the number appears ONLY in story-bank.md, has no
- *                          traceable cv.md support, and has not been
+ *                          traceable resume.md support, and has not been
  *                          explicitly confirmed via the Provenance field.
  *   user-cannot-confirm    — the story-bank entry's Provenance field is
  *                          explicitly set to `user-cannot-confirm`. This is a
@@ -82,7 +82,7 @@
  * convention instead of overloading a field that already means something
  * else:
  *
- *   **Provenance:** source: cv.md
+ *   **Provenance:** source: resume.md
  *   **Provenance:** user-stated 2026-08-10
  *   **Provenance:** derived-unverified
  *   **Provenance:** user-cannot-confirm
@@ -151,7 +151,7 @@
  * Usage:
  *   node story-provenance-check.mjs
  *   node story-provenance-check.mjs --summary
- *   node story-provenance-check.mjs --story-bank path/to/file.md --cv path/to/cv.md
+ *   node story-provenance-check.mjs --story-bank path/to/file.md --cv path/to/resume.md
  *   node story-provenance-check.mjs --self-test
  */
 
@@ -166,14 +166,14 @@ import { splitStoryBlocks, isValidStory, getField, STORY_FIELDS } from './lib/st
 
 const DATA_ROOT = getCareerOpsRoot();
 const DEFAULT_STORY_BANK_PATH = join(DATA_ROOT, 'interview-prep', 'story-bank.md');
-const DEFAULT_CV_PATH = join(DATA_ROOT, 'cv.md');
+const DEFAULT_CV_PATH = join(DATA_ROOT, 'resume.md');
 
 // ── Numeric claim patterns ──────────────────────────────────────────
 // Each pattern extracts {kind, text, index, values, units}. `values` are the
-// numbers a cv.md match must reproduce for the claim to count as `existing`,
+// numbers a resume.md match must reproduce for the claim to count as `existing`,
 // and `units` (one per value, normalized by normalizeUnit()) are what each
 // number must be OF there: a story's "40-person team" is not verified by a
-// cv.md "40%", however close the two sit to the word "team".
+// resume.md "40%", however close the two sit to the word "team".
 
 // A count as prose writes it: plain digits, or digits grouped in threes by
 // commas ("1,200"). The group is read whole, so "1,200 employees" is the claim
@@ -196,7 +196,7 @@ const CLAIM_PATTERNS = [
   // The following word is NOT required to be a known noun (kept loose on
   // purpose — real prose has too many phrasings to enumerate), it anchors
   // the pattern away from bare "50+" with nothing after it, and it is the
-  // unit cv.md has to count in.
+  // unit resume.md has to count in.
   {
     kind: 'plus-noun',
     re: new RegExp(String.raw`${NOT_MID_NUMBER}\b(${COUNT})\+\s+([a-zA-Z]+)`, 'g'),
@@ -204,7 +204,7 @@ const CLAIM_PATTERNS = [
     units: (m) => [normalizeUnit(m[2])],
   },
   // "8 hours to 2 hours", "8 hrs -> 2 hrs" — the classic before/after
-  // automation-story shape. Both endpoints must match cv.md for `existing`.
+  // automation-story shape. Both endpoints must match resume.md for `existing`.
   {
     kind: 'hour-range',
     re: new RegExp(String.raw`${NOT_MID_NUMBER}\b(${COUNT}(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:→|->|to)\s*(${COUNT}(?:\.\d+)?)\s*(?:hours?|hrs?)\b`, 'gi'),
@@ -236,7 +236,7 @@ const METRIC_CONTEXT_WORDS = 2;
 const PERSON_UNITS = new Set(['person', 'persons', 'people', 'member', 'members']);
 
 /**
- * One spelling per unit, so a claim and a cv.md occurrence compare equal when
+ * One spelling per unit, so a claim and a resume.md occurrence compare equal when
  * they count the same thing: every hour spelling is `hour`, every headcount
  * word `person` ("15-person team" and "a team of 15 people" are one claim), any
  * other noun loses a plural `s` ("employees" and "employee").
@@ -251,7 +251,7 @@ function normalizeUnit(word) {
 }
 
 /**
- * The unit a number in cv.md is followed by: `%` (or "percent"), or the next
+ * The unit a number in resume.md is followed by: `%` (or "percent"), or the next
  * word, through a hyphen or a `+` ("15-person", "500+ customers"). null when
  * nothing unit-like follows — "2019 – 2024" verifies nothing.
  * @param {string} text
@@ -265,7 +265,7 @@ function unitAfter(text, end) {
   return word ? normalizeUnit(word[1]) : null;
 }
 
-// Generic number scanner used to find every number in cv.md. Permissive on
+// Generic number scanner used to find every number in resume.md. Permissive on
 // purpose: it finds the candidates, and buildCvNumberContexts() records the
 // unit and sentence each one sits in, so a claim counts as `existing` only
 // against an occurrence of the same number counting the same thing.
@@ -399,13 +399,13 @@ function extractClaims(body) {
 }
 
 /**
- * Map of numeric value -> one entry per occurrence of that number in cv.md:
+ * Map of numeric value -> one entry per occurrence of that number in resume.md:
  * the unit it counts, the sentence it sits in, and that sentence's context
  * words. This scopes the `existing` bucket's number match to the same metric,
  * not a bare digit-string coincidence. A story claiming "15-person team" must
- * not count as verified because cv.md separately says "15 years of experience"
+ * not count as verified because resume.md separately says "15 years of experience"
  * (issue #2947, CodeRabbit finding — unscoped number matching), nor because
- * cv.md says "cut deploy time 15%" in a sentence that also mentions a team: a
+ * resume.md says "cut deploy time 15%" in a sentence that also mentions a team: a
  * percentage is not a headcount, so the unit has to match as well as the
  * context.
  * @param {string} cvText
@@ -454,7 +454,7 @@ function sentenceBounds(text, start, end) {
  *
  * The sentence, not a fixed window of characters either side. A window
  * reached across sentences and story fields, so "Reduced incident rate 40%"
- * borrowed "team" from the Action line above it and matched a cv.md "team"
+ * borrowed "team" from the Action line above it and matched a resume.md "team"
  * that had nothing to do with incidents. `**R (Result):**`-style field labels
  * are dropped for the same reason: "result" is a label, not a context word.
  *
@@ -468,10 +468,10 @@ function sentenceBounds(text, start, end) {
  *     (`words.some`) unconditionally false. So `existing` and
  *     `supportedByResume` are unreachable and every claim the patterns do
  *     extract lands in `derived-unverified` — including a figure sitting
- *     verbatim in cv.md with matching context.
+ *     verbatim in resume.md with matching context.
  *   - Accented Latin — the strip does not just delete, it re-cuts the word:
  *     "évaluation" becomes " valuation", a DIFFERENT real English word that
- *     can then overlap cv.md prose that has nothing to do with the claim.
+ *     can then overlap resume.md prose that has nothing to do with the claim.
  *     Shorter words vanish outright ("Größe", "naïve", "señor" all fall under
  *     the length floor once split).
  *
@@ -500,8 +500,8 @@ function sentenceBounds(text, start, end) {
  * behind removed.
  *
  * Extracted so the two sides of every comparison below are folded IDENTICALLY.
- * contextWords() folds the claim window; hasContextOverlap() searches cv.md.
- * Folding only one of them is a bug that hides: a cv.md written "İstanbul"
+ * contextWords() folds the claim window; hasContextOverlap() searches resume.md.
+ * Folding only one of them is a bug that hides: a resume.md written "İstanbul"
  * lowercases to `i` + U+0307 and stops matching a claim word the strip has
  * already reduced to plain "istanbul".
  *
@@ -532,7 +532,7 @@ function contextWords(body, matchIndex, matchLength) {
 }
 
 /**
- * Whether any context word appears, on a word boundary, in cv.md prose.
+ * Whether any context word appears, on a word boundary, in resume.md prose.
  *
  * The boundary is a lookaround pair, not `\b`. `\b` is defined against `\w`,
  * which is `[A-Za-z0-9_]` — so for a Cyrillic, Greek, Hebrew, Arabic or CJK
@@ -543,7 +543,7 @@ function contextWords(body, matchIndex, matchLength) {
  *
  * That made this the second half of the same defect as the ASCII strip in
  * contextWords: even once the words survive folding, they could never be found
- * in cv.md, so `supportedByResume` stayed unreachable for a non-Latin CV and
+ * in resume.md, so `supportedByResume` stayed unreachable for a non-Latin CV and
  * every claim still fell to `derived-unverified`.
  *
  * Mirrors the `bounded()` helper scan.mjs already uses for company names, down
@@ -552,7 +552,7 @@ function contextWords(body, matchIndex, matchLength) {
  * the escape is defensive rather than load-bearing.
  *
  * @param {string[]} words - Claim context words, already folded.
- * @param {string} cvText - Raw cv.md; folded here so both sides match.
+ * @param {string} cvText - Raw resume.md; folded here so both sides match.
  * @returns {boolean}
  */
 function hasContextOverlap(words, cvText) {
@@ -565,7 +565,7 @@ function hasContextOverlap(words, cvText) {
 }
 
 /**
- * Whether cv.md has the claim's numbers in ONE sentence, each counting the
+ * Whether resume.md has the claim's numbers in ONE sentence, each counting the
  * claim's unit, with enough shared context words to be the same metric — the
  * scoping check that keeps the `existing` bucket from firing on a digit-string
  * coincidence (see buildCvNumberContexts() above). One sentence for all of a
@@ -598,7 +598,7 @@ const USER_STATED_RE = /^user-stated\s+\d{4}-\d{2}-\d{2}$/;
 // ── Classification ───────────────────────────────────────────────────
 
 /**
- * Classify every numeric claim in story-bank.md against cv.md into the four
+ * Classify every numeric claim in story-bank.md against resume.md into the four
  * buckets documented at the top of this file.
  * @param {string} storyBankText
  * @param {string} cvText
@@ -643,12 +643,12 @@ function classifyEntries(stories, cvText) {
       // Explicit user-confirmed provenance markers — checked before the
       // numeric/context heuristics below, not as a fallback after them.
       // Without this ordering, a story carrying `user-stated YYYY-MM-DD` or
-      // `source: cv.md` could get misclassified into `supportedByResume` (or
+      // `source: resume.md` could get misclassified into `supportedByResume` (or
       // worse) whenever the heuristic below happened to find only partial
       // context overlap, even though the marker already asserts the claim is
       // verified. AGENTS.md's tiering language allows either a trace to a
       // primary file OR an explicit provenance marker to satisfy `existing`.
-      if (story.provenance && (USER_STATED_RE.test(story.provenance) || story.provenance === 'source: cv.md')) {
+      if (story.provenance && (USER_STATED_RE.test(story.provenance) || story.provenance === 'source: resume.md')) {
         buckets.existing.push({
           ...entry,
           reason: `confirmed via Provenance marker (${story.provenance})`,
@@ -658,10 +658,10 @@ function classifyEntries(stories, cvText) {
 
       const claimWords = contextWords(story.body, claim.index, claim.text.length);
 
-      // Scoped number match: the number must appear in cv.md counting the
-      // same unit, and that cv.md sentence must share a term with the
-      // claim's sentence — a digit-string coincidence elsewhere in cv.md
-      // (cv.md's "15 years of experience", or "cut deploy time 15%", against
+      // Scoped number match: the number must appear in resume.md counting the
+      // same unit, and that resume.md sentence must share a term with the
+      // claim's sentence — a digit-string coincidence elsewhere in resume.md
+      // (resume.md's "15 years of experience", or "cut deploy time 15%", against
       // a story's "15-person team") must not count as `existing`.
       if (hasScopedNumberMatch(claim, claimWords, cvNumberContexts)) {
         buckets.existing.push(entry);
@@ -781,43 +781,43 @@ Brings 15 years of unrelated professional background in adult education prior to
 **Best for questions about:** negotiation, cost savings
 `;
 
-  // Fixture 1: numeric claim present in cv.md -> existing
+  // Fixture 1: numeric claim present in resume.md -> existing
   const result = classifyStoryBank(fakeStoryBank, fakeCv);
   eq(
-    'hour-range claim matching cv.md verbatim numbers is existing',
+    'hour-range claim matching resume.md verbatim numbers is existing',
     result.existing.some((c) => c.story === 'Onboarding Workflow' && c.pattern === 'hour-range'),
     true
   );
 
-  // Fixture 2: cv.md prose supports the underlying fact without the exact figure -> supportedByResume
+  // Fixture 2: resume.md prose supports the underlying fact without the exact figure -> supportedByResume
   eq(
-    'scale-hyphen claim not in cv.md, but cv.md prose supports the fact, is supportedByResume',
+    'scale-hyphen claim not in resume.md, but resume.md prose supports the fact, is supportedByResume',
     result.supportedByResume.some((c) => c.story === 'LMS Migration Team' && c.pattern === 'scale-hyphen'),
     true
   );
 
   // Fixture 2b (regression, CodeRabbit finding — unscoped number matching):
-  // cv.md separately contains the bare number 15 in a completely unrelated
+  // resume.md separately contains the bare number 15 in a completely unrelated
   // sentence ("15 years of professional experience", no team/headcount
   // language nearby). A claim of "a 15-person team" must NOT be promoted to
   // `existing` just because that digit string coincidentally appears
-  // elsewhere in cv.md — the match must be scoped to shared context, not a
+  // elsewhere in resume.md — the match must be scoped to shared context, not a
   // bare digit-string coincidence.
   eq(
-    'a claim number matching cv.md only via an unrelated coincidental occurrence is NOT existing',
+    'a claim number matching resume.md only via an unrelated coincidental occurrence is NOT existing',
     result.existing.some((c) => c.story === 'LMS Migration Team' && c.pattern === 'scale-hyphen'),
     false
   );
 
-  // Fixture 3: numeric claim only in story-bank.md, no cv.md trace, no marker -> derived-unverified
+  // Fixture 3: numeric claim only in story-bank.md, no resume.md trace, no marker -> derived-unverified
   eq(
-    'plus-noun claim with no cv.md trace is derived-unverified',
+    'plus-noun claim with no resume.md trace is derived-unverified',
     result.derivedUnverified.some((c) => c.story === 'Statewide Rollout' && c.pattern === 'plus-noun'),
     true
   );
 
   // Fixture 4: explicit user-cannot-confirm marker overrides the heuristic
-  // (which alone would have said derived-unverified, since cv.md has no
+  // (which alone would have said derived-unverified, since resume.md has no
   // trace of the vendor negotiation or the 40% figure at all).
   eq(
     'percent claim under an explicit user-cannot-confirm marker is user-cannot-confirm, not derived-unverified',
@@ -844,7 +844,7 @@ Brings 15 years of unrelated professional background in adult education prior to
   );
 
   // Fixture 6: explicit user-stated marker counts as an existing-equivalent
-  // confirmation even though cv.md doesn't carry the exact figure — the
+  // confirmation even though resume.md doesn't carry the exact figure — the
   // "OR carry an explicit provenance marker" half of the AGENTS.md rule.
   const userStatedBank = `
 ### [Scale] Conference Talk
@@ -863,12 +863,12 @@ Brings 15 years of unrelated professional background in adult education prior to
   );
 
   // Fixture 7 (regression, CodeRabbit finding — explicit markers evaluated
-  // too late): a claim whose number is NOT in cv.md, but whose surrounding
-  // context happens to share a word with cv.md ("cohort", verbatim from
+  // too late): a claim whose number is NOT in resume.md, but whose surrounding
+  // context happens to share a word with resume.md ("cohort", verbatim from
   // fakeCv's "per cohort"), must still resolve straight to `existing` via
   // the marker — not get redirected into `supportedByResume` by the
   // context-overlap heuristic running first. Tested for both explicit
-  // marker forms: `user-stated YYYY-MM-DD` and the literal `source: cv.md`.
+  // marker forms: `user-stated YYYY-MM-DD` and the literal `source: resume.md`.
   const userStatedOverlapBank = `
 ### [Scale] Certification Program
 **Provenance:** user-stated 2026-02-01
@@ -880,7 +880,7 @@ Brings 15 years of unrelated professional background in adult education prior to
 `;
   const userStatedOverlapResult = classifyStoryBank(userStatedOverlapBank, fakeCv);
   eq(
-    'user-stated marker + overlapping cv.md context still classifies as existing, not supportedByResume',
+    'user-stated marker + overlapping resume.md context still classifies as existing, not supportedByResume',
     userStatedOverlapResult.existing.some((c) => c.story === 'Certification Program' && c.pattern === 'scale-noun'),
     true
   );
@@ -908,7 +908,7 @@ Brings 15 years of unrelated professional background in adult education prior to
 
   const sourceCvOverlapBank = `
 ### [Scale] Certification Program
-**Provenance:** source: cv.md
+**Provenance:** source: resume.md
 **Situation:** New hires needed a scalable certification path.
 **Task:** Build a training program covering core software skills.
 **Action:** Delivered training to 275 employees across each cohort rotation.
@@ -917,27 +917,27 @@ Brings 15 years of unrelated professional background in adult education prior to
 `;
   const sourceCvOverlapResult = classifyStoryBank(sourceCvOverlapBank, fakeCv);
   eq(
-    'literal "source: cv.md" marker + overlapping cv.md context still classifies as existing, not supportedByResume',
+    'literal "source: resume.md" marker + overlapping resume.md context still classifies as existing, not supportedByResume',
     sourceCvOverlapResult.existing.some((c) => c.story === 'Certification Program' && c.pattern === 'scale-noun'),
     true
   );
   eq(
-    '"source: cv.md" marker claim does NOT land in supportedByResume despite the context overlap',
+    '"source: resume.md" marker claim does NOT land in supportedByResume despite the context overlap',
     sourceCvOverlapResult.supportedByResume.some((c) => c.story === 'Certification Program'),
     false
   );
 
-  const noMarkerOverlapBank2 = sourceCvOverlapBank.replace(/\*\*Provenance:\*\* source: cv\.md\n/, '');
+  const noMarkerOverlapBank2 = sourceCvOverlapBank.replace(/\*\*Provenance:\*\* source: resume\.md\n/, '');
   const noMarkerOverlapResult2 = classifyStoryBank(noMarkerOverlapBank2, fakeCv);
   eq(
-    'control: the same story body WITHOUT the "source: cv.md" marker lands in supportedByResume — proves the heuristic would fire absent the marker',
+    'control: the same story body WITHOUT the "source: resume.md" marker lands in supportedByResume — proves the heuristic would fire absent the marker',
     noMarkerOverlapResult2.supportedByResume.some((c) => c.story === 'Certification Program'),
     true
   );
 
   // diagnose() — low-confidence signaling
   eq('missing story-bank.md is diagnosed as no-story-bank', diagnose(false, true, 0, 0).reason, 'no-story-bank');
-  eq('missing cv.md is diagnosed as no-cv', diagnose(true, false, 0, 0).reason, 'no-cv');
+  eq('missing resume.md is diagnosed as no-cv', diagnose(true, false, 0, 0).reason, 'no-cv');
   eq('zero parsed stories is diagnosed as no-stories-parsed', diagnose(true, true, 0, 0).reason, 'no-stories-parsed');
   eq('stories parsed but zero claims is diagnosed as no-numeric-claims-found', diagnose(true, true, 3, 0).reason, 'no-numeric-claims-found');
   eq('a conclusive run (claims found) is not diagnosed', diagnose(true, true, 3, 2), null);
@@ -962,7 +962,7 @@ const USAGE = `Usage:
 
   --summary            human-readable table instead of JSON
   --story-bank <path>  override the story-bank path
-  --cv <path>          override the cv.md path
+  --cv <path>          override the resume.md path
   --self-test          run the built-in checks
   --help, -h   print this and exit`;
 
@@ -1015,8 +1015,8 @@ if (isMainModule(import.meta.url)) {
           console.log(`     - [${item.story}] "${item.claim}" (${item.pattern})${item.reason ? ` — ${item.reason}` : ''}`);
         }
       };
-      printBucket('existing (traces to cv.md or an explicit marker)', '✅', result.existing);
-      printBucket('supportedByResume (cv.md supports the fact, not this precision)', '📝', result.supportedByResume);
+      printBucket('existing (traces to resume.md or an explicit marker)', '✅', result.existing);
+      printBucket('supportedByResume (resume.md supports the fact, not this precision)', '📝', result.supportedByResume);
       printBucket('derived-unverified (only in story-bank.md, unconfirmed)', '⚠️', result.derivedUnverified);
       printBucket('user-cannot-confirm (explicitly marked, durable)', '🔒', result.userCannotConfirm);
 

@@ -1,5 +1,5 @@
 // Optional Chrome regression: start the local web server against disposable
-// data containing a fictional cv.md (so Home exposes its onboarding banner),
+// data containing a fictional resume.md (so Home exposes its onboarding banner),
 // then ASSISTANT_FOCUS_TEST_URL=http://127.0.0.1:3000 node --test this-file.mjs.
 // Every mutating API is intercepted; no CLI or real data write is invoked.
 import assert from "node:assert/strict";

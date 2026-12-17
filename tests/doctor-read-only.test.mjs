@@ -73,7 +73,7 @@ test('--json reports missing prerequisites without copying available templates',
   const before = snapshot(dir);
   const result = state(dir);
   assert.equal(result.onboardingNeeded, true);
-  assert.deepEqual(result.missing, ['cv.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml']);
+  assert.deepEqual(result.missing, ['resume.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml']);
   assert.deepEqual(result.autoCopied, []);
   assert.deepEqual(snapshot(dir), before);
 });
@@ -90,7 +90,7 @@ test('--json requests onboarding when either YAML prerequisite has no settings',
   const dir = fixture(t);
   mkdirSync(join(dir, 'config'));
   mkdirSync(join(dir, 'modes'));
-  writeFileSync(join(dir, 'cv.md'), '# Example Candidate\n');
+  writeFileSync(join(dir, 'resume.md'), '# Example Candidate\n');
   writeFileSync(join(dir, 'modes/_profile.md'), 'Personalized targeting\n');
   const prereqs = {
     'config/profile.yml': 'candidate: { full_name: Example Candidate }\n',
@@ -127,7 +127,7 @@ test('explicit initialization uses local templates and preserves existing user f
   const dir = fixture(t);
   mkdirSync(join(dir, 'modes'));
   mkdirSync(join(dir, 'config'));
-  for (const path of ['cv.md', 'config/profile.yml', 'portals.yml']) {
+  for (const path of ['resume.md', 'config/profile.yml', 'portals.yml']) {
     writeFileSync(join(dir, path), 'Existing user input\n');
   }
   writeFileSync(join(dir, 'modes/_profile.md'), 'Personalized targeting\n');
@@ -152,7 +152,7 @@ test('explicit initialization supports a separate empty data root and retains pe
   const dir = fixture(t);
   const result = state(dir, ['--json', '--init-templates']);
   assert.deepEqual(result.autoCopied, TARGETS);
-  assert.deepEqual(result.missing, ['cv.md', 'config/profile.yml', 'portals.yml']);
+  assert.deepEqual(result.missing, ['resume.md', 'config/profile.yml', 'portals.yml']);
   for (const target of TARGETS) {
     assert.deepEqual(readFileSync(join(dir, target)), readFileSync(join(ROOT, target.replace('.md', '.template.md'))));
   }

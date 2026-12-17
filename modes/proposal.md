@@ -37,7 +37,7 @@ It is NOT:
 
 Read:
 - `config/profile.yml` for identity, `language.output`, proof-point URLs and an optional `proposals.output_dir`
-- `cv.md`, and `article-digest.md` if it exists
+- `resume.md`, and `article-digest.md` if it exists
 - `modes/_writing.md` for the Voice DNA guardrail and Writing Style calibration
 - `modes/_profile.md` if it exists
 - `modes/_custom.md` if it exists, for procedural output rules such as the destination folder, filename style and rate placeholder
@@ -45,7 +45,7 @@ Read:
 - The selected report(s), or the pasted JD
 - Existing proposal files in the output directory, to match naming and avoid duplicates
 
-Use `modes/_custom.md` and `voice-dna.md` for style and procedure only. They never introduce work history, metrics or other factual claims. Candidate facts come from `cv.md`, `article-digest.md`, `config/profile.yml` and `modes/_profile.md` when it carries proof points, plus what the candidate says in this conversation.
+Use `modes/_custom.md` and `voice-dna.md` for style and procedure only. They never introduce work history, metrics or other factual claims. Candidate facts come from `resume.md`, `article-digest.md`, `config/profile.yml` and `modes/_profile.md` when it carries proof points, plus what the candidate says in this conversation.
 
 Write all human-facing output in `language.output` from `config/profile.yml`, default `en`, whatever language the JD uses.
 

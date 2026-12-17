@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml warned that it
 // "matched no section in this CV" and the configured order was silently not
 // applied, and the order guard compared raw titles instead of the canonical
-// modes/pdf.md order.
+// modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-indonesian.test.mjs
 
@@ -38,7 +38,7 @@ test('sectionKey resolves the Indonesian spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('An Indonesian CV in the documented modes/pdf.md order is accepted', () => {
+test('An Indonesian CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(["Ringkasan", "Kompetensi Inti", "Pengalaman Kerja", "Pendidikan", "Sertifikasi", "Keahlian"]),
     cvMd,
@@ -49,7 +49,7 @@ test('a genuinely scrambled Indonesian CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Ringkasan\n\n## Kompetensi Inti\n\n## Pengalaman Kerja\n\n## Pendidikan\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Pendidikan", "Pengalaman Kerja", "Kompetensi Inti", "Ringkasan"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

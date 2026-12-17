@@ -103,7 +103,7 @@ check(jdLanguageRules.length === 0, `no mode tells the agent to write in the JD'
 // the sandboxed data root. So these fixtures point modes_dir at REAL market
 // directories already committed in this repo (modes/de, modes/zh — both fully
 // translated, per AGENTS.md) rather than fabricating fake ones; only
-// config/profile.yml, cv.md and modes/_profile.md need to live in the sandbox,
+// config/profile.yml, resume.md and modes/_profile.md need to live in the sandbox,
 // via CAREER_OPS_ROOT (getCareerOpsRoot() in path-resolver.mjs honors it).
 // Capture both streams because gemini-eval.mjs's missing-file warnings go
 // through console.warn (stderr). Use its deterministic --context-only seam so
@@ -114,7 +114,7 @@ function runGeminiEval(modesDirYaml) {
     const configDir = join(tmp, 'config');
     mkdirSync(configDir, { recursive: true });
     writeFileSync(join(configDir, 'profile.yml'), `language:\n${modesDirYaml}\n`, 'utf-8');
-    writeFileSync(join(tmp, 'cv.md'), 'My CV', 'utf-8');
+    writeFileSync(join(tmp, 'resume.md'), 'My CV', 'utf-8');
     mkdirSync(join(tmp, 'modes'), { recursive: true });
     writeFileSync(join(tmp, 'modes', '_profile.md'), 'My Profile', 'utf-8');
     const jdPath = join(tmp, 'mock-jd.txt');

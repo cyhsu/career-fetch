@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml warned that it
 // "matched no section in this CV" and the configured order was silently not
 // applied, and the order guard compared raw titles instead of the canonical
-// modes/pdf.md order.
+// modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-turkish.test.mjs
 
@@ -39,7 +39,7 @@ test('sectionKey resolves the Turkish spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('A Turkish CV in the documented modes/pdf.md order is accepted', () => {
+test('A Turkish CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(["Özet", "Temel Yetkinlikler", "İş Deneyimi", "Eğitim", "Sertifikalar", "Teknik Beceriler"]),
     cvMd,
@@ -50,7 +50,7 @@ test('a genuinely scrambled Turkish CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Özet\n\n## Yetkinlikler\n\n## İş Deneyimi\n\n## Eğitim\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Eğitim", "İş Deneyimi", "Yetkinlikler", "Özet"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

@@ -91,7 +91,7 @@ function selfTest() {
       const { files, manifest } = seedFixture(dir, { state });
       check(files.length >= 8, `${state}: seeds ${files.length} files (>=8)`);
       check(!files.includes('expected.json'), `${state}: expected.json not seeded`);
-      const REQUIRED = ['cv.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml', 'data/applications.md'];
+      const REQUIRED = ['resume.md', 'config/profile.yml', 'modes/_profile.md', 'portals.yml', 'data/applications.md'];
       for (const r of REQUIRED) check(files.includes(r), `${state}: required file seeded: ${r}`);
       const again = seedFixture(dir, { state });
       check(JSON.stringify(again.manifest) === JSON.stringify(manifest), `${state}: manifest is deterministic`);

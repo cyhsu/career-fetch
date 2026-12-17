@@ -130,7 +130,7 @@ function wordingFromFacts(text) {
 }
 
 /**
- * Words the candidate wrote down, outside cv.md. A missing file is normal.
+ * Words the candidate wrote down, outside resume.md. A missing file is normal.
  * A cv-facts.json that does not parse adds nothing, so a broken file cannot
  * allow a stock phrase by accident. forbidden_phrases stay blocked.
  *

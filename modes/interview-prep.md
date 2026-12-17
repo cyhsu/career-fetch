@@ -7,12 +7,12 @@ When the user asks to prep for an interview at a specific company+role, or for t
 1. **Company name** and **role title** (required)
 2. **Evaluation report** in `reports/` (if exists) — read for archetype, gaps, matched proof points
 3. **Story bank** at `interview-prep/story-bank.md` — read for existing prepared stories
-4. **CV** at `cv.md` + `article-digest.md` — read for proof points
+4. **CV** at `resume.md` + `article-digest.md` — read for proof points
 5. **Profile** at `config/profile.yml` + `modes/_profile.md` — read for candidate context
 6. **Recruiter-side risk map** from the evaluation/PDF/application flow if present — use `modes/heuristics/recruiter-side.md` for the risk categories the interview process must resolve
 7. **Coffee chat notes** for this company, if the user has any (optional — see "Coffee Chat Cross-Reference" below)
 8. **Prior stated compensation** — if the tracker# is known, run `node salary-gap.mjs --stated-for <tracker#>` (zero tokens). Any prior `stated` observation is a number already committed to a specific interviewer in an earlier round — surface it in the Process Overview (Step 2) or Recruiter/HR pack (Step 4) as a "already discussed" reminder so the candidate stays consistent.
-9. **HM audit** — the evaluation report's `## HM Audit` section, if present (written by `modes/pdf/hm-audit.md`). It carries the reviewer persona, the sources behind it, and which CV bullets that reviewer would have cut. Reuse it rather than re-researching the hiring manager from scratch.
+9. **HM audit** — the evaluation report's `## HM Audit` section, if present (written by `modes/prepare-resume/hm-audit.md`). It carries the reviewer persona, the sources behind it, and which CV bullets that reviewer would have cut. Reuse it rather than re-researching the hiring manager from scratch.
 
 ## Coffee Chat Cross-Reference (optional, North America-specific)
 
@@ -195,7 +195,7 @@ When that round's Platform resolves to "HireVue" (detected, but `isAIInterviewer
 
 ## Step 4 — Likely Questions (per audience)
 
-Group all discovered and inferred questions by the audience that asks them, not by question type. Within each audience, draft candidate-specific answers using `cv.md`, `article-digest.md`, `config/profile.yml`, and `modes/_profile.md`. **Never fabricate questions** — sourced questions must cite, inferred questions must be tagged `[inferred from JD]`.
+Group all discovered and inferred questions by the audience that asks them, not by question type. Within each audience, draft candidate-specific answers using `resume.md`, `article-digest.md`, `config/profile.yml`, and `modes/_profile.md`. **Never fabricate questions** — sourced questions must cite, inferred questions must be tagged `[inferred from JD]`.
 
 If any of those profile files are missing, incomplete, or out-of-date, note the gap inline (e.g. "comp target unknown — defer to recruiter band") and proceed with what's available rather than blocking the prep. The mode's value is partial-but-honest output, not perfect-or-nothing.
 
@@ -218,7 +218,7 @@ The recruiter is screening for fit, not testing skill. Wrong-foot answers (vague
 - **Location / remote / visa** — answer derived from `config/profile.yml` location policy and the role's posted policy. Flag deal-breakers from `modes/_profile.md` so the recruiter can route correctly.
 - **Timeline / availability / notice period** — numbers, not vibes.
 - **Other processes in flight** — recommended framing only; never push the candidate to lie.
-- **Background red flags** — gaps, transitions, unusual elements from `cv.md` + `_profile.md`. Honest, specific, forward-looking framing — never defensive.
+- **Background red flags** — gaps, transitions, unusual elements from `resume.md` + `_profile.md`. Honest, specific, forward-looking framing — never defensive.
 
 ### Audience: `hiring-manager`
 
@@ -283,7 +283,7 @@ Run this mapping **per audience pack** from Step 4 — same story can map differ
 
 Before filling the table, run `node story-provenance-check.mjs --summary`. A story fits on its narrative; its figures are a separate question. For each mapped story whose figures are `supportedByResume` or `derived-unverified`, say so in the Gap? column ("figure unconfirmed: {figure}") so the candidate either confirms it with AGENTS.md's four outcomes or tells it without the number. A `user-cannot-confirm` story maps on narrative only, never with its figures. Never restate an unconfirmed figure in this prep doc as if it were settled: a figure written here is how a guess ends up back in the story bank as fact.
 
-For each gap, suggest: "You need a story about {topic}. Consider: {specific experience from cv.md that could become a STAR+R story}."
+For each gap, suggest: "You need a story about {topic}. Consider: {specific experience from resume.md that could become a STAR+R story}."
 
 If the user wants to draft missing stories, help them build STAR+R format and append to `interview-prep/story-bank.md` as a `### ` block in the exact format of `templates/story-bank.template.md` (create the file from that template if it is missing). Keep the labels in English, always include `**A (Action):**`, and add no `**Provenance:**` line.
 
@@ -318,7 +318,7 @@ Things to say, do, and avoid — segmented by who's listening. The same fact can
 
 ### To the peer / technical panel
 
-- **What to lead with**: stack-relevant proof points from `cv.md` / `article-digest.md`.
+- **What to lead with**: stack-relevant proof points from `resume.md` / `article-digest.md`.
 - **Things to avoid**: anti-patterns flagged in Glassdoor / Blind reviews specific to this company.
 - **Reverse questions**: on-call rotation, code review norms, deployment cadence, what surprised them when they joined.
 

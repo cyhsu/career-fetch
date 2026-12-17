@@ -84,9 +84,14 @@ export function seedExploreFilters(): { filters: ExploreFilters; seededFrom: str
     const lf = (portals.location_filter ?? {}) as Record<string, unknown>;
     filters.positive = listFrom(tf.positive);
     filters.negative = listFrom(tf.negative);
-    filters.allow = listFrom(lf.allow);
+    const allow = listFrom(lf.allow);
+    const alwaysAllow = listFrom(lf.always_allow);
+    // No location in portals.yml keeps the US default rather than every country.
+    if (allow.length || alwaysAllow.length) {
+      filters.allow = allow;
+      filters.alwaysAllow = alwaysAllow;
+    }
     filters.block = listFrom(lf.block);
-    filters.alwaysAllow = listFrom(lf.always_allow);
     filters.blockHard = listFrom(lf.block_hard);
     if (filters.positive.length || filters.allow.length || filters.block.length || filters.blockHard.length) seededFrom.push("portals.yml");
   }
