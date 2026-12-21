@@ -132,6 +132,7 @@ export function ExplorerView({
             <Compass className="size-6 text-brand-text" />
             <h1 className={`${instrumentSerif.className} text-3xl text-foreground`}>{t("Explore")}</h1>
           </div>
+          <Link href="/experiences" className="text-sm text-brand-text hover:underline">{t("Master experiences")}</Link>
           <div className="w-full sm:ml-auto sm:w-auto">
             <ExploreModeToggle mode={mode} onChange={setMode} cliConfigured={!!cli.id} />
           </div>

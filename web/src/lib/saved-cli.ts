@@ -59,6 +59,7 @@ const CLIS_TIMEOUT_MS = 5000;
 
 export async function resolveCliId(
   onStale?: (stale: string, replacement: string | null) => void,
+  { persistFallback = true } = {},
 ): Promise<string | null> {
   const saved = readSavedCliId();
   let clis: { id: string; installed?: boolean }[] | undefined;
@@ -84,7 +85,7 @@ export async function resolveCliId(
   const fallback = keepIfInstalled(remembered, clis) || pickSoleInstalled(clis);
   // The lookup awaited /api/clis: a Config save made meanwhile is newer than
   // this pick, so it is kept rather than overwritten.
-  if (fallback && readSavedCliId() === saved) persistCliId(fallback);
+  if (persistFallback && fallback && readSavedCliId() === saved) persistCliId(fallback);
   if (saved) onStale?.(saved, fallback);
   return fallback;
 }

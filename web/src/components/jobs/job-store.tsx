@@ -6,7 +6,7 @@ import { resolveCliId } from "@/lib/saved-cli";
 import { createWorkerFeedback } from "@/lib/worker-feedback.mjs";
 import { readJobStream } from "@/lib/job-stream.mjs";
 import { isClearableJob } from "@/lib/job-gate.mjs";
-import { createJobsPersister, restoreStoredJobs, saveJobsAfterOpen } from "@/lib/jobs-persist.mjs";
+import { createJobsPersister, evaluationProgress, isAutomationTicket, restoreStoredJobs, saveJobsAfterOpen } from "@/lib/jobs-persist.mjs";
 import type { EVALUATION_GATE_REASONS } from "@/lib/evaluation-gate.mjs";
 import { createRunSlots, DEFAULT_MAX_PARALLEL_RUNS, MAX_PARALLEL_RUNS_KEY, parseMaxParallelRuns } from "@/lib/run-slots.mjs";
 
@@ -21,6 +21,8 @@ export type Job = {
   page?: string; // route the job was launched from / refers to
   input?: string; // the URL/posting it processed (links inbox rows to their worker)
   kind?: string;
+  automation?: { job_id: string; reportN: number };
+  awaitingBackground?: boolean;
   evaluationSections?: string[];
   // A cover run's answers to modes/cover.md Step 6, kept so a failed run still
   // shows them on its run page and refills the form (#7441). Read through
@@ -38,7 +40,7 @@ export type Job = {
   endedAt?: number;
 };
 
-type StartOpts = { title: string; subtitle?: string; kind: string; input: string; page?: string; batchId?: string; brief?: Record<string, string>; evaluationSections?: string[] };
+type StartOpts = { title: string; subtitle?: string; kind: string; input: string; page?: string; batchId?: string; brief?: Record<string, string>; evaluationSections?: string[]; queue?: "inbox" };
 
 type Ctx = {
   jobs: Job[];
@@ -66,6 +68,9 @@ function maxParallelRuns(): number {
 }
 // One pool per tab, shared by every JobsProvider render.
 const runSlots = createRunSlots(maxParallelRuns);
+// A confirmed shortlist may contain several roles. Don't race them all for
+// the default single T03 slot. Only acknowledged jobs survive closing the tab.
+const inboxSlots = createRunSlots(() => 1);
 
 function parseVerdict(text: string): JobResult {
   const m = text.match(/VERDICT:\s*([\d.]+)\s*\/\s*5\s*[—:|-]+\s*(.+)/i);
@@ -94,20 +99,64 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
   const seq = useRef(0);
   // Jobs removed while queued for a run slot; they must never start.
   const removed = useRef(new Set<string>());
+  const observer = useRef<AbortController | null>(null);
+  const patch = useCallback((id: string, fn: (j: Job) => Job) => {
+    setJobs((js) => js.map((j) => (j.id === id ? fn(j) : j)));
+  }, []);
+
+  const observe = useCallback(async (job: Job, signal: AbortSignal) => {
+    const ticket = job.automation;
+    if (!ticket) return;
+    while (!signal.aborted) {
+      try {
+        const response = await fetch("/api/automation/overview", { cache: "no-store", signal });
+        if (!response.ok) throw new Error();
+        const progress = evaluationProgress(ticket, await response.json());
+        if (signal.aborted) return;
+        if (progress) {
+          const status = progress.status === "done" ? "done" : progress.status === "error" ? "error" : "gated";
+          const score = progress.score;
+          const result: JobResult | undefined = status === "done"
+            ? { score, summary: score < 4 ? "Applying is not recommended." : "", tone: scoreTone(String(score)) }
+            : undefined;
+          patch(job.id, j => ({
+            ...j, status, result, reportN: result ? ticket.reportN : null, endedAt: Date.now(),
+            steps: [...j.steps, { kind: "status", label: progress.label, ts: Date.now() }],
+          }));
+          feedback.current?.push({ ...job, status });
+          if (result) window.dispatchEvent(new CustomEvent("co-job-done", { detail: { kind: job.kind, input: job.input } }));
+          return;
+        }
+      } catch {
+        // Losing the observer says nothing about the job. Never resubmit it.
+        if (signal.aborted) return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 3000));
+    }
+  }, [patch]);
 
   // Restore first. setReady in this effect, and save only on a later render
   // where ready is already true. Saving from a ref flipped in this same
   // commit still sees the initial empty list and writes it over storage.
   useEffect(() => {
+    const controller = new AbortController();
+    observer.current = controller;
     try {
       const raw = localStorage.getItem(JOBS_KEY);
       const arr = raw ? JSON.parse(raw) : null;
-      if (Array.isArray(arr)) setJobs(restoreStoredJobs(arr, Date.now()));
+      if (Array.isArray(arr)) {
+        const restored = restoreStoredJobs(arr, Date.now());
+        setJobs(restored);
+        for (const job of restored) {
+          if (job.status === "running" && job.automation) void observe(job, controller.signal);
+        }
+      }
     } catch {
       /* ignore */
     }
     setReady(true);
-  }, []);
+    return () => controller.abort();
+  }, [observe]);
 
   // persist. Every streamed chunk replaces `jobs`, so writes go through the
   // persister: at once when nothing runs, at most once a second while a job
@@ -122,7 +171,7 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
           /* quota */
         }
       },
-      isActive: (list) => list.some((j) => j.status === "running"),
+      isActive: (list) => list.some((j) => j.status === "running" && !j.automation && !j.awaitingBackground),
     });
   }
   useEffect(() => {
@@ -137,10 +186,6 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     saveJobsAfterOpen(persister.current, ready, jobs);
   }, [jobs, ready]);
-
-  const patch = useCallback((id: string, fn: (j: Job) => Job) => {
-    setJobs((js) => js.map((j) => (j.id === id ? fn(j) : j)));
-  }, []);
 
   const startJob = useCallback(
     (opts: StartOpts): string | null => {
@@ -186,14 +231,16 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
           // A stale saved id is replaced silently otherwise — name the switch in
           // the job log so a transient "not installed" can't rewrite the user's
           // choice without a record.
+          let requestedEvaluationCli: string | undefined;
           const cliId = await resolveCliId((stale, replacement) => {
+            if (opts.kind === "evaluate") requestedEvaluationCli = stale;
             const label = replacement
               ? `Saved CLI '${stale}' is not installed — using '${replacement}'`
               : `Saved CLI '${stale}' is not installed`;
             const step: JobStep = { kind: "status", label, ts: Date.now() };
             steps.push(step);
             patch(id, (j) => ({ ...j, steps: [...j.steps, step] }));
-          });
+          }, { persistFallback: opts.kind !== "evaluate" });
           if (!cliId) {
             feedback.current?.push({ ...job, status: "error" });
             patch(id, (j) => ({
@@ -241,17 +288,34 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
             }
           };
 
+          // A replacement CLI cannot turn a shortlist click into a legacy run.
+          // Saved local JDs are still read inline, never queued as employer URLs.
+          const queue = /^local:/i.test(opts.input) ? undefined : opts.queue;
+          const releaseInbox = queue ? await inboxSlots.acquire(opts.kind) : undefined;
           try {
+            if (removed.current.delete(id) || observer.current?.signal.aborted) return;
+            if (queue) patch(id, j => ({ ...j, awaitingBackground: true,
+              steps: [...j.steps, { kind: "status", label: "Checking posting for background evaluation…", ts: Date.now() }] }));
             const res = await fetch("/api/run", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ kind: opts.kind, input: opts.input, cliId, brief: opts.brief, evaluationSections: opts.evaluationSections }),
+              body: JSON.stringify({ kind: opts.kind, input: opts.input, cliId: requestedEvaluationCli ?? cliId, brief: opts.brief, evaluationSections: opts.evaluationSections, queue }),
             });
             if (!res.ok || !res.body) {
               const e = await res.json().catch(() => ({}));
               finish("error", e.error || "Failed to start");
               return;
             }
+            if (res.status === 202) {
+              const ticket = await res.json();
+              if (!isAutomationTicket(ticket)) throw new Error();
+              const automation = { job_id: ticket.job_id, reportN: ticket.reportN };
+              patch(id, j => ({ ...j, awaitingBackground: false, automation,
+                steps: [...j.steps, { kind: "status", label: "Running in Automation. You can close this tab.", ts: Date.now() }] }));
+              if (observer.current) await observe({ ...job, automation }, observer.current.signal);
+              return;
+            }
+            if (queue) throw new Error();
             const completion = await readJobStream(res.body, (ev) => {
               if (ev.type === "tool") {
                 steps.push({ kind: "tool", label: ev.name, ts: Date.now() });
@@ -284,7 +348,9 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
             doneReportN = typeof completion.reportN === "number" ? completion.reportN : null;
             finish("done", "Done");
           } catch {
-            finish("error", "Connection error");
+            finish("error", queue ? "Request unconfirmed. Check Automation before retrying." : "Connection error");
+          } finally {
+            releaseInbox?.();
           }
         } finally {
           release();
@@ -293,7 +359,7 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
 
       return id;
     },
-    [patch],
+    [observe, patch],
   );
 
   const removeJob = useCallback((id: string) => {

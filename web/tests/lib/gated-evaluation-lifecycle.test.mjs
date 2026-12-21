@@ -1,12 +1,18 @@
 // Exercise the same agent-text → outcome → persistence/stream boundaries as
-// /api/run, with synthetic output and fake subprocesses only.
-import { test } from "node:test";
+// /api/run, with synthetic output and isolated persistence scripts.
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { EventEmitter } from "node:events";
-import { basename } from "node:path";
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { basename, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createReportEnvelopeFilter } from "../../src/lib/report-envelope.mjs";
 import { evaluateRunOutcome, evaluationOutcomeEvent, persistEvaluation } from "../../src/lib/report-persist.mjs";
 import { readJobStream } from "../../src/lib/job-stream.mjs";
+
+const inheritedTracker = process.env.CAREER_OPS_TRACKER;
+delete process.env.CAREER_OPS_TRACKER;
+after(() => { if (inheritedTracker !== undefined) process.env.CAREER_OPS_TRACKER = inheritedTracker; });
 
 const report = `<<report-md>>
 # Evaluation: Fixture — Analyst
@@ -33,17 +39,6 @@ VERDICT: N/A/5 — Agency confirmation required.`;
 async function replay(text, { cleanExit = true, sawError = false, noOutputMessage = null } = {}) {
   const filter = createReportEnvelopeFilter();
   const calls = [];
-  const spawnFn = (_execPath, args) => {
-    calls.push(basename(args[0]));
-    const child = new EventEmitter();
-    child.stdout = new EventEmitter(); child.stderr = new EventEmitter();
-    child.stdin = { write() {}, end() {} };
-    queueMicrotask(() => {
-      if (calls.at(-1) === "reserve-report-num.mjs" && args.length === 1) child.stdout.emit("data", "001\n");
-      child.emit("close", 0);
-    });
-    return child;
-  };
   const events = [];
   // A marker split at a transport chunk boundary must retain the same outcome.
   for (const chunk of [text.slice(0, 9), text.slice(9)]) {
@@ -56,9 +51,19 @@ async function replay(text, { cleanExit = true, sawError = false, noOutputMessag
   const outcome = evaluateRunOutcome({ envelope, text, cleanExit, sawError, noOutputMessage });
   const terminalEvent = evaluationOutcomeEvent(outcome, { tokens: 42, costUsd: 0.003 });
   if (outcome.ok) {
-    const saved = await persistEvaluation({ spawnFn, execPath: process.execPath, root: "/synthetic-gated-evaluation", markdown: envelope.markdown, url: "https://example.invalid/fixture", today: "2026-11-04" });
-    assert.equal(saved.ok, true);
-    events.push({ type: "done", reportN: Number(saved.num) });
+    const root = mkdtempSync(resolve(".gated-evaluation-"));
+    const coreRoot = fileURLToPath(new URL("../../../", import.meta.url));
+    const spawnFn = (execPath, args, opts) => {
+      calls.push(basename(args[0]));
+      return spawn(execPath, args, { ...opts, env: { CAREER_OPS_ROOT: root, PATH: "" } });
+    };
+    try {
+      const saved = await persistEvaluation({ spawnFn, execPath: process.execPath, root, coreRoot, markdown: envelope.markdown, url: "https://example.invalid/fixture", today: "2026-11-04" });
+      assert.equal(saved.ok, true, saved.error);
+      events.push({ type: "done", reportN: Number(saved.num) });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   } else events.push(terminalEvent);
   const stream = new ReadableStream({ start(controller) { for (const event of events) controller.enqueue(new TextEncoder().encode(JSON.stringify(event) + "\n")); controller.close(); } });
   return { outcome, calls, terminalEvent, completion: await readJobStream(stream, () => {}) };

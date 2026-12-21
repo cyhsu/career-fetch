@@ -16965,6 +16965,7 @@ try {
       'report-envelope.mjs': join(webLib, 'report-envelope.mjs'),
       'report-persist.mjs': join(webLib, 'report-persist.mjs'),
       'run-prompts.mjs': join(webLib, 'run-prompts.mjs'),
+      'automation-execution.mjs': join(webLib, 'automation-execution.mjs'),
       'api/run/route.ts': runRoutePath,
     };
     const missing = Object.entries(required).filter(([, f]) => !existsSync(f)).map(([name]) => name);
@@ -17194,7 +17195,9 @@ try {
           }
           return out;
         };
-        const routeCode = stripJsComments(readFileSync(runRoutePath, 'utf-8'))
+        // Inspect the HTTP adapter AND the execution path shared with scheduled jobs.
+        const routeCode = [runRoutePath, required['automation-execution.mjs']]
+          .map(file => stripJsComments(readFileSync(file, 'utf-8'))).join('\n')
           .split('\n')
           .filter((l) => !/^\s*import\b/.test(l))
           .join('\n');

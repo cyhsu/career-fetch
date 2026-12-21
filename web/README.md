@@ -10,6 +10,39 @@ database, no server. If you never run it, nothing about your CLI workflow change
 
 ## Quick start
 
+**Master experiences** (`/experiences`, linked from CV editor and Explore)
+compares the saved resume with up to 20 local Markdown or text CVs. Use
+`## Work Experience` or `## Projects` and `###` role headings. Review each
+entry: identical entries are skipped; variants stay separate. Confirmation
+appends selected blocks to `resume.md` with the editor's backup and conflict
+checks. Each approved block includes a Markdown comment with the original
+filename and heading and fact line numbers. Keep the originals for reference.
+After a wording change the library cites `resume.md` instead. The library is
+a live view of that file, not a second database or a write to `data/career-profile.yml`.
+
+Run a new Explore scan, evaluate a posting, then expand Master experiences
+in its report to see skill evidence against the embedded JD. This comparison
+does not change the score. Use the existing CV and Apply actions to prepare
+the application; review and submit it yourself.
+
+**Independent CV review** is opt-in. Add the exact line `- Web CV review: on`
+to your data root's `modes/_custom.md` to request a separate read-only AI run
+after each successful Web CV generation (PDF, Studio Save for apply, and
+Workspace kit). Remove the line to stop the extra usage. This uses the selected
+CLI in a fresh process, not necessarily a different model. It checks text against
+the JD and primary sources, not visual PDF layout. Review notes appear in the
+job log and report, Studio, or kit. A missing or unavailable review is not a pass.
+The review is advisory; it never edits, submits or marks an application applied.
+PDF notes in `data/cv-reviews/` are matched by report number and PDF digest.
+
+**Reusable Q&A** appears beside ordinary text questions on the report, live
+form and Workspace, and eligible select/radio fields with matching options
+on the live form. Confirm an answer to store it locally under
+`data/confirmed-answers/`. Identical questions (ignoring whitespace) offer the
+answer for manual reuse, replacement or deletion. Nothing is shared automatically.
+Only save answers suitable across employers. Sensitive and AI-directed questions
+are excluded. Forgetting an answer does not edit previously saved applications.
+
 Requires Node 22.13+ (or 23.4+ on the 23.x line), the same floor as the rest of career-fetch. `npm test` runs with `--experimental-strip-types` (see [Tests](#tests)) because some suites import `.ts` modules directly, and Node strips types by default only from 22.18.
 
 ```bash

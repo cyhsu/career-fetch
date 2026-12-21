@@ -32,6 +32,9 @@
 // Usage:
 //   node intake.mjs                 # scan + extract, JSON to stdout
 //   node intake.mjs --summary       # human-readable table instead of JSON
+//   node intake.mjs --review        # compare CVs, with verbatim evidence
+//   node intake.mjs --confirmed <id,...>   # selected evidence only, read-only
+//   node intake.mjs --commit --confirmed <id,...>  # after merging these edits
 //   node intake.mjs --text <path>   # full extracted text of one source
 //   node intake.mjs --diff <path>   # what changed in one source since it was
 //                                   # last committed (unified line diff)
@@ -214,6 +217,11 @@ export function loadState() {
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new StateError(`${STATE_FILE} does not contain a JSON object — fix or delete it.`);
+  }
+  if (parsed.confirmedItems !== undefined && (!parsed.confirmedItems || typeof parsed.confirmedItems !== 'object'
+    || Array.isArray(parsed.confirmedItems) || Object.entries(parsed.confirmedItems).some(([key, evidence]) =>
+      !/^[a-f0-9]{64}$/.test(key) || !Array.isArray(evidence) || !evidence.length))) {
+    throw new StateError(`${STATE_FILE} has invalid "confirmedItems" — fix it before importing.`);
   }
   // Absent is an empty ledger and `{}` is right. Present but not an object is
   // the same silent reset one level down — it was replaced with `{}` and then
@@ -449,10 +457,10 @@ export function formatHunks(ops, context = 2) {
   return out.join('\n') + '\n';
 }
 
-function extractAll({ withText = false } = {}) {
+function extractAll({ withText = false, include = () => true, state } = {}) {
   const extractor = detectPdfExtractor();
   const { files, unreadable } = listSourceFiles();
-  const sources = files.map((abs) => {
+  const sources = files.filter(abs => include(toRelPath(abs))).map((abs) => {
     // Normalise to forward slashes: this path is the key in intake-state.json
     // and is echoed back to `--text`, so it must not vary by platform. On
     // Windows relative() yields `cv\master.md`, which would both break the
@@ -480,8 +488,7 @@ function extractAll({ withText = false } = {}) {
           reason: 'no text extracted — likely a scanned/image-only PDF; convert or re-export with a text layer',
         };
       }
-      // `text` only on the --commit path, which writes it as the snapshot:
-      // the scan JSON must keep printing a preview, not every whole CV.
+      // Full text is internal to snapshots and the explicit CV review.
       return {
         ...base, chars: text.length, hash: sha256(text), preview: text.slice(0, 400),
         ...(withText ? { text } : {}),
@@ -503,8 +510,64 @@ function extractAll({ withText = false } = {}) {
     documentsDir: DOCS_DIR,
     pdfExtractor: extractor ? extractor.name : null,
     ...(extractor ? {} : { pdfHint: PDF_INSTALL_HINT }),
-    sources: computeDelta(loadState(), sources),
+    sources: computeDelta(state ?? loadState(), sources),
   };
+}
+
+async function reviewResumes(args) {
+  const { confirmedIntake, isResumeSource, reviewIntake, ReviewError } = await import('./lib/automation/intake.mjs');
+  const commit = args.includes('--commit');
+  const preview = args.includes('--review');
+  const selected = flagValue(args, '--confirmed');
+  const expected = preview ? 1 : (commit ? 1 : 0) + (args.includes('--confirmed') ? 2 : 1);
+  if (args.length !== expected || (!preview && !selected)) throw new StateError(INTAKE_USAGE);
+
+  const state = loadState();
+  const { sources } = extractAll({ withText: true, include: isResumeSource, state });
+  // Keep whole-source imports from before item review useful. Suppress only
+  // exact matches against a trusted baseline, not a changed role's old line.
+  const baselines = [];
+  for (const source of sources) {
+    if (source.status !== 'changed') continue;
+    const { snapshot } = readSnapshot(source.path, state.ingested[source.path]);
+    if (snapshot !== null) baselines.push({ path: source.path, text: snapshot, status: 'ingested' });
+  }
+  const review = reviewIntake([...baselines, ...sources], state.confirmedItems);
+  if (preview) {
+    console.log(JSON.stringify(review, null, 2));
+    if (review.errors.length) process.exitCode = 1;
+    return;
+  }
+  let confirmed;
+  try {
+    confirmed = confirmedIntake(review, selected.split(','));
+  } catch (err) {
+    if (err instanceof ReviewError) throw new StateError(err.message);
+    throw err;
+  }
+  if (!commit) {
+    console.log(JSON.stringify({ confirmed }, null, 2));
+    return;
+  }
+  // Partial review must not mark an entire document ingested or move its
+  // --diff baseline. Persist only the evidence actually merged, under the
+  // same lock as whole-source commits.
+  mkdirSync(dirname(STATE_FILE), { recursive: true });
+  const lock = await acquireTrackerLock(`${STATE_FILE}.lock`, { tracker: STATE_FILE });
+  try {
+    const current = loadState();
+    current.confirmedItems ??= {};
+    let count = 0;
+    for (const { key, evidence } of confirmed) {
+      if (Object.hasOwn(current.confirmedItems, key)) continue;
+      current.confirmedItems[key] = evidence;
+      count += 1;
+    }
+    writeFileAtomic(STATE_FILE, JSON.stringify(current, null, 2) + '\n');
+    console.log(`Recorded ${count} confirmed item(s) → ${STATE_FILE}`);
+  } finally {
+    lock.release();
+  }
 }
 
 function ensureScaffold() {
@@ -685,6 +748,24 @@ function readSourceText(target, flag) {
   return { path: toRelPath(abs), text };
 }
 
+function readSnapshot(path, entry) {
+  let snapshot = null;
+  let reason;
+  if (!entry) reason = 'it has never been committed';
+  else {
+    try {
+      snapshot = readFileSync(join(SNAPSHOT_DIR, snapshotFileName(path)), 'utf-8');
+    } catch {
+      reason = 'it was committed before intake kept snapshots';
+    }
+    if (snapshot !== null && sha256(snapshot) !== entry.hash) {
+      snapshot = null;
+      reason = 'the snapshot does not match the recorded fingerprint';
+    }
+  }
+  return { snapshot, reason };
+}
+
 /**
  * The --diff output for one extracted source. Every outcome is an answer, not
  * an error, so all of them exit 0; the first line says which one it is.
@@ -702,20 +783,7 @@ export function diffSource({ path, text }) {
   if (entry && entry.hash === sha256(text)) {
     return `intake: ${path} is unchanged since it was last committed (${entry.ingestedAt || 'date unknown'}).\n`;
   }
-  let snapshot = null;
-  let reason;
-  if (!entry) reason = 'it has never been committed';
-  else {
-    try {
-      snapshot = readFileSync(join(SNAPSHOT_DIR, snapshotFileName(path)), 'utf-8');
-    } catch {
-      reason = 'it was committed before intake kept snapshots';
-    }
-    if (snapshot !== null && sha256(snapshot) !== entry.hash) {
-      snapshot = null;
-      reason = 'the snapshot does not match the recorded fingerprint';
-    }
-  }
+  const { snapshot, reason } = readSnapshot(path, entry);
   if (snapshot === null) {
     const body = text.endsWith('\n') ? text : `${text}\n`;
     return `intake: no snapshot to diff ${path} against (${reason}); full text follows.\n${body}`;
@@ -737,6 +805,8 @@ const isMain = isMainModule(import.meta.url);
 // write that hasn't drained. Falling off the end leaves exitCode at 0.
 const INTAKE_USAGE = [
   'Usage: node intake.mjs [--summary]',
+  '       node intake.mjs --review',
+  '       node intake.mjs [--commit] --confirmed <id,...>',
   '       node intake.mjs --text <path>',
   '       node intake.mjs --diff <path>',
   '       node intake.mjs --commit <path> [<path> ...]',
@@ -744,7 +814,7 @@ const INTAKE_USAGE = [
   '       node intake.mjs --self-test',
 ].join('\n');
 
-const INTAKE_KNOWN_FLAGS = ['--summary', '--text', '--diff', '--commit', '--all', '--self-test', '--help', '-h'];
+const INTAKE_KNOWN_FLAGS = ['--summary', '--review', '--confirmed', '--text', '--diff', '--commit', '--all', '--self-test', '--help', '-h'];
 
 async function main() {
   const args = process.argv.slice(2);
@@ -752,7 +822,8 @@ async function main() {
   // whole folder and exited 0. --commit is not a value flag: `--commit --all`
   // and `--commit --summary` are real. --text=path has to be read below or
   // declaring --text as a value flag would scan again. --diff is the same.
-  validateFlags(args, INTAKE_KNOWN_FLAGS, INTAKE_USAGE, { valueFlags: ['--text', '--diff'], requireOperand: true });
+  validateFlags(args, INTAKE_KNOWN_FLAGS, INTAKE_USAGE, { valueFlags: ['--text', '--diff', '--confirmed'], requireOperand: true });
+  if (args.includes('--review') || hasFlag(args, '--confirmed')) return reviewResumes(args);
   if (args.includes('--self-test')) runSelfTest();
 
   ensureScaffold();

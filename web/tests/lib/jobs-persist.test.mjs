@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createJobsPersister, restoreStoredJobs, saveJobsAfterOpen } from "../../src/lib/jobs-persist.mjs";
+import { createJobsPersister, evaluationProgress, restoreStoredJobs, saveJobsAfterOpen } from "../../src/lib/jobs-persist.mjs";
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -29,6 +29,27 @@ function harness(delayMs = 1000) {
 }
 
 const running = (text) => [{ id: "a", status: "running", text }];
+
+test("a lost acknowledgement is unconfirmed, not a failed evaluation or permission to resubmit", () => {
+  const pending = { ...running("")[0], kind: "evaluate", awaitingBackground: true };
+  const [restored] = restoreStoredJobs([pending], 123);
+  assert.equal(restored.status, "gated");
+  assert.match(restored.steps.at(-1).label, /Check Automation/);
+});
+
+test("only the matching T01 tracker-backed evaluation closes a reconnected job", () => {
+  const ticket = { job_id: "a".repeat(64), reportN: 14 };
+  const row = { job_id: ticket.job_id, report_num: 14, step: "cv", status: "queued", has_report: true, score: 4.31 };
+  const progress = (...jobs) => evaluationProgress(ticket, { jobs });
+  assert.equal(progress(row).score, 4.31);
+  assert.match(progress(row).label, /cost unknown/);
+  assert.equal(progress({ ...row, step: "track", status: "running", has_report: false }), null);
+  for (const rows of [[], [row, row], [{ ...row, report_num: 15 }], [{ ...row, job_id: "b".repeat(64) }],
+    [{ ...row, score: null }], [{ ...row, has_report: false }], [{ ...row, status: "needs_check" }]]) {
+    assert.equal(progress(...rows).status, "gated");
+    assert.equal(progress(...rows).score, undefined);
+  }
+});
 
 test("a stored gate retains its job id and review reason while another run is interrupted", () => {
   const gated = {

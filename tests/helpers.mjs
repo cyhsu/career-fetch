@@ -282,7 +282,11 @@ export const NODE_TEST_BUDGET_FACTOR = process.platform === 'win32' ? 8 : 4;
  * employers-fold validates copies of the whole employer registry (about 50s
  * alone), so a pool of busy cores pushes it past 120s.
  */
-const SLOW_NODE_TEST_MULTIPLIER = new Map([['tests/employers-fold.test.mjs', 3]]);
+const SLOW_NODE_TEST_MULTIPLIER = new Map([
+  ['tests/employers-fold.test.mjs', 3],
+  // Two 20-offer runs with real Chromium rendering and live handoffs.
+  ['tests/automation-pipeline.test.mjs', 3],
+]);
 
 /**
  * The budget in ms for one node:test suite.

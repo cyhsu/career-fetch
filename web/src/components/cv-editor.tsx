@@ -180,6 +180,7 @@ export function CvEditor() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <a className="text-sm text-brand-text hover:underline" href="/experiences">{t("Master experiences")}</a>
           <button
             type="button"
             disabled={state.phase !== "ready" || importSaving || state.inflight !== null || state.conflict}

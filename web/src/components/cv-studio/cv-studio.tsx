@@ -13,6 +13,9 @@ import { editSaveStatus, inflightEdits, ownsStatus, postWroteEdits, shouldPutAft
 import { SectionCard } from "./section-card";
 import { PageEstimate, ReferencePanel } from "./reference-panel";
 import { CoverageMeter } from "./coverage-meter";
+import { readSavedCliId } from "@/lib/saved-cli";
+import { CvReviewPanel } from "@/components/cv-review-panel";
+import type { CvReview } from "@/lib/cv-review";
 
 export type StudioReference = { jd: ReactNode; report: ReactNode };
 
@@ -21,7 +24,7 @@ type LoadState = { kind: "loading" } | { kind: "error"; reason: string } | { kin
 type SaveState =
   | { kind: "idle" }
   | { kind: "saving" }
-  | { kind: "saved"; pdf: string; indexed: boolean; warnings: string[] }
+  | { kind: "saved"; pdf: string; indexed: boolean; warnings: string[]; review?: CvReview }
   | { kind: "outdated"; pdf: string }
   | { kind: "failed"; error: string };
 
@@ -217,8 +220,8 @@ function Studio({ n, data, reference }: { n: string; data: Loaded; reference: St
     postingJsonRef.current = serialized;
     try {
       revRef.current += 1;
-      const r = await send("POST", { op: "save", edits: sent, tab: tabRef.current, rev: revRef.current });
-      const body = (await r.json()) as { pdf?: string; indexed?: boolean; warnings?: string[]; error?: string; superseded?: boolean };
+      const r = await send("POST", { op: "save", edits: sent, tab: tabRef.current, rev: revRef.current, cliId: readSavedCliId() });
+      const body = (await r.json()) as { pdf?: string; indexed?: boolean; warnings?: string[]; error?: string; superseded?: boolean; review?: CvReview };
       const wrote = postWroteEdits(r.status, body.superseded === true, body.error);
       // Drop the in-flight Save for apply before the follow-up PUT. Otherwise
       // the same payload looks like it is already on the wire and is skipped.
@@ -241,7 +244,7 @@ function Studio({ n, data, reference }: { n: string; data: Loaded; reference: St
         publishStatus({ kind: "outdated", pdf: body.pdf });
       } else {
         publishRejected(false);
-        publishStatus({ kind: "saved", pdf: body.pdf, indexed: body.indexed === true, warnings: body.warnings ?? [] });
+        publishStatus({ kind: "saved", pdf: body.pdf, indexed: body.indexed === true, warnings: body.warnings ?? [], review: body.review });
       }
     } catch {
       // The response never arrived. The server may already have stored this
@@ -340,6 +343,7 @@ function Studio({ n, data, reference }: { n: string; data: Loaded; reference: St
           ))}
         </Notice>
       )}
+      {save.kind === "saved" && <CvReviewPanel review={save.review} />}
       {save.kind === "outdated" && (
         <Notice tone="warn">Saved {save.pdf} from the CV as it was when you clicked Save. You changed it since, so Save for apply again before you apply.</Notice>
       )}

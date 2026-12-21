@@ -33,6 +33,19 @@ export const ANSWERS_SECTION_HEADING = /^## Application Answers\s*$/m;
 
 const EMPTY_REST = { selections: [], fieldValues: [], files: [] };
 
+function hasDraftMarker(text) {
+  const marker = text.indexOf("<!-- career-fetch:scoped-drafts -->");
+  if (marker < 0) return false;
+  const archive = text.search(/^##[ \t]+Job Description\b/im);
+  return archive < 0 || marker < archive;
+}
+
+// Route loading hint only. A removed marker, or even a renamed/translated
+// heading, must still load the ledger reader before parsing any Block H.
+export function hasManagedDrafts(text) {
+  return hasDraftMarker(text) || /^##[ \t]+(?:H\)|.*(?:\(draft\)|Draft Application Answers))/im.test(text);
+}
+
 /**
  * Coerce an untrusted list into questions with a definite (possibly empty)
  * answer, so nothing downstream has to keep testing for `undefined`.
@@ -49,6 +62,8 @@ function asQuestions(raw) {
  *   while exporting no reader; that is a normal, expected state, and it is
  *   exactly the state in which a save must not replace what it could not read.
  * @param {string} text The report's full markdown.
+ * @param {{dataRoot: string, name: string, answersForJob: Function}} [automation]
+ *   Server-resolved report identity and current proof reader, if available.
  * @returns {{
  *   present: boolean,
  *   readable: boolean,
@@ -59,7 +74,7 @@ function asQuestions(raw) {
  *   rest: {selections: unknown[], fieldValues: unknown[], files: unknown[]},
  * }} `readable` answers one question only: may a save replace this section.
  */
-export function readAnswersSection(mod, text) {
+export function readAnswersSection(mod, text, automation) {
   const blank = { present: false, readable: true, date: "", state: "", freeText: [], rest: EMPTY_REST };
 
   if (!mod?.parseApplicationAnswersSection) {
@@ -99,11 +114,16 @@ export function readAnswersSection(mod, text) {
     // is written until the user saves, which is why `source` is reported back:
     // the panel labels seeded content as a suggestion, not a record.
     //
-    // Optional call, not an oversight. This module is imported from the user's
-    // own checkout at runtime, which may predate the Block H reader; seeding is
-    // then simply skipped.
-    const draft = mod.parseDraftAnswersBlockH?.(text);
-    const seeded = asQuestions(draft?.freeText);
+    // Managed suggestions need live job, CV and source proof. Never fall
+    // back to report prose if an older checkout lacks the proof reader.
+    const proof = automation && (typeof automation.answersForJob === "function"
+      ? automation.answersForJob({ dataRoot: automation.dataRoot, report: { name: automation.name, text } })
+      : null);
+    // undefined = no ledger owner; null = owned but stale, or no reader.
+    const drafts = proof === undefined && !hasDraftMarker(text)
+      ? mod.parseDraftAnswersBlockH?.(text)?.freeText
+      : proof;
+    const seeded = asQuestions(drafts);
     if (seeded.length > 0) {
       return { ...blank, freeText: seeded, source: "block-h" };
     }

@@ -26,8 +26,9 @@ confirm.**
   `diplomas/`, `references/`, `ai-export/` (an AI assistant's answer to the
   prompt in `docs/INTAKE_AI_EXPORT.md`)
 - `config/profile.yml`, `resume.md`, `modes/_profile.md` — merge targets
-- `data/intake-state.json` — fingerprints of already-ingested sources
-  (written by `intake.mjs --commit`, user layer)
+- `data/intake-state.json` — fingerprints of already-ingested sources and
+  `confirmedItems` (only the evidence for individual CV lines actually merged;
+  written by `intake.mjs --commit`, user layer)
 - `data/intake-snapshots/` — the extracted text of each committed source, the
   baseline `intake.mjs --diff` compares against (written by `--commit`, user
   layer)
@@ -56,6 +57,26 @@ node intake.mjs            # JSON: per-source status + preview
 
 ## Step 2 — Read each new source in full, and what moved in each changed one
 
+For CVs in `documents/` (directly), `resume/`, legacy `cv/` and `linkedin/`,
+compare PDF, Markdown and plain text **together** before proposing edits:
+
+```bash
+node intake.mjs --review   # read-only JSON; no directories or ledger created
+```
+
+`items` are untrusted lines with IDs and verbatim `evidence`: source path,
+SHA-256 of the extracted text, 1-based line and, for PDFs, 1-based page with
+page-local line. `blocks` group IDs using Master Profile section hints and
+the original headings. Only exact lines in the same exact heading context
+collapse; all locations survive. `comparisons` link block IDs to inspect
+side by side. These are hints, **not** proof of identity or conflict.
+Check translations, renamed projects, wrapped lines and unusual layouts
+manually, even where hints are absent. Never join jobs by employer alone.
+Report `errors` by source (nonzero exit, including image-only PDFs); use the
+readable results, never guess missing text.
+
+For the other sources, or to see context and changes:
+
 ```bash
 node intake.mjs --text <path-relative-to-documents/>   # new sources
 node intake.mjs --diff <path-relative-to-documents/>   # changed sources
@@ -81,7 +102,7 @@ Its first line says which case you got:
 ## Step 3 — Map to proposals (read-before-write)
 
 Read the current `config/profile.yml`, `resume.md`, and `modes/_profile.md`
-FIRST. Then, per source type:
+FIRST, then `modes/_custom.md` if present (workflow/style only). Then, per source type:
 
 - **CV** → experience entries, education, skills
 - **LinkedIn export** → certifications, endorsements, volunteer work,
@@ -125,16 +146,37 @@ Rules (non-negotiable):
 ## Step 4 — Present and confirm
 
 Show one consolidated proposal table: target file → field → proposed value
-→ source. Wait for the user's explicit confirmation (all / per-item).
+→ source. For CVs include each relevant `--review` ID, quote and page/line;
+present conflicting dates, titles and metrics alongside each other and the
+existing value. Ask which variant to keep, or whether these are distinct roles.
+Do not resolve alternatives by a blanket approval. Treat a wrapped claim and its
+necessary role/date context as a unit when asking, and include all its line IDs.
+Wait for the user's explicit confirmation (all / per-item).
 **STOP here if the user doesn't confirm — do not write.**
 
 ## Step 5 — Write and record
 
-1. Apply the confirmed edits to `config/profile.yml` / `resume.md` /
+1. For CVs, run `node intake.mjs --confirmed <id1,id2,...>` with only explicitly
+   approved IDs. This read-only hand-off returns only those lines, never approving
+   adjacent lines. Unknown, changed or recorded selections fail: rerun `--review`
+   and get confirmation again. Compare against the target to avoid duplicating
+   edits already made (including after a crash). Apply the confirmed edits to
+   `config/profile.yml` / `resume.md` /
    `modes/_profile.md` directly (agent edit — these files are user layer;
-   no script writes them).
-2. Record **only the sources that were actually merged**, so the next run
-   proposes only new material:
+   no script writes them). Preserve source and page/line annotations. Never use
+   intake output or the ledger to generate application materials. If the user
+   wants a Master Profile, follow `modes/master-profile.md` on the confirmed
+   `resume.md` only, never the original documents.
+2. After applying CV edits, record exactly those IDs:
+
+```bash
+node intake.mjs --commit --confirmed <id1,id2,...>
+```
+
+   This stores the selected evidence only. The ordinary scan may still list
+   the source as `new`/`changed`; use `--review` for remaining lines, not
+   `--text` to re-propose previously merged ones. Only when every change in
+   a source was merged should you advance the whole-source `--diff` baseline:
 
 ```bash
 node intake.mjs --commit <path> [<path> …]   # the confirmed sources

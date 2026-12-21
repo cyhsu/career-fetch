@@ -39,6 +39,7 @@ test("dataFolderMissingMessage names the path, both env vars, and onboard-write"
 });
 
 const cliStub = `export const resolveCliOrFallback = () => ({ spec: { id: "claude", streamArgs: () => ["--print"], args: () => ["--print"], parseEvent: () => null }, binPath: "/fixture/never-run" });
+export const resolveCli = resolveCliOrFallback;
 export const cliSubstitutionNotice = () => null;
 export const cliUnavailableError = () => ({ error: "Fixture CLI unavailable" });`;
 const spawnStub = `export function spawnHeadlessCli() { throw new Error("No AI process may start in a data-root test"); }`;

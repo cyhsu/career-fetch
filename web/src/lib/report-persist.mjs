@@ -6,7 +6,8 @@
  * Those tools are unscoped, so a posting in its context could aim them anywhere.
  * The agent now emits the report in a <<report-md>> envelope. This module
  * reserves a number, asks persist-evaluation-report.mjs to write the report
- * and the headed addition, merges, then releases the sentinel.
+ * and the headed addition, merges, then releases the sentinel. A number
+ * borrowed from a trusted coordinator is never reserved or released here.
  *
  * spawnFn / execPath / root are injected so tests substitute a fake child
  * process and never touch the real allocator or tracker.
@@ -20,6 +21,8 @@ import { parseEvaluationOptions } from "./evaluation-options.mjs";
 import { machineSummarySection } from "./machine-summary-section.mjs";
 import { classifyEvaluationGate, evaluationGateConflictsWithReport } from "./evaluation-gate.mjs";
 import { APPLY_LINE } from "./report-sections.mjs";
+import { readTrackerFile, trackerLinkDirs } from "./core/tracker-files.mjs";
+import { parseApplications } from "./tracker-table.mjs";
 
 const ISO_DATE_RE = /^20\d{2}-\d{2}-\d{2}$/;
 const YAML_FENCE = /^##\s*Machine Summary\s*\n+```(?:yaml|yml)?\s*\n([\s\S]*?)\n```/i;
@@ -213,22 +216,42 @@ export function trackerTsvLine({ num, today, company, role, score, reportFile, n
 // with the data root as cwd: persist-evaluation-report.mjs writes under its
 // cwd, and a relative override such as CAREER_OPS_ADDITIONS resolves against
 // it in every step, so the writer and merge-tracker.mjs agree on one folder.
-function spawnScript({ spawnFn, execPath, root, cwd = root, script, args = [], input = null }) {
+function spawnScript({ spawnFn, execPath, root, cwd = root, script, args = [], input = null, env = undefined }) {
   return new Promise((resolve) => {
     // windowsHide: see api/doctor/route.ts — a stale inherited console kills
     // every child with 0xC0000142 on Windows; never inherit one.
-    const child = spawnFn(execPath, [path.join(root, script), ...args], { cwd, windowsHide: true });
+    const child = spawnFn(execPath, [path.join(root, script), ...args], { cwd, windowsHide: true, env });
     let stdout = "";
     let stderr = "";
+    let inputError = "";
     child.stdout?.on("data", (d) => { stdout += d.toString(); });
     child.stderr?.on("data", (d) => { stderr += d.toString(); });
-    child.on("close", (code) => resolve({ ok: code === 0, stdout: stdout.trim(), stderr: stderr.trim() }));
+    child.on("close", (code) => resolve({ ok: code === 0 && !inputError, stdout: stdout.trim(), stderr: stderr.trim() || inputError }));
     child.on("error", (e) => resolve({ ok: false, stdout: "", stderr: `${script} failed to start: ${e.message}` }));
     if (input != null) {
+      // A writer interrupted during a large stdin transfer can emit EPIPE
+      // before close. Wait for close before letting the caller release its slot.
+      child.stdin?.on?.("error", (e) => { inputError = `${script} input failed: ${e.message}`; });
       child.stdin?.write(input);
       child.stdin?.end();
     }
-  });
+  }).catch((e) => ({ ok: false, stdout: "", stderr: `${script} failed to start: ${e.message}` }));
+}
+
+// An interrupted writer or a skipped addition cannot count as completion
+// just because a child exited zero. Check the actual file and linked row.
+function hasSavedEvaluation(root, coreRoot, num, reportPath) {
+  try {
+    if (!fs.lstatSync(reportPath).isFile()) return false;
+    const links = [root, ...trackerLinkDirs(root)].map((dir) => {
+      const target = path.relative(dir, reportPath).split(path.sep).join("/");
+      return `[${num}](${target})`;
+    });
+    const rows = parseApplications(readTrackerFile(root) ?? "", root, coreRoot);
+    return rows.filter((row) => row.status && links.includes(row.report)).length === 1;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -236,10 +259,13 @@ function spawnScript({ spawnFn, execPath, root, cwd = root, script, args = [], i
  * the sentinel. Never throws: the caller routes `{ok:false}` through the same
  * honesty gate as every other evaluate failure.
  *
- * @param {{spawnFn: Function, execPath: string, root: string, coreRoot?: string, markdown: string, url: string, today: string, postedAt?: string, evaluationSections?: string[]}} args
+ * reservedNum is server-only: the caller holding the allocator's token owns
+ * release in its finally block, including on validation and merge failures.
+ * verbatimJd goes only to the writer, never to the report metadata parser.
+ * @param {{spawnFn: Function, execPath: string, root: string, coreRoot?: string, markdown: string, url: string, today: string, postedAt?: string, evaluationSections?: string[], reservedNum?: string, verbatimJd?: string}} args
  * @returns {Promise<{ok: true, num: string, reportFile: string, warnings: string[]} | {ok: false, error: string}>}
  */
-export async function persistEvaluation({ spawnFn, execPath, root, coreRoot = root, markdown, url, today, postedAt, evaluationSections = undefined }) {
+export async function persistEvaluation({ spawnFn, execPath, root, coreRoot = root, markdown, url, today, postedAt, evaluationSections = undefined, reservedNum, verbatimJd }) {
   const evaluation = parseEvaluationOptions(evaluationSections);
   if (!evaluation.ok) return { ok: false, error: evaluation.error };
   if (!evaluation.full) {
@@ -259,15 +285,24 @@ export async function persistEvaluation({ spawnFn, execPath, root, coreRoot = ro
   const meta = parseReportMeta(markdown);
   if (!meta.ok) return meta;
 
-  const reserved = await spawnScript({
-    spawnFn, execPath, root: coreRoot, cwd: root, script: "reserve-report-num.mjs",
-  });
-  if (!reserved.ok) {
-    return { ok: false, error: `Could not reserve a report number: ${reserved.stderr || "reserve-report-num.mjs failed"}.` };
-  }
-  const num = reserved.stdout.trim();
-  if (!/^\d{3,}$/.test(num)) {
-    return { ok: false, error: `reserve-report-num.mjs returned an unusable number: "${num}".` };
+  const borrowed = reservedNum !== undefined;
+  let num = reservedNum;
+  if (borrowed) {
+    if (typeof num !== "string" || !Number.isSafeInteger(Number(num)) || Number(num) < 1
+        || String(Number(num)).padStart(3, "0") !== num) {
+      return { ok: false, error: "Invalid pre-reserved report number." };
+    }
+  } else {
+    const reserved = await spawnScript({
+      spawnFn, execPath, root: coreRoot, cwd: root, script: "reserve-report-num.mjs",
+    });
+    if (!reserved.ok) {
+      return { ok: false, error: `Could not reserve a report number: ${reserved.stderr || "reserve-report-num.mjs failed"}.` };
+    }
+    num = reserved.stdout.trim();
+    if (!/^\d{3,}$/.test(num)) {
+      return { ok: false, error: `reserve-report-num.mjs returned an unusable number: "${num}".` };
+    }
   }
 
   const release = () => spawnScript({
@@ -280,7 +315,7 @@ export async function persistEvaluation({ spawnFn, execPath, root, coreRoot = ro
   // report was saved.
   let released = false;
   const finish = async (error) => {
-    if (!released) {
+    if (!borrowed && !released) {
       released = true;
       const releasedResult = await release();
       if (!releasedResult.ok) {
@@ -326,11 +361,16 @@ export async function persistEvaluation({ spawnFn, execPath, root, coreRoot = ro
     + (!evaluation.full ? `; Focused evaluation: ${evaluation.sections.join(", ") || "fit score only"}` : "")
     + (jdReference ? `; JD: ${jdReference}` : "");
 
+  // A scheduler may manage multiple data roots. The merger resolves its
+  // data root from the environment, not the writer's working directory.
+  const env = borrowed ? { ...process.env, CAREER_OPS_ROOT: path.resolve(root) } : undefined;
   const written = await spawnScript({
-    spawnFn, execPath, root: coreRoot, cwd: root,
+    spawnFn, execPath, root: coreRoot, cwd: root, env,
     script: "persist-evaluation-report.mjs",
     input: JSON.stringify({
       markdown,
+      verbatimJd,
+      requireReservation: borrowed || undefined,
       num,
       today,
       company: meta.company,
@@ -345,12 +385,23 @@ export async function persistEvaluation({ spawnFn, execPath, root, coreRoot = ro
   if (!written.ok) {
     return finish(written.stderr || "Could not save the evaluation report: persist-evaluation-report.mjs failed.");
   }
+  let confirmed = false;
+  try {
+    confirmed = JSON.parse(written.stdout)?.ok === true && fs.lstatSync(reportPath).isFile()
+      && fs.readFileSync(reportPath, "utf8").includes(verbatimJd ?? markdown);
+  } catch {
+    // An incomplete acknowledgement or a missing file requires inspection.
+  }
+  if (!confirmed) return finish("Could not confirm the evaluation writer saved the report. Check its files before retrying.");
 
   const merged = await spawnScript({
-    spawnFn, execPath, root: coreRoot, cwd: root, script: "merge-tracker.mjs",
+    spawnFn, execPath, root: coreRoot, cwd: root, env, script: "merge-tracker.mjs",
   });
   if (!merged.ok) {
     return finish(`The report was saved but merge-tracker.mjs failed: ${merged.stderr || "non-zero exit"}.`);
+  }
+  if (!hasSavedEvaluation(root, coreRoot, num, reportPath)) {
+    return finish("Could not verify the saved report and its tracker row.");
   }
   const held = await finish(null);
   if (held) return held;

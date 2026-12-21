@@ -207,9 +207,8 @@ test('a failed save removes its temporary file and reports the original error', 
       '  return realRename(from, to);',
       '};',
       'syncBuiltinESMExports();',
-      `await import(${JSON.stringify(pathToFileURL(CLI).href)});`,
     ].join('\n'));
-    const result = spawnSync(process.execPath, [launcher, 'import', 'resume.md', '--review'], {
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(launcher).href, CLI, 'import', 'resume.md', '--review'], {
       cwd: ROOT,
       env: { ...process.env, CAREER_OPS_ROOT: root },
       encoding: 'utf8', input: 'y\ny\ny\ny\n', timeout: 5000,

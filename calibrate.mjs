@@ -15,6 +15,8 @@
  *   node calibrate.mjs                  (human-readable report)
  *   node calibrate.mjs --json           (full JSON to stdout)
  *   node calibrate.mjs --min-band-n 5   (per-band sample floor, default 5)
+ *   node calibrate.mjs --groups         (also compare CV versions and job categories)
+ *   node calibrate.mjs --split-date 2026-07-01 (test earlier comparisons on later outcomes)
  *   node calibrate.mjs --self-test
  *
  * Honesty rules, in order of importance:
@@ -42,7 +44,7 @@ import { getCareerOpsRoot } from './path-resolver.mjs';
 import { canonicalOutcome } from './lib/outcome-types.mjs';
 import { outcomeDirsFor } from './lib/outcome-dir.mjs';
 import { statusLogPath } from './lib/status-hooks.mjs';
-import { parseStatusLog, replayObservations } from './funnel-velocity.mjs';
+import { parseISODate, parseStatusLog, replayObservations } from './funnel-velocity.mjs';
 import { LEDGER_SOURCE as CLOSE_STALE_SOURCE } from './close-stale.mjs';
 
 const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
@@ -102,13 +104,14 @@ const BANDS = [
  * rejected must read as rejected, not as its happiest historical moment.
  *
  * @param {string} text
- * @returns {{ latestType: string|null, feedback: string[] }}
+ * @returns {{ latestType: string|null, outcomeDate: string|null, feedback: string[] }}
  */
 export function parseOutcomeJournal(text) {
   // A journal saved with CRLF endings (a Windows editor) keeps its blockquote
   // lines intact only after the endings are normalized: `.` stops at the CR.
   const entries = String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split(/^## Entry: /m).slice(1);
   let latestType = null;
+  let outcomeDate = null;
   const feedback = [];
   for (const entry of entries) {
     const typeMatch = entry.match(/^- \*\*Outcome Type\*\*: *(\S+)/m);
@@ -120,7 +123,10 @@ export function parseOutcomeJournal(text) {
     // tracker status, which is the honest answer for an outcome we cannot read;
     // keeping the earlier one is the happiest-historical-moment behaviour this
     // function's contract forbids.
-    if (typeMatch) latestType = canonicalOutcome(typeMatch[1]);
+    if (typeMatch) {
+      latestType = canonicalOutcome(typeMatch[1]);
+      outcomeDate = validDay(entry.split('\n', 1)[0].trim());
+    }
     // Feedback is a blockquote under "Verbatim Feedback"; "None recorded" is
     // the explicit empty marker outcome.mjs writes, not user content.
     const fbMatch = entry.match(/- \*\*Verbatim Feedback\*\*:[ \t]*\n((?:> .*\n?)+)/);
@@ -129,21 +135,85 @@ export function parseOutcomeJournal(text) {
       if (fb && fb !== 'None recorded') feedback.push(fb);
     }
   }
-  return { latestType, feedback };
+  return { latestType, outcomeDate, feedback };
+}
+
+function validDay(day) {
+  const date = parseISODate(day);
+  return date && date.toISOString().slice(0, 10) === day ? day : null;
+}
+
+function rates(members, floor) {
+  const n = members.length;
+  const interviews = members.filter((r) => r.reachedInterview).length;
+  const offers = members.filter((r) => r.reachedOffer).length;
+  return {
+    n, interviews, offers,
+    interviewRate: n >= floor ? Math.round((interviews / n) * 100) : null,
+    offerRate: n >= floor ? Math.round((offers / n) * 100) : null,
+  };
+}
+
+// The comparison is fixed by early data alone. Never substitute a different
+// pair because one group has few (or disappointing) later outcomes.
+function checkLater(rows) {
+  const difference = (a, b) => a.interviews * b.n - b.interviews * a.n;
+  const separated = (a, b) => 10 * difference(a, b) >= a.n * b.n;
+  const eligible = rows.filter(r => r.earlier.interviewRate !== null)
+    .sort((a, b) => difference(b.earlier, a.earlier));
+  if (eligible.length < 2) return { kind: 'insufficient' };
+  const high = eligible[0];
+  const low = eligible.at(-1);
+  if (!separated(high.earlier, low.earlier)) return { kind: 'flat' };
+  if (high.later.needed || low.later.needed) return { kind: 'insufficient' };
+  return {
+    higherEarlier: high.label,
+    lowerEarlier: low.label,
+    kind: separated(high.later, low.later) ? 'held' : 'not-repeated',
+  };
+}
+
+function breakdown(population, key, floor, splitDate) {
+  const groups = new Map();
+  let missing = 0, missingInFlight = 0;
+  for (const row of population) {
+    const label = row[key]?.trim();
+    if (!label || /^(?:—|-|n\/a|unknown|unclassified)$/i.test(label)) {
+      if (row.inFlight) missingInFlight++;
+      else missing++;
+      continue;
+    }
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(row);
+  }
+
+  const stats = rows => ({ ...rates(rows, floor), needed: Math.max(0, floor - rows.length) });
+  const rows = [...groups.keys()].sort().map(label => {
+    const all = groups.get(label);
+    const resolved = all.filter(r => !r.inFlight);
+    const summary = { label, ...stats(resolved), inFlight: all.length - resolved.length };
+    if (!splitDate) return summary;
+    const earlier = stats(resolved.filter(r => r.outcomeDate && r.outcomeDate < splitDate));
+    const later = stats(resolved.filter(r => r.outcomeDate && r.outcomeDate >= splitDate));
+    return { ...summary, earlier, later, excludedFromSplit: resolved.length - earlier.n - later.n };
+  });
+  return { missing, missingInFlight, rows, ...(splitDate && { comparison: checkLater(rows) }) };
 }
 
 /**
  * The core aggregation, pure so the self-test can exercise every branch
  * without touching a filesystem.
  *
- * @param {Array<{num:number, company:string, score:number|null, status:string}>} rows
- * @param {Map<number, {latestType:string|null, feedback:string[]}>} journals
- * @param {{minBandN?: number, reached?: Map<number, {reachedInterview:boolean, reachedOffer:boolean}>, closedNoResponse?: Map<number, string>}} [opts]
+ * @param {Array<{num:number, company:string, score:number|null, status:string, cvVersion?:string, jobCategory?:string}>} rows
+ * @param {Map<number, {latestType:string|null, outcomeDate?:string|null, feedback:string[]}>} journals
+ * @param {{minBandN?: number, groups?:boolean, splitDate?:string, reached?: Map<number, {reachedInterview:boolean, reachedOffer:boolean, last?:{to:string, date:string}}>, closedNoResponse?: Map<number, string>}} [opts]
  */
 export function computeCalibration(rows, journals, opts = {}) {
   const minBandN = opts.minBandN ?? 5;
   const reached = opts.reached ?? new Map();
   const closedNoResponse = opts.closedNoResponse ?? new Map();
+  if (opts.splitDate !== undefined && !validDay(opts.splitDate)) throw new Error('Invalid split date');
+  const grouped = opts.groups || opts.splitDate ? [] : null;
 
   const resolved = [];
   const inFlight = [];
@@ -157,6 +227,7 @@ export function computeCalibration(rows, journals, opts = {}) {
     }
     let verdict = null;
     const led = reached.get(row.num);
+    const s = String(row.status || '').replace(/\*\*/g, '').trim().toLowerCase().replace(/\s+\d{4}-\d{2}-\d{2}.*$/, '');
     if (journal?.latestType) {
       verdict = { source: 'journal', type: journal.latestType, ...JOURNAL_OUTCOMES[journal.latestType] };
     } else if (led && (led.reachedInterview || led.reachedOffer)) {
@@ -167,33 +238,36 @@ export function computeCalibration(rows, journals, opts = {}) {
       // interview, so reachedInterview is always true on this branch.
       verdict = { source: 'ledger', type: led.reachedOffer ? 'offer' : 'interview', reachedInterview: true, reachedOffer: !!led.reachedOffer };
     } else {
-      const s = String(row.status || '').replace(/\*\*/g, '').trim().toLowerCase().replace(/\s+\d{4}-\d{2}-\d{2}.*$/, '');
       if (closedNoResponse.get(row.num) === s) verdict = { source: 'ledger', type: 'no_response', ...JOURNAL_OUTCOMES.no_response };
       else if (TRACKER_TERMINAL[s]) verdict = { source: 'tracker', type: s, ...TRACKER_TERMINAL[s] };
       // Assessment (#4317) sits between Applied and Interview, so a row there is
       // in flight like the two before it, not outside the population.
-      else if (['applied', 'responded', 'assessment'].includes(s)) { inFlight.push(row.num); continue; }
+      else if (['applied', 'responded', 'assessment'].includes(s)) {
+        inFlight.push(row.num);
+        grouped?.push({ ...row, inFlight: true });
+        continue;
+      }
       else continue; // evaluated / discarded / skip with no stage history — outside calibration's population
     }
     if (!Number.isFinite(row.score) || row.score <= 0) { unscored.push(row.num); continue; }
     resolved.push({ num: row.num, score: row.score, ...verdict });
+    if (grouped) {
+      // The tracker Date is the evaluation day, not when the outcome was
+      // knowable. Only dated, closed evidence can enter either time window.
+      const last = led?.last;
+      let outcomeDate = null;
+      if (journal?.latestType) {
+        if (verdict.terminal) outcomeDate = validDay(journal.outcomeDate);
+      } else if (last && last.to.toLowerCase() === s && ['rejected', 'offer', 'hired', 'discarded'].includes(s)) {
+        outcomeDate = validDay(last.date);
+      }
+      grouped.push({ ...row, ...verdict, outcomeDate, inFlight: false });
+    }
   }
 
   const bands = BANDS.map((b) => {
     const members = resolved.filter((r) => r.score >= b.min && r.score < b.max);
-    const interviews = members.filter((r) => r.reachedInterview).length;
-    const offers = members.filter((r) => r.reachedOffer).length;
-    const enough = members.length >= minBandN;
-    return {
-      band: b.key,
-      n: members.length,
-      interviews,
-      offers,
-      // Below the floor the counts are still shown, the RATES are withheld:
-      // the reader can see the raw anecdote without being handed a fake rate.
-      interviewRate: enough ? Math.round((interviews / members.length) * 100) : null,
-      offerRate: enough ? Math.round((offers / members.length) * 100) : null,
-    };
+    return { band: b.key, ...rates(members, minBandN) };
   });
 
   // Verdict: compare the highest and lowest bands that clear the floor.
@@ -225,12 +299,24 @@ export function computeCalibration(rows, journals, opts = {}) {
     bands,
     verdict,
     feedback: allFeedback.slice(-10),
+    ...(grouped && { groups: {
+      minBandN,
+      splitDate: opts.splitDate ?? null,
+      byCvVersion: breakdown(grouped, 'cvVersion', minBandN, opts.splitDate),
+      byJobCategory: breakdown(grouped, 'jobCategory', minBandN, opts.splitDate),
+    } }),
   };
 }
 
 // --- Filesystem assembly --------------------------------------------------
 
-export function loadTrackerRows(appsFile) {
+// A generated artifact is not proof that this was the CV submitted.
+function noteLabel(notes, pattern) {
+  const labels = new Set([...notes.matchAll(pattern)].map(m => m[1].trim()));
+  return labels.size > 1 ? '' : [...labels][0];
+}
+
+export function loadTrackerRows(appsFile, categoryFor = null) {
   const lines = readFileSync(appsFile, 'utf-8').split(/\r?\n/);
   // resolveColumns() takes the LINE ARRAY and locates the header itself.
   // Passing it a single header string made detectColumns() iterate that
@@ -251,7 +337,13 @@ export function loadTrackerRows(appsFile) {
     // at the slash); a blank or textual score cell becomes null, not 0 — a
     // zero would silently land the row in the lowest band.
     const score = parseFloat(String(row.score ?? ''));
-    rows.push({ num: row.num, company: row.company || '', score: Number.isFinite(score) ? score : null, status: row.status || '' });
+    const base = { num: row.num, company: row.company || '', score: Number.isFinite(score) ? score : null, status: row.status || '' };
+    if (!categoryFor) rows.push(base);
+    else rows.push({
+      ...base,
+      cvVersion: noteLabel(row.notes ?? '', /\[cv-version:([^\]]*)\]/gi),
+      jobCategory: noteLabel(row.notes ?? '', /\[job-category:([^\]]*)\]/gi) ?? categoryFor(row),
+    });
   }
   return rows;
 }
@@ -295,9 +387,9 @@ function loadJournals(workspaceRoot) {
  * surviving transition entered OR left Interview/Offer/Hired; reached offer if
  * it entered OR left Offer/Hired. Offer implies interview. With no ledger,
  * calibration falls back to journals and current tracker status.
- * @returns {Map<number, {reachedInterview:boolean, reachedOffer:boolean}>}
+ * @returns {Map<number, {reachedInterview:boolean, reachedOffer:boolean, last?:{to:string, date:string}}>}
  */
-export function loadLedgerReached(appsFile, states = loadCanonicalStates(STATES_FILE)) {
+export function loadLedgerReached(appsFile, states = loadCanonicalStates(STATES_FILE), withDates = false) {
   const reached = new Map();
   // Beside the tracker, where every writer puts it and loadClosedNoResponse()
   // below reads it. <workspace>/data/ is that place only for the default
@@ -311,7 +403,15 @@ export function loadLedgerReached(appsFile, states = loadCanonicalStates(STATES_
   for (const [num, timeline] of timelines) {
     const reachedOffer = timeline.some(({ from, to }) => OFFER_PLUS.has(from) || OFFER_PLUS.has(to));
     const reachedInterview = reachedOffer || timeline.some(({ from, to }) => from === 'Interview' || to === 'Interview');
-    reached.set(num, { reachedInterview, reachedOffer });
+    const last = timeline.at(-1);
+    const evidence = { reachedInterview, reachedOffer };
+    // An event logged out of order must not leak a later stage into an
+    // earlier comparison. Keep the stage totals, but omit its date.
+    if (withDates && last?.dayMath && !timeline.some(event => event.date > last.date)) {
+      reached.set(num, { ...evidence, last: { to: last.to, date: last.date } });
+    } else {
+      reached.set(num, evidence);
+    }
   }
   return reached;
 }
@@ -340,6 +440,28 @@ export function loadClosedNoResponse(appsFile, rows, states) {
   return closed;
 }
 
+function renderGroups(out, groups) {
+  out.push('', `Group rates are descriptive, not evidence of causation. Floor: ${groups.minBandN} resolved per group and period.`);
+  if (groups.splitDate) out.push(`Earlier: closed before ${groups.splitDate}. Later: closed on or after that day.`);
+  const rate = n => n === null ? 'n too small' : `${n}%`;
+  const summary = stats => `${stats.interviews}/${stats.n} interviews (${rate(stats.interviewRate)}), ${stats.offers} ${stats.offers === 1 ? 'offer' : 'offers'} (${rate(stats.offerRate)})`
+    + (stats.needed ? `; need ${stats.needed} more` : '');
+  for (const [title, dimension] of [['CV version', groups.byCvVersion], ['Job category', groups.byJobCategory]]) {
+    out.push('', `${title} — missing: ${dimension.missing} resolved, ${dimension.missingInFlight} in flight`);
+    for (const row of dimension.rows) {
+      out.push(`- ${row.label}: ${summary(row)}; ${row.inFlight} in flight (not counted)`);
+      if (groups.splitDate) out.push(`  Earlier: ${summary(row.earlier)}. Later: ${summary(row.later)}. Excluded from split: ${row.excludedFromSplit}.`);
+    }
+    const check = dimension.comparison;
+    if (check?.kind === 'insufficient') out.push('Not enough dated outcomes to compare both periods.');
+    else if (check?.kind === 'flat') out.push('No earlier interview-rate gap of at least 10 percentage points.');
+    else if (check) {
+      const outcome = check.kind === 'held' ? 'held in later outcomes. Review the applications in both groups.' : 'not repeated in later outcomes.';
+      out.push(`Earlier interview-rate gap (${check.higherEarlier} over ${check.lowerEarlier}): ${outcome}`);
+    }
+  }
+}
+
 function renderHuman(result) {
   const out = [];
   out.push('📐 Calibration — your scores vs your real outcomes');
@@ -355,6 +477,7 @@ function renderHuman(result) {
   }
   out.push('');
   out.push(`Verdict: ${result.verdict.text}`);
+  if (result.groups) renderGroups(out, result.groups);
   if (result.feedback.length) {
     out.push('');
     out.push('Signals from recorded feedback (latest 10):');
@@ -484,12 +607,14 @@ import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 
 // Derived from the flags this file actually accepts, so `--help` cannot
 // describe an option that does not exist.
-const KNOWN_FLAGS = ['--json', '--min-band-n', '--self-test', '--help', '-h'];
+const KNOWN_FLAGS = ['--json', '--min-band-n', '--groups', '--split-date', '--self-test', '--help', '-h'];
 const USAGE = `Usage:
-  node calibrate.mjs [--json] [--min-band-n <n>] [--self-test]
+  node calibrate.mjs [--json] [--min-band-n <n>] [--groups] [--split-date YYYY-MM-DD] [--self-test]
 
   --json           full JSON to stdout
   --min-band-n <n> per-band sample floor (default 5)
+  --groups         compare submitted CV versions and job categories
+  --split-date     first day of later outcomes (implies --groups)
   --self-test      run the built-in checks
   --help, -h   print this and exit`;
 
@@ -505,7 +630,7 @@ if (isMainModule(import.meta.url)) {
   }
   // BEFORE any work: validateFlags handles missing operand (`--min-band-n`)
   // and `--help`/`-h`.
-  validateFlags(argv, KNOWN_FLAGS, USAGE, { valueFlags: ['--min-band-n'], requireOperand: true });
+  validateFlags(argv, KNOWN_FLAGS, USAGE, { valueFlags: ['--min-band-n', '--split-date'], requireOperand: true });
   if (argv.includes('--self-test')) selfTest();
 
   // indexOf() cannot see `--min-band-n=3`, which ran on the default floor of 5,
@@ -516,18 +641,25 @@ if (isMainModule(import.meta.url)) {
     console.error('--min-band-n must be a positive integer');
     process.exit(2);
   }
+  const splitDate = hasFlag(argv, '--split-date') ? flagValue(argv, '--split-date') : undefined;
+  if (hasFlag(argv, '--split-date') && !validDay(splitDate)) {
+    console.error('--split-date must be a valid YYYY-MM-DD');
+    process.exit(2);
+  }
+  const groups = argv.includes('--groups') || !!splitDate;
   const appsFile = resolveTrackerPath(DATA_ROOT);
   if (!existsSync(appsFile)) {
     console.error(`No tracker found at ${appsFile} — nothing to calibrate yet.`);
     process.exit(1);
   }
   const workspaceRoot = resolveWorkspaceRoot(appsFile);
-  const rows = loadTrackerRows(appsFile);
+  const categoryFor = groups ? (await import('./analyze-patterns.mjs')).roleFamilyOf : null;
+  const rows = loadTrackerRows(appsFile, categoryFor);
   const journals = loadJournals(workspaceRoot);
   const states = loadCanonicalStates(STATES_FILE);
-  const reached = loadLedgerReached(appsFile, states);
+  const reached = loadLedgerReached(appsFile, states, !!splitDate);
   const closedNoResponse = loadClosedNoResponse(appsFile, rows, states);
-  const result = computeCalibration(rows, journals, { minBandN, reached, closedNoResponse });
+  const result = computeCalibration(rows, journals, { minBandN, reached, closedNoResponse, groups, splitDate });
   if (argv.includes('--json')) console.log(JSON.stringify(result, null, 2));
   else console.log(renderHuman(result));
 }

@@ -17,8 +17,8 @@ import readline from 'node:readline';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { matchCandidates, classifyReply } from './reply-matcher.mjs';
-import { resolveColumns, parseTrackerRow, trackerRowIdentity } from './tracker-parse.mjs';
+import { candidateDigest, parseReplyApps } from './reply-matcher.mjs';
+import { trackerRowIdentity } from './tracker-parse.mjs';
 import { resolveTrackerPath, loadCanonicalStates } from './tracker-utils.mjs';
 import { readReplyProposals, hasProposalReceipt } from './lib/reply-proposals.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
@@ -40,21 +40,6 @@ const CODE_ROOT = path.dirname(fileURLToPath(import.meta.url));
 // time and forwards tracker.mjs's parse/ledger/write timing), and a sync slower
 // than 5s is reported on stderr even without it.
 const DEBUG = process.env.CAREER_OPS_DEBUG === '1';
-
-// Helper to ask a question in the CLI
-function askQuestion(query) {
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout
-  });
-  return new Promise((resolve) => {
-    rl.once('close', () => resolve(''));
-    rl.question(query, (ans) => {
-      resolve(ans);
-      rl.close();
-    });
-  });
-}
 
 // Generate custom signal description based on keywords
 function getSignalDesc(text, signal) {
@@ -111,24 +96,6 @@ function ensureCandidatesFile(filePath) {
   console.log(`Created default mock candidates file at ${filePath}`);
 }
 
-// Load applications tracker rows
-function loadTrackerApps() {
-  if (!fs.existsSync(APPS_FILE)) {
-    return [];
-  }
-  const content = fs.readFileSync(APPS_FILE, 'utf-8');
-  const lines = content.split('\n');
-  const colmap = resolveColumns(lines);
-  const apps = [];
-  for (const line of lines) {
-    const row = parseTrackerRow(line, colmap);
-    if (row) {
-      apps.push(row);
-    }
-  }
-  return apps;
-}
-
 // Load followups history
 function loadFollowups() {
   if (!fs.existsSync(FOLLOWUPS_FILE)) {
@@ -137,9 +104,7 @@ function loadFollowups() {
   return parseFollowups(fs.readFileSync(FOLLOWUPS_FILE, 'utf-8'));
 }
 
-// Apply an approved batch in one locked read/modify/write transaction. Reading
-// after lock acquisition matters because the review prompt can remain open
-// while another process merges or updates tracker rows.
+// Coalesce identical transitions, preserving every accepted message receipt.
 function groupStatusRecommendations(recommendations) {
   const byApplication = new Map();
   for (const recommendation of recommendations) {
@@ -149,9 +114,10 @@ function groupStatusRecommendations(recommendations) {
     const existing = transitions.get(key);
     if (existing) {
       existing.count++;
-      existing.proposals.push(...(recommendation.proposals ?? []));
+      existing.proposals.push(...recommendation.proposals);
+      existing.confirmed &&= recommendation.confirmed;
     } else {
-      transitions.set(key, { ...recommendation, proposals: [...(recommendation.proposals ?? [])], count: 1 });
+      transitions.set(key, { ...recommendation, proposals: [...recommendation.proposals], count: 1 });
     }
   }
 
@@ -215,14 +181,27 @@ function isLockFailure(error) {
 // writer's lock. This protects both the reviewed row and receipt absence across
 // ALL rows, including two concurrent reviews of one message targeting different
 // applications. Status + receipt share the writer's single atomic replacement.
-function applyProposalUpdate(update) {
+function applyReviewedUpdate(update, retry = true) {
   const content = fs.readFileSync(APPS_FILE, 'utf8');
-  const lines = content.split('\n');
-  const columns = resolveColumns(lines);
-  const apps = lines.map(line => parseTrackerRow(line, columns)).filter(Boolean);
+  const apps = parseReplyApps(content);
   const matches = apps.filter(app => app.num === update.num);
-  if (matches.length !== 1 || JSON.stringify(matches[0]) !== JSON.stringify(update.snapshot)) {
+  const candidateOnly = update.proposals.every(p => !p.source);
+  const identity = trackerRowIdentity(update.snapshot);
+  const count = update.count > 1 ? ` (${update.count} replies)` : '';
+  if (!candidateOnly && (matches.length !== 1 || JSON.stringify(matches[0]) !== JSON.stringify(update.snapshot))) {
     console.warn(`Skipped #${update.num}: tracker row changed during review; review again`);
+    return true;
+  }
+  if (matches.length !== 1 || trackerRowIdentity(matches[0]) !== identity) {
+    console.warn(`Skipped #${update.num}: tracker row changed or became ambiguous during review; review again`);
+    return true;
+  }
+  if (matches[0].status === update.newStatus) {
+    console.log(`No change for #${update.num}: already ${update.newStatus}${count}`);
+    return true;
+  }
+  if (matches[0].status !== update.oldStatus) {
+    console.warn(`Skipped #${update.num}: status changed from ${update.oldStatus} to ${matches[0].status} during review`);
     return true;
   }
   if (update.proposals.some(p => hasProposalReceipt(apps, p.receipt))) {
@@ -231,52 +210,72 @@ function applyProposalUpdate(update) {
   }
   const digest = createHash('sha256').update(content).digest('hex');
   const { result, error } = runSetStatus(['--row', String(update.num), update.newStatus, '--source', 'reply-watch',
+    '--expect-row', identity, '--expect-status', update.oldStatus,
     '--expect-tracker', digest, '--note', update.proposals.map(p => p.receipt).join('; ')]);
   if (result) {
-    console.log(`Updated #${result.num} to ${result.newStatus}`);
+    console.log(`Updated #${result.num} to ${result.newStatus}${count}`);
     reportHooks(result, `Warning: status-log append failed for #${result.num}; status and receipt were saved`);
     return true;
   }
-  console.warn(`Skipped #${update.num}: ${error.code ?? 'canonical writer failed; review again before retrying'}`);
-  return !isLockFailure(error);
-}
-
-// The candidates path hands the writer the snapshot that was on screen, and the
-// writer checks it under its lock: the row must still be the application shown
-// (--expect-row, every cell but Status) and still hold the status shown
-// (--expect-status). Consent belongs to the displayed application, not a
-// reusable row number, so a replaced or duplicated row is refused (#5034). A
-// write to some other row meanwhile is not a reason to refuse, which is why
-// this does not use --expect-tracker the way the proposal path must.
-//
-// Returns false when the tracker lock could not be taken.
-function applyReviewedUpdate(update) {
-  const count = update.count > 1 ? ` (${update.count} replies)` : '';
-  const { result, error } = runSetStatus(['--row', String(update.num), update.newStatus, '--source', 'reply-watch',
-    '--expect-row', trackerRowIdentity(update.snapshot), '--expect-status', update.oldStatus]);
-  if (result) {
-    if (!result.changed) {
-      console.log(`No change for #${update.num}: already ${update.newStatus}${count}`);
-    } else {
-      console.log(`Updated #${update.num} to ${update.newStatus}${count}`);
-      reportHooks(result, `Warning: failed to append to status-log.tsv for #${update.num}; the status was saved`);
-    }
-    return true;
+  // An unrelated merge while waiting for the lock need not invalidate a
+  // candidate. Recheck both the reviewed row and all receipts before retrying.
+  if (candidateOnly && retry && error.code === 'tracker-changed') {
+    return applyReviewedUpdate(update, false);
   }
-  if (error.code === 'status-changed') {
-    console.warn(`Skipped #${update.num}: status changed from ${update.oldStatus} to ${error.currentStatus} during review`);
-  } else if (error.code === 'row-changed' || error.code === 'ambiguous') {
-    console.warn(`Skipped #${update.num}: tracker row changed or became ambiguous during review; review again`);
-  } else if (error.code === 'not-found') {
-    console.warn(`Skipped #${update.num}: row no longer exists in the tracker`);
-  } else {
-    console.warn(`Skipped #${update.num}: ${error.error ?? error.code ?? 'canonical writer failed'}; review again before retrying`);
-  }
+  console.warn(`Skipped #${update.num}: ${error.error ?? error.code ?? 'canonical writer failed'}; review again before retrying`);
   return !isLockFailure(error);
 }
 
 const KNOWN_FLAGS = ['--help', '-h'];
 const USAGE = 'Usage: node reply-watch.mjs [path/to/candidates.json]';
+
+function showUpdate(r) {
+  const count = r.count > 1 ? ` (${r.count} replies)` : '';
+  console.log(`  #${r.num} ${r.company} (${r.role}): ${r.oldStatus} → ${r.newStatus}${count}`);
+}
+
+async function confirmUpdates(recommendations, ambiguous) {
+  // One iterator keeps piped answers in order, including when stdin closes.
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const answers = rl[Symbol.asyncIterator]();
+  async function ask(query) {
+    process.stdout.write(query);
+    return (await answers.next()).value?.trim().toLowerCase() ?? '';
+  }
+  try {
+    for (const { index, subject, choices } of ambiguous) {
+      console.log(`Reply ${index}: ${JSON.stringify(subject)} — ambiguous match`);
+      choices.forEach(showUpdate);
+      const answer = await ask('Apply to one application only (enter one row ID, or N to skip): ');
+      const chosen = choices.find(r => String(r.num) === answer);
+      if (chosen) recommendations.push({ ...chosen, confirmed: true });
+    }
+
+    const { updates, conflicts } = groupStatusRecommendations(recommendations);
+    if (conflicts.length > 0) {
+      console.warn('Conflicting status recommendations require manual review:');
+      for (const conflict of conflicts) {
+        const summary = conflict.choices
+          .map(choice => `${choice.newStatus} (${choice.count} ${choice.count === 1 ? 'reply' : 'replies'})`)
+          .join(' vs ');
+        console.warn(`  #${conflict.num}: ${summary} — no automatic update`);
+      }
+    }
+
+    const pending = updates.filter(r => !r.confirmed);
+    if (!pending.length) return updates;
+    console.log('Suggested status updates to apply:');
+    pending.forEach(showUpdate);
+    console.log('');
+    const answer = await ask(`Apply recommended status updates to ${APPS_FILE}? (y/N, or comma-separated row IDs): `);
+    if (answer === 'y' || answer === 'yes') return updates;
+    const rowIds = /^\d+(?:\s*,\s*\d+)*$/.test(answer) ? answer.split(',').map(Number) : [];
+    const valid = rowIds.every(num => pending.some(u => u.num === num));
+    return updates.filter(u => u.confirmed || (valid && rowIds.includes(u.num)));
+  } finally {
+    rl.close();
+  }
+}
 
 async function main() {
   const args = process.argv.slice(2);
@@ -303,33 +302,18 @@ async function main() {
     process.exit(1);
   }
 
-  const apps = loadTrackerApps();
+  const apps = fs.existsSync(APPS_FILE) ? parseReplyApps(fs.readFileSync(APPS_FILE, 'utf8')) : [];
   const followups = loadFollowups();
-
-  const matched = matchCandidates(candidates, apps, followups);
-
-  console.log(`\nToday: ${candidates.length} application updates need review\n`);
+  const { items, conflicts } = candidateDigest(candidates, apps, followups);
+  if (conflicts) console.warn(`Skipped ${conflicts} conflicting reply identities; review the candidate file.`);
+  console.log(`\nToday: ${items.length} application updates need review\n`);
 
   const recommendations = [];
+  const ambiguous = [];
 
-  matched.forEach((match, index) => {
-    const cand = candidates.find(c => c.message_id === match.message_id);
-    const classification = classifyReply(cand);
-
-    let headerStr = '';
-    const matchedApplicationNums = Array.isArray(match.application_nums)
-      ? match.application_nums
-      : (match.application_num !== null ? [match.application_num] : []);
-
-    if (matchedApplicationNums.length > 1) {
-      headerStr = `${match.company_hint} — company-wide rejection (${matchedApplicationNums.length} applications)`;
-    } else if (matchedApplicationNums.length === 1) {
-      const applicationNum = matchedApplicationNums[0];
-      const app = apps.find(a => a.num === applicationNum);
-      headerStr = app ? `${app.company} — ${app.role}` : (cand.subject || match.company_hint || cand.from || 'Unknown');
-    } else {
-      headerStr = cand.subject || match.company_hint || cand.from || 'Unknown';
-    }
+  items.forEach(({ match, message: cand, classification, receipt, target, rows }, index) => {
+    const app = match.application_num !== null ? rows[0]?.app : null;
+    const headerStr = app ? `${app.company} — ${app.role}` : (cand.subject || match.company_hint || cand.from || 'Unknown');
 
     console.log(`${index + 1}. ${headerStr}`);
     console.log(`   Type: ${classification.type}`);
@@ -347,20 +331,15 @@ async function main() {
     console.log(`   Suggested tracker update: ${classification.suggestedTrackerUpdate}`);
     console.log('');
 
-    if (matchedApplicationNums.length > 0 && classification.suggestedTrackerUpdate !== 'none' && classification.suggestedTrackerUpdate !== 'Needs Review') {
-      for (const applicationNum of matchedApplicationNums) {
-        const app = apps.find(a => a.num === applicationNum);
-        if (app && app.status !== classification.suggestedTrackerUpdate) {
-          recommendations.push({
-            num: app.num,
-            company: app.company,
-            role: app.role,
-            oldStatus: app.status,
-            newStatus: classification.suggestedTrackerUpdate,
-            snapshot: app,
-          });
-        }
-      }
+    const choices = rows.filter(row => row.actionable)
+      .map(({ app: a }) => ({
+        num: a.num, company: a.company, role: a.role, oldStatus: a.status,
+        newStatus: target, snapshot: a, proposals: [{ receipt }],
+      }));
+    if (match.candidate_nums && choices.length) {
+      ambiguous.push({ index: index + 1, subject: cand.subject, choices });
+    } else {
+      recommendations.push(...choices);
     }
   });
 
@@ -376,38 +355,14 @@ async function main() {
   }
   recommendations.push(...proposals.recommendations);
 
-  const groupedRecommendations = groupStatusRecommendations(recommendations);
-  if (groupedRecommendations.conflicts.length > 0) {
-    console.warn('Conflicting status recommendations require manual review:');
-    for (const conflict of groupedRecommendations.conflicts) {
-      const summary = conflict.choices
-        .map(choice => `${choice.newStatus} (${choice.count} ${choice.count === 1 ? 'reply' : 'replies'})`)
-        .join(' vs ');
-      console.warn(`  #${conflict.num}: ${summary} — no automatic update`);
-    }
-    console.log('');
-  }
-
-  if (groupedRecommendations.updates.length > 0) {
-    const updates = groupedRecommendations.updates;
-    console.log('Suggested status updates to apply:');
-    updates.forEach(r => {
-      const count = r.count > 1 ? ` (${r.count} replies)` : '';
-      console.log(`  #${r.num} ${r.company} (${r.role}): ${r.oldStatus} → ${r.newStatus}${count}`);
-    });
-    console.log('');
-
-    const answer = (await askQuestion(`Apply recommended status updates to ${APPS_FILE}? (y/N, or comma-separated row IDs): `)).trim().toLowerCase();
-    const rowIds = /^\d+(?:\s*,\s*\d+)*$/.test(answer) ? answer.split(',').map(Number) : [];
-    const acceptAll = answer === 'y' || answer === 'yes';
-    const selected = acceptAll ? updates : rowIds.length > 0 && rowIds.every(num => updates.some(u => u.num === num))
-      ? updates.filter(u => rowIds.includes(u.num)) : [];
+  if (recommendations.length || ambiguous.length) {
+    const selected = await confirmUpdates(recommendations, ambiguous);
     if (selected.length > 0) {
       // One row at a time, so each is checked against the tracker as it is
       // when its own write takes the lock.
       let lockAvailable = true;
       for (const update of selected) {
-        lockAvailable = update.proposals.length === 0 ? applyReviewedUpdate(update) : applyProposalUpdate(update);
+        lockAvailable = applyReviewedUpdate(update);
         if (!lockAvailable) break;
       }
       if (!lockAvailable) {

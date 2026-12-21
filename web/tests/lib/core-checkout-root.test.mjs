@@ -36,11 +36,11 @@ test("careerOpsRoot derives the data root from the same checkout base", () => {
 });
 
 // A path that only exists in the code checkout, joined onto the data root.
-// modes/_profile.md is the one user-layer file under modes/, so it is allowed.
+// The Web reads user facts and workflow preferences from the data root.
 const SYSTEM_PATH_ON_DATA_ROOT = [
   /(?:careerOpsRoot\(\)|\broot)\s*,\s*"[^"]+\.mjs"/,
   /(?:careerOpsRoot\(\)|\broot)\s*,\s*"(?:templates|lib)"/,
-  /(?:careerOpsRoot\(\)|\broot)\s*,\s*"modes"\s*,\s*"(?!_profile\.md")/,
+  /(?:careerOpsRoot\(\)|\broot)\s*,\s*"modes"\s*,\s*"(?!(?:_profile|_custom)\.md")/,
   /(?:careerOpsRoot\(\)|\broot)\s*,\s*"config"\s*,\s*"profile\.example\.yml"/,
 ];
 
@@ -72,7 +72,8 @@ test("the cwd check detects both forbidden forms", () => {
 // answers route does the same for the planner half of its draft flow; its own
 // core-script spawn (application-answers) uses resolveCodeRoot like every other
 // route here.
-const AGENT_CWD_ALLOWED = new Set(["app/api/assistant/route.ts", "app/api/answers/route.ts"]);
+// CV review imports the posting guard from the checkout but only spawns the read-only planner.
+const AGENT_CWD_ALLOWED = new Set(["app/api/assistant/route.ts", "app/api/answers/route.ts", "lib/cv-review.ts"]);
 
 test("core scripts run with the code checkout as cwd", () => {
   // The CLI runs scripts from the checkout (doctor.mjs, e.g., looks for the MCP

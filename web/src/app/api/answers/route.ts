@@ -5,14 +5,16 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { resolveCli } from "@/lib/clis";
-import { careerOpsRoot, rootScript, findReportFile, readMemory } from "@/lib/career-fetch";
+import { careerOpsRoot, rootScript, findReportFile } from "@/lib/career-fetch";
 import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
+import { profileRef } from "@/lib/core/profile-path.mjs";
+import { readWorkerPolicy, scopedWorkerPrompt } from "@/lib/run-prompts.mjs";
 import { readJsonObject } from "@/lib/json-body";
 import { buildAnswerPrompt } from "@/lib/apply/answer-prompt.mjs";
 import { runPlanner, type PlannerField } from "@/lib/apply/planner";
 import { toAnswers } from "@/lib/apply/planner-answers.mjs";
 import { buildSaveFromCurrent, buildSavePayload, mayReplaceSection } from "@/lib/apply/answers-snapshot.mjs";
-import { readAnswersSection } from "@/lib/apply/answers-read.mjs";
+import { hasManagedDrafts, readAnswersSection } from "@/lib/apply/answers-read.mjs";
 import { sanitizeQuestions, wordCapFrom, type Question } from "@/lib/apply/questions.mjs";
 import { isSensitiveQuestion } from "@/lib/apply/sensitive-questions.mjs";
 import { extractJsonObject } from "@/lib/extract-json-object.mjs";
@@ -94,6 +96,13 @@ async function readStored(file: string): Promise<Stored> {
   }
 
   const mod = await loadCore();
+  if (hasManagedDrafts(text)) {
+    const url = pathToFileURL(rootScript("lib/automation/questions")).href;
+    const core = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url).catch(() => null);
+    return readAnswersSection(mod, text, {
+      dataRoot: careerOpsRoot(), name: path.basename(file), answersForJob: core?.answersForJob,
+    }) as Stored;
+  }
   return readAnswersSection(mod, text) as Stored;
 }
 
@@ -250,13 +259,16 @@ export async function POST(req: Request) {
     }
   };
 
+  const root = careerOpsRoot();
+  const policy = readWorkerPolicy(root);
+  const prompt = buildAnswerPrompt({ title, fields, memory: policy.memory, profile: profileRef(root) });
   const run = await runPlanner({
     cliId,
     spec: resolved.spec,
     binPath: resolved.binPath,
-    prompt: buildAnswerPrompt({ title, fields, memory: readMemory().trim() }),
+    prompt: scopedWorkerPrompt(prompt, policy),
     fieldCount: fields.length,
-    cwd: careerOpsRoot(),
+    cwd: root,
     t0,
     log,
   });

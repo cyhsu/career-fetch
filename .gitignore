@@ -305,6 +305,7 @@ data/interview-prep/
 **/.career-ops.env
 .next/
 web/.next/
+web/node-compile-cache/
 web/out/
 
 # harvest-buildlist.mjs output — a generated, user-specific company list

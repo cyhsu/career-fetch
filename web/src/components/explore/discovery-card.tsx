@@ -147,7 +147,10 @@ export function DiscoveryCard({
   const isAdded = added.has(offer.url) || inPipeline;
   const isAdding = adding.has(offer.url);
   const unverified = offer.verification === "unconfirmed";
-  const fresh = postedAgo(offer.postedAt, Date.now()) || offer.postedHint || "";
+  const ago = postedAgo(offer.postedAt, Date.now());
+  const agoDays = /^(\d+)d ago$/.exec(ago)?.[1];
+  const fresh =
+    (ago === "today" ? t("today") : agoDays ? t("{n}d ago", { n: Number(agoDays) }) : ago) || offer.postedHint || "";
   const pay = salaryLabel(offer.salary);
 
   const evaluate = () => {

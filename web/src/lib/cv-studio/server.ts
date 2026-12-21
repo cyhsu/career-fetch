@@ -352,7 +352,8 @@ export type RenderOutcome = { ok: true; pdf: string; indexed: boolean; warnings:
  * data/pdf-index.tsv points Apply at the edited PDF. `indexed` is false when
  * the render succeeded but the index still names another PDF.
  */
-export async function renderEditedPdf(load: Extract<StudioLoad, { ok: true }>, edits: StudioEdits): Promise<RenderOutcome> {
+export async function renderEditedPdf(load: Extract<StudioLoad, { ok: true }>, edits: StudioEdits,
+  onRendered?: (pdf: string, html: string) => Promise<void>): Promise<RenderOutcome> {
   const root = careerOpsRoot();
   const { view, added } = resolveStudio(load.doc, edits);
   const html = renderBlocks(load.tree, view, { added });
@@ -377,5 +378,6 @@ export async function renderEditedPdf(load: Extract<StudioLoad, { ok: true }>, e
   const mark = await markTrackerReady({ spawnFn: spawn, execPath: process.execPath, coreRoot: resolveCodeRoot(process.cwd(), process.env), dataRoot: root, reportNum: load.reportNum });
   if (!mark.ok) warnings.push(`PDF rendered, but the tracker's PDF column was not updated${mark.data?.error ? `: ${mark.data.error}` : "."}`);
   const index = await pdfPathStatusForReport(load.reportNum);
+  await onRendered?.(editedPdf, html);
   return { ok: true, pdf: path.basename(editedPdf), indexed: index.status === "found" && index.path === path.resolve(editedPdf), warnings };
 }
