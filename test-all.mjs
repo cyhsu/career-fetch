@@ -17994,28 +17994,14 @@ console.log('\n59. CV template resolver (cv-templates.mjs)');
 
 console.log('\n59c. The exported script budget matches the one run() enforces');
 {
-  // DEFAULT_SCRIPT_TIMEOUT_MS and the `timeout: 30000` literal inside run() are
-  // the same number held in two places. A comment is not a
-  // mechanism: if they drift, the slow-script warning starts measuring against
-  // a budget nobody is enforcing, and the first sign is a script killed at a
-  // limit the suite never mentioned. Read the literal back and compare.
-  // Anchored on run()'s own `(exe, args, …)` call signature rather than on
-  // `execFileSync` alone: that file has six other execFileSync calls, and a
-  // pattern that takes the FIRST match would start comparing against whichever
-  // one grows a `timeout:` first — a guard quietly measuring the wrong number,
-  // which is worse than no guard because it still reports green.
-  //
-  // Zero or several matches is therefore a failure in its own right, not a
-  // reason to fall back to a best guess.
+  // The default and the slow-script warning share one budget. The sandbox
+  // test also exercises the timeout with a shortened copy of that budget.
   const helpersSrc = readFileSync(join(ROOT, 'tests', 'helpers.mjs'), 'utf-8');
-  const enforced = [...helpersSrc.matchAll(/execFileSync\(\s*exe\s*,\s*args\s*,\s*\{[^}]*?timeout:\s*([1-9]\d*)\s*(?=[,}])/g)];
-  if (enforced.length !== 1) {
-    fail(`expected exactly one timeout literal in run()'s execFileSync call, found ${enforced.length}`
-      + ' — if that call was refactored or duplicated, update this check alongside it');
-  } else if (Number(enforced[0][1]) === DEFAULT_SCRIPT_TIMEOUT_MS) {
-    pass(`run()'s enforced timeout (${enforced[0][1]}ms) matches the exported DEFAULT_SCRIPT_TIMEOUT_MS`);
+  const enforced = helpersSrc.match(/execFileSync\(exe, \[\.\.\.args\], \{[^}]*timeout: opts\.timeout \?\? DEFAULT_SCRIPT_TIMEOUT_MS,/g);
+  if (enforced?.length === 1 && DEFAULT_SCRIPT_TIMEOUT_MS > 0) {
+    pass(`run() uses the exported DEFAULT_SCRIPT_TIMEOUT_MS (${DEFAULT_SCRIPT_TIMEOUT_MS}ms)`);
   } else {
-    fail(`budget drift: run() enforces ${enforced[0][1]}ms but DEFAULT_SCRIPT_TIMEOUT_MS is ${DEFAULT_SCRIPT_TIMEOUT_MS}ms`);
+    fail('run() must use the exported script budget unless the caller overrides it');
   }
 }
 

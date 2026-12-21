@@ -253,10 +253,7 @@ const TRANSIENT_UNLINK_ERRORS = new Set(['EBUSY', 'EMFILE', 'ENFILE', 'ENOTEMPTY
 /**
  * The per-script budget run() applies when a caller does not override it.
  *
- * The runner checks this against the timeout literal in run(). Exported so
- * callers can reason about the budget — how close a script came to it, say —
- * rather than hard-coding the number in a second file. The two are linked by
- * this comment, not by the compiler: change one, change the other.
+ * Shared with the slow-script warning and the node:test suite budget.
  */
 export const DEFAULT_SCRIPT_TIMEOUT_MS = 30_000;
 
@@ -746,23 +743,25 @@ function resolveAllowedExecutable(cmd) {
  *
  * @param {string} cmd - Executable to run (must be on the allowlist above).
  * @param {string[]} [args=[]] - Argument vector.
- * @param {object} [opts={}] - Extra child_process options.
+ * @param {object} [opts={}] - Working directory, environment, I/O and limits only.
  * @returns {string|null} Trimmed stdout, or null when the command fails.
  */
 export function run(cmd, args = [], opts = {}) {
   // Even a rejected command must clear the previous child's diagnostics.
   lastFailure = null;
   if (!Array.isArray(args)) throw new TypeError('run(): expected an argument array');
-  const env = opts.env ?? process.env;
-  const options = { ...opts };
+  let env = opts.env ?? process.env;
   if (args.includes('merge-tracker.mjs') && env.CAREER_OPS_ADDITIONS) {
-    options.env = { ...env, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.CAREER_OPS_ADDITIONS) };
+    env = { ...env, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.CAREER_OPS_ADDITIONS) };
   }
   try {
     const exe = resolveAllowedExecutable(cmd);
     if (exe !== null) {
-      return execFileSync(exe, args, {
-        cwd: ROOT, encoding: 'utf-8', timeout: 30000, ...options, shell: false,
+      return execFileSync(exe, [...args], {
+        cwd: opts.cwd ?? ROOT, env, encoding: 'utf-8', shell: false,
+        timeout: opts.timeout ?? DEFAULT_SCRIPT_TIMEOUT_MS,
+        stdio: opts.stdio, input: opts.input, maxBuffer: opts.maxBuffer,
+        windowsHide: opts.windowsHide,
       }).trim();
     }
   } catch (e) {
