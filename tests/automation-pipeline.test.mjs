@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync, fork, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { chromium } from 'playwright';
 import { createRehearsal } from '../lib/automation/rehearsal.mjs';
@@ -23,6 +23,10 @@ async function fixture(t, { source, cap = 20 }) {
   const dataRoot = site.root;
   const saved = process.env;
   t.after(async () => { process.env = saved; await site.close(); });
+  // Chromium adds its own directory and SingletonSocket to TMPDIR. The
+  // rehearsal UUID alone leaves too little space in a Linux Unix socket path.
+  const tmp = mkdtempSync(resolve('.cf-'));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
   const file = name => join(dataRoot, name);
   const read = name => readFileSync(file(name), 'utf8');
   const write = (name, value, options) => {
@@ -30,7 +34,7 @@ async function fixture(t, { source, cap = 20 }) {
     writeFileSync(file(name), value, options);
   };
   process.env = {
-    HOME: dataRoot, USERPROFILE: dataRoot, PATH: file('bin'), TMPDIR: dataRoot, TMP: dataRoot, TEMP: dataRoot,
+    HOME: dataRoot, USERPROFILE: dataRoot, PATH: file('bin'), TMPDIR: tmp, TMP: tmp, TEMP: tmp,
     CAREER_OPS_ROOT: dataRoot, CAREER_OPS_BATCH_STATE: file('batch/batch-state.tsv'),
     PLAYWRIGHT_BROWSERS_PATH: browser,
     // The real headed handoff needs the test runner's virtual display.

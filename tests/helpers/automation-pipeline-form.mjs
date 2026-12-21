@@ -83,11 +83,16 @@ export async function applicationFixture(t, f, metric) {
 
     assert.match(offer.url, /^https:\/\/fixture\.invalid\/jobs\/\d{2}$/);
     const formUrl = `${origin}${new URL(offer.url).pathname}/form`;
-    let browser, checks = 0;
+    let browser, launchError, checks = 0;
     const launch = chromium.launch.bind(chromium);
     const spy = t.mock.method(chromium, 'launch', async options => {
-      browser = await launch(options);
-      return browser;
+      try {
+        browser = await launch(options);
+        return browser;
+      } catch (error) {
+        launchError = error;
+        throw error;
+      }
     });
     try {
       const fixture = { rehearsalServer,
@@ -103,6 +108,7 @@ export async function applicationFixture(t, f, metric) {
         ? await prepareScheduledApplication(request, fixture)
         : await prepareApplication({ ...inputs, ...fixture, profile: {}, employerUrl: offer.url,
           readInputs: () => readOfferInputs({ dataRoot, verbatimJd: offer.verbatimJd }) });
+      if (launchError) throw launchError;
       assert.equal(result.status, 'ready', result.reason);
       assert.equal(typeof result.close, 'function');
       assert.ok(!sessions.has(job_id));

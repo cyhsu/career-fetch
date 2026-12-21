@@ -260,6 +260,17 @@ function cvHtmlSections(html, { headings = true } = {}) {
     // unrelated < characters must not swallow the real closing tag later.
     const tag = /^<(\/?)([a-z][a-z0-9:-]*)(?=[\t\n\f\r />])/i.exec(source.slice(open));
     if (!tag) {
+      // Flat coverage treats a second '<' before '>' as part of a malformed tag.
+      if (!headings && !rawTag && source[open + 1] !== '>') {
+        const end = source.indexOf('>', open + 1);
+        if (end === -1) {
+          emit(source.slice(open));
+          break;
+        }
+        emit(' ');
+        at = end + 1;
+        continue;
+      }
       if (!rawTag) emit('<');
       at = open + 1;
       continue;

@@ -718,9 +718,10 @@ export function cygpathCandidates() {
  * the caller-supplied string.
  *
  * @param {string} cmd - Requested executable.
+ * @param {object} options - Private child options, including any fixture PATH.
  * @returns {string|null} Allowlisted executable path/name, or null if rejected.
  */
-function resolveAllowedExecutable(cmd) {
+function resolveAllowedExecutable(cmd, options) {
   if (cmd === process.execPath || cmd === 'node') return process.execPath;
   if (cmd === 'bash') return 'bash';
   if (cmd === 'git') return 'git';
@@ -733,7 +734,14 @@ function resolveAllowedExecutable(cmd) {
       ?? (cmd === bashCache ? bashCache : null);
     if (candidate && isAbsolute(candidate)) {
       const binary = realpathSync(candidate);
-      if (/^bash\.(?:exe|com)$/i.test(basename(binary))) return binary;
+      if (!/^bash\.(?:exe|com)$/i.test(basename(binary)) || dirname(binary).includes(delimiter)) return null;
+      // Only the directory is configurable. Resolve a literal executable
+      // name in the selected installation before the fixture's PATH.
+      const env = { ...(options.env ?? process.env) };
+      const pathKey = Object.keys(env).find(key => key.toUpperCase() === 'PATH') ?? 'PATH';
+      env[pathKey] = [dirname(binary), env[pathKey]].filter(Boolean).join(delimiter);
+      options.env = env;
+      return /\.com$/i.test(binary) ? 'bash.com' : 'bash.exe';
     }
   }
   return null;
@@ -757,16 +765,13 @@ export function run(cmd, args = [], opts = {}) {
   lastFailure = null;
   if (!Array.isArray(args)) throw new TypeError('run(): expected an argument array');
   const env = opts.env ?? process.env;
-  const isolatedOpts = args.includes('merge-tracker.mjs') && env.CAREER_OPS_ADDITIONS
-    ? { ...opts, env: { ...env, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.CAREER_OPS_ADDITIONS) } }
-    : opts;
+  const options = { cwd: ROOT, encoding: 'utf-8', timeout: 30000, ...opts, shell: false };
+  if (args.includes('merge-tracker.mjs') && env.CAREER_OPS_ADDITIONS) {
+    options.env = { ...env, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.CAREER_OPS_ADDITIONS) };
+  }
   try {
-    const exe = resolveAllowedExecutable(cmd);
-    if (exe !== null) {
-      return execFileSync(exe, args, {
-        cwd: ROOT, encoding: 'utf-8', timeout: 30000, ...isolatedOpts, shell: false,
-      }).trim();
-    }
+    const exe = resolveAllowedExecutable(cmd, options);
+    if (exe !== null) return execFileSync(exe, args, options).trim();
   } catch (e) {
     // execFileSync attaches the child's streams and exit status to the error.
     // Keep them: callers report failure as `<name> crashed`, and without this a
