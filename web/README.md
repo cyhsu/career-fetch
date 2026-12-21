@@ -172,6 +172,19 @@ and history/review persistence without live posting requests.
 - **Additive:** the web is isolated from the core's packaging, CI and release
   automation. The CLI works exactly the same without it.
 
+## Web version and build notes
+
+From the repository root, run `npm --prefix web version <version> --no-git-tag-version --ignore-scripts`
+and prepend `## <version> (YYYY-MM-DD)` with the changes to [CHANGELOG.md](CHANGELOG.md).
+Commit the Web manifest, lockfile and notes together. The badge reads the Web
+package version and current Git revision; 0.x builds remain alpha unless the
+core specifies a different pre-release channel.
+
+After tests and the build pass, Web CI checks both lockfile versions and the
+latest notes, then shows them with the tested commit in the GitHub Actions run
+summary. A PR run tests the merge commit, not necessarily the local branch tip.
+This does not publish a package, tag or GitHub Release.
+
 ## Scheduled scans
 
 The web UI can save scan definitions without installing an OS task. To check and
