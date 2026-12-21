@@ -192,7 +192,7 @@ test("inline Pipeline status browser flow (disposable data only)", { skip: liveS
 
   await t.test("detail-page dropdown retains the saved animation and persists", async () => {
     await page.goto(`${origin.origin}/pipeline/11`);
-    const detailSelect = page.getByLabel("status", { exact: true });
+    const detailSelect = page.getByLabel("status", { exact: true }).filter({ visible: true });
     await detailSelect.waitFor();
     assert.equal(await detailSelect.inputValue(), "Applied");
     assert.equal(await page.getByRole("button", { name: /^Edit status/ }).count(), 0);
