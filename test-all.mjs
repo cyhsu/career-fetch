@@ -83,7 +83,7 @@ import { join, dirname, basename, relative, delimiter } from 'path';
 import { tmpdir, availableParallelism } from 'os';
 import { fileURLToPath, pathToFileURL } from 'url';
 import * as yaml from 'js-yaml';
-import { pass, fail, failIn, failureList, warn, stripJsComments, run, runRejects, runAcrossUtcDay, runAcrossLocalDay, lastRunFailure, describeRunEnd, formatRunFailure, fileExists, finish, results, absorbResults, importSuiteContained, linkNodeModules, ROOT, QUICK, NODE, DEFAULT_SCRIPT_TIMEOUT_MS, nodeTestBudgetMs, getBash, toBashPath, hermeticGitEnv, pinSandboxDataRoot, exitOnInterrupt, ownRootEnv, stageHeadlessPermissions } from './tests/helpers.mjs';
+import { pass, fail, failIn, failureList, warn, stripJsComments, run, runNode, runRejects, runAcrossUtcDay, runAcrossLocalDay, lastRunFailure, describeRunEnd, formatRunFailure, fileExists, finish, results, absorbResults, importSuiteContained, linkNodeModules, ROOT, QUICK, NODE, DEFAULT_SCRIPT_TIMEOUT_MS, nodeTestBudgetMs, getBash, toBashPath, hermeticGitEnv, pinSandboxDataRoot, exitOnInterrupt, ownRootEnv, stageHeadlessPermissions } from './tests/helpers.mjs';
 import { flagValue, hasFlag } from './lib/cli-flags.mjs';
 import { REQUIRED_TOOL_ENV, declaresTool } from './tests/required-tools.mjs';
 import { collectMjsFiles } from './lib/mjs-files.mjs';
@@ -348,7 +348,7 @@ async function runDiscovered(filter = null, tools = null) {
       // a bare 30s script budget cannot cover on slow-spawn platforms
       // (Windows). Derived from the helpers constant so sandbox runs that
       // shrink the default shrink this budget with it.
-      const out = run(NODE, ['--test', f], { timeout: nodeTestBudgetMs(rel) });
+      const out = runNode(['--test', '--', f], nodeTestBudgetMs(rel));
       const failure = lastRunFailure();
       // run()'s timeout for node:test suites is the FACTOR-scaled budget above.
       // Said the way the parallel loop says it, since a killed suite has no
@@ -7498,7 +7498,9 @@ if (!hasBrowser) {
     if (candidate) {
       const u = new URL(candidate);
       const allowed = new Set(['boards.greenhouse.io', 'job-boards.greenhouse.io']);
-      if (u.protocol === 'https:' && allowed.has(u.hostname)) liveJobUrl = candidate;
+      if (u.protocol === 'https:' && allowed.has(u.host) && /^\/anthropic\/jobs\/\d+$/.test(u.pathname)) {
+        liveJobUrl = `${u.origin}${u.pathname}`;
+      }
     }
   } catch { /* offline — degrade gracefully */ }
 
@@ -7510,7 +7512,7 @@ if (!hasBrowser) {
     // among the developer's own (#5113).
     const JDS_DIR = join(getCareerOpsRoot(), 'jds');
     const startedAt = Date.now();
-    const archiveOut = run('node', ['archive-posting.mjs', liveJobUrl], { timeout: 60000 });
+    const archiveOut = runNode(['archive-posting.mjs', liveJobUrl], 60000);
 
     const archiveFailure = archiveOut === null ? lastRunFailure() : null;
     // A dropped connection to a third-party site says nothing about the script,
@@ -17023,7 +17025,7 @@ try {
         if (existsSync(join(ROOT, 'web', 'tests', 'lib'))) {
           fail('web/tests/lib contains no *.test.mjs — the #2185 unit suites are not being gated');
         }
-      } else if (run(NODE, ['--experimental-strip-types', '--test', ...webUnits], { timeout: WEB_UNIT_BUDGET_MS }) !== null) {
+      } else if (runNode(['--experimental-strip-types', '--test', '--', ...webUnits], WEB_UNIT_BUDGET_MS) !== null) {
         pass('web pdf write-scope unit suites pass (#2185)');
       } else {
         // A timeout/kill must read differently from an assertion failure.
@@ -17993,10 +17995,7 @@ console.log('\n59. CV template resolver (cv-templates.mjs)');
 console.log('\n59c. The exported script budget matches the one run() enforces');
 {
   // DEFAULT_SCRIPT_TIMEOUT_MS and the `timeout: 30000` literal inside run() are
-  // the same number held in two places, because that execFileSync call is kept
-  // byte-identical on purpose — editing it makes CodeQL re-attribute its
-  // long-standing "uncontrolled command line" finding to whichever PR touched
-  // the line. A comment asks the two to stay in step, and a comment is not a
+  // the same number held in two places. A comment is not a
   // mechanism: if they drift, the slow-script warning starts measuring against
   // a budget nobody is enforcing, and the first sign is a script killed at a
   // limit the suite never mentioned. Read the literal back and compare.

@@ -253,10 +253,7 @@ const TRANSIENT_UNLINK_ERRORS = new Set(['EBUSY', 'EMFILE', 'ENFILE', 'ENOTEMPTY
 /**
  * The per-script budget run() applies when a caller does not override it.
  *
- * Deliberately NOT substituted into the `timeout: 30000` literal inside run()
- * below. The comment there explains why that execFileSync call is kept
- * byte-identical: editing the line makes CodeQL re-attribute its long-standing
- * "uncontrolled command line" finding to whichever PR touched it. Exported so
+ * The runner checks this against the timeout literal in run(). Exported so
  * callers can reason about the budget — how close a script came to it, say —
  * rather than hard-coding the number in a second file. The two are linked by
  * this comment, not by the compiler: change one, change the other.
@@ -718,10 +715,9 @@ export function cygpathCandidates() {
  * the caller-supplied string.
  *
  * @param {string} cmd - Requested executable.
- * @param {object} options - Private child options, including any fixture PATH.
  * @returns {string|null} Allowlisted executable path/name, or null if rejected.
  */
-function resolveAllowedExecutable(cmd, options) {
+function resolveAllowedExecutable(cmd) {
   if (cmd === process.execPath || cmd === 'node') return process.execPath;
   if (cmd === 'bash') return 'bash';
   if (cmd === 'git') return 'git';
@@ -734,14 +730,7 @@ function resolveAllowedExecutable(cmd, options) {
       ?? (cmd === bashCache ? bashCache : null);
     if (candidate && isAbsolute(candidate)) {
       const binary = realpathSync(candidate);
-      if (!/^bash\.(?:exe|com)$/i.test(basename(binary)) || dirname(binary).includes(delimiter)) return null;
-      // Only the directory is configurable. Resolve a literal executable
-      // name in the selected installation before the fixture's PATH.
-      const env = { ...(options.env ?? process.env) };
-      const pathKey = Object.keys(env).find(key => key.toUpperCase() === 'PATH') ?? 'PATH';
-      env[pathKey] = [dirname(binary), env[pathKey]].filter(Boolean).join(delimiter);
-      options.env = env;
-      return /\.com$/i.test(binary) ? 'bash.com' : 'bash.exe';
+      if (/^bash\.(?:exe|com)$/i.test(basename(binary))) return binary;
     }
   }
   return null;
@@ -765,31 +754,47 @@ export function run(cmd, args = [], opts = {}) {
   lastFailure = null;
   if (!Array.isArray(args)) throw new TypeError('run(): expected an argument array');
   const env = opts.env ?? process.env;
-  const options = { cwd: ROOT, encoding: 'utf-8', timeout: 30000, ...opts, shell: false };
+  const options = { ...opts };
   if (args.includes('merge-tracker.mjs') && env.CAREER_OPS_ADDITIONS) {
     options.env = { ...env, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.CAREER_OPS_ADDITIONS) };
   }
   try {
-    const exe = resolveAllowedExecutable(cmd, options);
-    if (exe !== null) return execFileSync(exe, args, options).trim();
+    const exe = resolveAllowedExecutable(cmd);
+    if (exe !== null) {
+      return execFileSync(exe, args, {
+        cwd: ROOT, encoding: 'utf-8', timeout: 30000, ...options, shell: false,
+      }).trim();
+    }
   } catch (e) {
-    // execFileSync attaches the child's streams and exit status to the error.
-    // Keep them: callers report failure as `<name> crashed`, and without this a
-    // CI-only failure arrives as a single line with no stack, no assertion text,
-    // and no exit code, which is not enough to act on.
-    lastFailure = {
-      status: e?.status ?? null,
-      signal: e?.signal ?? null,
-      // 'ETIMEDOUT' when the timeout killed the child. A killed child has no
-      // exit status, so this is the only field that says it ran out of time.
-      code: e?.code ?? null,
-      stdout: e?.stdout == null ? '' : String(e.stdout),
-      stderr: e?.stderr == null ? '' : String(e.stderr),
-    };
+    recordRunFailure(e);
     warnFallbackShell(cmd);
     return null;
   }
   throw new Error(`run(): executable not in the test-helper allowlist: ${cmd}`);
+}
+
+// Discovered paths and live URLs are data for Node, never arguments to
+// a configurable executable. No child options other than the budget.
+export function runNode(args, timeout = DEFAULT_SCRIPT_TIMEOUT_MS) {
+  lastFailure = null;
+  try {
+    return execFileSync(process.execPath, [...args], {
+      cwd: ROOT, encoding: 'utf-8', timeout, shell: false,
+    }).trim();
+  } catch (error) {
+    recordRunFailure(error);
+    return null;
+  }
+}
+
+function recordRunFailure(e) {
+  lastFailure = {
+    status: e?.status ?? null,
+    signal: e?.signal ?? null,
+    code: e?.code ?? null,
+    stdout: e?.stdout == null ? '' : String(e.stdout),
+    stderr: e?.stderr == null ? '' : String(e.stderr),
+  };
 }
 
 /** Diagnostics from the most recent failed run(), or null if the last run succeeded. */
