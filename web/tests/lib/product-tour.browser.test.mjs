@@ -82,9 +82,9 @@ test("a fresh visit offers the tour once; it walks nine steps, highlights each t
 
   // The globe switches the interface language, and it sticks across a reload.
   await page.getByRole("combobox", { name: "Language" }).selectOption("zh-TW");
-  await page.getByRole("link", { name: "求職流程" }).waitFor();
+  await page.getByRole("link", { name: "求職流程", exact: true }).waitFor();
   await page.reload();
-  await page.getByRole("link", { name: "求職流程" }).waitFor();
+  await page.getByRole("link", { name: "求職流程", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.lang), "zh-TW");
   await page.getByRole("button", { name: "操作導覽" }).click();
   await page.getByRole("dialog", { name: "1. 連接你的 AI" }).waitFor();
