@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { basename } from 'node:path';
 import { chromium } from 'playwright';
-import { checkBudget } from '../../lib/automation/budget.mjs';
 import { checkEvidence } from '../../lib/automation/evidence.mjs';
-import { prepareApplication } from '../../lib/automation/handoff.mjs';
-import { reusableAnswer } from '../../lib/automation/questions.mjs';
-import { digest } from '../../lib/automation/state.mjs';
-import { prepareScheduledApplication } from '../../web/scripts/automation-application.mjs';
-import { readOfferInputs } from '../../web/scripts/automation-worker.mjs';
 
 const start = { question: 'When can you start?', type: 'text', hints: [], options: null, maxLength: null };
 const zero = { submitEvents: 0, submitRequests: 0 };
 
 export async function applicationFixture(t, f, metric) {
+  if (!existsSync(new URL('../../web/src/', import.meta.url))) return t.skip('web/ is not present in this checkout');
+  const { checkBudget } = await import('../../lib/automation/budget.mjs');
+  const { prepareApplication } = await import('../../lib/automation/handoff.mjs');
+  const { reusableAnswer } = await import('../../lib/automation/questions.mjs');
+  const { digest } = await import('../../lib/automation/state.mjs');
+  const { prepareScheduledApplication } = await import('../../web/scripts/automation-application.mjs');
+  const { readOfferInputs } = await import('../../web/scripts/automation-worker.mjs');
   const { dataRoot } = f.options;
   const requests = [];
   const sessions = new Map();

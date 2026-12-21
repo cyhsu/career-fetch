@@ -1,18 +1,21 @@
-import test from 'node:test';
+import nodeTest from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { parseApplicationAnswersSection, parseDraftAnswersBlockH } from '../application-answers.mjs';
-import { readAnswersSection } from '../web/src/lib/apply/answers-read.mjs';
-import { matchQuestion } from '../web/src/lib/apply/question-match.mjs';
-import {
+
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const { readAnswersSection } = hasWeb ? await import('../web/src/lib/apply/answers-read.mjs') : {};
+const { matchQuestion } = hasWeb ? await import('../web/src/lib/apply/question-match.mjs') : {};
+const {
   createJob, digest, inputDigests, inputVersion, postingFingerprint, readJob, updateJob,
-} from '../lib/automation/state.mjs';
-import {
+} = hasWeb ? await import('../lib/automation/state.mjs') : {};
+const {
   answerQuestions, answersForJob, collectQuestions, questionOverview, reconcileQuestions,
   reusableAnswer, revokeAnswer, withHandoffAnswers,
-} from '../lib/automation/questions.mjs';
+} = hasWeb ? await import('../lib/automation/questions.mjs') : {};
 
 delete process.env.CAREER_OPS_TRACKER;
 const start = { question: 'When can you start?', options: ['Monday', 'Friday'], maxLength: 8, type: 'select', hints: [] };

@@ -26,6 +26,7 @@ import { trackerTsvLine } from "../../lib/tracker-addition.mjs";
 import { loadYaml } from "../../lib/yaml-document.mjs";
 import { checkBudget, finishCall } from "../../lib/automation/budget.mjs";
 import { claimWork } from "../../lib/automation/claims.mjs";
+import { STORY_BANK_SOURCE } from "../../lib/automation/evidence.mjs";
 import { findClaude } from "../../lib/automation/preflight.mjs";
 import { employerUrlKey, inspectArtifacts } from "../../lib/automation/recovery.mjs";
 import { digest, inputDigests, inputVersion, postingFingerprint, readJob, staleSteps, updateJob } from "../../lib/automation/state.mjs";
@@ -97,9 +98,8 @@ export function readOfferInputs({ dataRoot, verbatimJd }) {
   const legacy = read(".career-ops-web/memory.md", true);
   const samples = path.join(dataRoot, "writing-samples");
   const evidence = [read("article-digest.md", true)];
-  const bank = "interview-prep/story-bank.md";
-  const stories = read(bank, true);
-  if (stories) evidence.push([bank, stories]);
+  const stories = read(STORY_BANK_SOURCE, true);
+  if (stories) evidence.push([STORY_BANK_SOURCE, stories]);
   const directory = fs.lstatSync(samples, { throwIfNoEntry: false });
   if (directory) {
     if (!directory.isDirectory()) throw new Error("Invalid writing samples");
@@ -338,6 +338,10 @@ export async function runOffer({
 }
 
 if (isMainModule(import.meta.url)) {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    console.log("Usage: node web/scripts/automation-worker.mjs < request.json\nRead one verified offer, source and billing policy as JSON from stdin. Write NDJSON events to stdout.");
+    process.exit(0);
+  }
   process.stdout.on("error", () => {}); // The observer can disappear at any time.
   const emit = event => process.stdout.write(`${JSON.stringify(event)}\n`);
   let outcome;

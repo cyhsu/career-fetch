@@ -111,6 +111,14 @@ test('pending is derived once per story, with scope and number checked independe
   assert.equal((await f.check('cv', cite(result))).allowed.length, 0);
 });
 
+test('alternate comment boundaries invalidate story titles and fields', async t => {
+  const f = fixture(t);
+  for (const part of ['Checks', action]) {
+    f.write(bank, story.replace(part, `${part} --!>`));
+    assert.equal((await f.queue()).error, 'invalid_story');
+  }
+});
+
 test('markers are local to a story, dates are real and a marker cannot confer authorship', async t => {
   const f = fixture(t);
   for (const marker of ['source: resume.md', 'user-stated 2025-01-01', 'user-stated 2025-02-30']) {

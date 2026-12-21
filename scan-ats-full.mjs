@@ -411,7 +411,7 @@ async function saveProviderIdCacheBestEffort(idCaches) {
 // the wrong offset (companies skipped or re-scanned). Hashing the list detects
 // that drift so we can fail loudly instead.
 export function datasetFingerprint(list) {
-  return createHash('sha1').update(JSON.stringify(list)).digest('hex').slice(0, 16);
+  return createHash('sha256').update(JSON.stringify(list)).digest('hex').slice(0, 16);
 }
 
 /**

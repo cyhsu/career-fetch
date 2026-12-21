@@ -2,13 +2,17 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
-import test from 'node:test';
+import nodeTest from 'node:test';
 import { chromium } from 'playwright';
-import { readNativeForm } from '../lib/automation/handoff-form.mjs';
 import { readHandoffFields } from '../lib/automation/legend-select.mjs';
-import { matchHandoffFields, verifyHandoffReadback } from '../web/src/lib/apply/handoff-gate.mjs';
 import { toolRequired } from './required-tools.mjs';
+
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const { readNativeForm } = hasWeb ? await import('../lib/automation/handoff-form.mjs') : {};
+const { matchHandoffFields, verifyHandoffReadback } = hasWeb ? await import('../web/src/lib/apply/handoff-gate.mjs') : {};
 
 const variant = 'legend-select';
 const label = 'When can you start?';

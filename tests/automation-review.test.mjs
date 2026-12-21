@@ -3,15 +3,20 @@ import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { test } from 'node:test';
+import nodeTest from 'node:test';
 import { chromium } from 'playwright';
 import { toolRequired } from './required-tools.mjs';
-import { authorizeSchedule, configureBudget, readBudget, reserveCall, revokeSchedule } from '../lib/automation/budget.mjs';
-import { claimWork } from '../lib/automation/claims.mjs';
-import { overviewAction, readOverview } from '../lib/automation/overview.mjs';
-import { createJob, digest, inputDigests, inputVersion, postingFingerprint, readJob, updateJob } from '../lib/automation/state.mjs';
-import { renderForReview, reviewDirectory, reviewSources } from '../lib/automation/review-render.mjs';
-import { runCvReview } from '../lib/automation/review.mjs';
+
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const { authorizeSchedule, configureBudget, readBudget, reserveCall, revokeSchedule } =
+  hasWeb ? await import('../lib/automation/budget.mjs') : {};
+const { claimWork } = hasWeb ? await import('../lib/automation/claims.mjs') : {};
+const { overviewAction, readOverview } = hasWeb ? await import('../lib/automation/overview.mjs') : {};
+const { createJob, digest, inputDigests, inputVersion, postingFingerprint, readJob, updateJob } =
+  hasWeb ? await import('../lib/automation/state.mjs') : {};
+const { renderForReview, reviewDirectory, reviewSources } = hasWeb ? await import('../lib/automation/review-render.mjs') : {};
+const { runCvReview } = hasWeb ? await import('../lib/automation/review.mjs') : {};
 
 const lines = ['Supported dashboard tests.', 'Used Example Tools.', 'Supported release testing.', 'Reviewed releases.'];
 const claim = line => ({ line, source: 'resume.md', text: lines[line - 1] });

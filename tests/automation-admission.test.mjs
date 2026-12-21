@@ -1,14 +1,17 @@
-import test from 'node:test';
+import nodeTest from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 for (const key of ['PROFILE', 'PORTALS', 'SCAN_HISTORY', 'TRACKER', 'BLACKLIST']) delete process.env[`CAREER_OPS_${key}`];
 process.env.CAREER_OPS_ROOT = resolve(`.automation-admission-empty-${randomUUID()}`);
-const { selectOffers, nextAction } = await import('../lib/automation/admission.mjs');
-const { createJob, digest, inputDigests, inputVersion, postingFingerprint, updateJob } = await import('../lib/automation/state.mjs');
-const { overviewAction, readOverview } = await import('../lib/automation/overview.mjs');
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const { selectOffers, nextAction } = hasWeb ? await import('../lib/automation/admission.mjs') : {};
+const { createJob, digest, inputDigests, inputVersion, postingFingerprint, updateJob } =
+  hasWeb ? await import('../lib/automation/state.mjs') : {};
+const { overviewAction, readOverview } = hasWeb ? await import('../lib/automation/overview.mjs') : {};
 
 const url = 'https://example.invalid/jobs/1';
 const jd = 'Build a dependable service for a fictional organization. Maintain the automated tests and work with peers to investigate failures. Document the release process and design reliable tools for colleagues. Communicate changes to the team.\n';
@@ -135,6 +138,17 @@ test('unscorable, stale, unidentified, wrong role and unconfirmed results never 
   assert.match(history, /skipped_expired/);
   assert.match(history, /jobs\/1/);
   assert.doesNotMatch(history, /jobs\/2/);
+});
+
+test('a rechecked expired posting refreshes its window only once', async t => {
+  const { dataRoot, write, select } = fixture(t);
+  write('portals.yml', 'scan_history:\n  recheck_after_days: 30\n');
+  write('data/scan-history.tsv', `${url}\t2000-01-01\tautomation\tEngineer\tFictional\tskipped_expired\n`);
+  const verify = () => ({ verdict: 'board_without_role', complete: true });
+  await select({ verify });
+  await select({ verify });
+  const history = readFileSync(join(dataRoot, 'data/scan-history.tsv'), 'utf8');
+  assert.equal(history.match(/skipped_expired/g)?.length, 2);
 });
 
 test('tracking parameters do not change the employer identity, but functional parameters do', async t => {

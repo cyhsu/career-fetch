@@ -63,6 +63,7 @@ fs.writeFileSync(path.join(root, ".career-ops-web/memory.md"), "Legacy notes");
 fs.writeFileSync(path.join(root, "modes/_custom.md"), [
   "- Web CV review: on", "- Use short sentences.", "- 請使用主動語態。", "帶隊五人", "I led 5", "J’ai dirigé cinq personnes",
   "- Use plain language. I won gold.", "## Saved $2M", "Style: translate my promotion",
+  "<!--", "- Avoid jargon.", "--!>", "<!--", "- Use short paragraphs.",
 ].join("\n"));
 
 function request(body) {
@@ -73,6 +74,7 @@ function checkPolicy(prompt) {
   assert.match(prompt, /NEVER evidence[\s\S]+Use short sentences[\s\S]+請使用主動語態/);
   assert.match(prompt, /Write all human-facing output in "zh-TW"/);
   assert.doesNotMatch(prompt, /帶隊|led 5|dirigé|won gold|Saved \$2M|promotion|modes\/de\/_shared/);
+  assert.doesNotMatch(prompt, /Avoid jargon\.|Use short paragraphs\./);
 }
 
 test("rewrite dispatch keeps profile and legacy notes out of bullet evidence", async () => {

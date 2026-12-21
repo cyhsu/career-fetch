@@ -2,15 +2,11 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { chromium } from 'playwright';
-import { authorizeSchedule, configureBudget, readBudget } from '../lib/automation/budget.mjs';
-import { listJobs, readJob } from '../lib/automation/state.mjs';
-import { runScheduledAutomation } from '../web/scripts/automation-schedule.mjs';
-import { runOffer } from '../web/scripts/automation-worker.mjs';
 import { toolRequired } from './required-tools.mjs';
 
 function offer(id) {
@@ -47,6 +43,11 @@ for (const [slots, daily_cap, denial] of [[1, 3, 'no_slot'], [3, 1, 'daily_limit
   test(`T03: two Chromium clients and a scheduled evaluation contend for ${denial}`, {
     timeout: 45_000,
   }, async t => {
+    if (!existsSync(new URL('../web/src/', import.meta.url))) return t.skip('web/ is not present in this checkout');
+    const { authorizeSchedule, configureBudget, readBudget } = await import('../lib/automation/budget.mjs');
+    const { listJobs, readJob } = await import('../lib/automation/state.mjs');
+    const { runScheduledAutomation } = await import('../web/scripts/automation-schedule.mjs');
+    const { runOffer } = await import('../web/scripts/automation-worker.mjs');
     const dataRoot = resolve(`.automation-rehearsal-${randomUUID()}`);
     const file = name => join(dataRoot, name);
     mkdirSync(dataRoot, { mode: 0o700 });

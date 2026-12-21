@@ -20,7 +20,7 @@ import { isJdRef } from "./jd-source.mjs";
 import { parseEvaluationOptions } from "./evaluation-options.mjs";
 import { machineSummarySection } from "./machine-summary-section.mjs";
 import { classifyEvaluationGate, evaluationGateConflictsWithReport } from "./evaluation-gate.mjs";
-import { APPLY_LINE } from "./report-sections.mjs";
+import { oneDecimalScore } from "./core/score-action.mjs";
 import { readTrackerFile, trackerLinkDirs } from "./core/tracker-files.mjs";
 import { parseApplications } from "./tracker-table.mjs";
 
@@ -114,14 +114,6 @@ export function formatScore(raw) {
   const n = Number(m[1]);
   if (!Number.isFinite(n) || n < 0 || n > 5) return null;
   return `${oneDecimalScore(n)}/5`;
-}
-
-function oneDecimalScore(n) {
-  const rounded = n.toFixed(1);
-  if (n < APPLY_LINE && Number(rounded) >= APPLY_LINE) {
-    return (Math.floor(n * 10) / 10).toFixed(1);
-  }
-  return rounded;
 }
 
 /**

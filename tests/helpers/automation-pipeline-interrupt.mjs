@@ -1,10 +1,11 @@
 // Stop inside the publication fence, after the real writer has acknowledged
 // the report and before spawning a merger. No catch/finally runs in this owner.
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
-import { runOffer } from '../../web/scripts/automation-worker.mjs';
 
-process.once('message', async request => {
+if (existsSync(new URL('../../web/src/', import.meta.url))) process.once('message', async request => {
+  const { runOffer } = await import('../../web/scripts/automation-worker.mjs');
   const result = await runOffer({
     ...request,
     onStart: () => process.stdout.write('started\n'),

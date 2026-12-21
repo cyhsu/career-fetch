@@ -328,7 +328,8 @@ test('separate processes racing the same revision have exactly one winner', asyn
   const script = `
     import { updateJob } from './lib/automation/state.mjs';
     try {
-      await updateJob({dataRoot: process.argv[1], job_id: 'demo', revision: 1, action: 'pause'});
+      const [dataRoot] = process.argv.slice(1);
+      await updateJob({dataRoot, job_id: 'demo', revision: 1, action: 'pause'});
     } catch (error) {
       if (!error.message.includes('Stale automation revision')) throw error;
       process.exitCode = 2;

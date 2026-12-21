@@ -20,6 +20,7 @@ import { DEFAULT_PROFILE_REF, getProfilePath, profileNote } from "./core/profile
 import { resolveCodeRoot } from "./core/code-root.mjs";
 import { resolveEvalModeFiles } from "./core/eval-mode-files.mjs";
 import { readProfileMemory } from "./profile-memory.mjs";
+import { stripHtmlComments } from "./profile-archetypes.mjs";
 
 function optionalFile(file) {
   try {
@@ -33,8 +34,8 @@ function optionalFile(file) {
 /** One snapshot for a run, including its revisions. Never add custom to the evidence. */
 export function readWorkerPolicy(root, codeRoot = resolveCodeRoot(process.cwd())) {
   const memory = readProfileMemory(root);
-  const custom = optionalFile(path.join(root, "modes", "_custom.md"))
-    .replace(/<!--[\s\S]*?-->/g, "").trim();
+  const [visible] = stripHtmlComments(optionalFile(path.join(root, "modes", "_custom.md")));
+  const custom = visible.trim();
   let language;
   try {
     language = load(optionalFile(getProfilePath(root)))?.language;

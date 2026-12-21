@@ -12,14 +12,14 @@ const SEPARATOR_CELL = /^:?-+:?$/;
  * The text of one line outside HTML comments, and whether a comment is still
  * open at its end. Mirrors stripHTMLComments in profile_archetypes.go.
  */
-function stripHtmlComments(line, inComment) {
+export function stripHtmlComments(line, inComment = false) {
   let visible = "";
   let rest = line;
   while (rest) {
     if (inComment) {
-      const end = rest.indexOf("-->");
-      if (end < 0) return [visible, true];
-      rest = rest.slice(end + 3);
+      const end = /--!?>/.exec(rest);
+      if (!end) return [visible, true];
+      rest = rest.slice(end.index + end[0].length);
       inComment = false;
       continue;
     }

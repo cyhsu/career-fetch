@@ -4,7 +4,7 @@
 import { execFileSync } from 'child_process';
 import { accessSync, appendFileSync, constants, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync as _rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { basename, join, dirname, resolve, sep, delimiter } from 'path';
+import { basename, join, dirname, isAbsolute, resolve, sep, delimiter } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { isNestedCheckout, trackedFiles } from '../lib/mjs-files.mjs';
 import { localToday } from '../lib/local-today.mjs';
@@ -513,11 +513,6 @@ export function finish() {
   }
 }
 
-// The only executables the test harness is allowed to spawn. run() maps its
-// cmd argument onto these literals (never passing the argument itself through
-// to the OS), so a test can never be tricked into executing an arbitrary
-// binary — and CodeQL's uncontrolled-command-line finding is closed by
-// construction rather than dismissed (alerts #36/#41/#42).
 // Scoop installs Git for Windows under the user profile, not Program Files, so
 // a Program-Files-only list misses it entirely and getBash() falls through to
 // WSL bash. That fallback launches the script but not the environment: WSL has
@@ -529,9 +524,7 @@ export function finish() {
 // tests were doing on a machine where Git Bash was installed the whole time
 // (#2344).
 //
-// Kept as fixed-shape literals joined onto %USERPROFILE% / %SCOOP% rather than
-// a PATH search, so this stays an allowlist of trusted literals (see
-// resolveAllowedExecutable below and CodeQL alerts #36/#41/#42).
+// These are discovery hints, not executable names supplied by a caller.
 const SCOOP_ROOTS = [
   process.env.SCOOP,
   process.env.USERPROFILE ? join(process.env.USERPROFILE, 'scoop') : null,
@@ -721,11 +714,11 @@ export function cygpathCandidates() {
 }
 
 /**
- * Map a requested executable onto the harness allowlist, returning the
- * trusted literal (not the caller-supplied string).
+ * Map a requested executable onto the harness allowlist, never returning
+ * the caller-supplied string.
  *
  * @param {string} cmd - Requested executable.
- * @returns {string} Allowlisted executable path/name.
+ * @returns {string|null} Allowlisted executable path/name, or null if rejected.
  */
 function resolveAllowedExecutable(cmd) {
   if (cmd === process.execPath || cmd === 'node') return process.execPath;
@@ -733,16 +726,17 @@ function resolveAllowedExecutable(cmd) {
   if (cmd === 'git') return 'git';
   if (cmd === 'go') return 'go';
   if (cmd === 'wsl') return 'wsl';
-  for (const candidate of WINDOWS_BASH_CANDIDATES) {
-    if (cmd === candidate) return candidate;
+  // Windows fixtures may replace PATH. Keep the selected install, but resolve
+  // junctions (notably Scoop's "current") and check the actual binary first.
+  if (process.platform === 'win32') {
+    const candidate = WINDOWS_BASH_CANDIDATES.find((path) => cmd === path)
+      ?? (cmd === bashCache ? bashCache : null);
+    if (candidate && isAbsolute(candidate)) {
+      const binary = realpathSync(candidate);
+      if (/^bash\.(?:exe|com)$/i.test(basename(binary))) return binary;
+    }
   }
-  // The PATH probe resolves bash to an install dir the candidate list does not
-  // know (a Git outside Program Files/Scoop, e.g. D:\Git). Allow exactly the
-  // path getBash() itself resolved and memoized — never an arbitrary caller
-  // string: bash callers reach it as run(getBash(), ...), so the cache is set
-  // by construction, and what it holds is the same shell the probes ran.
-  if (bashCache !== null && cmd === bashCache) return cmd;
-  throw new Error(`run(): executable not in the test-helper allowlist: ${cmd}`);
+  return null;
 }
 
 /**
@@ -759,26 +753,20 @@ function resolveAllowedExecutable(cmd) {
  * @returns {string|null} Trimmed stdout, or null when the command fails.
  */
 export function run(cmd, args = [], opts = {}) {
-  // Cleared as the very first statement. resolveAllowedExecutable() throws for a
-  // command outside the allowlist, so a reset placed after it is skipped on that
-  // path and the previous run's diagnostics survive, which would let a later
-  // formatRunFailure() attribute an unrelated child's stderr to whatever failed
-  // most recently. A stale diagnostic is worse than none.
-  //
-  // Clearing here rather than on the success path also keeps the execFileSync
-  // call below byte-identical: editing that line makes CodeQL re-attribute its
-  // long-standing "uncontrolled command line" finding to whichever PR touched
-  // it. Nothing about what reaches the child changes either way, since the
-  // executable is still allowlisted and the arguments are still an argv vector.
+  // Even a rejected command must clear the previous child's diagnostics.
   lastFailure = null;
-  const exe = resolveAllowedExecutable(cmd);
+  if (!Array.isArray(args)) throw new TypeError('run(): expected an argument array');
   const env = opts.env ?? process.env;
   const isolatedOpts = args.includes('merge-tracker.mjs') && env.CAREER_OPS_ADDITIONS
     ? { ...opts, env: { ...env, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(env.CAREER_OPS_ADDITIONS) } }
     : opts;
-  opts = isolatedOpts;
   try {
-    return execFileSync(exe, args, { cwd: ROOT, encoding: 'utf-8', timeout: 30000, ...opts }).trim();
+    const exe = resolveAllowedExecutable(cmd);
+    if (exe !== null) {
+      return execFileSync(exe, args, {
+        cwd: ROOT, encoding: 'utf-8', timeout: 30000, ...isolatedOpts, shell: false,
+      }).trim();
+    }
   } catch (e) {
     // execFileSync attaches the child's streams and exit status to the error.
     // Keep them: callers report failure as `<name> crashed`, and without this a
@@ -793,9 +781,10 @@ export function run(cmd, args = [], opts = {}) {
       stdout: e?.stdout == null ? '' : String(e.stdout),
       stderr: e?.stderr == null ? '' : String(e.stderr),
     };
-    warnFallbackShell(exe);
+    warnFallbackShell(cmd);
     return null;
   }
+  throw new Error(`run(): executable not in the test-helper allowlist: ${cmd}`);
 }
 
 /** Diagnostics from the most recent failed run(), or null if the last run succeeded. */

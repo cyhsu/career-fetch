@@ -1,19 +1,24 @@
-import test from 'node:test';
+import nodeTest from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { createJob, digest, inputDigests, postingFingerprint, readJob, updateJob } from '../lib/automation/state.mjs';
-import { hasLowFitOverride, overviewAction, readOverview, recordSelection } from '../lib/automation/overview.mjs';
+
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const { createJob, digest, inputDigests, postingFingerprint, readJob, updateJob } =
+  hasWeb ? await import('../lib/automation/state.mjs') : {};
+const { hasLowFitOverride, overviewAction, readOverview, recordSelection } =
+  hasWeb ? await import('../lib/automation/overview.mjs') : {};
 
 delete process.env.CAREER_OPS_TRACKER;
 const jd = 'Work on deterministic tests for an offline fixture at this fictional local organization.';
-const inputs = inputDigests({
+const inputs = hasWeb && inputDigests({
   resume: 'secret-resume', profile: '', experience: '', contact: '', evidence: '', template: '',
   jd, answers: 'secret-answer', questions: 'secret-question',
 });
 const url = 'https://example.invalid/jobs/test';
-const fingerprint = postingFingerprint(url, inputs.jd);
+const fingerprint = hasWeb && postingFingerprint(url, inputs.jd);
 const reason = 'The team offers a part-time apprenticeship in my target field.';
 
 function fixture(t) {
@@ -157,7 +162,7 @@ test('100 identical errors give one reminder until resolved, and new inputs chan
 });
 
 test('report navigation follows the verified report at click time, never a reused tracker number', {
-  skip: !process.features?.typescript || !existsSync('web/src'),
+  skip: !process.features?.typescript,
 }, async t => {
   const { key, row, create, read, run, report } = fixture(t);
   const { dataRoot } = key;

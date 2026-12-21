@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
@@ -8,14 +8,18 @@ import {
 } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { configureBudget, finishCall, readBudget, reserveCall } from '../lib/automation/budget.mjs';
+import { acquireDirLock } from '../lib/dir-lock.mjs';
+import { gcStaleReportReservations, reserveReportNumbers } from '../reserve-report-num.mjs';
+
 import { cancelWork, claimWork } from '../lib/automation/claims.mjs';
 import {
   dispatchAttempt, inputDigests, listJobs, postingFingerprint, readEvents, readJob,
 } from '../lib/automation/state.mjs';
-import { acquireDirLock } from '../lib/dir-lock.mjs';
-import { gcStaleReportReservations, reserveReportNumbers } from '../reserve-report-num.mjs';
-import { persistEvaluation } from '../web/src/lib/report-persist.mjs';
+
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const webTest = hasWeb ? test : test.skip;
+const { configureBudget, finishCall, readBudget, reserveCall } = hasWeb ? await import('../lib/automation/budget.mjs') : {};
+const { persistEvaluation } = hasWeb ? await import('../web/src/lib/report-persist.mjs') : {};
 
 const modulePath = resolve('lib/automation/claims.mjs');
 const manual = { source: 'manual', billing: 'metered' };
@@ -120,7 +124,8 @@ test('crash at the first durable reservation binding resumes the original slot',
     };
     syncBuiltinESMExports();
     const { claimWork } = await import('./lib/automation/claims.mjs');
-    await claimWork(JSON.parse(process.argv[1]));`;
+    const [input] = process.argv.slice(1);
+    await claimWork(JSON.parse(input));`;
   const child = spawnSync(process.execPath, ['--input-type=module', '-e', script, JSON.stringify(request)],
     { encoding: 'utf8', env: { ...process.env, CAREER_OPS_ROOT: dataRoot } });
   assert.equal(child.signal, 'SIGKILL', child.stderr);
@@ -134,7 +139,7 @@ test('crash at the first durable reservation binding resumes the original slot',
   assert.equal(reports().length, 1);
 });
 
-test('duplicate cancellation from another client is idempotent and fences the writer', async t => {
+webTest('duplicate cancellation from another client is idempotent and fences the writer', async t => {
   const { request, dataRoot, reports } = fixture(t);
   const claim = await claimWork(request);
   const command = { ...claim.state, dataRoot };
@@ -149,7 +154,7 @@ test('duplicate cancellation from another client is idempotent and fences the wr
   assert.equal((await claimWork(request)).reason, 'cancelled');
 });
 
-test('a denied slot requeues without a model call, retaining the allocation for a fresh attempt', async t => {
+webTest('a denied slot requeues without a model call, retaining the allocation for a fresh attempt', async t => {
   const { request, dataRoot, dir, publish, reports } = fixture(t);
   const busy = await reserveCall({
     ...manual, dataRoot, step: 'evaluate', job_id: 'busy', attempt_id: 'one',
@@ -200,12 +205,13 @@ test('a denied slot requeues without a model call, retaining the allocation for 
 
 for (const denied of [true, false]) {
   const outcome = denied ? 'rebind a confirmed denial' : 'hold an unknown outcome';
-  test(`overnight GC: ${outcome} without releasing a recycled slot`, async t => {
+  webTest(`overnight GC: ${outcome} without releasing a recycled slot`, async t => {
     const { request, dataRoot, publish, reports } = fixture(t);
     await configureBudget({ dataRoot, paused: denied });
     const script = `
       import { claimWork } from './lib/automation/claims.mjs';
-      const claim = await claimWork(JSON.parse(process.argv[1]));
+      const [input] = process.argv.slice(1);
+      const claim = await claimWork(JSON.parse(input));
       const result = await claim.dispatch(${JSON.stringify(manual)}, () => true);
       if (result.ok !== ${!denied}) throw new Error('unexpected admission');`;
     const child = spawnSync(process.execPath, ['--input-type=module', '-e', script, JSON.stringify(request)],
@@ -238,7 +244,7 @@ for (const denied of [true, false]) {
   });
 }
 
-test('a lease expiring while waiting for admission cannot debit or launch', async t => {
+webTest('a lease expiring while waiting for admission cannot debit or launch', async t => {
   const { request, dir, lease } = fixture(t);
   const claim = await claimWork(request);
   const lock = await acquireDirLock(join(dir, '.budget.lock'), { timeoutMs: 500, retryMs: 5, staleMs: 1000 });
@@ -257,7 +263,7 @@ test('a lease expiring while waiting for admission cannot debit or launch', asyn
   await claim.cancel();
 });
 
-test('expiry during the durable debit withdraws only the unlaunched reservation', async t => {
+webTest('expiry during the durable debit withdraws only the unlaunched reservation', async t => {
   const { request, dir } = fixture(t);
   const claim = await claimWork(request);
   const ledger = join(dir, '.budget.json');
@@ -268,7 +274,7 @@ test('expiry during the durable debit withdraws only the unlaunched reservation'
   await claim.cancel();
 });
 
-test('a synchronous launch error leaves a paid, uncertain attempt, never a budget rollback', async t => {
+webTest('a synchronous launch error leaves a paid, uncertain attempt, never a budget rollback', async t => {
   const { request, dataRoot } = fixture(t);
   const claim = await claimWork(request);
   await assert.rejects(claim.dispatch(manual, () => { throw new Error('after launch'); }), /after launch/);
@@ -296,7 +302,7 @@ test('a commit in progress cannot be cancelled halfway through publishing', asyn
   await assert.rejects(cancel, /Stale/);
 });
 
-test('shared report writer borrows the reservation; a concurrent delete preserves merged and unrelated rows', async t => {
+webTest('shared report writer borrows the reservation; a concurrent delete preserves merged and unrelated rows', async t => {
   const { request, dataRoot, reports, url } = fixture(t);
   const file = join(dataRoot, 'data/applications.md');
   writeFileSync(file, [
@@ -379,7 +385,8 @@ test('dead owner: inspect first, keep the verified report or hold the unknown pa
       import { writeFileSync } from 'node:fs';
       import { join } from 'node:path';
       import { claimWork } from './lib/automation/claims.mjs';
-      const { request, text } = JSON.parse(process.argv[1]);
+      const [input] = process.argv.slice(1);
+      const { request, text } = JSON.parse(input);
       const claim = await claimWork(request);
       if (!claim.claimed) throw new Error(claim.reason);
       if (text) writeFileSync(join(request.dataRoot, 'reports', claim.reservedNum + '-demo-2026-12-17.md'), text);`;
@@ -413,7 +420,7 @@ test('same evaluation version dedups despite downstream edits; new evaluation in
   assert.equal(reports().length, 1);
 });
 
-test('replacement sentinel is neither used for publication nor released', async t => {
+webTest('replacement sentinel is neither used for publication nor released', async t => {
   const { request, dataRoot, publish, reports } = fixture(t);
   const claim = await claimWork(request);
   const sentinel = join(dataRoot, 'reports', reports()[0]);

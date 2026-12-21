@@ -1227,6 +1227,8 @@ source.
 `--resume-if-compatible` continues the same way when the checkpoint matches.
 When it does not, the command warns and starts a fresh sweep. A scheduled full
 scan passes this flag so a leftover checkpoint cannot exit 1 on every later run.
+Checkpoints with older SHA-1 fingerprints do not match the SHA-256 fingerprints.
+Use `--resume-if-compatible` once to restart those sweeps.
 
 ### DNS pacing
 

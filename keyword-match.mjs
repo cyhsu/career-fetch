@@ -224,7 +224,7 @@ function splitCvSkillTerms(text) {
 // raw-text body ends at an appropriate end tag even when that tag has stray
 // attributes or a slash. Quotes in ordinary attributes can contain > and <.
 // This is a text extractor for local CVs, not an HTML sanitizer.
-function cvHtmlSections(html) {
+function cvHtmlSections(html, { headings = true } = {}) {
   const source = String(html || '');
   const output = [];
   let heading = null;
@@ -243,7 +243,13 @@ function cvHtmlSections(html) {
       break;
     }
     if (!rawTag) emit(source.slice(at, open).replace(/\s+/g, ' '));
+    if (!rawTag && /^<!doctype\b/i.test(source.slice(open, open + 10))) {
+      const end = source.indexOf('>', open);
+      at = end < 0 ? source.length : end + 1;
+      continue;
+    }
     if (!rawTag && source.startsWith('<!--', open)) {
+      if (!headings) emit(' ');
       const end = /--!?>/g;
       end.lastIndex = open + 4;
       const match = end.exec(source);
@@ -281,6 +287,8 @@ function cvHtmlSections(html) {
     } else if (!closing && (name === 'script' || name === 'style')) {
       rawTag = name;
       emit(' ');
+    } else if (!headings) {
+      emit(' ');
     } else if (/^h[1-6]$/.test(name)) {
       endHeading();
       if (!closing) heading = { level: Number(name[1]), parts: [] };
@@ -291,7 +299,7 @@ function cvHtmlSections(html) {
     // one word. Whitespace already present in the text is preserved.
   }
   endHeading();
-  return output.join('').split('\n').map(line => htmlToText(line)).join('\n');
+  return output.join('').split('\n').map(line => decodeEntities(line).replace(/\s+/g, ' ').trim()).join('\n');
 }
 
 /**
@@ -645,15 +653,7 @@ export function archivedJdText(reportText, root) {
  * @returns {string} Visible text.
  */
 export function htmlToText(html) {
-  const text = String(html || '')
-    // Strip comments first so a comment can't shelter a tag from the strips below.
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    // Match the full opening tag (incl. attributes) before the lazy body, and
-    // tolerate whitespace in the closing tag — a stricter filter CodeQL accepts.
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
-    .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag));
-  return decodeEntities(text).replace(/\s+/g, ' ').trim();
+  return cvHtmlSections(html, { headings: false });
 }
 
 /**

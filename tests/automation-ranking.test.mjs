@@ -1,14 +1,16 @@
-import test from 'node:test';
+import nodeTest from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 for (const key of ['PROFILE', 'PORTALS', 'SCAN_HISTORY', 'TRACKER', 'BLACKLIST']) delete process.env[`CAREER_OPS_${key}`];
 process.env.CAREER_OPS_ROOT = resolve(`.automation-ranking-empty-${randomUUID()}`);
-const { createRankingComparison } = await import('../lib/automation/ranking.mjs');
-const { selectOffers } = await import('../lib/automation/admission.mjs');
-const { digest } = await import('../lib/automation/recovery.mjs');
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const { createRankingComparison } = hasWeb ? await import('../lib/automation/ranking.mjs') : {};
+const { selectOffers } = hasWeb ? await import('../lib/automation/admission.mjs') : {};
+const { digest } = hasWeb ? await import('../lib/automation/recovery.mjs') : {};
 
 const confirmedResume = `## Experience
 ### Example A

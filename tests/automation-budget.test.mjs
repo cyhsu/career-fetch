@@ -1,15 +1,19 @@
-import test from 'node:test';
+import nodeTest from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import {
+
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const {
   authorizeSchedule, checkBudget, configureBudget, estimateCost, finishCall, MODEL_STEPS, readBudget,
   reserveCall, revokeSchedule,
-} from '../lib/automation/budget.mjs';
-import { createJob, inputDigests, listJobs, postingFingerprint, updateJob } from '../lib/automation/state.mjs';
+} = hasWeb ? await import('../lib/automation/budget.mjs') : {};
+const { createJob, inputDigests, listJobs, postingFingerprint, updateJob } =
+  hasWeb ? await import('../lib/automation/state.mjs') : {};
 
 const exec = promisify(execFile);
 const noLaunch = () => assert.fail('unauthorized model launch');
@@ -127,7 +131,8 @@ test('separate Web, Web, scheduler processes race for the last slot and the last
   const script = `
     import { reserveCall } from './lib/automation/budget.mjs';
     import { appendFileSync } from 'node:fs';
-    const request = JSON.parse(process.argv[1]);
+    const [input] = process.argv.slice(1);
+    const request = JSON.parse(input);
     const result = await reserveCall(request, id => appendFileSync(request.dataRoot + '/launches', id + '\\n'));
     console.log(JSON.stringify(result));
   `;

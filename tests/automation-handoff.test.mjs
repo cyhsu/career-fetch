@@ -5,19 +5,22 @@ import fs, { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { syncBuiltinESMExports } from 'node:module';
 import { join } from 'node:path';
-import test from 'node:test';
+import nodeTest from 'node:test';
 import { parseDraftAnswersBlockH } from '../application-answers.mjs';
-import { prepareApplication, prepareHandoff } from '../lib/automation/handoff.mjs';
 import { createRehearsal } from '../lib/automation/rehearsal.mjs';
-import { cvBundleDigest } from '../lib/automation/recovery.mjs';
-import { documentFor } from '../lib/automation/review.mjs';
-import {
-  collectQuestions, answerQuestions, answersForJob, questionOverview, reusableAnswer, revokeAnswer,
-} from '../lib/automation/questions.mjs';
-import {
-  createJob, digest, inputDigests, inputVersion, postingFingerprint, readJob, updateJob,
-} from '../lib/automation/state.mjs';
 import { toolRequired } from './required-tools.mjs';
+
+const hasWeb = fs.existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const { prepareApplication, prepareHandoff } = hasWeb ? await import('../lib/automation/handoff.mjs') : {};
+const { cvBundleDigest } = hasWeb ? await import('../lib/automation/recovery.mjs') : {};
+const { documentFor } = hasWeb ? await import('../lib/automation/review.mjs') : {};
+const {
+  collectQuestions, answerQuestions, answersForJob, questionOverview, reusableAnswer, revokeAnswer,
+} = hasWeb ? await import('../lib/automation/questions.mjs') : {};
+const {
+  createJob, digest, inputDigests, inputVersion, postingFingerprint, readJob, updateJob,
+} = hasWeb ? await import('../lib/automation/state.mjs') : {};
 
 delete process.env.CAREER_OPS_TRACKER;
 delete process.env.CAREER_OPS_PROFILE;

@@ -18,6 +18,10 @@ test('HTML CV coverage matches named, decimal and hexadecimal entities in skills
 test('HTML CV text decodes entities once, after dropping markup', () => {
   assert.equal(coverage.htmlToText('<p>&#60;b&#62; &amp;lt; &#99999999;</p>'), '<b> &lt; &#99999999;');
 });
+test('plain coverage text skips raw elements without adding Markdown heading markers', () => {
+  const html = '<!DOCTYPE html><h2>Skills</h2><script>hidden</script/><style>hidden</style data-x><p title="a > b">Rust</p>';
+  assert.equal(coverage.htmlToText(html), 'Skills Rust');
+});
 const cv = '# Example\n\n## Summary\nRust specialist.\n\n## Core Competencies\nStrategic planning | Stakeholder engagement\n\n## Skills\n- **Languages:** Python, Java, C++\n- **Infrastructure:** k8s; Terraform; AWS\n\n## Experience\nBuilt Rust services.\n';
 
 test('review list reads only the CV skills and competencies, preserving its terms', () => {

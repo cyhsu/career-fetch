@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { createRehearsal } from '../lib/automation/rehearsal.mjs';
 import { toolRequired } from './required-tools.mjs';
 
+const noWeb = !existsSync(new URL('../web/src/', import.meta.url)) && 'web/ is not present in this checkout';
 const poppler = spawnSync('which', ['pdftotext'], { encoding: 'utf8' }).stdout?.trim();
 const tools = existsSync(chromium.executablePath()) && Boolean(poppler);
 const browser = chromium.executablePath().split(/[/\\]chromium-\d+[/\\]/)[0];
@@ -32,6 +33,9 @@ async function fixture(t, { source, cap = 20 }) {
     HOME: dataRoot, USERPROFILE: dataRoot, PATH: file('bin'), TMPDIR: dataRoot, TMP: dataRoot, TEMP: dataRoot,
     CAREER_OPS_ROOT: dataRoot, CAREER_OPS_BATCH_STATE: file('batch/batch-state.tsv'),
     PLAYWRIGHT_BROWSERS_PATH: browser,
+    // The real headed handoff needs the test runner's virtual display.
+    ...(saved.DISPLAY && { DISPLAY: saved.DISPLAY }),
+    ...(saved.XAUTHORITY && { XAUTHORITY: saved.XAUTHORITY }),
   };
   write('bin/claude', `#!${process.execPath}\n` + readFileSync(join(import.meta.dirname, 'helpers/automation-pipeline-cli.mjs')),
     { mode: 0o700 });
@@ -150,7 +154,7 @@ test('T10: duplicate classifications cannot conceal missing inputs or conflictin
 });
 
 for (const source of ['scheduled', 'manual']) test(`T10: ${source} batch survives observer loss, interruption and replay`, {
-  skip: posix || (!tools && !toolRequired('browser') && 'Needs Chromium and Poppler'),
+  skip: noWeb || posix || (!tools && !toolRequired('browser') && 'Needs Chromium and Poppler'),
 }, async t => {
   const f = await fixture(t, { source });
   const { dataRoot, binPath } = f.options;
@@ -262,7 +266,7 @@ for (const source of ['scheduled', 'manual']) test(`T10: ${source} batch survive
 });
 
 test('T10: a five-offer grant buys only the five best matches; revocation blocks a fresh round', {
-  skip: posix,
+  skip: noWeb || posix,
 }, async t => {
   const f = await fixture(t, { source: 'scheduled', cap: 5 });
   const { revokeSchedule } = await import('../lib/automation/budget.mjs');

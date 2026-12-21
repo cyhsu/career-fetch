@@ -394,7 +394,7 @@ jobs:
           docker run --rm --init --ipc=host --platform linux/amd64 \
             --volume "$PWD:/work" --volume /work/node_modules \
             career-ops-cv-visual \
-            sh -c 'npm install --ignore-scripts --package-lock=false && node install-latex-engine.mjs && node test-all.mjs --needs browser,latex'
+            sh -c 'npm install --ignore-scripts --package-lock=false && node install-latex-engine.mjs && xvfb-run -a node test-all.mjs --needs browser,latex'
   dependency-audit:
     name: Dependency audit
     # Informative by design: the root has no tracked lockfile (ranges resolve

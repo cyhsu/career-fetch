@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { test } from 'node:test';
-import { guardLinkedInPosting, scheduledPreflight } from '../lib/automation/preflight.mjs';
+import nodeTest from 'node:test';
+
+const hasWeb = existsSync(new URL('../web/src/', import.meta.url));
+const test = hasWeb ? nodeTest : nodeTest.skip;
+const { guardLinkedInPosting, scheduledPreflight } = hasWeb ? await import('../lib/automation/preflight.mjs') : {};
 
 const url = 'https://www.linkedin.com/comm/jobs/view/9012345678?trk=test';
 const alternate = 'https://uk.linkedin.com/jobs/view/platform-analyst-9012345678';
@@ -48,7 +51,8 @@ test('a crash inside the extractor leaves a durable pending item across processe
   const module = new URL('../lib/automation/preflight.mjs', import.meta.url).href;
   const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
     import { guardLinkedInPosting } from ${JSON.stringify(module)};
-    await guardLinkedInPosting({ ...JSON.parse(process.argv[1]), attempt() { process.kill(process.pid, 'SIGKILL'); } });
+    const [input] = process.argv.slice(1);
+    await guardLinkedInPosting({ ...JSON.parse(input), attempt() { process.kill(process.pid, 'SIGKILL'); } });
   `, JSON.stringify(input)], { encoding: 'utf8', timeout: 10_000 });
   assert.equal(child.signal, 'SIGKILL', child.stderr);
   let calls = 0;
