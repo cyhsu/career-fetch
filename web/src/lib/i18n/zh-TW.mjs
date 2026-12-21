@@ -73,6 +73,8 @@ export const ZH_TW = {
   "Explore": "探索",
   "Scheduled scans": "排程掃描",
   "Automation": "自動化總覽",
+  "Replies": "核對回信",
+  "Daily briefing": "每日摘要",
   "Pipeline": "求職流程",
   "Follow-ups": "追蹤提醒",
   "Portals": "職缺來源",

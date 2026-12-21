@@ -1,4 +1,4 @@
-import { LayoutDashboard, Compass, ListChecks, Send, Radar, BarChart3, FileText, Files, Settings, CalendarClock, FolderOpen, Workflow } from "lucide-react";
+import { LayoutDashboard, Compass, ListChecks, Send, Radar, BarChart3, FileText, Files, Settings, CalendarClock, FolderOpen, Workflow, Mail, CalendarDays } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
 // Single source of truth for the app's primary destinations — shared by the
@@ -16,6 +16,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/scheduled-scans", label: "Scheduled scans", icon: CalendarClock },
   { href: "/automation", label: "Automation", icon: Workflow },
   { href: "/pipeline", label: "Pipeline", icon: ListChecks },
+  { href: "/tracking", label: "Daily briefing", icon: CalendarDays },
+  { href: "/replies", label: "Replies", icon: Mail },
   { href: "/followups", label: "Follow-ups", icon: Send },
   { href: "/portals", label: "Portals", icon: Radar },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },

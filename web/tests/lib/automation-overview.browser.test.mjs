@@ -41,6 +41,7 @@ test("two automation tabs converge on one pause within the next poll", {
   await b.goto(origin + "/automation");
   await tab(b).getByRole("button", { name: "暫停", exact: true }).waitFor();
   assert.equal(await b.getByRole("link", { name: "自動化總覽", exact: true }).getAttribute("href"), "/automation");
+  assert.equal(await b.getByRole("link", { name: "核對回信", exact: true }).getAttribute("href"), "/replies");
   const post = a.waitForResponse(r => r.url() === endpoint && r.request().method() === "POST");
   await pause.click();
   assert.equal((await post).status(), 200);

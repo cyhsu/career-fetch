@@ -305,6 +305,9 @@ export function FollowupsView() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl tracking-tight text-landing">{t("Follow-ups")}</h1>
+          <Link href="/tracking" className="text-sm text-brand-text underline">
+            {t.locale === "zh-TW" ? "查看追蹤信草稿與寄件紀錄" : "Review drafts and sent mail"}
+          </Link>
           <p className="mt-1 text-sm text-muted">{subtitle}</p>
           <p className="mt-2 max-w-3xl text-xs leading-relaxed text-faint">
             {rich(t("Use <b>Log</b> after you actually send an email, LinkedIn message, or call. The count and next date update automatically; status changes recalculate urgency, while <next>Next date</next> lets you pin a custom reminder."), {

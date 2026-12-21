@@ -22,6 +22,7 @@ import { ExploreProvider } from "@/components/explore/explore-provider";
 import { FirstScoreView } from "@/components/explore/first-score-view";
 import { BetaBanner } from "@/components/beta/beta-banner";
 import { UsageConsent } from "@/components/usage-consent";
+import { TrackingSetup } from "@/components/tracking-setup";
 import { WorkerPills } from "@/components/jobs/worker-pills";
 import { UsageMeter } from "@/components/usage-meter";
 import { instrumentSerif } from "@/lib/fonts";
@@ -122,7 +123,10 @@ export function AppShell({ children, followupsEnabled, tourAutoOffer = true }: {
             <PanelLeftOpen className="size-4" />
           </button>
         )}
-        <main id="main-content" tabIndex={-1} className="flex-1 overflow-x-hidden focus:outline-none">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-x-hidden focus:outline-none">
+          <TrackingSetup autoOffer={tourAutoOffer} />
+          {children}
+        </main>
         <div className="print:hidden">
           <AssistantConsole />
           <BackToTop />

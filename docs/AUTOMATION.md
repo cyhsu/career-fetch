@@ -1,5 +1,9 @@
 # Automation: recurring scans, a zero-token triage, and a follow-up sweep
 
+For the **V3 daily briefing**, opt-in read-only Google/Microsoft mail and
+calendar sync, and local notifications, see [Tracking providers](TRACKING_PROVIDERS.md).
+It is independent of paid scans and the AI sweep below.
+
 `career-fetch` offers to scan for you on a schedule ("just say *scan every 3 days*"),
 but the actual scheduling is left to your operating system. This page ships the
 recipes: how to run the scanner unattended, a cheap zero-token **triage** pass
@@ -271,6 +275,9 @@ to that job version, not to a schedule. A manual CV continuation requires
 separate cost confirmation. Form handoff supports inline native fields only,
 uses scoped answers, and leaves unknown or sensitive questions to you. Review
 windows expire after 15 minutes. No worker submits or marks a job Applied.
+
+Use `/replies` to review possible reply matches. Select one application when
+the match is ambiguous and confirm the proposed change before it is written.
 
 For a tracked evaluation in `/automation`, enable `- Web CV review: on` in
 `modes/_custom.md`, then choose **Generate and review CV (paid)** or **Continue
