@@ -2453,7 +2453,7 @@ console.log('\n5. Data contract validation');
 const systemFiles = [
   'CLAUDE.md', 'CODEX.md', 'VERSION', 'DATA_CONTRACT.md', 'docs/CODEX.md',
   'modes/_shared.md', 'modes/_profile.template.md',
-  'modes/oferta.md', 'modes/pdf.md', 'modes/scan.md',
+  'modes/oferta.md', 'modes/prepare-resume.md', 'modes/scan.md',
   'modes/heuristics/recruiter-side.md',
   'templates/states.yml', 'templates/cv-template.html',
   '.claude/skills/career-fetch/SKILL.md',
@@ -2862,7 +2862,7 @@ try {
   const cvMarkdown = '# Education\ntext\n# Work Experience\ntext\n# Projects\ntext';
   // Education first, then Projects, then Experience last: diverges from resume.md
   // (which puts Education before Experience before Projects) AND from the
-  // canonical modes/pdf.md tailoring order (#3640, which puts Experience
+  // canonical modes/prepare-resume.md tailoring order (#3640, which puts Experience
   // before Projects before Education) — genuinely scrambled rather than the
   // one documented reorder pdf.md always produces, which #3640 makes this
   // guard stop rejecting. `<div class="section-title">Projects</div><div
@@ -2882,7 +2882,7 @@ try {
   if (threw) {
     pass('validateCvSectionOrder throws on a genuinely scrambled CV by default (--allow-reorder unset)');
   } else {
-    fail('validateCvSectionOrder should throw by default when section order diverges from resume.md AND the canonical modes/pdf.md order');
+    fail('validateCvSectionOrder should throw by default when section order diverges from resume.md AND the canonical modes/prepare-resume.md order');
   }
 
   const originalWarn = console.warn;
@@ -3448,11 +3448,11 @@ if (pdfModule) {
 console.log('\n8. Mode file integrity');
 
 const expectedModes = [
-  '_shared.md', '_profile.template.md', 'oferta.md', 'pdf.md', 'scan.md',
+  '_shared.md', '_profile.template.md', 'oferta.md', 'prepare-resume.md', 'scan.md',
   'batch.md', 'apply.md', 'auto-pipeline.md', 'contacto.md', 'deep.md',
   'ofertas.md', 'pipeline.md', 'project.md', 'tracker.md', 'training.md',
   'interview.md', 'latex.md', 'latex-tex.md', 'email.md', 'add.md', 'titles.md',
-  'expand.md', 'discover.md', 'gambit.md',
+  'expand.md', 'discover.md', 'gambit.md', 'prepare-all.md', 'auto-apply.md',
   'regional/eu-swe.md',
 ];
 
@@ -3574,7 +3574,7 @@ if (shared.includes('_profile.md')) {
 
 // --- _custom.md must be READ, not just written (#1388): Sources of Truth row +
 // honor rule in _shared.md, and an explicit pre-generation read in pdf.md ---
-const pdfModeCustom = readFile('modes/pdf.md');
+const pdfModeCustom = readFile('modes/prepare-resume.md');
 const markersAppearInOrder = (text, markers) => {
   let cursor = -1;
   for (const marker of markers) {
@@ -7040,7 +7040,7 @@ if (
 
 const criticalRoutingContracts = [
   ['paste-a-JD auto-pipeline', /Pastes JD or URL\s*\|\s*auto-pipeline/],
-  ['PDF mode', /generate CV\/PDF\s*\|\s*`pdf`/i],
+  ['prepare-resume (PDF) mode', /tailored CV\/PDF for one posting\s*\|\s*`prepare-resume`/i],
   ['language modes_dir override', /language\.modes_dir:\s*modes\/(?:\{lang\}|de)/],
   ['doctor --json onboarding', /node doctor\.mjs --json/],
 ];

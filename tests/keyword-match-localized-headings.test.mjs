@@ -4,7 +4,7 @@
 // It looked for `## Keywords extracted` only. Three of the nineteen evaluation
 // modes write that; the other sixteen translate it (`## Extrahierte Keywords`,
 // `## 추출한 키워드`, ...), so their reports read as having no keywords at all,
-// and the coverage check modes/pdf.md runs on every tailored CV exited 1 on them.
+// and the coverage check modes/prepare-resume.md runs on every tailored CV exited 1 on them.
 //
 // The mode files are the input here, not a copy of their headings: evaluation
 // modes are found by their Block F heading, the keyword heading by the 15-20
@@ -71,7 +71,7 @@ for (const { rel, text } of modes) {
     const headings = keywordHeadingsIn(text);
     assert.equal(headings.length, 1,
       `expected one heading over the 15-20 keyword instruction, found ${headings.length} ${JSON.stringify(headings)}; ` +
-      'modes/pdf.md runs keyword-match.mjs on every report this mode writes');
+      'modes/prepare-resume.md runs keyword-match.mjs on every report this mode writes');
     assert.deepEqual(keywordsUnder(headings[0]), KEYWORDS,
       `"${headings[0]}" is not read: add its title to KEYWORDS_HEADINGS in keyword-match.mjs, and keep the old title, which reports on disk still carry`);
   });
@@ -114,7 +114,7 @@ check('headings that are not the keyword section are not read as one', () => {
   }
 });
 
-// ---- End to end: the call modes/pdf.md makes --------------------------------
+// ---- End to end: the call modes/prepare-resume.md makes --------------------------------
 
 check('the CLI scores a tailored HTML CV against a report written in Spanish', () => {
   const work = mkdtempSync(join(tmpdir(), 'keyword-match-l10n-'));

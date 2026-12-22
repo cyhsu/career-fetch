@@ -263,7 +263,7 @@ leser de strukturerte feltene og vedlegget side om side, så et skjema fylt ut f
    ```
 
    Den skriver ut alle stier som JSON, der `cv` → `tailored` → `html` er dokumentets sti,
-   `cv/tailored/vNNN/cv.html` på disk. Det er der `modes/pdf.md` skriver den. Les `.html`, ikke `.pdf`: samme innhold,
+   `cv/tailored/vNNN/cv.html` på disk. Det er der `modes/prepare-resume.md` skriver den. Les `.html`, ikke `.pdf`: samme innhold,
    lesbart direkte.
 2. Flere versjoner? Bundelen nøkler dem `v001`, `v002` osv. Ta den høyeste som finnes
    på disk, og legg `"version": N` til JSON-filen når du vil ha de andre stiene ved siden av.

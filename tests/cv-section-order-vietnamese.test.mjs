@@ -6,7 +6,7 @@
 // resolved no section key: `cv.sections` in config/profile.yml warned that it
 // "matched no section in this CV" and the configured order was silently not
 // applied, and the order guard compared raw titles instead of the canonical
-// modes/pdf.md order.
+// modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-vietnamese.test.mjs
 
@@ -39,7 +39,7 @@ test('sectionKey resolves the Vietnamese spellings CVs use', () => {
   assert.deepEqual(missed, []);
 });
 
-test('A Vietnamese CV in the documented modes/pdf.md order is accepted', () => {
+test('A Vietnamese CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(["Tóm tắt", "Năng lực cốt lõi", "Kinh nghiệm làm việc", "Học vấn", "Chứng chỉ", "Kỹ năng"]),
     cvMd,

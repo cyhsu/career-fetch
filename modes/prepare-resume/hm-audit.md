@@ -1,6 +1,6 @@
 # Hiring-Manager Audit of a Tailored CV
 
-An opt-in pass inside `modes/pdf.md`, run at Step 20 — between the fact gate and the PDF render — when the invocation carried `--hm-audit` or `modes/_custom.md` turns it on. Not a mode of its own: `pdf` has already loaded `_shared.md`, `_profile.md`, and `_custom.md` by the time this runs, and those rules govern what the audit may recommend.
+An opt-in pass inside `modes/prepare-resume.md`, run at Step 20 — between the fact gate and the PDF render — when the invocation carried `--hm-audit` or `modes/_custom.md` turns it on. Not a mode of its own: `pdf` has already loaded `_shared.md`, `_profile.md`, and `_custom.md` by the time this runs, and those rules govern what the audit may recommend.
 
 **Off by default, deliberately.** The pass adds a subagent dispatch plus web research on top of the tailoring, so the user asks for it rather than declining it on every PDF.
 
@@ -17,7 +17,7 @@ Two properties are load-bearing, and neither works without the other:
 
 ## Dependency
 
-Requires a tailored CV produced by `modes/pdf.md`. Normally that CV was just built by the surrounding flow; when this pass is run against an earlier application, resolve the artifact per Input 4. If none exists for the company, stop and point the user at `pdf`.
+Requires a tailored CV produced by `modes/prepare-resume.md`. Normally that CV was just built by the surrounding flow; when this pass is run against an earlier application, resolve the artifact per Input 4. If none exists for the company, stop and point the user at `pdf`.
 
 **Never audit `resume.md` itself.** That is the untailored master; auditing it produces confidently wrong verdicts about a CV the user never intends to send.
 
@@ -27,8 +27,8 @@ Requires a tailored CV produced by `modes/pdf.md`. Normally that CV was just bui
 2. **Report** at `reports/{num}-{company}-{date}.md` — read for the `**URL:**` header, archetype, and identified gaps.
 3. **JD** at `jds/{slug}.md`, or fetched from the report's `**URL:**`.
 4. **Tailored bullets** — resolve the artifact for *this* role, in order. Never parse the `.pdf`.
-   1. `/tmp/cv-{candidate}[-{report}]-{company}.json` from the same session, the path `modes/pdf.md` Step 17 wrote (it includes `-{report}` whenever a report number was assigned) — the cleanest source (`experience[].bullets[]`). This is the usual case, since the audit runs in the same `pdf` flow that wrote it.
-   2. The `html` column of this report's **CV row** in `data/pdf-index.tsv` (`report \t pdf \t html \t format \t date \t kind`, written by `generate-pdf.mjs`). Match the report number ignoring leading zeros (`008` and `8` are the same report), then take the row whose `kind` is `cv`. A row with no `kind` column predates `--kind` and counts as a CV. Skip `cover` rows: they hold the cover letter's HTML for the same report. This handles both layouts: a bundle's `cv/tailored/vNNN/cv.html` and a flat `output/{cv-stem}.html` (see `modes/pdf.md` step 18; older installs wrote `output/cv-{candidate}[-{report}]-{company}.html`).
+   1. `/tmp/cv-{candidate}[-{report}]-{company}.json` from the same session, the path `modes/prepare-resume.md` Step 17 wrote (it includes `-{report}` whenever a report number was assigned) — the cleanest source (`experience[].bullets[]`). This is the usual case, since the audit runs in the same `pdf` flow that wrote it.
+   2. The `html` column of this report's **CV row** in `data/pdf-index.tsv` (`report \t pdf \t html \t format \t date \t kind`, written by `generate-pdf.mjs`). Match the report number ignoring leading zeros (`008` and `8` are the same report), then take the row whose `kind` is `cv`. A row with no `kind` column predates `--kind` and counts as a CV. Skip `cover` rows: they hold the cover letter's HTML for the same report. This handles both layouts: a bundle's `cv/tailored/vNNN/cv.html` and a flat `output/{cv-stem}.html` (see `modes/prepare-resume.md` step 18; older installs wrote `output/cv-{candidate}[-{report}]-{company}.html`).
    3. A path the user supplies explicitly.
 
    Only if none of those resolve, fall back to the newest `output/*-cv-*.html` (or legacy `output/cv-*-{company}.html`) for this company that carries this role's report number (compare numbers ignoring leading zeros), and say that you did. Never take a file that carries a different report number: it is another role's CV. When no file carries this role's number, use the newest one that carries no report number at all, and say that you did, as long as the company has at most one role in the tracker. A CV rendered without a report number names only the candidate and company, so when the company has more than one role, ask the user which file to audit instead of picking one. If no file fits, stop as Step 1 says. Auditing the wrong CV silently is worse than asking. When reading HTML, take the `<li>` items, which the generator emits only for experience and project bullets.
@@ -43,7 +43,7 @@ Resolve the role to a report. Locate the tailored CV artifact per Input 4. Run `
 
 If the tailored CV is missing, stop here:
 
-> [Render in {language.output}: say that no tailored CV was found for {company}; that they should run `/career-fetch pdf` first; and that auditing the untailored `resume.md` instead would produce verdicts on a CV they are not sending. Keep the command literal.]
+> [Render in {language.output}: say that no tailored CV was found for {company}; that they should run `/career-fetch prepare-resume` first; and that auditing the untailored `resume.md` instead would produce verdicts on a CV they are not sending. Keep the command literal.]
 
 If a report exists with usable role context but no JD text is reachable, continue against the report's requirement summary and state the degradation in the output. If the report has no usable role context, stop and ask for the JD text or the posting URL. Partial-but-honest beats perfect-or-nothing.
 

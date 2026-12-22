@@ -47,7 +47,7 @@ if (declaredFormats.length >= 3 && ['html', 'latex', 'text'].every((f) => declar
 const routes = [
   { label: '"latex"', cue: /"latex"/, mode: 'modes/latex.md' },
   { label: '"text"', cue: /"text"/, mode: 'modes/text.md' },
-  { label: 'default', cue: /otherwise/i, mode: 'modes/pdf.md' },
+  { label: 'default', cue: /otherwise/i, mode: 'modes/prepare-resume.md' },
 ];
 
 // Where a route lands = the first `modes/<name>.md` after the cue that selects it.

@@ -43,10 +43,10 @@ const ARTIFACT_EXT = /\.(pdf|html|tex|md)$/i;
 // are legacy and are not judged.
 const CLAIMS_STANDARD = /^\d+-.*\d{4}-\d{2}-\d{2}/;
 // generate-pdf.mjs keeps a render that ran over its page budget beside the
-// deliverable as `{name}.overflow.pdf`, then `.overflow-2.pdf` (modes/pdf.md).
+// deliverable as `{name}.overflow.pdf`, then `.overflow-2.pdf` (modes/prepare-resume.md).
 // A draft is renderer-owned and temporary, so it is not judged.
 const OVERFLOW_DRAFT = /\.overflow(-\d+)?\.pdf$/i;
-// The ATS copy of a CV is `{cv-stem}.ats.pdf` (modes/pdf.md): the suffix is
+// The ATS copy of a CV is `{cv-stem}.ats.pdf` (modes/prepare-resume.md): the suffix is
 // intentional, keeps Apply from uploading it as the styled CV, and is
 // stripped before the name is parsed, so the file is still checked against its
 // report. Findings keep the original name.

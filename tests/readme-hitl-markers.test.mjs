@@ -78,10 +78,12 @@ for (const file of readmes) {
     const prose = mEnd === -1 ? null : line.slice(0, mStart) + line.slice(mEnd + '-->'.length);
     if (prose === null) {
       fail(`${file}: the HITL marker comment is never closed with -->`);
-    } else if (/never submits an application/i.test(prose)) {
-      pass(`${file}: the row states the prohibition in absolute terms`);
+    } else if (/Every mode stops before Submit/.test(prose) && /the one exception is `auto-apply`, which submits only when you start it by name/.test(prose)) {
+      // #16: the guarantee is "every mode stops before Submit", with exactly one
+      // named, opt-in exception. Anything looser reads as an implied default.
+      pass(`${file}: the row states the rule and its single named exception`);
     } else {
-      fail(`${file}: the HITL row no longer says "never submits an application"`);
+      fail(`${file}: the HITL row must say "Every mode stops before Submit" and name auto-apply as the one exception you start by name`);
     }
     const HEDGES = /\b(usually|generally|normally|typically|by default|unless|without your permission|automatically|by itself)\b/i;
     const hedge = prose === null ? null : prose.match(HEDGES);

@@ -37,7 +37,7 @@ Per-URL loop에 들어가기 전에, 대기 중인 LinkedIn 외 URL을 zero-toke
    e. **전체 auto-pipeline 실행**: Evaluation A-F -> Report .md -> `cv.output_format`에 따른 CV 출력(auto-pipeline Step 3) -> Tracker. `modes/_custom.md`가 있으면 그 안의 Pipeline Rules를 읽고 override를 여기서 적용합니다. 기본값(파일이 없거나 해당 내용이 없을 때): 표준 pipeline 실행.
    f. **Item을 완료하기 전에 결과를 처리합니다:** `needs_confirmation`이면 `modes/_shared.md` → **Agency confirmation handoff**를 따릅니다. URL을 대기에 그대로 두고, 쓰지 않은 예약 번호를 해제하고, worker의 질문을 후보자에게 전달하며, 이 공고에 대한 명시적인 답을 받은 뒤에만 재개합니다. 기다리는 동안 tracker, report, CV는 쓰지 않습니다. 다른 URL은 계속 처리해도 됩니다. Evaluation이 완료된 item만 "대기"에서 "처리 완료"로 옮깁니다: `- [x] #NNN | URL | Company | Role | Score/5 | PDF ✅/❌`.
 
-   **CV 출력 선택:** 이 단계는 `modes/auto-pipeline.md` → Step 3이며 별도의 규칙이 아닙니다. `config/profile.yml` → `cv.output_format`을 읽고 그에 따라 분기합니다: `"latex"` → `modes/latex.md`, `"text"` → `modes/text.md`, 그 외(기본값) → `modes/pdf.md`. `latex`와 `text` 경로는 score와 관계없이 HTML이나 PDF를 만들지 않으므로, tracker와 요약 표에 PDF ❌로 표시합니다. 아래 PDF gate는 기본 경로에만 적용되며, 후보자가 설정한 format을 무시하는 수단이 아닙니다.
+   **CV 출력 선택:** 이 단계는 `modes/auto-pipeline.md` → Step 3이며 별도의 규칙이 아닙니다. `config/profile.yml` → `cv.output_format`을 읽고 그에 따라 분기합니다: `"latex"` → `modes/latex.md`, `"text"` → `modes/text.md`, 그 외(기본값) → `modes/prepare-resume.md`. `latex`와 `text` 경로는 score와 관계없이 HTML이나 PDF를 만들지 않으므로, tracker와 요약 표에 PDF ❌로 표시합니다. 아래 PDF gate는 기본 경로에만 적용되며, 후보자가 설정한 format을 무시하는 수단이 아닙니다.
 
    **PDF gate (설정 가능, 기본 경로 전용):** `config/profile.yml` → `auto_pdf_score_threshold`를 읽습니다. Key가 없으면 `3.0`(이 모드의 원래 gate)을 기본값으로 씁니다. Evaluation score가 threshold보다 낮으면 PDF 생성을 건너뜁니다. Report는 평소대로 쓰고, header에 `**PDF:** not generated — run /career-fetch pdf {company-slug} to create on demand`를 표시하며, tracker에 PDF ❌로 표시합니다. Score가 threshold 이상이면 평소대로 PDF를 생성합니다.
 

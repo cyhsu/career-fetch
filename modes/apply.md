@@ -16,7 +16,7 @@ Open the form in a Playwright browser this project launches. Run `node apply-sco
 
 If Playwright is not available, ask the candidate to paste the questions or share a screenshot.
 
-Do not submit the form. Stop before Submit, Send, or Apply. Continue only after the candidate confirms they submitted it.
+Do not submit the form. Stop before Submit, Send, or Apply. Continue only after the candidate confirms they submitted it. Only `auto-apply` (`modes/auto-apply.md`), invoked by name, submits itself.
 
 ## Requirements
 
@@ -259,7 +259,7 @@ tailoring that made the application relevant.
    ```
 
    It prints every path as JSON, where `cv` → `tailored` → `html` holds the document's
-   path, `cv/tailored/vNNN/cv.html` on disk. That is where `modes/pdf.md` writes it. Read the `.html` and not the `.pdf`: same content,
+   path, `cv/tailored/vNNN/cv.html` on disk. That is where `modes/prepare-resume.md` writes it. Read the `.html` and not the `.pdf`: same content,
    readable directly.
 2. Several tailoring versions? The bundle keys them `v001`, `v002`, and so on. Take
    the highest one that exists on disk, and add `"version": N` to the JSON file when you
@@ -426,7 +426,7 @@ below).
    contain them, so a single pass surveys the form as it was, not as it is.
 6. Click Save, Next or Continue only once a full pass adds no new required
    control and every control on the list reads non-empty. Submit is the candidate's
-   click, never the agent's, so the same pass has to come back clean before the
+   click, never the agent's (outside `auto-apply`), so the same pass has to come back clean before the
    form is handed over for it.
 
 If a required field cannot be filled from the candidate's own sources, stop and ask

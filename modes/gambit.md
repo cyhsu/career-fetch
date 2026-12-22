@@ -144,7 +144,7 @@ judged in Step 8, once the CV match and the decision-maker are known.
 
 ## Step 5 — Generate the CV + cover letter (reuse the engine)
 
-Treat the synthetic JD as the JD and run the standard `modes/pdf.md` flow:
+Treat the synthetic JD as the JD and run the standard `modes/prepare-resume.md` flow:
 - Extract 15–20 keywords from the synthetic JD.
 - Tailor the Professional Summary, competencies, and experience ordering.
   NEVER invent — only reword real experience using the synthetic JD's vocabulary.

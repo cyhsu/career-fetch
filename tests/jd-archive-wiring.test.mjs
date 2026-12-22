@@ -111,16 +111,16 @@ try {
     fail(`check-jd-archive.mjs credits an unfilled template placeholder as an archive: ${unrejectedPlaceholders.join('; ')}`);
   }
 
-  const pdfDoc = readFile('modes/pdf.md');
+  const pdfDoc = readFile('modes/prepare-resume.md');
   if (!/write the JD to a scratch file[\s\S]{0,20}if it isn't already one/.test(pdfDoc)) {
-    pass('modes/pdf.md no longer phrases JD archival as conditional ("if it isn\'t already one")');
+    pass('modes/prepare-resume.md no longer phrases JD archival as conditional ("if it isn\'t already one")');
   } else {
-    fail('modes/pdf.md still phrases JD archival as conditional, not required');
+    fail('modes/prepare-resume.md still phrases JD archival as conditional, not required');
   }
   if (pdfDoc.includes('JD archival (required, #2789)')) {
-    pass('modes/pdf.md states JD archival as a required step');
+    pass('modes/prepare-resume.md states JD archival as a required step');
   } else {
-    fail('modes/pdf.md does not state JD archival as a required step');
+    fail('modes/prepare-resume.md does not state JD archival as a required step');
   }
 
   // Read-only import boundary: the ONLY fs capabilities check-jd-archive.mjs

@@ -40,7 +40,7 @@ const CANONICAL_HEADING = `## ${MARKER} (CRITICAL)`;
 // ── Derivation, not a hardcoded roster ────────────────────────────────────
 // COVERED_MODES used to be a hand-maintained list. A hardcoded coverage list
 // can only ever chase reality: #2368 named 10 modes, #2461 had to append 4,
-// and while that PR was open `modes/pdf/hm-audit.md` landed ingesting
+// and while that PR was open `modes/prepare-resume/hm-audit.md` landed ingesting
 // WebSearch results — with this validator staying green throughout. So the
 // roster is now DERIVED: any mode naming a fetch primitive is required to
 // carry the marker, which makes a newly-added ingesting mode fail closed

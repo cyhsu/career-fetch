@@ -88,10 +88,10 @@ for (const { path, kind } of shipped) {
     assert.deepEqual(
       result.findings,
       [],
-      `${rel} violates a rule the project documents in modes/pdf.md:\n`
+      `${rel} violates a rule the project documents in modes/prepare-resume.md:\n`
         + result.findings.map((f) => `  [${f.severity}] ${f.id}: ${f.detail}`).join('\n')
         + '\n\nFix the template, or — if the rule is wrong — change it in templates/ats-rules.yml '
-        + 'and in modes/pdf.md together. Do not silence it in the detector.'
+        + 'and in modes/prepare-resume.md together. Do not silence it in the detector.'
     );
   });
 }

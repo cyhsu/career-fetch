@@ -3,7 +3,7 @@
 //
 // SECTION_ALIASES had no Spanish entries, so every Spanish title fell through
 // sectionKey()'s "return the normalized title" branch. The guard then never
-// reached its canonical modes/pdf.md order (Experience before Education), and a
+// reached its canonical modes/prepare-resume.md order (Experience before Education), and a
 // Spanish CV rendered in exactly that documented order was rejected against a
 // resume.md that lists Formación first:
 //
@@ -23,7 +23,7 @@ import { validateCvSectionOrder, sectionKey } from '../generate-pdf.mjs';
 const html = titles => titles.map(t => `<div class="section-title">${t}</div>`).join('\n');
 const cvMd = '# CV\n\n## Perfil Profesional\n\n## Formación\n\n## Competencias\n\n## Experiencia Profesional\n';
 
-test('a Spanish CV in the documented modes/pdf.md order is accepted', () => {
+test('a Spanish CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(['Perfil Profesional', 'Competencias Clave', 'Experiencia Profesional', 'Formación', 'Certificaciones', 'Habilidades']),
     cvMd,

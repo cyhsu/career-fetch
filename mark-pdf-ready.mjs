@@ -16,7 +16,7 @@
  *
  * Row resolution is by REPORT NUMBER (the NNN in reports/NNN-{slug}-{date}.md),
  * not the tracker `#` column — those two numbers differ by design (see
- * modes/pdf.md step 19's own comment), and callers of this script always have
+ * modes/prepare-resume.md step 19's own comment), and callers of this script always have
  * the report number, not the tracker row id. Resolution matches
  * extractTrackerReportNumbers(row.report) against the given report number;
  * zero or 2+ matches fail closed rather than guessing.

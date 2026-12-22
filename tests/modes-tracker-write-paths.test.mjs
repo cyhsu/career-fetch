@@ -101,7 +101,7 @@ ok('oferta.md takes the salary line\'s tracker number after the merge', () => {
 
 ok('the other English steps name the writer instead of the tracker file', () => {
   assert.ok(section(read('modes/auto-pipeline.md'), '## Step 5 — Update Tracker').includes('node merge-tracker.mjs'));
-  assert.ok(section(read('modes/pdf.md'), '## Post-generation').includes('node mark-pdf-ready.mjs'));
+  assert.ok(section(read('modes/prepare-resume.md'), '## Post-generation').includes('node mark-pdf-ready.mjs'));
   const followup = read('modes/followup.md').split('\n').find(l => l.includes('Follow-up {N} sent'));
   assert.ok(followup && followup.includes('node set-status.mjs'), 'followup.md notes step does not use set-status.mjs');
 });

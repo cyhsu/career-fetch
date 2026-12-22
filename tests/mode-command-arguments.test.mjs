@@ -4,7 +4,7 @@
  * commands the modes document (#5853).
  *
  * `modes/oferta.md` defines two fixed commands, `modes/apply.md` Step 4b a
- * third and `modes/pdf.md` step 2 a fourth: the agent writes the posting URL,
+ * third and `modes/prepare-resume.md` step 2 a fourth: the agent writes the posting URL,
  * company, title, role, slug or report path to a JSON file, and the command
  * checks each value and starts `archive-posting.mjs` / `keyword-match.mjs` /
  * `application-artifacts.mjs` / `precheck-duplicate.mjs` with every value as
@@ -46,14 +46,14 @@ const LOCALIZED_KEYWORD = [
 ];
 const LOCALIZED_ARTIFACTS = ['nb/soknad.md', 'vi/ung-tuyen.md', 'zh-TW/apply.md', 'zh/apply.md'];
 const LOCALIZED_PRECHECK = ['nb/soknad.md', 'tr/pdf.md', 'zh-TW/apply.md', 'zh/apply.md'];
-const SHARED = ['modes/oferta.md', 'modes/pdf.md', 'batch/batch-prompt.md'];
+const SHARED = ['modes/oferta.md', 'modes/prepare-resume.md', 'batch/batch-prompt.md'];
 // A file listed here that loses its command fails, instead of silently leaving the check.
 const MUST_CARRY = {
   'application-artifacts.mjs': ['modes/apply.md', ...LOCALIZED_ARTIFACTS.map(f => `modes/${f}`)],
   'archive-posting.mjs': [...SHARED, ...LOCALIZED_ARCHIVE.map(f => `modes/${f}`)],
   'keyword-match.mjs': [...SHARED, ...LOCALIZED_KEYWORD.map(f => `modes/${f}`)],
   'precheck-duplicate.mjs': [
-    'modes/apply.md', 'modes/latex.md', 'modes/pdf.md', 'modes/text.md',
+    'modes/apply.md', 'modes/latex.md', 'modes/prepare-resume.md', 'modes/text.md',
     ...LOCALIZED_PRECHECK.map(f => `modes/${f}`),
   ],
 };
@@ -62,7 +62,7 @@ const CANONICAL_SOURCE = {
   'application-artifacts.mjs': 'modes/apply.md',
   'archive-posting.mjs': 'modes/oferta.md',
   'keyword-match.mjs': 'modes/oferta.md',
-  'precheck-duplicate.mjs': 'modes/pdf.md',
+  'precheck-duplicate.mjs': 'modes/prepare-resume.md',
 };
 
 const read = rel => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');

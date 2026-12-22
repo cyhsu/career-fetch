@@ -17,7 +17,7 @@ export const PAGE_FORMATS = new Set(["a4", "letter"]);
 /**
  * Fallback when no usable format is available.
  *
- * `letter`, because that is what the engine documents: modes/pdf.md's payload
+ * `letter`, because that is what the engine documents: modes/prepare-resume.md's payload
  * table says `page_format` "Defaults to `letter`". Picking a4 here would make the
  * web disagree with the CLI about the same missing field — and would silently
  * change the page size of an existing render path, which #2185 never asked for.

@@ -83,7 +83,7 @@ Read `config/profile.yml`. Check `cv.output_format`:
 
 - If `"latex"`, execute the full pipeline from `modes/latex.md`
 - If `"text"`, execute the full pipeline from `modes/text.md`
-- Otherwise (default), execute the full pipeline from `modes/pdf.md`
+- Otherwise (default), execute the full pipeline from `modes/prepare-resume.md`
 
 ## Step 4 — Draft Application Answers (only if score >= 4.5)
 

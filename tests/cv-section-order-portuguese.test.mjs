@@ -6,7 +6,7 @@
 // modes/pt/ resolved no section key: `cv.sections` in config/profile.yml
 // warned that it "matched no section in this CV" and the configured order was
 // silently not applied, and the order guard compared raw titles instead of the
-// canonical modes/pdf.md order.
+// canonical modes/prepare-resume.md order.
 //
 // Run:  node --test tests/cv-section-order-portuguese.test.mjs
 
@@ -40,7 +40,7 @@ test('sectionKey resolves the Portuguese spellings generated CVs actually use', 
   assert.deepEqual(missed, []);
 });
 
-test('a Portuguese CV in the documented modes/pdf.md order is accepted', () => {
+test('a Portuguese CV in the documented modes/prepare-resume.md order is accepted', () => {
   assert.doesNotThrow(() => validateCvSectionOrder(
     html(['Resumo Profissional', 'Competências Principais', 'Experiência Profissional', 'Formação', 'Certificações', 'Competências Técnicas']),
     cvMd,

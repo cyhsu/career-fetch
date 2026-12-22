@@ -62,7 +62,7 @@ const PAYLOAD = {
 };
 
 // The other half of the contract: the fields bold does NOT reach on this side.
-// modes/latex.md and modes/pdf.md both name this exact list, and a doc that says
+// modes/latex.md and modes/prepare-resume.md both name this exact list, and a doc that says
 // "these render `**` literally" goes stale silently unless something fails when
 // it stops being true. Widening the gate is fine — but it has to come with the
 // doc edit, and that is what these assertions force.
@@ -122,7 +122,7 @@ try {
     for (const [field, marker] of NOT_COVERED) {
       tex.includes(marker)
         ? pass(`${field} is outside the gate and keeps its literal **`)
-        : fail(`${field} no longer renders ${JSON.stringify(marker)} literally — the gate widened, so update the field lists in modes/latex.md and modes/pdf.md to match`);
+        : fail(`${field} no longer renders ${JSON.stringify(marker)} literally — the gate widened, so update the field lists in modes/latex.md and modes/prepare-resume.md to match`);
     }
   }
 } finally {

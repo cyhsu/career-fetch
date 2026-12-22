@@ -165,19 +165,19 @@ try {
   }
 
   // ── 5. The worker's mode file must not be a cwd-relative path ──
-  // The state file resolved through __dirname while `modes/pdf.md` was passed
+  // The state file resolved through __dirname while `modes/prepare-resume.md` was passed
   // bare, so running the script from anywhere else handed the worker a path
-  // that does not exist — and modes/pdf.md is where the CV fact gate
+  // that does not exist — and modes/prepare-resume.md is where the CV fact gate
   // (verify-cv-facts.mjs, step 19) is instructed. Asserted at source level, the
   // same shape as test-all's provider-pacing guard, because observing the
   // spawn argument would mean actually launching a worker.
   {
     const src = readFileSync(SCRIPT, 'utf-8');
-    const bareRelative = /(['"`])modes\/pdf\.md\1/.test(src);
+    const bareRelative = /(['"`])modes\/prepare-resume\.md\1/.test(src);
     if (!bareRelative) {
       pass('the pdf mode file is not passed as a bare cwd-relative path');
     } else {
-      fail('batch-tailor.mjs still passes a bare "modes/pdf.md" — breaks from any other cwd');
+      fail('batch-tailor.mjs still passes a bare "modes/prepare-resume.md" — breaks from any other cwd');
     }
   }
 } finally {
