@@ -100,7 +100,7 @@ test('an overflowing cover letter is reported as a cover letter, not a CV', () =
 function runCover(flags, extraEnv = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-cover-flags-'));
   mkdirSync(join(dir, 'output'));
-  writeFileSync(join(dir, 'cv.md'), 'Avery Quinn builds ledger services.\n');
+  writeFileSync(join(dir, 'resume.md'), 'Avery Quinn builds ledger services.\n');
   const payloadPath = join(dir, 'payload.json');
   const capture = join(dir, 'capture.json');
   writeFileSync(payloadPath, JSON.stringify({

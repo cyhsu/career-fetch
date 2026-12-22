@@ -44,7 +44,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 ## Paso 3 -- Detectar cambios de rol
 
-Este paso solo aplica mientras el formulario siga siendo la oferta del report: mismo empleador y misma oferta (`modes/apply.md` → Step 5 → **Posting identity**); el título no cuenta. Comprobarlo en cada formulario, aunque el título no haya cambiado y solo un report coincida con la empresa: otra oferta puede tener el mismo título, y entonces el report no debe usarse. Si varios reports coinciden con la empresa, tomar primero aquel cuya URL o req ID sea esta oferta, y preguntar al candidato si no está claro. Otro empleador, u otra oferta del mismo empleador, no es un cambio de rol: nunca adaptar a ella las respuestas del report. Elegir en su lugar **Evaluate as new** (evaluarla como oferta nueva: auto-pipeline, su propio report) o **Draft without saving** (redactar respuestas sin guardarlas en ningún report). Con **Draft without saving**, dejar de lado el report encontrado, sus respuestas y su CV adaptado, y redactar solo a partir de la oferta visible, `cv.md` y el perfil; los pasos de abajo que leen el report no aplican.
+Este paso solo aplica mientras el formulario siga siendo la oferta del report: mismo empleador y misma oferta (`modes/apply.md` → Step 5 → **Posting identity**); el título no cuenta. Comprobarlo en cada formulario, aunque el título no haya cambiado y solo un report coincida con la empresa: otra oferta puede tener el mismo título, y entonces el report no debe usarse. Si varios reports coinciden con la empresa, tomar primero aquel cuya URL o req ID sea esta oferta, y preguntar al candidato si no está claro. Otro empleador, u otra oferta del mismo empleador, no es un cambio de rol: nunca adaptar a ella las respuestas del report. Elegir en su lugar **Evaluate as new** (evaluarla como oferta nueva: auto-pipeline, su propio report) o **Draft without saving** (redactar respuestas sin guardarlas en ningún report). Con **Draft without saving**, dejar de lado el report encontrado, sus respuestas y su CV adaptado, y redactar solo a partir de la oferta visible, `resume.md` y el perfil; los pasos de abajo que leen el report no aplican.
 
 Si el rol en pantalla difiere del evaluado:
 - **Avisar al candidato**: "El rol ha cambiado de [X] a [Y]. ¿Quieres que reevalúe o que adapte las respuestas al nuevo título?"
@@ -56,7 +56,7 @@ Si el rol en pantalla difiere del evaluado:
 
 ## Paso 4 -- Analizar las preguntas del formulario
 
-Con **Draft without saving**, este paso no usa el report encontrado ni sus `## Application Answers` ni el Bloque H: tratar cada pregunta como nueva y trabajar a partir de la oferta visible, `cv.md` y el perfil.
+Con **Draft without saving**, este paso no usa el report encontrado ni sus `## Application Answers` ni el Bloque H: tratar cada pregunta como nueva y trabajar a partir de la oferta visible, `resume.md` y el perfil.
 
 Identificar TODAS las preguntas visibles:
 - Campos de texto libre (carta de presentación, "¿por qué este puesto?", motivación, etc.)
@@ -67,11 +67,11 @@ Identificar TODAS las preguntas visibles:
 
 Clasificar cada pregunta:
 - **Ya respondida en el Bloque H o en `## Application Answers`** -> retomar la respuesta existente
-- **Pregunta nueva** -> generar la respuesta desde el report + `cv.md`
+- **Pregunta nueva** -> generar la respuesta desde el report + `resume.md`
 
 ## Paso 5 -- Generar las respuestas
 
-Con **Draft without saving**, este paso no usa el report encontrado ni sus `## Application Answers` ni el Bloque H: tratar cada pregunta como nueva y trabajar a partir de la oferta visible, `cv.md` y el perfil.
+Con **Draft without saving**, este paso no usa el report encontrado ni sus `## Application Answers` ni el Bloque H: tratar cada pregunta como nueva y trabajar a partir de la oferta visible, `resume.md` y el perfil.
 
 Para cada pregunta, construir la respuesta según este esquema:
 

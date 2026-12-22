@@ -27,7 +27,7 @@ try {
   writeFileSync(join(dataRoot, 'data', 'follow-ups.md'), 'follow-ups\n');
   writeFileSync(join(dataRoot, 'data', 'outcomes', 'posting.pdf'), Buffer.from([0x25, 0x50, 0x44, 0x46, 0x00, 0xff]));
   writeFileSync(join(dataRoot, 'reports', '001-acme-2026-01-01.md'), 'report\n');
-  writeFileSync(join(dataRoot, 'cv.md'), 'cv\n');
+  writeFileSync(join(dataRoot, 'resume.md'), 'cv\n');
   writeFileSync(join(dataRoot, 'config', 'profile.yml'), 'name: x\n');
   // Not user layer: a change here is none of the guard's business.
   writeFileSync(join(dataRoot, 'scan.mjs'), '// code\n');
@@ -37,7 +37,7 @@ try {
 
   check(
     ['data/applications.md', 'data/follow-ups.md', 'data/outcomes/posting.pdf',
-      'reports/001-acme-2026-01-01.md', 'cv.md', 'config/profile.yml'].every((p) => before.has(p))
+      'reports/001-acme-2026-01-01.md', 'resume.md', 'config/profile.yml'].every((p) => before.has(p))
       && !before.has('scan.mjs') && !before.has(MARKER_FILE),
     'a snapshot covers the user layer at any depth, and nothing else',
     [...before.keys()],

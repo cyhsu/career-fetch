@@ -62,7 +62,7 @@ test("captureWriterResult passes on a reference only in the strict local:jds for
   const answer = (reference) => captureWriterResult(JSON.stringify({ ok: true, appended: true, duplicate: false, hasText: true, reference, archived: true }), "", { code: 0, signal: null });
   assert.equal(answer(good).reference, good);
   assert.equal(answer(good).archived, true);
-  for (const bad of ["local:jds/../cv.md", "/etc/passwd", "https://x.test/1", 5]) {
+  for (const bad of ["local:jds/../resume.md", "/etc/passwd", "https://x.test/1", 5]) {
     assert.equal("reference" in answer(bad), false, String(bad));
   }
 });

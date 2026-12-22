@@ -52,7 +52,7 @@ test('a genuinely scrambled Danish and Norwegian CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Sammenfatning\n\n## Kernekompetencer\n\n## Erhvervserfaring\n\n## Uddannelse\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Uddannelse", "Erhvervserfaring", "Kernekompetencer", "Sammenfatning"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

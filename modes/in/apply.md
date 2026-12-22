@@ -29,7 +29,7 @@ the rules they cite are in `modes/in/_shared.md`.
   after final exams unless the candidate says otherwise. Never fill in a
   default.
 - **Total and relevant experience:** counted from the dates in the Step 4b
-  sources of `modes/apply.md` (the tailored CV for anything it covers, `cv.md`
+  sources of `modes/apply.md` (the tailored CV for anything it covers, `resume.md`
   only for a whole section it omits), in the units the form asks for (years
   and months). Internships count only when the field asks for them. Never
   round up.

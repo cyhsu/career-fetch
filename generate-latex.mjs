@@ -13,7 +13,7 @@
  * --skip-fact-check: compile without the fact gate.
  *
  * Both modes run the CV fact gate (verify-cv-facts.mjs) on the .tex before
- * compiling, when the data root has a cv.md to check against — the same
+ * compiling, when the data root has a resume.md to check against — the same
  * condition generate-pdf.mjs uses. A blocked document is not compiled.
  *
  * Requires: a repo-local tectonic (`node install-latex-engine.mjs`, see
@@ -304,20 +304,20 @@ export async function compileLatexFile(absPath, content, outputPath, compileOnly
  * The latex and latex-tex modes hand the user a CV as sendable as the one
  * pdf mode renders, and until this ran here neither path checked it at all:
  * generate-pdf.mjs gates in code, this compiler did not. Same condition as
- * generate-pdf: no cv.md in the data root means there is nothing to check
+ * generate-pdf: no resume.md in the data root means there is nothing to check
  * against, so the gate is skipped rather than failing every claim.
  *
  * @param {string} content - the .tex source
  * @param {{root?: string, extraSources?: string[], label?: string}} [options]
  *   extraSources: further evidence files, such as the user's own source .tex in
- *   latex-tex mode, which is user-authored and may hold facts cv.md lacks.
+ *   latex-tex mode, which is user-authored and may hold facts resume.md lacks.
  * @returns {Promise<{verdict: 'pass'|'warn'|'block'|'skipped', reason?: string, result?: object}>}
  */
 export async function runLatexFactGate(content, { root = getCareerOpsRoot(), extraSources = [], label } = {}) {
-  const cvPath = join(root, 'cv.md');
-  if (!existsSync(cvPath)) return { verdict: 'skipped', reason: `no cv.md in ${root}` };
+  const cvPath = join(root, 'resume.md');
+  if (!existsSync(cvPath)) return { verdict: 'skipped', reason: `no resume.md in ${root}` };
   // Imported lazily, as generate-pdf.mjs does: a test that copies this script
-  // alone into a temp workspace has no cv.md and never reaches the import.
+  // alone into a temp workspace has no resume.md and never reaches the import.
   const { assertFacts, stripMarkup } = await import('./verify-cv-facts.mjs');
   const { voiceIssues, voiceTellMessage, voiceDashWarning, candidateOwnWords } = await import('./cv-voice.mjs');
   // An explicit --source that does not exist is a mistyped path, not an empty
@@ -327,11 +327,11 @@ export async function runLatexFactGate(content, { root = getCareerOpsRoot(), ext
   const missing = extraPaths.filter(p => !existsSync(p));
   if (missing.length) return { verdict: 'block', reason: `--source file not found: ${missing.join(', ')}` };
   const sourcePaths = [cvPath, join(root, 'article-digest.md'), ...extraPaths];
-  // The voice check allows wording the candidate wrote: cv.md, any --source
+  // The voice check allows wording the candidate wrote: resume.md, any --source
   // file, voice-dna.md, and the cv-facts allow lists. article-digest.md
   // backs facts, not phrasing.
   // Strip each file on its own. Joined first, one \begin{document} in a
-  // --source .tex file drops the cv.md lines that came before it.
+  // --source .tex file drops the resume.md lines that came before it.
   let voiceSource = '';
   for (const sourcePath of [cvPath, ...extraPaths]) {
     const source = await readFile(sourcePath, 'utf-8');
@@ -363,7 +363,7 @@ const USAGE = `Usage:
   node generate-latex.mjs <input.tex> [output.pdf] --skip-fact-check
   node generate-latex.mjs --help|-h                                # print this usage block and exit
 
-The fact gate runs when the data root has a cv.md; a blocked document is not compiled.
+The fact gate runs when the data root has a resume.md; a blocked document is not compiled.
 Requires a repo-local tectonic (${INSTALL_HINT}) or tectonic/pdflatex on PATH.`;
 
 /**

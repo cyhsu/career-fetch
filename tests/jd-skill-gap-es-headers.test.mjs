@@ -1,5 +1,5 @@
 // tests/jd-skill-gap-es-headers.test.mjs — Spanish (es-419 / es-ES)
-// requirement and closing headings must be recognized, and a Spanish cv.md
+// requirement and closing headings must be recognized, and a Spanish resume.md
 // must expose its named skills section to the gap classifier.
 //
 // Before this, REQUIREMENT_HEADER_RE knew only English and CJK headings, so a
@@ -62,7 +62,7 @@ for (const closer of [
   });
 }
 
-test('a Spanish cv.md exposes its named skills section to the classifier', () => {
+test('a Spanish resume.md exposes its named skills section to the classifier', () => {
   const cv = [
     '## Experiencia Laboral',
     '',

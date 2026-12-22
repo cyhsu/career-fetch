@@ -1,5 +1,9 @@
 # Automation: recurring scans, a zero-token triage, and a follow-up sweep
 
+For the **V3 daily briefing**, opt-in read-only Google/Microsoft mail and
+calendar sync, and local notifications, see [Tracking providers](TRACKING_PROVIDERS.md).
+It is independent of paid scans and the AI sweep below.
+
 `career-fetch` offers to scan for you on a schedule ("just say *scan every 3 days*"),
 but the actual scheduling is left to your operating system. This page ships the
 recipes: how to run the scanner unattended, a cheap zero-token **triage** pass
@@ -25,12 +29,9 @@ Four independent pieces, smallest first. You can use any of them on their own.
   — the long `scan-ats-full.mjs` sweep with `--resume` and a keep-awake wrapper, so
   a sleep mid-run does not restart it from board 0.
 
-> Everything here is **local-first**: your CV, profile, and pipeline stay on your
-> machine — none of your data is uploaded. The scan does reach out to *public*
-> job-board APIs to read listings (the same zero-key reads the manual scan makes),
-> but it sends none of your personal data with them, and the triage only reads your
-> local files. Evaluating a shortlisted role later (`/career-fetch pipeline`) is the
-> only step that spends tokens.
+> The scanner reads *public* job-board APIs without sending your personal data.
+> The files live locally. AI work, including a headless follow-up sweep, can use
+> your model provider's service and spend tokens or subscription allowance.
 
 > Companion page: [Keeping portals.yml live](KEEPING_PORTALS_LIVE.md) covers the
 > house rule that keeps the scan list itself current (companies get auto-added as
@@ -55,7 +56,7 @@ Replace `/path/to/career-ops` with your checkout path, and make sure `node` is o
 the `PATH` the scheduler uses (schedulers often run with a minimal environment — use
 an absolute path to `node` if in doubt, e.g. `which node`).
 
-Two ways to schedule, both local and token-free:
+Two ways to schedule, both local and token-free by default:
 
 - **A. A fixed scan** of `scan.mjs` on one cadence, with the OS scheduler.
 - **B. The Scheduled scans page** in the web UI, which saves several cadences and
@@ -186,9 +187,11 @@ $env:CAREER_OPS_ROOT = 'D:\career-ops-data'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File web/scripts/install-scan-schedule.ps1
 ```
 
-Run the installer again after you change them. On all three systems the worker
-appends its errors to `scheduled-jobs.log` next to the store
-(`data/scheduled-jobs.log` by default).
+Run the installer again after changing the paths or upgrading from a schedule
+that stamps its own tick. The runner checks setup before writing to the data
+root. After that check it logs errors beside the store (`data/scheduled-jobs.log`
+by default). Earlier failures go to stderr, including
+`~/Library/Logs/career-fetch-scheduler.log` for the macOS installer.
 
 #### Another scheduler
 
@@ -196,7 +199,7 @@ A container has no crontab, so the installers cannot add the worker there. Run
 `node web/scripts/scheduled-jobs-runner.mjs` every 15 minutes from any scheduler
 that can reach the checkout (a systemd timer running `docker exec`, a sidecar, a
 host cron line), and set `CAREER_OPS_SCHEDULER=external` for the web process.
-The runner stamps `<store>.tick` on every start, and the page then shows
+The runner stamps `<store>.tick` after a successful scheduled preflight, and the page then shows
 "Ready" while the last check is under 35 minutes old, and "No recent check"
 after that, instead of looking for a crontab line or a launchd agent.
 
@@ -206,6 +209,92 @@ each run. Next you decide which are worth your attention — cheaply.
 The 15-minute worker in option B also reads `data/linkedin-alerts` when that
 folder exists. A fixed `scan.mjs` job in option A does not. Running one saved
 job by hand does not either. See [docs/LINKEDIN_ALERTS.md](LINKEDIN_ALERTS.md).
+
+### Optional paid steps: off by default
+
+**Upgrading, creating a schedule or setting limits does not enable AI.** The
+option B worker can start paid evaluations **after a successful free scan** only
+for the specific schedule you enable. That includes running the worker with no
+arguments from a terminal. Running one job by hand (`--job`), checking due jobs
+from the web page (`--interactive`) and standalone scanners stay scan-only.
+The budget command doesn't install or start the worker, or govern the legacy
+batch runner and independent scripts on this page.
+
+Use the same data root as the worker. Find the saved schedule's `id` in the
+scheduled jobs store (normally `data/scheduled-jobs.json`, under `jobs`).
+Replace `SCHEDULE_ID` below with that ID, **not** a queue item or run ID.
+Run `enable` yourself only if you accept the possible charges:
+
+```sh
+node automation-budget.mjs limits 8 1
+node automation-budget.mjs enable SCHEDULE_ID evaluate 3 --accept-costs
+node automation-budget.mjs status
+node automation-budget.mjs disable SCHEDULE_ID
+```
+
+The example allows that schedule to evaluate up to **three different jobs per
+run**. Other schedules stay off. Repeat `enable` with the full list to replace
+a grant. This scheduler starts with `evaluate`; a grant for only `cv`,
+`review`, `revise` or `answer` won't start evaluations. These permissions
+do not themselves install downstream workers or authorize submission.
+**Every launch**, including
+each retry, review or revision, consumes one of the **eight shared calls per
+day**, not one per job. Manual launches through this worker count too. The day
+starts at midnight in the time zone recorded when the budget was created.
+One slot is the default; limits are not a dollar cap. A single CLI launch can
+involve multiple provider requests. Unknown costs are not zero. Subscription
+workers must also check current plan availability and respect rate limits.
+
+The scheduler needs a personalized setup and a signed-in Claude CLI on its
+own `PATH`. It rechecks setup after scanning and before paid work, then reads
+`/usage` for each evaluation. If usage is unknown or exhausted it defers work;
+it never falls back to metered billing. Only the current scan's results are
+eligible: the full sweep's saved offers, or the portal receipt's URLs matched
+to `added` history rows. It never drains the global inbox for paid work.
+It verifies postings and ranks eligible jobs before calling the worker one at
+a time. It stops after three failures in a run, without retrying a model call.
+Check `scheduled-jobs.log` beside the store for counts and reasons such as
+`pending` (supply the JD or employer link), `round_limit` and `plan_unknown`.
+Deferred jobs stay in the inbox for your review, not an automatic retry.
+
+### Reviewing background jobs
+
+Open `/automation` for local progress, outstanding questions, source checks,
+pause/resume, cancellation and a synthetic rehearsal. Closing the tab after an
+inbox evaluation has been acknowledged does not cancel it. Pasted JDs and
+manual URLs outside the inbox still use the interactive stream. Inbox jobs
+require Claude and use subscription availability unless the server explicitly
+sets `CAREER_OPS_AUTOMATION_BILLING=metered`.
+
+For scheduled preparation, enable only the steps you want, as a comma-separated
+list. `evaluate,cv,review,revise,answer` allows all stages; independent review
+also requires `- Web CV review: on` in `modes/_custom.md`. A verified score of
+4.0 permits CV preparation; only 4.5 and above can proceed to form preparation
+after a complete review. A low-fit exception needs your reason and applies only
+to that job version, not to a schedule. A manual CV continuation requires
+separate cost confirmation. Form handoff supports inline native fields only,
+uses scoped answers, and leaves unknown or sensitive questions to you. Review
+windows expire after 15 minutes. No worker submits or marks a job Applied.
+
+Use `/replies` to review possible reply matches. Select one application when
+the match is ambiguous and confirm the proposed change before it is written.
+
+For a tracked evaluation in `/automation`, enable `- Web CV review: on` in
+`modes/_custom.md`, then choose **Generate and review CV (paid)** or **Continue
+CV review (paid)**. Confirm charges for that posting only. The server checks
+the saved report, live employer posting, setup and shared budget again. A
+review hold reuses the verified draft. This does not authorize a schedule.
+After answering existing form questions, choose **Reopen form for review**.
+It rechecks the approved CV, posting and answers without buying a draft or
+submitting anything. Closing the review window withdraws its ready status.
+
+`node automation-budget.mjs pause` blocks new model launches across the root;
+`resume` lifts the pause without restoring revoked grants. Disabling a schedule
+also stops its queued paid steps at dispatch. Neither action interrupts an
+in-progress write or refunds calls. `status --json` includes individual call
+IDs, times, step usage and outcomes from `data/automation/.budget.json`. A
+worker crash can leave a slot occupied: verify the original child stopped and
+reconcile its outcome before releasing it. Never delete the file to retry.
 
 ---
 

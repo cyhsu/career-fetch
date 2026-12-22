@@ -22,7 +22,7 @@ Skill ini mengasumsikan file berikut tersedia (default career-fetch):
 
 | File | Fungsi |
 |---|---|
-| `cv.md` | CV kandidat — sumber kebenaran untuk pengalaman dan proof points |
+| `resume.md` | CV kandidat — sumber kebenaran untuk pengalaman dan proof points |
 | `article-digest.md` | Proof points ringkas dari portofolio (opsional) |
 | `config/profile.yml` | Profil kandidat — target role, kompensasi, narasi |
 | `modes/_profile.md` | Archetypes, narasi, dan deal-breakers kandidat |

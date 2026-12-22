@@ -1,7 +1,7 @@
 /**
  * handoff-gate.mjs — whether the employer window may open.
  *
- * The person reviews answers on the CareerOps page first. A required
+ * The person reviews answers on the career-fetch page first. A required
  * sponsorship, work-authorization, or compensation question the profile can
  * answer must already have a value. A résumé field this page claimed to fill
  * must have a real file. Citizenship, gender, race, disability, and veteran
@@ -10,6 +10,8 @@
  * Plain .mjs so node --test can import it without Playwright.
  */
 import { isResumeLabel } from "./resume-label.mjs";
+import { isAiDirectedField } from "./ai-directed-field.mjs";
+import { reusableQuestion } from "./reusable-question.mjs";
 
 const EEO_OR_STATUS =
   /\b(citizen|citizenship|nationality|gender|race|racial|ethnicity|ethnic|disability|disabled|veteran|permanent basis|permanent resident)\b/i;
@@ -72,6 +74,80 @@ export function resumeFieldNotice({ label, cvAttached = false } = {}) {
 
 function blank(value) {
   return value == null || String(value).trim() === "";
+}
+
+// Native hints repeat the label. Keep all other context, including disabled
+// choices, placeholders and aria-describedby, in the T06/T08 identity.
+export function handoffQuestion({ label, type, hints, options = null, maxLength = null }) {
+  const context = hints?.filter(text => text && text !== label) ?? null;
+  return { question: label, options, maxLength, type, hints: context };
+}
+
+/**
+ * Strict automation gate, separate from the interactive editor below. Never
+ * reuse positional ids, even when the field count stays the same.
+ */
+export function matchHandoffFields(fields, answers) {
+  const byLabel = new Map();
+  let resume;
+  for (const field of fields) {
+    const { label, options, hints = [] } = field;
+    const texts = [label, ...hints, ...(options ?? [])].filter(Boolean);
+    if (texts.some(text => isAiDirectedField({ label: text }))) {
+      return { reason: "ai_directed", field: label };
+    }
+    if (field.type === "password") return { reason: "login", field: label };
+    if (texts.some(text => !reusableQuestion(text))) return { reason: "sensitive", field: label };
+    if (!label || field.unsupported || byLabel.has(label)) {
+      return { reason: "unsupported_field", field: label };
+    }
+    if (field.type === "file") {
+      if (resume || !isResumeLabel(label)) return { reason: "unsupported_field", field: label };
+      resume = field;
+    } else {
+      byLabel.set(label, field);
+    }
+  }
+  if (!resume) return { reason: "resume_missing" };
+  const questions = [];
+  for (const { question, answer } of answers) {
+    const field = byLabel.get(question);
+    if (!field) return { reason: "questions_changed", field: question };
+    byLabel.delete(question);
+    const { options = null, maxLength = null } = field;
+    if (blank(answer)) return { reason: "blank", field: question };
+    if ((options && !options.includes(answer)) || (maxLength !== null && answer.length > maxLength)) {
+      return { reason: "questions_changed", field: question };
+    }
+    questions.push(handoffQuestion(field));
+  }
+  for (const field of byLabel.values()) {
+    return { reason: field.required ? "new_required" : "questions_changed", field: field.label };
+  }
+  return { questions, resume };
+}
+
+/** Check what the browser holds, not what the fill operation reported. */
+export function verifyHandoffReadback({ sessionValid, fields, answers, reviewedPdf }) {
+  if (sessionValid !== true) return { reason: "session_expired" };
+  const match = matchHandoffFields(fields, answers);
+  if (match.reason) return match;
+  const { resume, questions } = match;
+  if (!reviewedPdf || resume.attachment !== reviewedPdf || resume.invalid) {
+    return { reason: "attachment_mismatch", field: resume.label };
+  }
+  for (const { question, answer } of answers) {
+    const field = fields.find(f => f.label === question);
+    if (field.type === "select" && (field.placeholderSelected || field.value !== answer)) {
+      return { reason: "option_reset", field: question };
+    }
+    if (blank(field.value)) return { reason: "blank", field: question };
+    if (field.value !== answer || field.invalid) {
+      const truncated = field.value !== answer && answer.startsWith(field.value);
+      return { reason: truncated ? "truncated" : "value_mismatch", field: question };
+    }
+  }
+  return { questions, attachment: resume.attachment };
 }
 
 /**

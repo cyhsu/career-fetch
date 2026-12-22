@@ -5,7 +5,7 @@
  * /api/apply/fill uploads the tailored CV that `pdf` mode built for this offer,
  * resolved by resolveTailoredCv(). /api/apply/prefill drafts the structured
  * answers typed into that same form. When the prompt sends the planner to master
- * cv.md, a reviewer reads a resume and a set of answers that disagree: bullets
+ * resume.md, a reviewer reads a resume and a set of answers that disagree: bullets
  * are reselected per offer, role framing is rewritten toward the employer's
  * domain, and engagements are regrouped. The candidate never sees the mismatch,
  * because both halves look right on their own.
@@ -77,7 +77,7 @@ async function withWorkspace(fn, { html = true, manifest = true, outsideHtml = f
   const root = mkdtempSync(join(tmpdir(), "prefill-cv-"));
   mkdirSync(join(root, "output"), { recursive: true });
   mkdirSync(join(root, "data"), { recursive: true });
-  writeFileSync(join(root, "cv.md"), "# Master CV\n");
+  writeFileSync(join(root, "resume.md"), "# Master CV\n");
   writeFileSync(join(root, PDF_REL), "stub-pdf-bytes");
   if (html) writeFileSync(join(root, HTML_REL), "<html>tailored</html>");
   // A hand-edited manifest row can name a real file outside the workspace. The
@@ -128,20 +128,20 @@ test("the prefill prompt names the very document the fill route attaches", async
       `the planner drafts answers the reviewer reads beside the attached CV, so the prompt must name it (${cvSource})`,
     );
     assert.ok(
-      !/Read cv\.md/.test(prompt),
-      "master cv.md was named as the source while a tailored CV is being uploaded to the same form",
+      !/Read resume\.md/.test(prompt),
+      "master resume.md was named as the source while a tailored CV is being uploaded to the same form",
     );
-    assert.match(prompt, /cv\.md is the fallback only/);
+    assert.match(prompt, /resume\.md is the fallback only/);
   });
 });
 
-test("with no tailored CV, the prompt still sends the planner to cv.md", async () => {
+test("with no tailored CV, the prompt still sends the planner to resume.md", async () => {
   await withWorkspace(async () => {
     const attached = await resolveTailoredCv("Nothing Built Here");
     assert.equal(attached, null);
 
     const prompt = buildAnswerPrompt({ title: "Nothing Built Here — Staff Engineer", fields: FIELDS, cvSource: null });
-    assert.match(prompt, /Read cv\.md/);
+    assert.match(prompt, /Read resume\.md/);
   });
 });
 

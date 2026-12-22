@@ -33,7 +33,7 @@ Backend platform role focusing on distributed systems in Go and Node.js.
 ## B) Match with CV
 | Requirement | Match | Evidence |
 |---|---|---|
-| Node.js | Strong | cv.md: five years of Node.js services |
+| Node.js | Strong | resume.md: five years of Node.js services |
 
 ## C) Level and Strategy
 Targeted at senior level with solid engineering ownership.

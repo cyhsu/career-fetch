@@ -11,7 +11,7 @@ import path from "node:path";
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "career-ops-cv-studio-reference-"));
 for (const dir of ["reports", "output", "jds"]) fs.mkdirSync(path.join(root, dir));
-fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 
 const cv = (company, bullets) => `<html><body><div class="page">
   <div class="header"><h1>Not a real candidate</h1></div>

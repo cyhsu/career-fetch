@@ -78,6 +78,5 @@
 # ── Area owners ────────────────────────────────────────────────────────────
 # Not red lines: day-to-day areas, routed to whoever carries them.
 /tests/     @cyhsu
-/dashboard/ @cyhsu
 /providers/       @cyhsu
 /tests/providers/ @cyhsu

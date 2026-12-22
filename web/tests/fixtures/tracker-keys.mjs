@@ -21,5 +21,5 @@ fs.writeFileSync(path.join(root, "data/applications.md"), `# Fictional browser f
 | 13 | 2026-10-02 | Fixture Gamma | Analyst | 3.6/5 | Evaluated | — | | Fictional fixture only |
 `);
 fs.writeFileSync(path.join(root, "reports/011-fixture-alpha.md"), "# Fixture Alpha — Engineer\n\nFictional browser test report.\n");
-fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 console.log(root);

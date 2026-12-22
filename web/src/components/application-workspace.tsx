@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Download, FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { selectApplicationKit } from "@/lib/application-kit-selection.mjs";
+import { ReusableAnswer } from "@/components/answers/reusable-answer";
+import { CvReviewPanel } from "@/components/cv-review-panel";
+import type { CvReview } from "@/lib/cv-review";
 
 type Outreach = {
   linkedinRecruiterNote?: string;
@@ -61,6 +64,7 @@ type Answer = {
 };
 
 type Kit = {
+  review?: CvReview;
   id: string; company: string; role: string; createdAt: string; appliedAt: string | null;
   jobDescription?: string; formQuestions?: string;
   fitSummary: string; matchScore: number | null; gaps: string[]; answers: Answer[];
@@ -726,6 +730,7 @@ function KitView({
               rows={Math.min(8, Math.max(2, a.answer.split("\n").length + 1))}
               className="mt-2 w-full rounded-lg border border-border bg-background/60 p-3 text-base sm:text-sm"
             />
+            <ReusableAnswer key={a.question} label={a.question} value={a.answer} onUse={answer => updateAnswer(i, answer)} />
           </div>
         )) : (
           <p className="text-xs text-muted">No specific application form questions provided.</p>
@@ -734,6 +739,7 @@ function KitView({
 
       {/* Tailored CV */}
       <Panel title="Tailored CV / résumé">
+        <CvReviewPanel review={kit.review} />
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface/30 px-3.5 py-2">
           <span className="text-[11px] text-muted">Tailored to {kit.company}</span>
           <span className="text-[11px] font-mono text-faint">Standard single-column format</span>

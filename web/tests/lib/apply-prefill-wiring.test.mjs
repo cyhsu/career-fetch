@@ -10,7 +10,7 @@
  *
  * Drop `cvSource` from the buildAnswerPrompt call, pass it `cvPath`, or send
  * the prefill only { sessionId, cliId }. Every one of those cases still passes
- * while the bug is fully back, with the planner drafting from master cv.md, or
+ * while the bug is fully back, with the planner drafting from master resume.md, or
  * from a raw PDF, beside a tailored attachment.
  *
  * Driving the route itself would need a live apply session and a spawned CLI.
@@ -32,14 +32,14 @@ const provider = readFileSync(join(root, "src/components/apply/apply-provider.ts
 
 test("the prefill route hands buildAnswerPrompt the applyCvSource result", () => {
   // The call this PR exists to change. Without the argument the prompt falls
-  // back to its cv.md wording and the resolver above it is dead code.
+  // back to its resume.md wording and the resolver above it is dead code.
   //
   // The name alone is too weak. `cvSource: cvPath` carries the name and hands
   // the planner the raw PDF that applyCvSource() exists to translate, so pin
   // the value: the applyCvSource() call, or the name holding its result.
   const args = promptArgs();
   const entry = args.match(/\bcvSource\b\s*(?::([^,}]*))?/);
-  assert.ok(entry, "prefill/route.ts must pass cvSource to buildAnswerPrompt, or the planner reads master cv.md");
+  assert.ok(entry, "prefill/route.ts must pass cvSource to buildAnswerPrompt, or the planner reads master resume.md");
 
   const value = (entry[1] ?? "cvSource").trim();
   if (value.includes("applyCvSource(")) return;

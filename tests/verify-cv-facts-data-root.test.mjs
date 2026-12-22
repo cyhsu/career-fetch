@@ -1,12 +1,12 @@
 // tests/verify-cv-facts-data-root.test.mjs — the fabrication gate has to read
-// the user's actual cv.md.
+// the user's actual resume.md.
 //
 // verify-cv-facts.mjs enforces the Source-of-Truth Boundary rule AGENTS.md
 // states as "Keywords get reformulated, never fabricated": every metric-like
 // claim in a generated CV must appear in a primary source file. Its defaults
 // resolved neither the sources nor its config from the user's data root:
 //
-//   const DEFAULT_SOURCES = ['cv.md', 'article-digest.md'];        // -> cwd
+//   const DEFAULT_SOURCES = ['resume.md', 'article-digest.md'];        // -> cwd
 //   const DEFAULT_CONFIG  = join(ROOT, 'config', 'cv-facts.json'); // -> CODE root
 //
 // One invocation therefore failed in both directions at once. With no sources
@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
-// The claim is present verbatim in cv.md, so a correct gate passes it. That is
+// The claim is present verbatim in resume.md, so a correct gate passes it. That is
 // the whole measurement: a gate reading no sources reports it as fabricated.
 const CV = '# CV\n\n- Led a team of 12 engineers.\n- Cut deploy time by 40 minutes.\n';
 const GENERATED = '# Generated CV\n\n- Led a team of 12 engineers.\n';
@@ -46,7 +46,7 @@ const GENERATED = '# Generated CV\n\n- Led a team of 12 engineers.\n';
 function fixture({ withConfig = false } = {}) {
   const dataRoot = mkdtempSync(join(tmpdir(), 'career-ops-factgate-'));
   const decoyCwd = mkdtempSync(join(tmpdir(), 'career-ops-factdecoy-'));
-  writeFileSync(join(dataRoot, 'cv.md'), CV);
+  writeFileSync(join(dataRoot, 'resume.md'), CV);
   writeFileSync(join(dataRoot, 'generated.md'), GENERATED);
   if (withConfig) {
     mkdirSync(join(dataRoot, 'config'), { recursive: true });
@@ -72,7 +72,7 @@ function run(f, args = []) {
   return { ...r, all: `${r.stdout ?? ''}${r.stderr ?? ''}` };
 }
 
-test('a claim copied verbatim from the user cv.md is not reported as fabricated', () => {
+test('a claim copied verbatim from the user resume.md is not reported as fabricated', () => {
   const f = fixture();
   try {
     const r = run(f);
@@ -143,11 +143,11 @@ test('library calls resolve a relative source path against the data root, the CL
   try {
     process.env.CAREER_OPS_ROOT = f.dataRoot;
     process.chdir(f.decoyCwd);
-    const lib = verifyFacts(GENERATED, { sourcePaths: ['cv.md'], configPath: '/nonexistent' });
+    const lib = verifyFacts(GENERATED, { sourcePaths: ['resume.md'], configPath: '/nonexistent' });
     assert.equal(lib.verdict, 'pass', `a relative source was looked up in the working directory:\n${JSON.stringify(lib).slice(0, 400)}`);
 
-    writeFileSync(join(f.decoyCwd, 'cv.md'), CV);
-    const r = spawnSync(process.execPath, [join(ROOT, 'verify-cv-facts.mjs'), join(f.dataRoot, 'generated.md'), '--source', 'cv.md', '--config', '/nonexistent'], {
+    writeFileSync(join(f.decoyCwd, 'resume.md'), CV);
+    const r = spawnSync(process.execPath, [join(ROOT, 'verify-cv-facts.mjs'), join(f.dataRoot, 'generated.md'), '--source', 'resume.md', '--config', '/nonexistent'], {
       cwd: f.decoyCwd, encoding: 'utf-8', timeout: 60_000,
       env: { ...process.env, CAREER_OPS_ROOT: f.dataRoot, CAREER_OPS_DATA_DIR: '' },
     });

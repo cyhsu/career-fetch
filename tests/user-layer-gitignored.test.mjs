@@ -161,14 +161,14 @@ if (!line) {
   }
 }
 
-// safe-write.ts names backups like `cv.md.bak-2026-08-05T16-55-08-641Z`.
+// safe-write.ts names backups like `resume.md.bak-2026-08-05T16-55-08-641Z`.
 // The old `*.bak` pattern did not match those timestamped paths, so a
 // reflexive `git add .` could stage PII sitting in the repo root.
 const timestampedBackupProbes = [
-  'cv.md.bak-2026-08-05T16-55-08-641Z',
+  'resume.md.bak-2026-08-05T16-55-08-641Z',
   'config/profile.yml.bak-2026-08-05T16-55-08-641Z',
   'portals.yml.bak-2026-08-05T16-55-08-641Z',
-  'cv.md.bak10',
+  'resume.md.bak10',
 ];
 
 for (const path of timestampedBackupProbes) {
@@ -187,13 +187,13 @@ for (const path of timestampedBackupProbes) {
 // It exists only between the write and the rename, so a passing rename leaves
 // nothing. A rename that THROWS does: Windows contention for the destination
 // handle (the #3006/#3046 class), ENOSPC, a read-only mount. What it leaves is
-// a byte-for-byte copy of cv.md / profile.yml / portals.yml under a second
+// a byte-for-byte copy of resume.md / profile.yml / portals.yml under a second
 // name — the same PII the backup probes above exist for, reached by a different
 // door.
 const atomicWriteTempProbes = [
-  '.cv.md.4821.1755900000000.1e0d6a0e-1b7c-4a1a-9f4a-7c1d2b3e4f56.tmp',
+  '.resume.md.4821.1755900000000.1e0d6a0e-1b7c-4a1a-9f4a-7c1d2b3e4f56.tmp',
   '.applications.md.4821.1755900000000.1e0d6a0e.tmp',
-  'cv.md.tmp-4821-1e0d6a0e-1b7c-4a1a-9f4a-7c1d2b3e4f56',
+  'resume.md.tmp-4821-1e0d6a0e-1b7c-4a1a-9f4a-7c1d2b3e4f56',
   'config/profile.yml.tmp-4821-1e0d6a0e',
   'portals.yml.tmp-4821-1e0d6a0e',
 ];
@@ -304,7 +304,7 @@ for (const path of derivedIndexProbes) {
 
 // Files the probes above never reach (#6535). reports/ was covered for markdown
 // only, so an exported PDF or HTML copy of an evaluation sat beside it
-// unignored. A CV exported or saved at the repo root under any name but cv.md
+// unignored. A CV exported or saved at the repo root under any name but resume.md
 // was covered by nothing, and no-user-data.yml has no rule for those names
 // either. The rules are root-anchored, which the docs/ probe pins: a PDF the
 // repo adds under a subdirectory must stay committable. The uppercase probes

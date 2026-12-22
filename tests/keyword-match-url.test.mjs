@@ -19,7 +19,7 @@ const {
 } = await import(pathToFileURL(join(ROOT, 'keyword-match.mjs')).href);
 
 const dir = mkdtempSync(join(tmpdir(), 'kw-url-'));
-const cvPath = join(dir, 'cv.md');
+const cvPath = join(dir, 'resume.md');
 writeFileSync(cvPath, '# Candidate\n\nBuilt Python services and Docker images.\n');
 
 function runCli(extraArgs) {

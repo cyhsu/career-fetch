@@ -22,7 +22,7 @@ function fixture(t, overrides = {}) {
     mkdirSync(join(root, dir));
   }
   const files = {
-    'cv.md': '# Example Candidate\n',
+    'resume.md': '# Example Candidate\n',
     'config/profile.yml': 'scan:\n  extractor: cli\n',
     'portals.yml': 'tracked_companies: []\njob_boards: []\n',
     'modes/_profile.md': '# Backend targeting\n',

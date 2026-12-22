@@ -66,7 +66,7 @@ writeFileSync(join(fixtureRoot, 'config', 'profile.yml'), [
 writeFileSync(join(fixtureRoot, 'modes', '_profile.md'), 'PROFILE_MD_SENTINEL_REMOTE_ONLY\n');
 writeFileSync(join(fixtureRoot, 'modes', '_shared.md'), 'SHARED CONTEXT\n');
 writeFileSync(join(fixtureRoot, 'modes', 'oferta.md'), 'EVALUATION MODE\n');
-writeFileSync(join(fixtureRoot, 'cv.md'), 'CANDIDATE CV\n');
+writeFileSync(join(fixtureRoot, 'resume.md'), 'CANDIDATE CV\n');
 
 let capturedSystemPrompt = '';
 const responseText = [

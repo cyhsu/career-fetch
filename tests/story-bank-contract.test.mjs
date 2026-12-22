@@ -329,8 +329,8 @@ test('table rows after a story inherit only its denial, never a confirmation', (
   const after = (marker) => `### [Ops] Story\n**A (Action):** a\n**Provenance:** ${marker}\n\n${BLOCK_F_TABLE}\n`;
   const rowClaim = (md) => claimsOf(md).find((c) => c.includes('200 employees'));
   assert.match(rowClaim(after('user-cannot-confirm')), /^userCannotConfirm: /);
-  // source: cv.md would launder separate Block F rows into `existing`.
-  assert.match(rowClaim(after('source: cv.md')), /^derivedUnverified: /);
+  // source: resume.md would launder separate Block F rows into `existing`.
+  assert.match(rowClaim(after('source: resume.md')), /^derivedUnverified: /);
 });
 
 test('text before the first story belongs to no story and is not scanned', () => {

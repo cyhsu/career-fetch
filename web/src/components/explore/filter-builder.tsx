@@ -1,14 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { X, Ban, Clock, MapPin, ChevronDown, SlidersHorizontal } from "lucide-react";
+import { X, Ban, Clock, MapPin, ChevronDown, SlidersHorizontal, DollarSign, Building2, Briefcase } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { ATS_LABEL, ATS_SOURCES, cleanChips, type AtsSource, type ExploreFilters } from "@/lib/explore";
+import {
+  ATS_LABEL,
+  ATS_SOURCES,
+  EMPLOYMENT_TYPES,
+  WORKPLACE_TYPES,
+  cleanChips,
+  type AtsSource,
+  type EmploymentType,
+  type ExploreFilters,
+  type WorkplaceType,
+} from "@/lib/explore";
 import { commitsOnPaste, commitsOnType, splitChipText } from "@/lib/chip-text.mjs";
-
-import { CHINA_PRESET, CHINA_SOURCES, EMPLOYER_LABEL } from "@/lib/employer-preset.mjs";
-import type { EmployerSource } from "@/lib/explore";
 import { useT } from "@/components/i18n-provider";
+import { KeywordSuggestions } from "./keyword-suggestions";
 import type { T } from "@/lib/i18n";
 
 function translateRecency(t: T, label: string): string {
@@ -125,6 +133,66 @@ function KeywordField({
 const QUOTE_HINT_CITY = "explore-quote-hint-city";
 const QUOTE_HINT_MORE = "explore-quote-hint-more";
 
+// Salary steps in annual USD. 0 = no limit.
+const SALARY_STEPS = [0, 60_000, 80_000, 100_000, 120_000, 140_000, 160_000, 180_000, 200_000, 250_000, 300_000];
+
+function salaryText(t: T, n: number, none: string): string {
+  return n ? `$${Math.round(n / 1000)}k` : t(none);
+}
+
+function workplaceText(t: T, w: WorkplaceType): string {
+  return w === "remote" ? t("Remote") : w === "hybrid" ? t("Hybrid") : t("On-site");
+}
+
+function employmentText(t: T, e: EmploymentType): string {
+  switch (e) {
+    case "full_time":
+      return t("Full-time");
+    case "part_time":
+      return t("Part-time");
+    case "contract":
+      return t("Contract");
+    case "temporary":
+      return t("Temporary");
+    case "internship":
+      return t("Internship");
+  }
+}
+
+function Toggles<V extends string>({
+  values,
+  selected,
+  label,
+  onChange,
+}: {
+  values: readonly V[];
+  selected: V[];
+  label: (v: V) => string;
+  onChange: (next: V[]) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {values.map((v) => {
+        const on = selected.includes(v);
+        return (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(on ? selected.filter((x) => x !== v) : [...selected, v])}
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-[44px]",
+              on ? "border-brand/40 bg-brand-soft text-brand-text" : "border-border text-muted hover:text-foreground",
+            )}
+          >
+            {label(v)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function QuoteHint({ id }: { id: string }) {
   const t = useT();
   return <p id={id} className="mt-1 text-[11px] text-faint">{t("An entry with a comma goes in double quotes: \"Portland, OR\".")}</p>;
@@ -150,7 +218,6 @@ export function FilterBuilder({
   seededFrom?: string[];
   disabled?: boolean;
 }) {
-  const employer = filters.preset === CHINA_PRESET;
   const [advanced, setAdvanced] = useState(false);
   const t = useT();
   const set = (patch: Partial<ExploreFilters>) => onChange({ ...filters, ...patch });
@@ -163,34 +230,26 @@ export function FilterBuilder({
   return (
     <fieldset disabled={disabled} className="space-y-4">
       <style>{STYLE}</style>
-      <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium">{t("Discovery sources")}</legend>
-        <div className="flex flex-wrap gap-4 text-sm">
-          <label className="inline-flex items-center gap-2"><input type="radio" name="explore-preset" checked={!employer} onChange={() => set({ preset: undefined })} />{t("Public ATS network")}</label>
-          <label className="inline-flex items-center gap-2"><input type="radio" name="explore-preset" checked={employer} onChange={() => set({ preset: CHINA_PRESET, employers: [...CHINA_SOURCES] as EmployerSource[] })} />{t("China employer preset")}</label>
-        </div>
-      </fieldset>
-      {employer && <fieldset aria-describedby="employer-scope employer-selection">
-        <legend className="mb-2 text-[13px] font-medium">{t("Employers")}</legend>
-        <div className="flex flex-wrap gap-4">{CHINA_SOURCES.map(id => <label key={id} className="inline-flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={filters.employers?.includes(id as EmployerSource) ?? false} onChange={e => set({ employers: e.target.checked ? [...(filters.employers ?? []), id as EmployerSource] : (filters.employers ?? []).filter(x => x !== id) })} />{EMPLOYER_LABEL[id as keyof typeof EMPLOYER_LABEL]}
-        </label>)}</div>
-        <p id="employer-selection" className="mt-2 text-xs text-muted">{filters.employers?.length ? t("Only selected employers will be scanned.") : t("Select at least one employer to start a scan.")}</p>
-        <p id="employer-scope" className="mt-2 text-xs text-muted">{t("Employer selection does not guarantee mainland-China, technical or experienced-hire eligibility. Check the original JD. Role and location terms are optional; unknown locations may remain, and remote titles may match. Locations are term filters, not eligibility checks. No posting-date cutoff applies. Other ATS filters are inactive for this preset. Coverage is limited to 10 pages per employer; limits or source problems are reported as incomplete.")}</p>
-      </fieldset>}
 
       <div>
-        <Label hint={filters.positive.length === 0 ? (employer ? t("empty = all titles") : t("empty = every fresh posting")) : undefined}>{t("Roles to find")}</Label>
+        <Label hint={filters.positive.length === 0 ? t("empty = every fresh posting") : undefined}>{t("Roles to find")}</Label>
         <KeywordField ariaLabel={t("Roles to find")} values={filters.positive} tone="inc" placeholder={t("AI platform, ML infrastructure, staff engineer…")} onChange={(v) => set({ positive: v })} />
-        {!employer && seededFrom.length > 0 && filters.positive.length > 0 && (
+        {seededFrom.length > 0 && filters.positive.length > 0 && (
           <p className="mt-1 text-[11px] text-faint">{t("Seeded from your {sources} — edit freely.", { sources: seededFrom.join(" + ") })}</p>
         )}
+        <KeywordSuggestions
+          positive={filters.positive}
+          salaryMin={filters.salaryMin}
+          salaryMax={filters.salaryMax}
+          onAdd={(kw) => set({ positive: cleanChips([...filters.positive, kw]) })}
+          onSalary={(min, max) => set({ salaryMin: min, salaryMax: max })}
+        />
       </div>
 
-      {!employer && <div>
+      <div>
         <Label>{t("Exclude")}</Label>
         <KeywordField ariaLabel={t("Exclude")} values={filters.negative} tone="exc" placeholder={t("manager, sales, contract…")} onChange={(v) => set({ negative: v })} />
-      </div>}
+      </div>
 
       <div>
         <Label hint={t("matches any city, region, country, or Remote")}>
@@ -201,7 +260,7 @@ export function FilterBuilder({
         <KeywordField
           values={filters.allow}
           tone="inc"
-          placeholder={t("Toronto, \"Portland, OR\", Remote…")}
+          placeholder={t("Austin, \"Portland, OR\", Remote…")}
           ariaLabel={t("City or location")}
           describedBy={QUOTE_HINT_CITY}
           onChange={(v) => set({ allow: v })}
@@ -209,7 +268,7 @@ export function FilterBuilder({
         <QuoteHint id={QUOTE_HINT_CITY} />
       </div>
 
-      {!employer && <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
         <div className="min-w-[18rem]">
           <Label hint={t("postings published in this window")}>
             <span className="inline-flex items-center gap-1.5">
@@ -254,9 +313,78 @@ export function FilterBuilder({
             })}
           </div>
         </div>
-      </div>}
+      </div>
 
-      {!employer && <button
+      <div>
+        <Label hint={t("annual USD; postings with no salary are kept and labeled")}>
+          <span className="inline-flex items-center gap-1.5">
+            <DollarSign className="size-3.5 text-muted" /> {t("Salary range")}
+          </span>
+        </Label>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <select
+            aria-label={t("Minimum salary")}
+            value={filters.salaryMin}
+            onChange={(e) => {
+              const min = Number(e.target.value);
+              set({ salaryMin: min, salaryMax: filters.salaryMax && filters.salaryMax < min ? 0 : filters.salaryMax });
+            }}
+            className="rounded-md border border-border bg-surface px-2 py-1 max-sm:min-h-[44px]"
+          >
+            {SALARY_STEPS.map((n) => (
+              <option key={n} value={n}>
+                {salaryText(t, n, "No minimum")}
+              </option>
+            ))}
+          </select>
+          <span className="text-faint">{t("to")}</span>
+          <select
+            aria-label={t("Maximum salary")}
+            value={filters.salaryMax}
+            onChange={(e) => set({ salaryMax: Number(e.target.value) })}
+            className="rounded-md border border-border bg-surface px-2 py-1 max-sm:min-h-[44px]"
+          >
+            {SALARY_STEPS.filter((n) => n === 0 || n >= filters.salaryMin).map((n) => (
+              <option key={n} value={n}>
+                {salaryText(t, n, "No maximum")}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+        <div>
+          <Label hint={filters.workplace.length === 0 ? t("any") : undefined}>{t("Workplace")}</Label>
+          <Toggles values={WORKPLACE_TYPES} selected={filters.workplace} label={(v) => workplaceText(t, v)} onChange={(v) => set({ workplace: v })} />
+        </div>
+        <div>
+          <Label hint={filters.employment.length === 0 ? t("any") : undefined}>
+            <span className="inline-flex items-center gap-1.5">
+              <Briefcase className="size-3.5 text-muted" /> {t("Employment type")}
+            </span>
+          </Label>
+          <Toggles values={EMPLOYMENT_TYPES} selected={filters.employment} label={(v) => employmentText(t, v)} onChange={(v) => set({ employment: v })} />
+        </div>
+      </div>
+      <p className="-mt-2 text-[11px] text-faint">{t("A posting that doesn't say its workplace or employment type is kept.")}</p>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <Label hint={filters.onlyCompanies.length === 0 ? t("empty = any company") : undefined}>
+            <span className="inline-flex items-center gap-1.5">
+              <Building2 className="size-3.5 text-muted" /> {t("Only these companies")}
+            </span>
+          </Label>
+          <KeywordField ariaLabel={t("Only these companies")} values={filters.onlyCompanies} tone="inc" placeholder={t("Stripe, Datadog…")} onChange={(v) => set({ onlyCompanies: v })} />
+        </div>
+        <div>
+          <Label>{t("Skip these companies")}</Label>
+          <KeywordField ariaLabel={t("Skip these companies")} values={filters.excludeCompanies} tone="exc" placeholder={t("A company you left…")} onChange={(v) => set({ excludeCompanies: v })} />
+        </div>
+      </div>
+
+      <button
         type="button"
         onClick={() => setAdvanced((v) => !v)}
         className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-foreground transition-colors max-sm:min-h-[44px]"
@@ -264,23 +392,23 @@ export function FilterBuilder({
         <SlidersHorizontal className="size-3.5" />
         {t("More location controls & scan depth")}
         <ChevronDown className={cn("size-3.5 transition-transform", advanced && "rotate-180")} />
-      </button>}
+      </button>
 
-      {!employer && advanced && (
+      {advanced && (
         <div className="space-y-3 rounded-xl border border-border bg-surface/30 p-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label hint={t("rescues a multi-location posting")}>{t("Always include")}</Label>
-              <KeywordField ariaLabel={t("Always include")} describedBy={QUOTE_HINT_MORE} values={filters.alwaysAllow} tone="inc" placeholder={t("Toronto…")} onChange={(v) => set({ alwaysAllow: v })} />
+              <KeywordField ariaLabel={t("Always include")} describedBy={QUOTE_HINT_MORE} values={filters.alwaysAllow} tone="inc" placeholder={t("Seattle…")} onChange={(v) => set({ alwaysAllow: v })} />
             </div>
             <div>
               <Label hint={t("unless Always include also matches")}>{t("Exclude locations")}</Label>
-              <KeywordField ariaLabel={t("Exclude locations")} describedBy={QUOTE_HINT_MORE} values={filters.block} tone="exc" placeholder={t("India…")} onChange={(v) => set({ block: v })} />
+              <KeywordField ariaLabel={t("Exclude locations")} describedBy={QUOTE_HINT_MORE} values={filters.block} tone="exc" placeholder={t("Florida…")} onChange={(v) => set({ block: v })} />
             </div>
           </div>
           <div>
             <Label hint={t("hard reject — overrides Always include")}>{t("Never include")}</Label>
-            <KeywordField ariaLabel={t("Never include")} describedBy={QUOTE_HINT_MORE} values={filters.blockHard} tone="exc" placeholder={t("USA, Brazil…")} onChange={(v) => set({ blockHard: v })} />
+            <KeywordField ariaLabel={t("Never include")} describedBy={QUOTE_HINT_MORE} values={filters.blockHard} tone="exc" placeholder={t("Alaska, Hawaii…")} onChange={(v) => set({ blockHard: v })} />
             <QuoteHint id={QUOTE_HINT_MORE} />
           </div>
           <div>

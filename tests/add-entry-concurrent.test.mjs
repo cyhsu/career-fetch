@@ -14,7 +14,7 @@ const payload = name => ({
 
 async function race({ alias = false, duplicate = false, only, missingDigest = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'career-ops-add-race-'));
-  const cv = join(root, 'cv.md');
+  const cv = join(root, 'resume.md');
   const digest = join(root, 'article-digest.md');
   const marker = join(root, 'read');
   const done = join(root, 'done');

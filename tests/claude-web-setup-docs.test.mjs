@@ -9,7 +9,7 @@ const setup = readFileSync(join(ROOT, 'docs', 'SETUP.md'), 'utf8').replace(/\s+/
 const guarantees = [
   ['links the official Claude Code web quick start', 'https://code.claude.com/docs/en/web-quickstart'],
   ['requires a private repository for personal career data', 'private GitHub repository'],
-  ['locates the master CV at the cloud checkout root', '| `cv.md` | Your master CV |'],
+  ['locates the master CV at the cloud checkout root', '| `resume.md` | Your master CV |'],
   ['locates private workflow state under data', '| `data/` | Tracker and other private workflow state |'],
   ['locates evaluations under reports', '| `reports/` | Job evaluations and generated reports |'],
   ['explains that ignored user data does not cross cloud sessions', 'a new cloud session starts from the repository again'],

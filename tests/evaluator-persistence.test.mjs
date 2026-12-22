@@ -18,7 +18,7 @@ function fixture(t, engine, scenario) {
   const dir = mkdtempSync(join(tmpdir(), 'co-eval-persistence-'));
   t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10 }));
   mkdirSync(join(dir, 'config'));
-  writeFileSync(join(dir, 'cv.md'), '# Synthetic candidate\nWrites reliable software.\n');
+  writeFileSync(join(dir, 'resume.md'), '# Synthetic candidate\nWrites reliable software.\n');
   writeFileSync(join(dir, 'config/profile.yml'), 'language:\n  output: en\n');
   if (scenario === 'blocked report' || scenario === 'no-save') {
     writeFileSync(join(dir, 'reports'), 'report blocker');

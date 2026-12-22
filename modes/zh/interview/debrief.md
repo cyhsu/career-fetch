@@ -20,7 +20,7 @@
 4. **下一轮细节**（如已知）— 形式、面试官、时间线
 5. **题库**，位于 `interview-prep/question-bank.md` — 用真实数据更新
 6. **故事库**，位于 `interview-prep/story-bank.md` — 若挖出新故事则追加
-7. **简历**，位于 `cv.md` + `article-digest.md`（如存在）— 把建议答案锚定在真实经历上
+7. **简历**，位于 `resume.md` + `article-digest.md`（如存在）— 把建议答案锚定在真实经历上
 8. **已撤回主张**，位于 `interview-prep/retracted-claims.md`（如存在）— 硬门禁；即使候选人在面试里说了，也绝不把已撤回主张写进建议答案
 9. **岗位专属准备文件** — 追加复盘笔记（若为重跑，则替换本轮条目，见 Step 1d）；面试直接推翻的既有事实，原地修正（见 Step 1b）
 
@@ -166,7 +166,7 @@
 
    每条预测都标 `[inferred]` — 绝不把预测题说成来自真实候选人或内部人士。
 
-2. **为下一轮准备建优先级清单** — 按短板严重程度与被考到的可能性排序。若 Step 1c 记录了表态的优先事项，它们与短板同级排序：对每一条，说明候选人哪个已有故事（来自 `interview-prep/story-bank.md`、`cv.md`、`article-digest.md`）能回应它，或标为「尚无故事」，让候选人可以如实说明。优先事项决定先讲哪段已有经历；它们绝不新增关于候选人的主张。
+2. **为下一轮准备建优先级清单** — 按短板严重程度与被考到的可能性排序。若 Step 1c 记录了表态的优先事项，它们与短板同级排序：对每一条，说明候选人哪个已有故事（来自 `interview-prep/story-bank.md`、`resume.md`、`article-digest.md`）能回应它，或标为「尚无故事」，让候选人可以如实说明。优先事项决定先讲哪段已有经历；它们绝不新增关于候选人的主张。
 
 3. **建议运行** `interview/plan`，带上下一轮细节，生成完整准备计划
 
@@ -304,8 +304,8 @@ node debrief-sync.mjs --app <tracker#> --dealbreaker '<sentence 2>'
 
 - **立刻复盘。** 面试细节遗忘很快——几小时内，具体题目与反应就会忘掉。当天就跑这个 skill。
 - **不要淡化短板。** 出于善意把 🔴 叫成 🟡，下一轮还会再撞上。
-- **绝不把编造的主张塞进候选人口中。** Correct/complete answers 可以借用通用领域知识，但任何个人主张或指标必须来自候选人说过的内容、`cv.md`、`article-digest.md`，或在下方 provenance 规则约束下的故事库。
-- **故事库中的数字需要 provenance。** 故事库提供叙事与措辞；其中的数字并不等同于 `cv.md`（AGENTS.md，Source-of-Truth Boundary）。在把故事库中的数字写进更正后的答案、短板修复或新故事之前，运行 `node story-provenance-check.mjs --summary`，并按该数字所在的分组处理：`existing` 可以使用；`supportedByResume` 与 `derived-unverified` 绝不当作事实复述——要么去掉这个数字，要么按 AGENTS.md 的四种结果（按原样确认、给出正确数字、仅作叙事、「我不知道」）询问候选人，而不是抛出一个引导性的是/否确认；`user-cannot-confirm` 绝不作为数字使用，只能作为叙事。本模式不写入 `**Provenance:**` 标记；候选人的回答只在本次会话内有效。
+- **绝不把编造的主张塞进候选人口中。** Correct/complete answers 可以借用通用领域知识，但任何个人主张或指标必须来自候选人说过的内容、`resume.md`、`article-digest.md`，或在下方 provenance 规则约束下的故事库。
+- **故事库中的数字需要 provenance。** 故事库提供叙事与措辞；其中的数字并不等同于 `resume.md`（AGENTS.md，Source-of-Truth Boundary）。在把故事库中的数字写进更正后的答案、短板修复或新故事之前，运行 `node story-provenance-check.mjs --summary`，并按该数字所在的分组处理：`existing` 可以使用；`supportedByResume` 与 `derived-unverified` 绝不当作事实复述——要么去掉这个数字，要么按 AGENTS.md 的四种结果（按原样确认、给出正确数字、仅作叙事、「我不知道」）询问候选人，而不是抛出一个引导性的是/否确认；`user-cannot-confirm` 绝不作为数字使用，只能作为叙事。本模式不写入 `**Provenance:**` 标记；候选人的回答只在本次会话内有效。
 - **已撤回主张是硬门禁。** 若某主张出现在 `interview-prep/retracted-claims.md`，即使候选人在真实面试里说了，也绝不建议再用——改为标出："该主张在你的撤回清单里——压力下撑不住。这里有一个不依赖它的版本。"
 - **记录新的撤回。** 若复盘发现候选人在真实面试用过、现在也同意撑不住的主张，提议追加到 `interview-prep/retracted-claims.md`：`**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 - **明确抽出词汇缺口。** 若候选人用了不精确术语而精确术语存在，把它加到 `interview-prep/interview-prep-guide.md` 的词汇小节（若候选人维护该文件）。

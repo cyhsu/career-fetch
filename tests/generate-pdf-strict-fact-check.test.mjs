@@ -66,7 +66,7 @@ export const chromium = {
 `, 'utf-8');
 
 const cvDoc = (body) => `<!doctype html>\n<html>\n  <body>\n    <main><h1>Jordan Example</h1><p>${body}</p></main>\n  </body>\n</html>\n`;
-writeFileSync(join(sandbox, 'cv.md'), '# Jordan Example\n\n- Led a team of 4 engineers and cut p95 latency by 30%.\n', 'utf-8');
+writeFileSync(join(sandbox, 'resume.md'), '# Jordan Example\n\n- Led a team of 4 engineers and cut p95 latency by 30%.\n', 'utf-8');
 writeFileSync(join(sandbox, 'honest.html'), cvDoc('Led a team of 4 engineers and cut p95 latency by 30%.'), 'utf-8');
 // Inflated: a fabricated metric, a `block` verdict that already fails without
 // any flag. Asserted as the control that --strict-fact-check did not loosen it.
@@ -81,7 +81,7 @@ function run(args) {
     encoding: 'utf-8',
     timeout: 30_000,
     // Pin the workspace to the sandbox so a developer's own CAREER_OPS_ROOT
-    // cannot hand the gate a different cv.md.
+    // cannot hand the gate a different resume.md.
     env: { ...process.env, CAREER_OPS_ROOT: sandbox, CAREER_OPS_DATA_DIR: '' },
   });
   return { ...result, output: `${result.stdout || ''}${result.stderr || ''}` };

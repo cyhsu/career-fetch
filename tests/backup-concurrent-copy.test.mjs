@@ -13,8 +13,8 @@ test('overlapping backups can both publish an intact CV', (t) => {
   const dest = join(fixture, 'backup');
   fs.mkdirSync(dataRoot);
   fs.mkdirSync(dest);
-  const source = join(dataRoot, 'cv.md');
-  const target = join(dest, 'cv.md');
+  const source = join(dataRoot, 'resume.md');
+  const target = join(dest, 'resume.md');
   const original = 'previous recoverable CV\n';
   const complete = 'complete new CV\nwith all its content\n';
   fs.writeFileSync(source, complete);

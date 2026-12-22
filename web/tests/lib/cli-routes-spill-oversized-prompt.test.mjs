@@ -33,11 +33,13 @@ const routeFiles = () => listTree(API, { match: /route\.ts$/ });
 
 /** A route's path relative to the web root, with forward slashes. */
 const rel = (file) => file.slice(WEB.length + 1).replace(/\\/g, "/");
+const source = (file) => readFileSync(file, "utf8") + (rel(file) === "src/app/api/run/route.ts"
+  ? readFileSync(join(WEB, "src/lib/automation-execution.mjs"), "utf8") : "");
 
 test('a route that spawns a CLI also spills an oversized prompt', () => {
   const offenders = [];
   for (const file of routeFiles()) {
-    const text = readFileSync(file, "utf8");
+    const text = source(file);
     if (!text.includes("spawnHeadlessCli")) continue;
     if (!text.includes("spillOversizedPrompt")) offenders.push(rel(file));
   }
@@ -49,7 +51,7 @@ test('a route that spills gives the spawn the spilled argv, not the raw one', ()
   // Spilling and then spawning with the original argv would look right and fail
   // exactly as before, so the call has to use what the spill returned.
   for (const file of routeFiles()) {
-    const text = readFileSync(file, "utf8");
+    const text = source(file);
     if (!text.includes("spillOversizedPrompt")) continue;
     const name = rel(file);
     assert.match(text, /spill\.args/, `${name} spills a prompt but spawns something else`);

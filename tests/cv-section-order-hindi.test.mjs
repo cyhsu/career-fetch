@@ -49,7 +49,7 @@ test('a genuinely scrambled Hindi CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## सारांश\n\n## मुख्य दक्षताएं\n\n## कार्य अनुभव\n\n## शिक्षा\n';
   assert.throws(
     () => validateCvSectionOrder(html(["शिक्षा", "कार्य अनुभव", "मुख्य दक्षताएं", "सारांश"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

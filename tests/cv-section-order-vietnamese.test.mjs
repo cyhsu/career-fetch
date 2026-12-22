@@ -50,7 +50,7 @@ test('a genuinely scrambled Vietnamese CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Tóm tắt\n\n## Năng lực cốt lõi\n\n## Kinh nghiệm làm việc\n\n## Học vấn\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Học vấn", "Kinh nghiệm làm việc", "Năng lực cốt lõi", "Tóm tắt"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

@@ -49,7 +49,7 @@ test('a genuinely scrambled Arabic CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## ملخص\n\n## الكفاءات الأساسية\n\n## الخبرات المهنية\n\n## التعليم\n';
   assert.throws(
     () => validateCvSectionOrder(html(["التعليم", "الخبرات المهنية", "الكفاءات الأساسية", "ملخص"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

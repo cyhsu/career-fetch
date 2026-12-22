@@ -22,7 +22,7 @@
 
 | ファイル | 用途 |
 |---|---|
-| `cv.md` | 候補者の CV — 経験と proof point の source of truth |
+| `resume.md` | 候補者の CV — 経験と proof point の source of truth |
 | `article-digest.md` | ポートフォリオから抜き出した簡潔な proof point（任意） |
 | `config/profile.yml` | 候補者のプロファイル — ターゲット職種、報酬、narrative |
 | `modes/_profile.md` | 候補者の archetype、narrative、譲れない条件 |

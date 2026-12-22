@@ -20,7 +20,7 @@
  * Usage:
  *   node eval-golden.mjs --replay --model cheap-stub --allow-missing  # offline, deterministic ($0);
  *                                          the stub covers only the 10 v1 cases
- *   node eval-golden.mjs --live   --model gpt-4o-mini    # calls openai-eval.mjs (needs key + cv.md)
+ *   node eval-golden.mjs --live   --model gpt-4o-mini    # calls openai-eval.mjs (needs key + resume.md)
  *   npm run eval:golden -- --replay --model claude-opus-5-5
  */
 
@@ -57,7 +57,7 @@ const COST_PER_RUN_USD = {};
 const HELP = `eval-golden.mjs — golden-set eval harness (#1354)
 
   --replay         Replay recorded fixtures (default; offline, $0, deterministic)
-  --live           Call the model live via openai-eval.mjs (needs key + cv.md)
+  --live           Call the model live via openai-eval.mjs (needs key + resume.md)
   --model <id>     Candidate model id to evaluate (default: cheap-stub)
   --golden <dir>   Golden-set directory (default: evals/golden)
   --fixtures <dir> Replay fixtures directory (default: sibling of --golden)

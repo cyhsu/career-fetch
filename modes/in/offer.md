@@ -30,7 +30,7 @@ header and in Block A.
 Run the standard Block A checks, then:
 
 1. **Career stage.** Add a row with the stage used and where it came from
-   (the profile, or the months of full-time work counted from `cv.md`).
+   (the profile, or the months of full-time work counted from `resume.md`).
 2. **Work authorization.** Classify with the canonical work-authorization
    check, from `location.authorized_in` and `location.needs_sponsorship`, never
    from citizenship; `_shared.md` → "Work authorization" says what sits behind
@@ -98,7 +98,7 @@ Standard Block H answers apply, with these Indian framings:
 - **Current CTC:** the candidate's choice; never written unless the candidate
   gives it for this application (`_shared.md` rule 15).
 - **Notice period and joining date:** from the candidate, never assumed.
-- **Batch, CGPA and backlogs:** exactly as `cv.md` states them; ask when the
+- **Batch, CGPA and backlogs:** exactly as `resume.md` states them; ask when the
   CV does not.
 - **Work authorization:** from the profile only.
 
@@ -108,7 +108,7 @@ In addition to the canonical header, include:
 
 ```markdown
 **Market:** India
-**Career stage:** {fresher | experienced} ({source: profile | counted from cv.md})
+**Career stage:** {fresher | experienced} ({source: profile | counted from resume.md})
 **CTC (INR):** {verbatim figure and period, or "none stated"} ({CTC | fixed | estimate: source})
 ```
 

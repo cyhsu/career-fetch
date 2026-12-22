@@ -8,7 +8,7 @@ console.log('\nMetric-claim disclosure fact gate (#3915)');
 
 // #3915 — a sentence that CITES a job posting's numeric requirement, in order
 // to disclaim a gap against it, was misread as the candidate personally
-// claiming that number. cv.md never says it, so the fact gate blocked
+// claiming that number. resume.md never says it, so the fact gate blocked
 // generation over a number that was only ever cited to be disclaimed.
 //
 // NEGATIVE: none of these must produce a "years"-shaped metric claim.
@@ -140,7 +140,7 @@ for (const [label, text, personalClaim = '12 years', requirementClaim = '7 years
 {
   const tmpMixed = mkdtempSync(join(tmpdir(), 'career-ops-metric-disclosure-mixed-'));
   try {
-    const source = join(tmpMixed, 'cv.md');
+    const source = join(tmpMixed, 'resume.md');
     const config = join(tmpMixed, 'cv-facts.json');
     writeFileSync(source, 'Instructional Designer with 5 years of L&D experience.');
     writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [] }));
@@ -172,7 +172,7 @@ for (const [label, text, personalClaim = '12 years', requirementClaim = '7 years
 // still pass -- the exemption must not weaken the gate for ordinary claims.
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-metric-disclosure-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const config = join(tmp, 'cv-facts.json');
   writeFileSync(source, 'Instructional Designer with 5 years of L&D experience.');
   writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [] }));

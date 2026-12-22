@@ -26,7 +26,7 @@ test("a few filled optional sections stay collapsed, and the count is what is le
 });
 
 test("missing required setup still shows the checklist", () => {
-  const panel = setupPanelMode({ missing: ["cv.md"], sections: OPTIONAL });
+  const panel = setupPanelMode({ missing: ["resume.md"], sections: OPTIONAL });
   assert.equal(panel.mode, "checklist");
   assert.ok(panel.remaining > 0);
 });

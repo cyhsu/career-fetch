@@ -50,8 +50,8 @@ export function parseRewrite(reply) {
 }
 
 /**
- * The claims verify-cv-facts.mjs found that cv.md does not support, plus the
- * metrics the rewritten bullet's own text does not carry. The cv.md check is
+ * The claims verify-cv-facts.mjs found that resume.md does not support, plus the
+ * metrics the rewritten bullet's own text does not carry. The resume.md check is
  * the same gate generate-pdf.mjs runs, so a rewrite the Studio offers also
  * passes the render on save. The bullet check stops a true metric from another
  * role moving into this one.

@@ -1,4 +1,10 @@
 import Link from "next/link";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { careerOpsRoot } from "@/lib/career-fetch";
+import { experienceCore } from "@/lib/master-experiences";
+import { currentReview } from "@/lib/cv-review";
+import { CvReviewPanel } from "@/components/cv-review-panel";
 import { companySlug } from "@/lib/company-slug.mjs";
 import { ArrowLeft, FileText, ExternalLink, ChevronDown } from "lucide-react";
 import type { Application } from "@/lib/career-fetch";
@@ -59,6 +65,36 @@ function applyLineDisplay(t: T, line: string): string {
 
 function isMachine(heading: string): boolean {
   return /machine summary|submitted|submit[-\s]?log/i.test(heading);
+}
+
+async function ExperienceEvidence({ report }: { report: string }) {
+  const t = await getT();
+  let evidence;
+  try {
+    const resume = await readFile(path.join(careerOpsRoot(), "resume.md"), "utf8");
+    evidence = (await experienceCore()).reportEvidence(resume, report);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    console.error("[experiences] report comparison failed", error);
+    return <p role="alert">{t("Experience comparison unavailable.")}</p>;
+  }
+  if (!evidence) return null;
+  return (
+    <details className="mt-5 rounded-xl border border-border p-4 text-sm print:hidden">
+      <summary className="cursor-pointer font-medium">
+        {t("Master experiences")} · {t("JD skills in work and projects")} {evidence.total - evidence.missing.length}/{evidence.total}
+      </summary>
+      <p className="my-2 text-muted">{t("Keyword evidence from the current resume, not an evaluation score.")}</p>
+      {evidence.matches.map(match => (
+        <div key={`${match.line}-${match.skill}`} className="border-t border-border py-2">
+          <b className="text-brand-text">{match.skill}</b> · {match.label} · resume.md:{match.line}
+          <p>{match.quote}</p>
+        </div>
+      ))}
+      {evidence.missing.length > 0 && <p className="my-2">{t("No supporting entry")}: {evidence.missing.join(", ")}</p>}
+      <Link className="text-brand-text hover:underline" href="/experiences">{t("Master experiences")} →</Link>
+    </details>
+  );
 }
 
 export async function ReportView({
@@ -160,6 +196,8 @@ export async function ReportView({
         )}
       </header>
       {app && <RoleChangeRadar id={id} company={app.company} title={app.role} />}
+      {report && <ExperienceEvidence report={report} />}
+      {reportNum != null && pdfFileReady && <CvReviewPanel review={await currentReview(reportNum)} />}
 
       {report ? (
         <>
@@ -246,6 +284,7 @@ export async function ReportView({
                 </div>
               );
             }
+
             return (
               <div className="mt-8 max-w-4xl">
                 {callout}

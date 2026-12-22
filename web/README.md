@@ -10,11 +10,44 @@ database, no server. If you never run it, nothing about your CLI workflow change
 
 ## Quick start
 
+**Master experiences** (`/experiences`, linked from CV editor and Explore)
+compares the saved resume with up to 20 local Markdown or text CVs. Use
+`## Work Experience` or `## Projects` and `###` role headings. Review each
+entry: identical entries are skipped; variants stay separate. Confirmation
+appends selected blocks to `resume.md` with the editor's backup and conflict
+checks. Each approved block includes a Markdown comment with the original
+filename and heading and fact line numbers. Keep the originals for reference.
+After a wording change the library cites `resume.md` instead. The library is
+a live view of that file, not a second database or a write to `data/career-profile.yml`.
+
+Run a new Explore scan, evaluate a posting, then expand Master experiences
+in its report to see skill evidence against the embedded JD. This comparison
+does not change the score. Use the existing CV and Apply actions to prepare
+the application; review and submit it yourself.
+
+**Independent CV review** is opt-in. Add the exact line `- Web CV review: on`
+to your data root's `modes/_custom.md` to request a separate read-only AI run
+after each successful Web CV generation (PDF, Studio Save for apply, and
+Workspace kit). Remove the line to stop the extra usage. This uses the selected
+CLI in a fresh process, not necessarily a different model. It checks text against
+the JD and primary sources, not visual PDF layout. Review notes appear in the
+job log and report, Studio, or kit. A missing or unavailable review is not a pass.
+The review is advisory; it never edits, submits or marks an application applied.
+PDF notes in `data/cv-reviews/` are matched by report number and PDF digest.
+
+**Reusable Q&A** appears beside ordinary text questions on the report, live
+form and Workspace, and eligible select/radio fields with matching options
+on the live form. Confirm an answer to store it locally under
+`data/confirmed-answers/`. Identical questions (ignoring whitespace) offer the
+answer for manual reuse, replacement or deletion. Nothing is shared automatically.
+Only save answers suitable across employers. Sensitive and AI-directed questions
+are excluded. Forgetting an answer does not edit previously saved applications.
+
 Requires Node 22.13+ (or 23.4+ on the 23.x line), the same floor as the rest of career-fetch. `npm test` runs with `--experimental-strip-types` (see [Tests](#tests)) because some suites import `.ts` modules directly, and Node strips types by default only from 22.18.
 
 ```bash
 cd web
-npm ci
+npm ci --ignore-scripts
 npm run build
 npm start
 ```
@@ -52,7 +85,7 @@ The server binds IPv4 loopback, so reach it as `localhost` or `127.0.0.1`;
   for you.
 - **Today / Analytics / CV / Config** — action queue, funnel + pipeline Sankey,
   CV editing with preview, settings. In **CV**, use **Upload PDF / TeX** to
-  import a replacement, review the converted Markdown, then select **Update cv.md**.
+  import a replacement, review the converted Markdown, then select **Update resume.md**.
   Conversion uses your configured AI CLI; saving backs up the previous CV.
 
 ### Full or focused evaluation
@@ -139,6 +172,19 @@ and history/review persistence without live posting requests.
 - **Additive:** the web is isolated from the core's packaging, CI and release
   automation. The CLI works exactly the same without it.
 
+## Web version and build notes
+
+From the repository root, run `npm --prefix web version <version> --no-git-tag-version --ignore-scripts`
+and prepend `## <version> (YYYY-MM-DD)` with the changes to [CHANGELOG.md](CHANGELOG.md).
+Commit the Web manifest, lockfile and notes together. The badge reads the Web
+package version and current Git revision; 0.x builds remain alpha unless the
+core specifies a different pre-release channel.
+
+After tests and the build pass, Web CI checks both lockfile versions and the
+latest notes, then shows them with the tested commit in the GitHub Actions run
+summary. A PR run tests the merge commit, not necessarily the local branch tip.
+This does not publish a package, tag or GitHub Release.
+
 ## Scheduled scans
 
 The web UI can save scan definitions without installing an OS task. To check and
@@ -190,7 +236,7 @@ node web/scripts/web-service.mjs install --dry-run   # print the definition, cha
 
 - **Same bind as `npm start`.** Loopback only. The service adds no network exposure;
   `CAREER_OPS_WEB_ALLOWED_HOSTS` is still the only way to widen it.
-- **Install and build happen only when needed.** The first start runs `npm ci` and
+- **Install and build happen only when needed.** The first start runs `npm ci --ignore-scripts` and
   `npm run build`, which takes a few minutes. Every later start skips each step while
   its inputs are unchanged: the install while `package-lock.json` and the Node version
   are the same, the build while the checkout (its commit and any uncommitted change)

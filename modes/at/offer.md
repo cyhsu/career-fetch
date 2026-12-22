@@ -35,7 +35,7 @@ Run the standard Block A checks, then:
    refusal to support a permit is ⛔ No sponsorship, the hard blocker, only when
    `needs_sponsorship` is true and Austria is outside `authorized_in`.
 2. **German level.** A stated German level (for example "Deutsch C1",
-   "fluent German") is a hard filter: compare it with the level in `cv.md` or
+   "fluent German") is a hard filter: compare it with the level in `resume.md` or
    the profile. Never assume German from the candidate's location.
 
 ### Block D — Comp and Demand (Austrian additions)

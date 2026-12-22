@@ -122,7 +122,7 @@ export function resolveCadenceConfig({ profilePath = PROFILE_FILE, appliedDays =
   return cadence;
 }
 
-const CADENCE = resolveCadenceConfig();
+const initialCadence = resolveCadenceConfig();
 
 // --- Status normalization ---
 //
@@ -1079,50 +1079,50 @@ export function resolveReportPath(reportField, appsFile = APPS_FILE, repoRoot = 
 // `overdue` within a day and read the same as a dead no-reply row. It defaults
 // to false, so existing callers behave as before. `applied` is not escalated:
 // no reply has arrived, so a contact address is not evidence of a conversation.
-export function computeUrgency(status, daysSinceApp, daysSinceLastFollowup, followupCount, hasRepliableContact = false) {
+export function computeUrgency(status, daysSinceApp, daysSinceLastFollowup, followupCount, hasRepliableContact = false, cadence = initialCadence) {
   const due = hasRepliableContact ? 'urgent' : 'overdue';
   if (status === 'applied') {
-    if (followupCount >= CADENCE.applied_max_followups) return 'cold';
-    if (followupCount === 0 && daysSinceApp >= CADENCE.applied_first) return 'overdue';
-    if (followupCount > 0 && daysSinceLastFollowup !== null && daysSinceLastFollowup >= CADENCE.applied_subsequent) return 'overdue';
+    if (followupCount >= cadence.applied_max_followups) return 'cold';
+    if (followupCount === 0 && daysSinceApp >= cadence.applied_first) return 'overdue';
+    if (followupCount > 0 && daysSinceLastFollowup !== null && daysSinceLastFollowup >= cadence.applied_subsequent) return 'overdue';
     return 'waiting';
   }
   if (status === 'responded' || status === 'assessment') {
     if (daysSinceLastFollowup !== null) {
-      return daysSinceLastFollowup >= CADENCE.responded_subsequent ? due : 'waiting';
+      return daysSinceLastFollowup >= cadence.responded_subsequent ? due : 'waiting';
     }
-    if (daysSinceApp < CADENCE.responded_initial) return 'urgent';
-    if (daysSinceApp >= CADENCE.responded_subsequent) return due;
+    if (daysSinceApp < cadence.responded_initial) return 'urgent';
+    if (daysSinceApp >= cadence.responded_subsequent) return due;
     return 'waiting';
   }
   if (status === 'interview') {
-    if (CADENCE.interview_followups === false) return 'waiting';
+    if (cadence.interview_followups === false) return 'waiting';
     if (daysSinceLastFollowup !== null) {
-      return daysSinceLastFollowup >= CADENCE.responded_subsequent ? due : 'waiting';
+      return daysSinceLastFollowup >= cadence.responded_subsequent ? due : 'waiting';
     }
-    return daysSinceApp >= CADENCE.interview_thankyou ? due : 'waiting';
+    return daysSinceApp >= cadence.interview_thankyou ? due : 'waiting';
   }
   return 'waiting';
 }
 
 // --- Compute next follow-up date ---
-export function computeNextFollowupDate(status, appDate, lastFollowupDate, followupCount) {
+export function computeNextFollowupDate(status, appDate, lastFollowupDate, followupCount, cadence = initialCadence) {
   if (status === 'applied') {
-    if (followupCount >= CADENCE.applied_max_followups) return null; // cold
-    if (followupCount === 0) return addDays(parseDate(appDate), CADENCE.applied_first);
-    if (lastFollowupDate) return addDays(parseDate(lastFollowupDate), CADENCE.applied_subsequent);
-    return addDays(parseDate(appDate), CADENCE.applied_first);
+    if (followupCount >= cadence.applied_max_followups) return null; // cold
+    if (followupCount === 0) return addDays(parseDate(appDate), cadence.applied_first);
+    if (lastFollowupDate) return addDays(parseDate(lastFollowupDate), cadence.applied_subsequent);
+    return addDays(parseDate(appDate), cadence.applied_first);
   }
   if (status === 'responded' || status === 'assessment') {
-    if (lastFollowupDate) return addDays(parseDate(lastFollowupDate), CADENCE.responded_subsequent);
-    return addDays(parseDate(appDate), CADENCE.responded_initial);
+    if (lastFollowupDate) return addDays(parseDate(lastFollowupDate), cadence.responded_subsequent);
+    return addDays(parseDate(appDate), cadence.responded_initial);
   }
   if (status === 'interview') {
-    if (CADENCE.interview_followups === false) return null;
+    if (cadence.interview_followups === false) return null;
     // After the thank-you is logged, subsequent touches follow the responded
     // cadence (modes/followup.md: "Every 3 days · No limit").
-    if (lastFollowupDate) return addDays(parseDate(lastFollowupDate), CADENCE.responded_subsequent);
-    return addDays(parseDate(appDate), CADENCE.interview_thankyou);
+    if (lastFollowupDate) return addDays(parseDate(lastFollowupDate), cadence.responded_subsequent);
+    return addDays(parseDate(appDate), cadence.interview_thankyou);
   }
   return null;
 }
@@ -1136,13 +1136,17 @@ export function computeNextFollowupDate(status, appDate, lastFollowupDate, follo
 // requires followupCount >= applied_max_followups) simply never triggers —
 // no error, no guessing, matching the same "absent optional file = pass
 // through" convention used elsewhere in this project.
-export function analyzeFromContent(trackerContent, followupsContent = '', { enabled = true, statusLogContent = '' } = {}) {
+export function analyzeFromContent(trackerContent, followupsContent = '', {
+  enabled = true, statusLogContent = '', profilePath,
+} = {}) {
+  const cadence = profilePath ? resolveCadenceConfig({ profilePath }) : initialCadence;
+  const identities = profilePath ? loadSelfIdentities(profilePath) : SELF_IDENTITIES;
   if (!enabled) {
     return {
       followupsEnabled: false,
       metadata: { analysisDate: today().toISOString().split('T')[0], totalTracked: 0, actionable: 0, overdue: 0, urgent: 0, cold: 0, waiting: 0, retired: 0 },
       entries: [],
-      cadenceConfig: CADENCE,
+      cadenceConfig: cadence,
       cadenceDefaults: DEFAULT_CADENCE,
     };
   }
@@ -1164,7 +1168,7 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
         totalTracked: 0, actionable: 0, overdue: 0, urgent: 0, cold: 0, waiting: 0, retired: 0,
       },
       entries: [],
-      cadenceConfig: CADENCE,
+      cadenceConfig: cadence,
       cadenceDefaults: DEFAULT_CADENCE,
     };
   }
@@ -1208,7 +1212,7 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
     if (!ACTIONABLE_STATUSES.includes(normalized)) continue;
     // Interview scheduling can be managed separately from follow-up cadence.
     // Exclude before pins so an old next-date cannot revive a disabled row.
-    if (normalized === 'interview' && CADENCE.interview_followups === false) continue;
+    if (normalized === 'interview' && cadence.interview_followups === false) continue;
 
     // appDateSource travels with the entry so a consumer can tell a measured
     // age from one inferred off the evaluation date.
@@ -1232,10 +1236,10 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
     }
 
     // Extracted before urgency: whether a person can be written to is an input to it.
-    const contacts = extractContacts(app.notes);
+    const contacts = extractContacts(app.notes, identities);
     const hasRepliableContact = contacts.some((c) => (c.email ? !/no-?reply|donotreply/i.test(c.email) : !!c.name));
-    let urgency = computeUrgency(normalized, daysSinceApp, daysSinceLastFollowup, followupCount, hasRepliableContact);
-    let nextFollowupDate = computeNextFollowupDate(normalized, appliedDate, lastFollowupDate, followupCount);
+    let urgency = computeUrgency(normalized, daysSinceApp, daysSinceLastFollowup, followupCount, hasRepliableContact, cadence);
+    let nextFollowupDate = computeNextFollowupDate(normalized, appliedDate, lastFollowupDate, followupCount, cadence);
 
     // A pinned next-date takes precedence over the computed cadence (explicit
     // user intent — it even revives a cold application) until a follow-up
@@ -1318,7 +1322,7 @@ export function analyzeFromContent(trackerContent, followupsContent = '', { enab
       retired: retiredCount,
     },
     entries: filtered,
-    cadenceConfig: CADENCE,
+    cadenceConfig: cadence,
     // The EFFECTIVE cadence above is defaults+profile overrides. Consumers that
     // need to show what a value would be WITHOUT the user's override (the web
     // settings form's placeholder) need the pure defaults too — sourcing that
@@ -1411,13 +1415,13 @@ const USAGE = `Usage:
 
 // --- Run (CLI only; guarded so the module is safely importable for tests) ---
 if (isMainModule(import.meta.url)) {
-  // Must run inside this guard, not at module top level: CADENCE (above) is a
+  // Must run inside this guard, not at module top level: initialCadence (above) is a
   // module-level singleton built at import time, and test-all.mjs section 12
   // dynamic-imports this module in-process to read it — validating the host
   // process's own argv there would false-positive on the test runner's flags.
   validateFlags(args, KNOWN_FLAGS, USAGE, { valueFlags: VALUE_FLAGS, requireOperand: true });
 
-  // positiveInteger() (used to build CADENCE above) treats a NaN/negative value
+  // positiveInteger() (used to build initialCadence above) treats a NaN/negative value
   // as "absent" and silently keeps the default — exactly the wrong-answer-at-
   // exit-0 shape this fix exists to close. A value that was actually SUPPLIED
   // must fail loudly instead of being swallowed the same way a bad flag NAME

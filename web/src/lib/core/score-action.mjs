@@ -26,6 +26,15 @@ const bandById = (id) => {
 /** Inclusive floor of the Apply band. Below this, recommend against applying. */
 export const APPLY_MIN = bandById('apply').min;
 
+// A tracker display score must never round a below-line evaluation up to Apply.
+export function oneDecimalScore(n) {
+  const rounded = n.toFixed(1);
+  if (n < APPLY_MIN && Number(rounded) >= APPLY_MIN) {
+    return (Math.floor(n * 10) / 10).toFixed(1);
+  }
+  return rounded;
+}
+
 /** Inclusive floor of the Strong apply band. */
 export const STRONG_APPLY_MIN = bandById('strong_apply').min;
 

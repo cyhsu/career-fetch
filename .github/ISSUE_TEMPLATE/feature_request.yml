@@ -42,7 +42,7 @@ body:
         - Evaluation / Scoring
         - PDF Generation
         - Portal Scanner
-        - Dashboard TUI
+        - Web UI
         - Batch Processing
         - Language / i18n
         - Documentation

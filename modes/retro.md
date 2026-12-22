@@ -8,7 +8,7 @@ Turn the user's corrections from this session into at most five proposed rules. 
 needs_confirmation: retro session review - run /career-fetch retro in an interactive session
 ```
 
-**What this mode writes.** It writes the candidates file in step 4 and the reply file in step 6. Only `learn.mjs` writes anything else. Never edit `cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_custom.md`, or `modes/_profile.md` yourself.
+**What this mode writes.** It writes the candidates file in step 4 and the reply file in step 6. Only `learn.mjs` writes anything else. Never edit `resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_custom.md`, or `modes/_profile.md` yourself.
 
 ## Steps
 

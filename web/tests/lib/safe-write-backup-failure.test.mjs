@@ -8,7 +8,7 @@ import { atomicWriteWithBackup } from "../../src/lib/core/safe-write.ts";
 function fixture(t, content = "ORIGINAL\n") {
   const dir = fs.mkdtempSync(path.join(tmpdir(), "web-backup-failure-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const file = path.join(dir, "cv.md");
+  const file = path.join(dir, "resume.md");
   if (content !== undefined) fs.writeFileSync(file, content);
   return { dir, file };
 }
@@ -24,7 +24,7 @@ for (const code of ["EACCES", "ENOSPC", "ENOENT"]) {
     });
     assert.throws(() => atomicWriteWithBackup(file, "REPLACED"), (e) => e === error);
     assert.equal(fs.readFileSync(file, "utf8"), "ORIGINAL\n");
-    assert.deepEqual(fs.readdirSync(dir), ["cv.md"]);
+    assert.deepEqual(fs.readdirSync(dir), ["resume.md"]);
   });
 }
 
@@ -38,7 +38,7 @@ test("an unreadable existing source is not treated as missing", (t) => {
   });
   assert.throws(() => atomicWriteWithBackup(file, "REPLACED"), (e) => e === error);
   assert.equal(originalRead(file, "utf8"), "ORIGINAL\n");
-  assert.deepEqual(fs.readdirSync(dir), ["cv.md"]);
+  assert.deepEqual(fs.readdirSync(dir), ["resume.md"]);
 });
 
 test("a missing source is created without a backup", (t) => {
@@ -46,7 +46,7 @@ test("a missing source is created without a backup", (t) => {
   fs.unlinkSync(file);
   assert.equal(atomicWriteWithBackup(file, "CREATED"), null);
   assert.equal(fs.readFileSync(file, "utf8"), "CREATED");
-  assert.deepEqual(fs.readdirSync(dir), ["cv.md"]);
+  assert.deepEqual(fs.readdirSync(dir), ["resume.md"]);
 });
 
 test("an empty source keeps the existing no-backup behavior", (t) => {

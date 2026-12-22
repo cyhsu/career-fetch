@@ -53,12 +53,12 @@ Ardından `modes/oferta.md` → Blok A'daki **Geo-mismatch**, **Work-authorizati
 
 ## Blok B — CV Eşleştirmesi
 
-İlanın her önemli gereksinimi için bir satır içeren bir tablo; kanıt birincil dosyalardan, tam satırlarıyla (`cv.md` önce, sonra `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
+İlanın her önemli gereksinimi için bir satır içeren bir tablo; kanıt birincil dosyalardan, tam satırlarıyla (`resume.md` önce, sonra `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **İki geçiş:** önce yalnızca ilandan `Requirement`, `JD signal` ve `Importance` sütunlarını doldur, `cv.md`'yi okumadan **önce**; sonra `Match` ve `Evidence / gap`. Importance ikinci geçişte asla değişmez.
+- **İki geçiş:** önce yalnızca ilandan `Requirement`, `JD signal` ve `Importance` sütunlarını doldur, `resume.md`'yi okumadan **önce**; sonra `Match` ve `Evidence / gap`. Importance ikinci geçişte asla değişmez.
 - **Importance** = bant + kanıt kademesi: `critical (stated)`, `high (structural)`, `meaningful (inferred)`. `inferred` bir satır asla `critical` ya da `high` olmaz.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, yalnızca birincil dosyalardan.
 - En fazla 12 satır; her `critical` ve `high` satır yine de kalır. Sıralama: Importance azalan, aynı bant içinde karşılanmayanlar önce.

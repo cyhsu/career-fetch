@@ -47,7 +47,7 @@ AWS Certified Developer – Associate
 ## Skills
 Python, Go
 `;
-const source = join(tmp, 'cv.md');
+const source = join(tmp, 'resume.md');
 writeFileSync(source, CV);
 const options = (extra = {}) => ({ sourcePaths: [source], configPath: join(tmp, 'none.json'), ...extra });
 

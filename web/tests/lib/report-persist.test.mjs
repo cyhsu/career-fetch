@@ -3,7 +3,7 @@
 //
 // Run:  node --test tests/lib/report-persist.test.mjs
 
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { spawn } from "node:child_process";
@@ -23,6 +23,10 @@ import {
 import { writeEvaluationArtifacts } from "../../../persist-evaluation-report.mjs";
 import { resolveTsvColumns, TSV_ADDITION_HEADER } from "../../../tracker-parse.mjs";
 import { applyLineLabel } from "../../src/lib/report-sections.mjs";
+
+const inheritedTracker = process.env.CAREER_OPS_TRACKER;
+delete process.env.CAREER_OPS_TRACKER;
+after(() => { if (inheritedTracker !== undefined) process.env.CAREER_OPS_TRACKER = inheritedTracker; });
 
 function fakeChild({ stdout = "", stderr = "", exitCode = 0, spawnError = null, onStdin = null } = {}) {
   const child = new EventEmitter();
@@ -83,7 +87,7 @@ function makeRouterSpawn(routes) {
   return { spawnFn, calls };
 }
 
-function writerSpec(fsImpl) {
+function writerSpec(fsImpl, stdout = "{\"ok\":true}\n") {
   return (_args, opts) => ({
     onStdin(raw) {
       let payload;
@@ -94,9 +98,18 @@ function writerSpec(fsImpl) {
       }
       const result = writeEvaluationArtifacts(opts.cwd, payload, fsImpl);
       if (!result.ok) return { exitCode: 1, stderr: result.error };
-      return { exitCode: 0, stdout: "{\"ok\":true}\n" };
+      return { exitCode: 0, stdout };
     },
   });
+}
+
+// Leave the addition in place so the tests can inspect the writer's exact TSV.
+function mergeSpec(_args, { cwd }) {
+  const { fields } = headedRows(readFileSync(join(cwd, "batch/tracker-additions/035-acme-ai.tsv"), "utf8"));
+  const [num, date, company, role, status, score, pdf, report] = fields;
+  mkdirSync(join(cwd, "data"), { recursive: true });
+  writeFileSync(join(cwd, "data/applications.md"), `| ${num} | ${date} | ${company} | ${role} | ${score} | ${status} | ${pdf} | ${report} |\n`);
+  return { exitCode: 0 };
 }
 
 const REPORT = `# Evaluation: Acme AI — Senior Engineer
@@ -308,7 +321,7 @@ test("persistEvaluation: writes report + TSV, reserves, merges, releases", async
       ? { exitCode: 0 }
       : { exitCode: 0, stdout: "035\n" },
     "persist-evaluation-report.mjs": writerSpec(),
-    "merge-tracker.mjs": { exitCode: 0 },
+    "merge-tracker.mjs": mergeSpec,
   });
 
   try {
@@ -355,6 +368,40 @@ test("persistEvaluation: writes report + TSV, reserves, merges, releases", async
   }
 });
 
+for (const [stage, writer, error] of [
+  ["no output or files", {}, /confirm.*writer/],
+  ["no files", { stdout: '{"ok":true}' }, /confirm.*writer/],
+  ["no acknowledgement", writerSpec(undefined, ""), /confirm.*writer/],
+  ["no linked tracker row", writerSpec(), /verify.*tracker row/],
+]) {
+  test(`zero-exit children with ${stage} fail for both owned and borrowed reservations`, async (t) => {
+    const failures = [];
+    for (const reservedNum of [undefined, "035"]) {
+      const root = mkdtempSync(join(tmpdir(), "co-evalpersist-"));
+      t.after(() => rmSync(root, { recursive: true, force: true }));
+      if (reservedNum) {
+        mkdirSync(join(root, "reports"));
+        writeFileSync(join(root, "reports", `${reservedNum}-RESERVED.md`), "");
+      }
+      const { spawnFn, calls } = makeRouterSpawn({
+        "reserve-report-num.mjs": { stdout: "035\n" },
+        "persist-evaluation-report.mjs": writer,
+        "merge-tracker.mjs": { exitCode: 0 },
+      });
+      const result = await persistEvaluation({
+        spawnFn, execPath: "node", root, markdown: REPORT, reservedNum,
+        url: "https://acme.example/jobs/7", today: "2026-08-04",
+      });
+      assert.equal(result.ok, false);
+      assert.match(result.error, error);
+      assert.equal(calls.some(c => basename(c.args[0]) === "merge-tracker.mjs"), stage === "no linked tracker row");
+      assert.equal(calls.filter(c => c.args.includes("--release")).length, reservedNum === undefined ? 1 : 0);
+      failures.push(result);
+    }
+    assert.deepEqual(failures[0], failures[1]);
+  });
+}
+
 for (const secondRole of ["Staff Analyst", "Senior Engineer"]) {
   test("overlapping evaluations retain their own report when the second role is " + secondRole, { timeout: 30_000 }, async (t) => {
     const root = mkdtempSync(join(tmpdir(), "co-evalpersist-overlap-"));
@@ -396,7 +443,7 @@ test("persistEvaluation: with a separate checkout, every step runs from it with 
       ? { exitCode: 0 }
       : { exitCode: 0, stdout: "035\n" },
     "persist-evaluation-report.mjs": writerSpec(),
-    "merge-tracker.mjs": { exitCode: 0 },
+    "merge-tracker.mjs": mergeSpec,
   });
 
   try {
@@ -425,7 +472,7 @@ test("persistEvaluation: a focused selection is recorded in the report and track
   const { spawnFn } = makeRouterSpawn({
     "reserve-report-num.mjs": (args) => args.includes("--release") ? { exitCode: 0 } : { exitCode: 0, stdout: "035\n" },
     "persist-evaluation-report.mjs": writerSpec(),
-    "merge-tracker.mjs": { exitCode: 0 },
+    "merge-tracker.mjs": mergeSpec,
   });
   try {
     const archive = "\n## Job Description (archived verbatim)\n**Evaluation scope:** This is literal posting text.\n";
@@ -518,7 +565,7 @@ test("persistEvaluation: a failed release after a saved report is not success", 
       ? { exitCode: 1, stderr: "sentinel stuck" }
       : { exitCode: 0, stdout: "035\n" },
     "persist-evaluation-report.mjs": writerSpec(),
-    "merge-tracker.mjs": { exitCode: 0 },
+    "merge-tracker.mjs": mergeSpec,
   });
   try {
     const result = await persistEvaluation({

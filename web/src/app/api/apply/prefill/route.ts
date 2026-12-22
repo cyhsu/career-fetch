@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cliSubstitutionNotice, cliUnavailableError, resolveCliOrFallback } from "@/lib/clis";
-import { careerOpsRoot, readMemory } from "@/lib/career-fetch";
+import { careerOpsRoot } from "@/lib/career-fetch";
+import { readWorkerPolicy, scopedWorkerPrompt } from "@/lib/run-prompts.mjs";
 import { profileRef } from "@/lib/core/profile-path.mjs";
 import { getSession } from "@/lib/apply/session";
 import { resolveSessionCv } from "@/lib/apply/cv";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 320;
 
 // AI pre-fill (STREAMING NDJSON). The user's BYO CLI (read-only PLANNER — no
-// browser access) drafts an answer per field from cv.md / profile / the job's
+// browser access) drafts an answer per field from resume.md / profile / the job's
 // report. We stream a live diagnostic log of every step (spawn, heartbeats,
 // exit code/signal, parse outcome) so a stuck/empty prefill is observable on the
 // page AND written to <root>/.career-ops-web/apply-prefill.log for debugging.
@@ -92,16 +93,19 @@ export async function POST(req: Request) {
       const substitution = cliSubstitutionNotice(resolved);
       if (substitution) log(substitution);
 
-      const mem = readMemory().trim();
+      const root = careerOpsRoot();
+      const policy = readWorkerPolicy(root);
       // Draft from the SAME tailored CV the fill route uploads to this form,
       // resolved through the one shared call so the answers and the resume
       // stapled to them cannot describe different documents.
       const cvPath = await resolveSessionCv({ company, application, title: s.title });
-      const cvSource = cvPath ? applyCvSource(careerOpsRoot(), cvPath) : null;
-      const prompt = buildAnswerPrompt({ title: s.title, fields: s.fields, memory: mem, cvSource, profile: profileRef(careerOpsRoot()) });
+      const cvSource = cvPath ? applyCvSource(root, cvPath) : null;
+      const prompt = scopedWorkerPrompt(buildAnswerPrompt({
+        title: s.title, fields: s.fields, memory: policy.memory, cvSource, profile: profileRef(root),
+      }), policy);
 
-      log(`Form: "${s.title}" · ${s.fields.length} fields · prompt ${prompt.length} chars · memory ${mem.length} chars`);
-      log(`CV source: ${cvSource ?? "none found — answers will come from cv.md"}`);
+      log(`Form: "${s.title}" · ${s.fields.length} fields · prompt ${prompt.length} chars · memory ${policy.memory.length} chars`);
+      log(`CV source: ${cvSource ?? "none found — answers will come from resume.md"}`);
       log(`Planner: ${cliId} (${binPath})`);
       const result = await runPlanner({
         cliId,
@@ -109,7 +113,7 @@ export async function POST(req: Request) {
         binPath,
         prompt,
         fieldCount: s.fields.length,
-        cwd: careerOpsRoot(),
+        cwd: root,
         t0,
         log,
       });

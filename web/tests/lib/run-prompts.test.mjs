@@ -10,7 +10,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { buildPrompt, cvTemplateAbsolute, isShellSafeCompanyName } from "../../src/lib/run-prompts.mjs";
+import { buildPrompt, cvTemplateAbsolute, isShellSafeCompanyName, scopedWorkerPrompt } from "../../src/lib/run-prompts.mjs";
+import { buildAnswerPrompt } from "../../src/lib/apply/answer-prompt.mjs";
+import { buildRewritePrompt } from "../../src/lib/cv-studio/rewrite.mjs";
 import { JSON_OPEN_MARK, JSON_CLOSE_MARK } from "../../src/lib/cv-envelope.mjs";
 import { OPEN_MARK as REPORT_OPEN, CLOSE_MARK as REPORT_CLOSE } from "../../src/lib/report-envelope.mjs";
 import { grantsWriteCapability, toolScopeFor } from "../../src/lib/claude-invocation.mjs";
@@ -377,18 +379,26 @@ test("buildPrompt: missing modes_dir (no lang.modesDirs, no lang.modesDir) keeps
 
 test("buildPrompt: the language directive is not limited to the evaluate prompt", () => {
   // language.output governs human-facing prose generally, not only the report.
-  //
-  // Scope note: pdf and fix-portal are left out on purpose. pdf's prompt ends on
-  // an "EXACTLY one final line" contract the directive would have to be threaded
-  // around, and fix-portal repairs a YAML entry with no prose for an output
-  // language to govern. Happy to send pdf as a follow-up.
-  for (const kind of ["evaluate", "research"]) {
+  for (const kind of ["evaluate", "research", "pdf", "fix-portal"]) {
     assert.match(
       buildPrompt({ kind, ...ARGS, lang: DE }),
       /Write all human-facing output in "de"/,
       `kind ${kind} lost the language directive`,
     );
   }
+});
+
+test("revision and answer workers receive style and language without expanding evidence or file access", () => {
+  const policy = { lang: { output: "zh-TW", modesDir: "modes/de" }, custom: "Use short sentences.", memory: "Out of scope" };
+  const revision = buildRewritePrompt({ instruction: "Shorter", base: "Shipped a test.", tailored: "Shipped a test.", keywords: [] });
+  const answers = buildAnswerPrompt({ title: "Test Engineer", fields: [] });
+  for (const base of [revision, answers]) {
+    const prompt = scopedWorkerPrompt(base, policy);
+    assert.match(prompt, /NEVER evidence[\s\S]+Use short sentences[\s\S]+Write all human-facing output in "zh-TW"/);
+    assert.doesNotMatch(prompt, /Out of scope|modes\/de\/_shared/);
+    assert.ok(prompt.endsWith(base));
+  }
+  assert.match(scopedWorkerPrompt(answers, {}), /Write all human-facing output in "en"/);
 });
 
 // ── the evaluate prompt must not out-source its own honesty (#2789) ──────────
@@ -458,7 +468,7 @@ test("buildPrompt: checkout-owned files are anchored to codeRoot, user files sta
   const portal = buildPrompt({ kind: "fix-portal", ...ARGS, input: "Acme", codeRoot });
   assert.match(portal, /node '\/opt\/career-fetch\/verify-portals\.mjs' --add "Acme"/);
   // user-layer files are not the checkout's
-  assert.ok(!/opt\/career-fetch\/(cv\.md|modes\/_profile\.md)/.test(pdf + cover + evaluate));
+  assert.ok(!/opt\/career-fetch\/(resume\.md|modes\/_profile\.md)/.test(pdf + cover + evaluate));
 });
 
 test("buildPrompt: a codeRoot with unusual characters stays absolute, quoted per use", () => {
@@ -722,6 +732,17 @@ const PREFETCHED = "Senior Engineer\n\nYou will build services.\nRequirements: P
 const INSTRUCTIONS = "Run the focused evaluation.";
 
 for (const [label, extra] of [["official", {}], ["user-selected", { evaluationInstructions: INSTRUCTIONS }]]) {
+  test(`buildPrompt (${label}): confirmed employer text replaces only the batch fallback`, () => {
+    const prompt = buildPrompt({ kind: "evaluate", input: PREFETCH_URL, memory: "", today: "2026-08-04",
+      prefetchedJd: PREFETCHED, employerConfirmed: true, ...extra });
+    assert.match(prompt, /\*\*Verification:\*\* confirmed at employer/);
+    assert.doesNotMatch(prompt, /unconfirmed \(batch mode\)|identify and fetch the posting/);
+    assert.match(prompt, /do NOT WebFetch the URL/);
+    assert.match(prompt, /closed-posting rule/);
+    assert.match(prompt, /Job description truncated/);
+    assert.ok(prompt.includes(JSON.stringify({ posting_text: PREFETCHED })));
+  });
+
   test(`buildPrompt (${label}): a prefetched JD is supplied as JSON data and replaces the WebFetch step`, () => {
     const prompt = buildPrompt({ kind: "evaluate", input: PREFETCH_URL, memory: "", today: "2026-08-04", prefetchedJd: PREFETCHED, ...extra });
     assert.ok(prompt.includes(JSON.stringify({ posting_text: PREFETCHED })), "the JD must be in the prompt as JSON-encoded data");

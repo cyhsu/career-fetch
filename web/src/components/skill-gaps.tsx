@@ -11,7 +11,7 @@ import type { SkillGapModel } from "@/lib/skill-gaps.mjs";
 // On the CV page because this is the page for improving your candidacy, and the
 // gaps are the difference between the CV as written and the roles being
 // targeted. It is NOT a to-do list for the CV: upskill.mjs never adds a claim to
-// cv.md, and neither does this — writing a skill you do not have into the
+// resume.md, and neither does this — writing a skill you do not have into the
 // document is the fabrication the project rules forbid.
 //
 // The weighting is the core's: a 2.1/5 report says more about a gap than a
@@ -42,7 +42,7 @@ export function SkillGaps() {
 
   useEffect(() => {
     load();
-    // The gap map subtracts the skills already in cv.md, so editing the CV
+    // The gap map subtracts the skills already in resume.md, so editing the CV
     // directly above this panel changes its answer. Loading once left the list
     // describing the document as it was before the save — stale in the one place
     // the user just acted.

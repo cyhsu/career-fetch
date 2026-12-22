@@ -2,7 +2,7 @@
 // contracts: which document supplies an experience field, and what has to be
 // true before the action that commits a step.
 //
-// Both failures these cover are silent. A form filled from cv.md contradicts the
+// Both failures these cover are silent. A form filled from resume.md contradicts the
 // resume stapled to it, and nothing errors. A required control left unset is
 // reported by the ATS as a validation error the run has already called filled.
 //
@@ -45,20 +45,20 @@ ok('Step 4b does not claim a cover letter gets its own manifest row',
   !has('a cover letter for the same report is its own'),
   'updatePDFManifest drops earlier rows for a report, so the cover letter REPLACES the CV row');
 
-ok('the tailored CV outranks cv.md', has('the tailored CV wins'),
+ok('the tailored CV outranks resume.md', has('the tailored CV wins'),
   'the precedence rule is what stops the form reading as two resumes spliced together');
 
-ok('Step 6 does not send generation back to cv.md',
-  !has('generate response from the report + cv.md'),
+ok('Step 6 does not send generation back to resume.md',
+  !has('generate response from the report + resume.md'),
   'the pre-fix wording, which routed new answers around the tailored CV');
 
 ok('the field-source table is not the pre-fix pair',
-  !has('(`config/profile.yml` / `cv.md`)'),
+  !has('(`config/profile.yml` / `resume.md`)'),
   'the pre-fix wording, which never mentioned the tailored CV');
 
-// ── The cv.md fallback, stated the same way everywhere ──────────────────────
-// Step 4b's own table says cv.md supplies a whole section the tailored CV omits.
-// Two other steps consume those sources, and both once said cv.md applies only
+// ── The resume.md fallback, stated the same way everywhere ──────────────────────
+// Step 4b's own table says resume.md supplies a whole section the tailored CV omits.
+// Two other steps consume those sources, and both once said resume.md applies only
 // where no tailored CV exists at all. That reading turns a tailored CV that drops
 // an education block into evidence the candidate has no degree, which in the
 // knock-out pre-scan manufactures a mismatch that is not there.
@@ -66,8 +66,8 @@ ok('the field-source table is not the pre-fix pair',
 // Asserted as a class rather than per site. Pinning the 2 known sentences would
 // leave the next consumer of these sources free to restate the same restriction,
 // which is how it got into 2 places to begin with.
-ok('the cv.md fallback is never narrowed to "no tailored CV at all"',
-  !has('only when no tailored CV exists') && !has('`cv.md` only when there is none'),
+ok('the resume.md fallback is never narrowed to "no tailored CV at all"',
+  !has('only when no tailored CV exists') && !has('`resume.md` only when there is none'),
   'a consumer of the Step 4b sources contradicts the Step 4b table');
 
 ok('every consumer of the Step 4b sources names its precedence',
@@ -82,11 +82,11 @@ ok('every consumer of the Step 4b sources names its precedence',
 // order being DELETED and the order being stated TWICE, the second being the drift
 // shape this file has already produced twice: a rule copied to a second consumer
 // and then edited in one copy only. They do NOT catch a contradiction. Appending
-// "A dropped education entry uses `cv.md` over `config/profile.yml` and the
+// "A dropped education entry uses `resume.md` over `config/profile.yml` and the
 // tailored CV." elsewhere in modes/apply.md leaves both green. Detecting that with
 // substring probes is not achievable, and a count tuned to today's prose would pin
 // an artifact of the sentence split rather than an invariant.
-const ORDER = 'The order there is `config/profile.yml` first, then the tailored CV, then `cv.md`';
+const ORDER = 'The order there is `config/profile.yml` first, then the tailored CV, then `resume.md`';
 ok('the two rows that can both claim a field carry a tiebreak', has(ORDER),
   'a dropped education entry matches both the education row and the whole-section fallback, and nothing says which wins');
 
@@ -94,7 +94,7 @@ ok('the tiebreak is stated once, not copied', count(ORDER) === 1,
   `the order appears ${count(ORDER)} times; two copies drift apart and the file then contradicts itself`);
 
 ok('the whole-section fallback is still the rule it defers to',
-  has('`cv.md` — the fallback, never the default'),
+  has('`resume.md` — the fallback, never the default'),
   'the table row the other 2 sites point at');
 
 // ── Step 7b: the pre-action required-field sweep ────────────────────────────

@@ -20,7 +20,7 @@
 4. **다음 라운드 정보** (알고 있다면) — 형식, 면접관, 일정
 5. **Question bank** — `interview-prep/question-bank.md`. 실제 데이터로 업데이트
 6. **Story bank** — `interview-prep/story-bank.md`. 새 스토리가 나왔다면 추가
-7. **CV** — `cv.md` + `article-digest.md`(있다면). 제안하는 답변을 실제 경험에 근거하기 위해 사용
+7. **CV** — `resume.md` + `article-digest.md`(있다면). 제안하는 답변을 실제 경험에 근거하기 위해 사용
 8. **Retracted claims** — `interview-prep/retracted-claims.md`(있다면). 절대 기준(hard gate)입니다. 후보자가 면접에서 말했더라도 철회된 주장은 제안하는 답변에 절대 쓰지 않습니다
 9. **역할별 준비 파일** — 디브리프 노트를 덧붙입니다(재실행이면 이 라운드의 항목을 교체합니다. Step 1d 참고). 면접 내용과 정면으로 어긋나는 기존 사실은 그 자리에서 수정합니다(Step 1b 참고)
 
@@ -166,7 +166,7 @@ question bank가 없다면 이번 면접의 질문을 시작점으로 새로 만
 
    모든 예측에는 `[inferred]`(추정) 라벨을 붙입니다 — 예측한 질문을 실제 지원자나 내부자에게서 나온 것처럼 절대 제시하지 않습니다.
 
-2. **다음 라운드 준비 우선순위 목록을 만듭니다** — 갭의 심각도와 검증될 가능성 순으로. Step 1c에서 밝힌 우선순위를 기록했다면 갭과 같은 비중으로 다룹니다: 각 우선순위마다 후보자의 기존 스토리(`interview-prep/story-bank.md`, `cv.md`, `article-digest.md`) 중 어떤 것이 그에 답하는지 적거나, 후보자가 솔직하게 말할 수 있도록 "no story yet"(아직 스토리 없음)으로 표시합니다. 우선순위는 어떤 기존 경험을 앞세울지를 정할 뿐, 후보자에 관한 주장을 절대 더하지 않습니다.
+2. **다음 라운드 준비 우선순위 목록을 만듭니다** — 갭의 심각도와 검증될 가능성 순으로. Step 1c에서 밝힌 우선순위를 기록했다면 갭과 같은 비중으로 다룹니다: 각 우선순위마다 후보자의 기존 스토리(`interview-prep/story-bank.md`, `resume.md`, `article-digest.md`) 중 어떤 것이 그에 답하는지 적거나, 후보자가 솔직하게 말할 수 있도록 "no story yet"(아직 스토리 없음)으로 표시합니다. 우선순위는 어떤 기존 경험을 앞세울지를 정할 뿐, 후보자에 관한 주장을 절대 더하지 않습니다.
 
 3. 다음 라운드 정보를 가지고 `interview/plan`을 **실행하도록 제안합니다** — 전체 준비 계획을 세우기 위해
 
@@ -304,8 +304,8 @@ node debrief-sync.mjs --app <tracker#> --dealbreaker '<sentence 2>'
 
 - **즉시 디브리프합니다.** 면접의 세부 기억은 빠르게 사라집니다 — 몇 시간 안에 구체적인 질문과 반응을 잊어버립니다. 이 skill은 면접 당일에 실행합니다.
 - **갭을 순화하지 않습니다.** 배려한다고 🟡로 부른 🔴 갭은 다음 라운드에 다시 나타납니다.
-- **후보자가 하지 않은 주장을 절대 입에 넣지 않습니다.** 정답/완전한 답변에는 일반적인 도메인 지식을 쓸 수 있지만, 제안하는 개인적 주장이나 metric은 반드시 후보자가 말한 것, `cv.md`, `article-digest.md`, 또는 아래 provenance 규칙을 따르는 story bank에서 나와야 합니다.
-- **Story-bank 수치에는 provenance가 필요합니다.** Story bank는 narrative와 표현을 제공할 뿐, 그 숫자는 `cv.md`와 같은 수준이 아닙니다(AGENTS.md, Source-of-Truth Boundary). story-bank의 수치를 수정한 답변, 갭 해결책, 새 스토리에 넣기 전에 `node story-provenance-check.mjs --summary`를 실행하고 그 수치가 속한 버킷을 따릅니다: `existing`은 써도 됩니다. `supportedByResume`와 `derived-unverified`는 절대 사실로 다시 말하지 않습니다. 숫자를 빼거나, 유도하는 확인/부인 질문 대신 AGENTS.md의 네 가지 선택지(그대로 맞다고 확인, 올바른 수치 제공, narrative 전용, "모르겠다")로 후보자에게 묻습니다. `user-cannot-confirm`은 수치로 절대 쓰지 않고 narrative로만 씁니다. 이 모드는 `**Provenance:**` 마커를 쓰지 않습니다. 후보자의 답은 이 세션 동안 유효합니다.
+- **후보자가 하지 않은 주장을 절대 입에 넣지 않습니다.** 정답/완전한 답변에는 일반적인 도메인 지식을 쓸 수 있지만, 제안하는 개인적 주장이나 metric은 반드시 후보자가 말한 것, `resume.md`, `article-digest.md`, 또는 아래 provenance 규칙을 따르는 story bank에서 나와야 합니다.
+- **Story-bank 수치에는 provenance가 필요합니다.** Story bank는 narrative와 표현을 제공할 뿐, 그 숫자는 `resume.md`와 같은 수준이 아닙니다(AGENTS.md, Source-of-Truth Boundary). story-bank의 수치를 수정한 답변, 갭 해결책, 새 스토리에 넣기 전에 `node story-provenance-check.mjs --summary`를 실행하고 그 수치가 속한 버킷을 따릅니다: `existing`은 써도 됩니다. `supportedByResume`와 `derived-unverified`는 절대 사실로 다시 말하지 않습니다. 숫자를 빼거나, 유도하는 확인/부인 질문 대신 AGENTS.md의 네 가지 선택지(그대로 맞다고 확인, 올바른 수치 제공, narrative 전용, "모르겠다")로 후보자에게 묻습니다. `user-cannot-confirm`은 수치로 절대 쓰지 않고 narrative로만 씁니다. 이 모드는 `**Provenance:**` 마커를 쓰지 않습니다. 후보자의 답은 이 세션 동안 유효합니다.
 - **Retracted claims는 절대 기준(hard gate)입니다.** `interview-prep/retracted-claims.md`에 있는 주장은 후보자가 실제 면접에서 말했더라도 절대 쓰라고 제안하지 않습니다. 이렇게 짚어줍니다: "그 주장은 철회 목록에 있습니다 — 압박을 받으면 방어할 수 없습니다. 그 주장에 기대지 않는 버전은 이렇습니다."
 - **새로운 철회를 기록합니다.** 후보자가 실제 면접에서 쓴 주장 중 이제 방어할 수 없다고 동의하는 것이 디브리프에서 드러나면, `interview-prep/retracted-claims.md`에 추가할지 제안합니다: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 - **용어의 빈틈을 명시적으로 뽑아냅니다.** 정확한 용어가 있는데 후보자가 부정확한 표현을 썼다면, `interview-prep/interview-prep-guide.md`의 용어 섹션에 추가합니다(후보자가 관리하고 있다면).

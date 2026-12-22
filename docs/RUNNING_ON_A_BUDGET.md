@@ -507,7 +507,7 @@ node scan.mjs
 Open one of the URLs found by the scanner, copy the text of the job description, and save it locally (e.g., `jds/my-target-role.txt`).
 
 ### Step 3: Evaluate the Offer (~4,500 Tokens)
-We'll run the evaluation against OpenRouter's DeepSeek V3 endpoint. The script reads your `cv.md` and the job description, then generates the full A-G evaluation report and tracker entry.
+We'll run the evaluation against OpenRouter's DeepSeek V3 endpoint. The script reads your `resume.md` and the job description, then generates the full A-G evaluation report and tracker entry.
 
 ```bash
 OPENAI_API_KEY="sk-or-your_openrouter_key" \
@@ -518,7 +518,7 @@ node openai-eval.mjs \
 ```
 
 **Approximate Token Usage:**
-- **Input:** ~32,000 tokens. The static prefix alone is **29,341**: the script sends `modes/_shared.md` (7,307) plus `modes/oferta.md` (22,034) as the system prompt, and your `cv.md` and the JD come on top of that. Measured on 4 November 2026 with the command below.
+- **Input:** ~32,000 tokens. The static prefix alone is **29,341**: the script sends `modes/_shared.md` (7,307) plus `modes/oferta.md` (22,034) as the system prompt, and your `resume.md` and the JD come on top of that. Measured on 4 November 2026 with the command below.
 - **Output:** ~1,000 tokens (the A-G evaluation report).
 - **Cost:** at DeepSeek V3 prices (~$0.14/1M input, ~$0.28/1M output), roughly **$0.005 per evaluation**. Still cheap, and cheap enough that the number below matters more than this one.
 

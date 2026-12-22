@@ -18,7 +18,7 @@ function checkout({ withSetup }) {
   mkdirSync(join(dir, 'modes'));
   mkdirSync(join(dir, 'config'));
   if (withSetup) {
-    writeFileSync(join(dir, 'cv.md'), '# Jordan Rivera\n\n## Experience\n\n### Data Analyst, Globex\n');
+    writeFileSync(join(dir, 'resume.md'), '# Jordan Rivera\n\n## Experience\n\n### Data Analyst, Globex\n');
     writeFileSync(join(dir, 'config', 'profile.yml'), 'candidate:\n  full_name: "Jordan Rivera"\n');
     writeFileSync(join(dir, 'modes', '_profile.md'), '# Targeting\n\nSenior data analyst roles.\n');
     writeFileSync(join(dir, 'portals.yml'), 'title_filter:\n  positive:\n    - "Data Analyst"\n');
@@ -38,7 +38,7 @@ test('a fresh checkout is told setup is not finished, not that tools are ready',
   try {
     const { status, out } = runDoctor(dir);
     assert.equal(status, 1, out);
-    assert.match(out, /Setup is not finished \(4 files missing: cv\.md, config\/profile\.yml, modes\/_profile\.md, portals\.yml\)/);
+    assert.match(out, /Setup is not finished \(4 files missing: resume\.md, config\/profile\.yml, modes\/_profile\.md, portals\.yml\)/);
     assert.match(out, /onboard-write\.mjs/);
     assert.match(out, /Result: 2 issues found/);
     assert.doesNotMatch(out, /Your tools are ready/);
@@ -85,26 +85,26 @@ test('a failing check still reports the missing setup files', () => {
     const { status, out } = runDoctor(dir);
     assert.equal(status, 1, out);
     assert.match(out, /✗ data\/pipeline\.md could not be created/);
-    assert.match(out, /✗ cv\.md not found/);
+    assert.match(out, /✗ resume\.md not found/);
     assert.match(out, /✗ config\/profile\.yml not found/);
     assert.match(out, /Result: 3 issues found\./);
     assert.match(out, /onboard-write\.mjs/);
-    assert.match(out, /Setup is not finished \(4 files missing: cv\.md, config\/profile\.yml, modes\/_profile\.md, portals\.yml\)\./);
+    assert.match(out, /Setup is not finished \(4 files missing: resume\.md, config\/profile\.yml, modes\/_profile\.md, portals\.yml\)\./);
     assert.match(out, /Open your AI CLI in the checkout \(claude, codex, opencode, qwen, agy or grok\) and it walks you through setup by chatting\./);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('a missing cv.md exits non-zero and points at creating cv.md, not onboard-write', () => {
+test('a missing resume.md exits non-zero and points at creating resume.md, not onboard-write', () => {
   const dir = checkout({ withSetup: true });
   try {
-    rmSync(join(dir, 'cv.md'));
+    rmSync(join(dir, 'resume.md'));
     const { status, out } = runDoctor(dir);
     assert.equal(status, 1, out);
-    assert.match(out, /✗ cv\.md not found/);
-    assert.match(out, /Create cv\.md in the project root/);
-    assert.match(out, /Add your CV as cv\.md in .*examples\/cv-example\.md shows the format/);
+    assert.match(out, /✗ resume\.md not found/);
+    assert.match(out, /Create resume\.md in the project root/);
+    assert.match(out, /Add your CV as resume\.md in .*examples\/cv-example\.md shows the format/);
     assert.doesNotMatch(out, /onboard-write\.mjs/);
     assert.doesNotMatch(out, /config\/profile\.yml not found/);
     assert.doesNotMatch(out, /ready to go/);
@@ -121,7 +121,7 @@ test('a missing profile exits non-zero and names onboard-write', () => {
     assert.equal(status, 1, out);
     assert.match(out, /✗ config\/profile\.yml not found/);
     assert.match(out, /onboard-write\.mjs/);
-    assert.doesNotMatch(out, /cv\.md not found/);
+    assert.doesNotMatch(out, /resume\.md not found/);
     assert.doesNotMatch(out, /ready to go/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -137,7 +137,7 @@ test('doctor --json still exits 0 when cv and profile are missing', () => {
     assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
     const state = JSON.parse(r.stdout);
     assert.equal(state.onboardingNeeded, true);
-    assert.ok(state.missing.includes('cv.md'));
+    assert.ok(state.missing.includes('resume.md'));
     assert.ok(state.missing.includes('config/profile.yml'));
   } finally {
     rmSync(dir, { recursive: true, force: true });

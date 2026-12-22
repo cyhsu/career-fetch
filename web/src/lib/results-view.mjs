@@ -13,15 +13,15 @@
  *   - Offers with no fit band (AI-search results, or no profile) are never hidden
  *     by the band filter, and always sort after offers that have one.
  *
- * @typedef {"strong" | "related" | "weak"} FitBand
+ * @typedef {"perfect" | "high" | "medium" | "low"} FitBand
  * @typedef {"fresh" | "title" | "company" | "fit"} SortKey
  * @typedef {"asc" | "desc"} SortDir
  * @typedef {{ key: SortKey, dir: SortDir }} SortSpec
- * @typedef {{ title: string, company: string, postedAt?: string, fit?: { band: FitBand } }} ViewOffer
+ * @typedef {{ title: string, company: string, postedAt?: string, fit?: { band: FitBand, score?: number } }} ViewOffer
  */
 
 /** @type {FitBand[]} */
-export const FIT_BANDS = ["strong", "related", "weak"];
+export const FIT_BANDS = ["perfect", "high", "medium", "low"];
 
 /** @type {SortKey[]} */
 export const SORT_KEYS = ["fresh", "title", "company", "fit"];
@@ -39,14 +39,15 @@ const DIR_LABELS = {
   fresh: { desc: "Newest first", asc: "Oldest first" },
   title: { asc: "A–Z", desc: "Z–A" },
   company: { asc: "A–Z", desc: "Z–A" },
-  fit: { desc: "Strongest first", asc: "Weakest first" },
+  fit: { desc: "Best match first", asc: "Weakest match first" },
 };
 
-// Higher = better match, so "desc" on fit puts strong first.
-const FIT_VALUE = { strong: 3, related: 2, weak: 1 };
+// Higher = better match, so "desc" on fit puts perfect first. Within a level the
+// 0-100 score breaks the tie.
+const FIT_VALUE = { perfect: 4, high: 3, medium: 2, low: 1 };
 
 /**
- * Human label for a key's direction, e.g. ("fit", "desc") -> "Strongest first".
+ * Human label for a key's direction, e.g. ("fit", "desc") -> "Best match first".
  * @param {SortKey} key
  * @param {SortDir} dir
  */
@@ -60,7 +61,7 @@ export function dirLabel(key, dir) {
  * @returns {Record<FitBand, number>}
  */
 export function countBands(offers) {
-  const counts = { strong: 0, related: 0, weak: 0 };
+  const counts = { perfect: 0, high: 0, medium: 0, low: 0 };
   for (const o of offers) {
     const band = o.fit?.band;
     if (band && band in counts) counts[band] += 1;
@@ -155,7 +156,7 @@ function sortValue(key, o) {
     case "company":
       return o.company || undefined;
     case "fit":
-      return o.fit ? FIT_VALUE[o.fit.band] : undefined;
+      return o.fit && o.fit.band in FIT_VALUE ? FIT_VALUE[o.fit.band] * 1000 + (o.fit.score ?? 0) : undefined;
     default:
       return undefined;
   }

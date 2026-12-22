@@ -10,8 +10,7 @@
 //     sync-pdf-flags.mjs also runs end to end below, sync and --prune
 //   - outcome.mjs: parsePdfIndex() by report number, then the pdf column by path
 //   - generate-pdf.mjs, merge-tracker.mjs re-key: applyManifestRow()
-// The web readers are covered in web/tests/lib/pdf-index-tracker-key.test.mjs,
-// the dashboard in dashboard/internal/data/pdf_tracker_key_test.go.
+// The web readers are covered in web/tests/lib/pdf-index-tracker-key.test.mjs.
 //
 // Run:  node --test tests/pdf-index-tracker-key.test.mjs
 

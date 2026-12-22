@@ -7,7 +7,7 @@
 
      PURPOSE: Compact context for first-pass triage agents
      (`modes/triage.md`). It replaces reading the full evaluation
-     stack — cv.md + _shared.md + _profile.md + profile.yml +
+     stack — resume.md + _shared.md + _profile.md + profile.yml +
      oferta.md (tens of thousands of tokens) — with a single small
      read (~1.5–2K tokens). Full context is still used in full eval.
 
@@ -15,7 +15,7 @@
      batch triage. Include only what changes a go/no-go decision:
      archetypes, comp floor, location policy, hard disqualifiers,
      and your strongest proof points. Leave the deep narrative,
-     negotiation scripts, and STAR stories in _profile.md / cv.md.
+     negotiation scripts, and STAR stories in _profile.md / resume.md.
      ============================================================ -->
 
 ## Identity

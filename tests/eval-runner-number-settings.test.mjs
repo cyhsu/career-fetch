@@ -26,7 +26,7 @@ writeFileSync(stub, 'globalThis.fetch = async () => { throw new Error("fetch stu
 writeFileSync(join(work, 'jd.txt'), 'Senior Platform Engineer at Acme. Build and run the payments APIs.');
 writeFileSync(join(work, 'report.md'), '# Report\n');
 // openai-tailor loads the CV and the profile before it reads its settings.
-writeFileSync(join(work, 'cv.md'), '# CV\n');
+writeFileSync(join(work, 'resume.md'), '# CV\n');
 mkdirSync(join(work, 'config'), { recursive: true });
 writeFileSync(join(work, 'config', 'profile.yml'), 'candidate:\n  full_name: Test\n');
 

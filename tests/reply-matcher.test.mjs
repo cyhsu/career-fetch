@@ -371,14 +371,14 @@ test('getAppDomains - rejects bare filenames whose extension parses as a TLD', (
     num: 30,
     company: 'Initech',
     role: 'Head of Growth',
-    notes: 'Tailored from cv.md. Proof points pulled from article-digest.md, cover draft saved as cover-letter.pdf. Recruiter is talent@initech-group.example.'
+    notes: 'Tailored from resume.md. Proof points pulled from article-digest.md, cover draft saved as cover-letter.pdf. Recruiter is talent@initech-group.example.'
   };
 
   const domains = getAppDomains(app, []);
 
   assert.ok(hasDomain(domains, 'initech.com'), 'company-domain guess must survive');
   assert.ok(hasDomain(domains, 'initech-group.example'), 'employer contact domain must survive');
-  for (const filename of ['cv.md', 'article-digest.md', 'cover-letter.pdf']) {
+  for (const filename of ['resume.md', 'article-digest.md', 'cover-letter.pdf']) {
     assert.ok(!hasDomain(domains, filename), `expected filename "${filename}" to be dropped`);
   }
 });
@@ -487,7 +487,7 @@ test('matchCandidates - ambiguous matches', () => {
   assert.ok(results[0].signals.includes('ambiguous-match'));
 });
 
-test('matchCandidates - role-less rejection returns every date-eligible row at one company (#4825)', () => {
+test('matchCandidates - dated rejection returns choices, never a batch', () => {
   const apps = [
     { num: 40, date: '2026-08-01', company: 'Acme Air', role: 'Backend Engineer', status: 'Applied', notes: '' },
     { num: 41, date: '2026-08-02', company: 'Acme Air', role: 'Product Designer', status: 'Evaluated', notes: '' },
@@ -502,13 +502,14 @@ test('matchCandidates - role-less rejection returns every date-eligible row at o
     signal: 'rejection',
   }], apps, []);
 
-  assert.deepEqual(result.application_nums, [40, 41, 42]);
+  assert.equal(result.application_nums, undefined);
+  assert.deepEqual(result.candidate_nums, [40, 41, 42]);
   assert.equal(result.application_num, null);
-  assert.equal(result.confidence, 'medium');
-  assert.deepEqual(result.signals, ['company-wide-rejection']);
+  assert.equal(result.confidence, 'low');
+  assert.deepEqual(result.signals, ['ambiguous-match']);
 });
 
-test('matchCandidates - company-wide rejection excludes future and non-eligible lifecycle rows', () => {
+test('matchCandidates - evaluation dates and lifecycle states cannot disambiguate a rejection', () => {
   const apps = [
     { num: 43, date: '2026-08-01', company: 'Acme Air', role: 'Backend Engineer', status: 'Applied', notes: '' },
     { num: 44, date: '2026-08-21', company: 'Acme Air', role: 'Product Designer', status: 'Applied', notes: '' },
@@ -520,7 +521,7 @@ test('matchCandidates - company-wide rejection excludes future and non-eligible 
     subject: 'Acme Air application update', body_snippet: 'We will not be moving forward.', signal: 'rejection',
   }], apps, []);
 
-  assert.deepEqual(result.application_nums, [43]);
+  assert.deepEqual(result.candidate_nums, [43, 44, 45, 46]);
 });
 
 test('matchCandidates - a named tracked role preserves the existing single-row match', () => {
@@ -563,12 +564,12 @@ test('matchCandidates - impossible calendar dates fail closed', () => {
     subject: 'Acme Air application update', body_snippet: 'We will not be moving forward.', signal: 'rejection',
   }], apps, []);
 
-  assert.deepEqual(result.application_nums, [56]);
+  assert.deepEqual(result.candidate_nums, [55, 56]);
 });
 
 test('matchCandidates - ISO date-times require an explicit timezone', () => {
   const apps = [
-    { num: 57, date: '2026-08-20', company: 'Acme Air', role: 'Backend Engineer', status: 'Applied', notes: '' },
+    { num: 57, date: '2026-08-20', company: 'Acme Air', role: 'Backend Engineer', status: 'Applied', notes: 'Applied 2026-08-25' },
     { num: 58, date: '2026-08-19', company: 'Acme Air', role: 'Product Designer', status: 'Applied', notes: '' },
   ];
   const run = (received_at) => matchCandidates([{
@@ -577,8 +578,8 @@ test('matchCandidates - ISO date-times require an explicit timezone', () => {
   }], apps, [])[0];
 
   assert.deepEqual(run('2026-08-20T00:30:00').signals, ['ambiguous-match']);
-  assert.deepEqual(run('2026-08-20T00:30:00Z').application_nums, [57, 58]);
-  assert.deepEqual(run('2026-08-20T00:30:00+00:00').application_nums, [57, 58]);
+  assert.equal(run('2026-08-20T00:30:00Z').application_num, 58);
+  assert.equal(run('2026-08-20T00:30:00+00:00').application_num, 58);
   assert.deepEqual(run('2026-02-30T00:00:00Z').signals, ['ambiguous-match']);
   assert.deepEqual(run('2026-02-30T00:00:00+00:00').signals, ['ambiguous-match']);
 });
@@ -594,8 +595,8 @@ test('matchCandidates - approximate tracker dates are conservative and never cra
   }], apps, [])[0];
 
   assert.doesNotThrow(() => run('2026-06-15'));
-  assert.deepEqual(run('2026-06-15').application_nums, [51], 'same-month approximate date is not definitely before the email');
-  assert.deepEqual(run('2026-07-01').application_nums, [51, 52]);
+  assert.deepEqual(run('2026-06-15').candidate_nums, [51, 52]);
+  assert.deepEqual(run('2026-07-01').candidate_nums, [51, 52]);
 });
 
 test('matchCandidates - unknown company remains no-match', () => {

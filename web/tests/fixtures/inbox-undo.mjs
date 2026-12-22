@@ -20,5 +20,5 @@ for (const file of ["pipeline-lock.mjs", "lib/dir-lock.mjs"]) {
   fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   fs.copyFileSync(fileURLToPath(new URL(`../../../${file}`, import.meta.url)), path.join(root, file));
 }
-fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 console.log(root);

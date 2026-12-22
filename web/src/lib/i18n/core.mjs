@@ -7,14 +7,19 @@
 // Only UI chrome goes through here: user data (CV, reports, company names) and
 // the canonical tracker statuses written to data/applications.md stay as-is.
 
-export const LOCALES = /** @type {const} */ (["en"]);
+import { ZH_TW } from "./zh-TW.mjs";
+
+export const LOCALES = /** @type {const} */ (["en", "zh-TW"]);
 export const DEFAULT_LOCALE = "en";
 export const LOCALE_COOKIE = "career-ops-locale";
 
-/** @type {Record<string, Record<string, string>>} */
-const DICTIONARIES = {};
+/** Names shown in the language switch, each in its own language. */
+export const LOCALE_NAMES = /** @type {const} */ ({ en: "English", "zh-TW": "繁體中文" });
 
-/** @param {unknown} value @returns {value is "en"} */
+/** @type {Record<string, Record<string, string>>} */
+const DICTIONARIES = { "zh-TW": ZH_TW };
+
+/** @param {unknown} value @returns {value is "en" | "zh-TW"} */
 export function isLocale(value) {
   return typeof value === "string" && /** @type {readonly string[]} */ (LOCALES).includes(value);
 }
@@ -23,8 +28,38 @@ export function isLocale(value) {
 export function normalizeLocale(value, fallback = DEFAULT_LOCALE) {
   if (isLocale(value)) return value;
   if (typeof value === "string") {
-    const base = value.trim().toLowerCase().split(/[-_]/)[0];
+    const tag = value.trim().toLowerCase().replace(/_/g, "-");
+    // Traditional Chinese: zh-TW, zh-HK, zh-MO and zh-Hant all read it.
+    if (/^zh-(tw|hk|mo|hant)\b/.test(tag)) return "zh-TW";
+    const base = tag.split("-")[0];
     if (isLocale(base)) return base;
+  }
+  return fallback;
+}
+
+/**
+ * The first supported language in an Accept-Language header, by the order the
+ * browser lists them (q-values honored). Only a language the UI has counts, so
+ * "zh-CN, en" picks English: Simplified Chinese readers are not served
+ * Traditional characters.
+ * @param {string | null | undefined} header
+ * @returns {"en" | "zh-TW"}
+ */
+export function pickAcceptLanguage(header, fallback = DEFAULT_LOCALE) {
+  if (typeof header !== "string" || !header.trim()) return fallback;
+  const ranked = header
+    .split(",")
+    .map((part, i) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      return { tag: tag.trim(), q: q ? Number(q.slice(2)) : 1, i };
+    })
+    .filter((x) => x.tag && Number.isFinite(x.q) && x.q > 0)
+    .sort((a, b) => b.q - a.q || a.i - b.i);
+  for (const { tag } of ranked) {
+    const lower = tag.toLowerCase();
+    if (/^zh-(tw|hk|mo|hant)\b/.test(lower)) return "zh-TW";
+    if (lower === "en" || lower.startsWith("en-")) return "en";
   }
   return fallback;
 }
@@ -72,6 +107,6 @@ export function makeT(locale) {
 }
 
 /** BCP-47 tag for Intl date/number formatting. */
-export function intlLocale(_locale) {
-  return "en-US";
+export function intlLocale(locale) {
+  return locale === "zh-TW" ? "zh-TW" : "en-US";
 }

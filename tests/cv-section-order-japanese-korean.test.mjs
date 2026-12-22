@@ -51,7 +51,7 @@ test('a genuinely scrambled Japanese and Korean CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## 職務要約\n\n## コアスキル\n\n## 職務経歴\n\n## 学歴\n';
   assert.throws(
     () => validateCvSectionOrder(html(["学歴", "職務経歴", "コアスキル", "職務要約"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

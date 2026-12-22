@@ -64,7 +64,7 @@ function firstList(primary, fallback) {
 }
 
 /**
- * Parses markdown CV (e.g. cv.md) into structured sections (experience, education, skills, contact).
+ * Parses markdown CV (e.g. resume.md) into structured sections (experience, education, skills, contact).
  */
 export function parseCvMarkdown(markdown) {
   if (typeof markdown !== 'string' || !markdown.trim()) {
@@ -319,7 +319,7 @@ export function loadProfile(customProfilePath = null, customCvPath = null) {
   }
 
   let cvData = {};
-  const cvSource = customCvPath || process.env.CAREER_OPS_CV || join(getCareerOpsRoot(), 'cv.md');
+  const cvSource = customCvPath || process.env.CAREER_OPS_CV || join(getCareerOpsRoot(), 'resume.md');
   if (customCvPath) {
     if (!existsSync(customCvPath)) {
       throw new Error(`CV file not found at: ${customCvPath}`);
@@ -335,7 +335,7 @@ export function loadProfile(customProfilePath = null, customCvPath = null) {
       const cvText = readFileSync(cvSource, 'utf8');
       cvData = parseCvMarkdown(cvText);
     } catch {
-      // cv.md is optional if profile supplies necessary fields
+      // resume.md is optional if profile supplies necessary fields
     }
   }
 
@@ -480,7 +480,7 @@ Options:
   --section <name>  Export personal, summary, skills, experience, education, certifications, or projects only
   --out <path>      Write to a file instead of stdout
   --profile <path>  Profile YAML (default: CAREER_OPS_PROFILE, else config/profile.yml in the data root)
-  --cv <path>       CV Markdown (default: CAREER_OPS_CV, else cv.md in the data root, when present)
+  --cv <path>       CV Markdown (default: CAREER_OPS_CV, else resume.md in the data root, when present)
   --help, -h        Show help without reading the profile/CV or writing output
 `, { valueFlags: ['--section', '--out', '--profile', '--cv'], requireOperand: true });
 

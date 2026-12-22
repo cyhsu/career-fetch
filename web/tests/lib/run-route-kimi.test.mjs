@@ -61,7 +61,7 @@ function fixtureRoot(t) {
   fs.mkdirSync(path.join(root, "modes"));
   fs.writeFileSync(path.join(root, "modes/oferta.md"), "# Fictional evaluation mode\n");
   fs.writeFileSync(path.join(root, "verify-portals.mjs"), "");
-  fs.writeFileSync(path.join(root, "cv.md"), "# Fictional candidate\n");
+  fs.writeFileSync(path.join(root, "resume.md"), "# Fictional candidate\n");
 }
 
 function post(body) {

@@ -193,7 +193,7 @@ that there is **no contact discovery**.
    - **Recruiter** → hard requirements met (role, years, stack, location, availability)
    - **Hiring Manager / Founder** → impact and vision (a result that maps to their goal)
 
-3. **Synthesize the top 3 match points** between the JD and `cv.md` (same JD↔profile
+3. **Synthesize the top 3 match points** between the JD and `resume.md` (same JD↔profile
    fit logic the LinkedIn flow uses). These are the raw material — you will surface
    only the strongest one or two that fit the budget.
 
@@ -217,6 +217,6 @@ that there is **no contact discovery**.
 - Platform-agnostic — never assume LinkedIn; works for any chat/opener surface.
 - Within `outreach.greeting_max_chars` (default 150). Never exceed it.
 - Same non-fabrication rule as the rest of career-fetch: reformulate real experience
-  from `cv.md`, never invent a skill, metric, or claim.
+  from `resume.md`, never invent a skill, metric, or claim.
 - NO corporate-speak, NO "I'm passionate about...", NEVER share a phone number.
 - Persona changes the EMPHASIS, not the structure.

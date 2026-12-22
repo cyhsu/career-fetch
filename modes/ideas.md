@@ -2,14 +2,14 @@
 
 ## Purpose
 
-`upskill` finds the gaps; `project` judges an idea you already have. Nothing in between proposes WHAT to build. This mode closes that gap for a single JD: it runs the JD through `upskill.mjs --url-text` to get the skills it asks for that `cv.md`/`config/profile.yml` don't already cover, then proposes concrete, small, buildable project ideas that would produce real evidence for those gaps - pre-scored against `project`'s own 6-dimension matrix so the candidate can pick one and start.
+`upskill` finds the gaps; `project` judges an idea you already have. Nothing in between proposes WHAT to build. This mode closes that gap for a single JD: it runs the JD through `upskill.mjs --url-text` to get the skills it asks for that `resume.md`/`config/profile.yml` don't already cover, then proposes concrete, small, buildable project ideas that would produce real evidence for those gaps - pre-scored against `project`'s own 6-dimension matrix so the candidate can pick one and start.
 
-This mode never claims a project exists. Every idea here is UNBUILT. Nothing is written to `cv.md`, `article-digest.md`, or `config/profile.yml` - a proposal becomes a CV line only after it is actually built and run through `/career-fetch add`.
+This mode never claims a project exists. Every idea here is UNBUILT. Nothing is written to `resume.md`, `article-digest.md`, or `config/profile.yml` - a proposal becomes a CV line only after it is actually built and run through `/career-fetch add`.
 
 ## Inputs
 
 - A JD: pasted text, a URL, or a report number (reuse that report's `## Job Description (archived verbatim)` section, falling back to its `jds/` capture via `jd-capture.mjs` when the report points there instead - never re-fetch a live URL when the report already has it archived).
-- `cv.md` + `config/profile.yml` - via `upskill.mjs`'s own known-skill exclusion, so a skill the candidate already has is never proposed as a gap.
+- `resume.md` + `config/profile.yml` - via `upskill.mjs`'s own known-skill exclusion, so a skill the candidate already has is never proposed as a gap.
 - `modes/_profile.md` - North Star / archetypes, for the "Signal for target roles" dimension below.
 
 ## Step 1 - Get the Gaps (zero-LLM)
@@ -18,10 +18,10 @@ Never hand-roll a gap list from memory or re-read the JD yourself for this - `up
 
 Resolve the JD text first: pasted text used as-is; a URL fetched the same way other modes fetch a JD; a report number read from its `## Job Description (archived verbatim)` section, falling back to its `jds/` capture (resolved via `jd-capture.mjs`) when the report points there instead. Write the text to a file with your file tool rather than passing JD text on a command line.
 
-Before running `upskill.mjs`, verify whether `cv.md` exists and is readable with your file tool:
-- If `cv.md` exists but cannot be read, stop and ask the user to fix it rather than running the gap analysis against `cv-example.md`.
-- If `cv.md` exists, is readable, but is empty, `upskill.mjs` falls back to `cv-example.md` the same as a missing file — stop and ask the user to populate it rather than silently scoring gaps against the example CV.
-- If `cv.md` does not exist, preserve the existing behavior (using `cv-example.md` by design) and note that in the output.
+Before running `upskill.mjs`, verify whether `resume.md` exists and is readable with your file tool:
+- If `resume.md` exists but cannot be read, stop and ask the user to fix it rather than running the gap analysis against `cv-example.md`.
+- If `resume.md` exists, is readable, but is empty, `upskill.mjs` falls back to `cv-example.md` the same as a missing file — stop and ask the user to populate it rather than silently scoring gaps against the example CV.
+- If `resume.md` does not exist, preserve the existing behavior (using `cv-example.md` by design) and note that in the output.
 
 Then run:
 

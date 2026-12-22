@@ -35,7 +35,7 @@ function sortByCountThenLabel(a, b) {
 }
 
 /**
- * Port of dashboard/internal/data/career.go's cumulative funnel semantics.
+ * Cumulative funnel semantics (originally ported from the retired Go dashboard).
  * The returned object is pure so it can be parity-tested without filesystem IO.
  */
 export function computeProgressMetrics(applications = [], achievements) {
@@ -159,7 +159,7 @@ function isoWeek(date) {
 }
 
 // Seniority abbreviations and "ai" take no plural: "SRS" is a requirements
-// spec, not "Sr". Same list as containsWord in dashboard/internal/data/stats.go.
+// spec, not "Sr".
 const NO_PLURAL_WORDS = new Set(["sr", "jr", "ai"]);
 const isWordChar = (ch) => /[\p{L}\p{N}]/u.test(ch);
 
@@ -188,8 +188,7 @@ function wordIndex(s, word) {
  * against that table, so a report names one of them, sometimes as a hybrid
  * ("X (primary) + Y") or in a shorter form. A hybrid goes to the archetype
  * named first. A report archetype that matches none of them is "Other". With
- * no archetypes in the profile, the report's own label is the group. Mirrors
- * CanonicalizeArchetype in dashboard/internal/data/stats.go.
+ * no archetypes in the profile, the report's own label is the group.
  */
 export function canonicalizeArchetype(raw, archetypes) {
   const label = String(raw ?? "").trim();

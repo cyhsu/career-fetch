@@ -49,7 +49,7 @@ intake -> liveness sweep -> heuristic pre-score -> pre-screen / triage gate -> f
 
 Unlike the pre-screen gate below, the pre-score runs at **every spend tier** (it costs no tokens, so the economy tier has nothing to save by skipping it) and on **every batch size** (there is no `triage_min_urls` equivalent, for the same reason). It **never applies to a single interactive evaluation** — one URL a user pasted by hand is a decision they have already made, and the gate exists to spend fewer tokens on a batch, not to argue with them.
 
-The score comes from `prescore.mjs`, which compares the extracted JD against `config/profile.yml` and `cv.md` with regex and set comparisons only: no network call, no model call, no tokens.
+The score comes from `prescore.mjs`, which compares the extracted JD against `config/profile.yml` and `resume.md` with regex and set comparisons only: no network call, no model call, no tokens.
 
 1. Write the extracted JD text to a fresh temp file, one per URL, deleted after the run, with three lines prepended:
 
@@ -69,7 +69,7 @@ The score comes from `prescore.mjs`, which compares the extracted JD against `co
 Four properties this gate is designed around, worth knowing before tuning it:
 
 - **A signal with no evidence scores 4, not a neutral 3.** A posting whose requirements section the extractor does not recognize, or that states no salary, is not evidence against the role. Four unknowns total exactly 4.0, above the 3.0 default threshold.
-- **A skip always rests on evidence.** If every signal came back unknown the verdict is `proceed` whatever the threshold (`override: no-evidence`). The same applies when the gate is not configured: no readable `config/profile.yml` or `cv.md`, or no usable `target_roles.primary` / `target_roles.archetypes[].name` in YAML, means `override: not-configured` and a proceed. Targeting kept only in `modes/_profile.md` still reaches full evaluation; this gate does not parse that prose.
+- **A skip always rests on evidence.** If every signal came back unknown the verdict is `proceed` whatever the threshold (`override: no-evidence`). The same applies when the gate is not configured: no readable `config/profile.yml` or `resume.md`, or no usable `target_roles.primary` / `target_roles.archetypes[].name` in YAML, means `override: not-configured` and a proceed. Targeting kept only in `modes/_profile.md` still reaches full evaluation; this gate does not parse that prose.
 - **Compensation alone never rejects.** If comp is the only signal arguing against a posting, the verdict is `proceed` at any threshold (`override: comp-only`). Posted comp is the least reliable field in job data; a hard comp filter would enforce the posting's disclosure habits rather than the user's floor.
 - **The priority override list wins outright.** A company on the `## Priority Override List` in `modes/_brief.md` always proceeds (`override: priority-list`, no log row): it was never filtered, so there is nothing to audit. Matching is on `--company`, case-insensitively, against the same list `modes/triage.md` honours.
 

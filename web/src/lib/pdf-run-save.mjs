@@ -8,7 +8,7 @@
  *   onError: (message: string) => void,
  *   onWarnings: (warnings: string[]) => void,
  *   save: (built: { html: string }) => boolean,
- *   render: (built: { ats: { html: string, finalPdf: string } | null }) => Promise<unknown>,
+ *   render: (built: { html: string, ats: { html: string, finalPdf: string } | null }) => Promise<unknown>,
  * }} args
  */
 export async function saveBuiltCv({ build, isClosed, onError, onWarnings, save, render }) {

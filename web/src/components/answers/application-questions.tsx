@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Loader2, Plus, Sparkles, Trash2, Check } from "lucide-react";
 import { splitQuestions, wordCapFrom } from "@/lib/apply/questions.mjs";
 import { isSensitiveQuestion } from "@/lib/apply/sensitive-questions.mjs";
+import { ReusableAnswer } from "./reusable-answer";
 import { canSaveAnswers, mergeDraftedAnswers, sameAnswers } from "@/lib/apply/answer-sync.mjs";
 
 // Application follow-up questions, on the job page.
@@ -225,6 +226,7 @@ export function ApplicationQuestions({ n }: { n: string }) {
                   placeholder={busy === "draft" && !yours ? "Drafting…" : "Your answer, or draft it below"}
                   className="mt-2.5 w-full resize-y rounded-lg border border-border bg-bg/60 px-3 py-2 text-sm outline-none transition-colors placeholder:text-faint focus:border-brand/50"
                 />
+                {!yours && <ReusableAnswer key={q.question} label={q.question} value={q.answer} onUse={value => update(i, value)} />}
                 <div className="mt-1 flex items-center gap-3 text-xs">
                   <span className={over ? "text-rose-400" : "text-faint"}>
                     {words} word{words === 1 ? "" : "s"}

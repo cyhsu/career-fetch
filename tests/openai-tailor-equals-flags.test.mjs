@@ -21,7 +21,7 @@ const HTML = '<!DOCTYPE html><html><body><h1>Test Candidate</h1></body></html>';
 function makeScratch() {
   const scratch = mkdtempSync(join(tmpdir(), 'openai-tailor-equals-'));
   mkdirSync(join(scratch, 'config'), { recursive: true });
-  writeFileSync(join(scratch, 'cv.md'), '# Test Candidate\n\n## Experience\n');
+  writeFileSync(join(scratch, 'resume.md'), '# Test Candidate\n\n## Experience\n');
   writeFileSync(join(scratch, 'config', 'profile.yml'), 'candidate:\n  full_name: Test Candidate\n');
   writeFileSync(join(scratch, 'jd.txt'), 'Senior Platform Engineer at Acme. Build and run the payments APIs.');
   writeFileSync(join(scratch, 'report.md'), '# Acme: Senior Platform Engineer\n');

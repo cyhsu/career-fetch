@@ -2,8 +2,7 @@ name: Web CI
 
 # CI for the experimental web UI (web/). Informative by design: it is NOT a
 # required check for the core — a red here never blocks a core merge, and core
-# changes never trigger it. The web/ tree versions and releases as its own
-# release-please component.
+# changes never trigger it. The Web package has its own version and changelog.
 on:
   pull_request:
     paths:
@@ -60,3 +59,21 @@ jobs:
         run: |
           google-chrome --version
           npm run test:browser
+      - name: Verify Web version and summarize this build
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { version } = require('./package.json');
+          const lock = require('./package-lock.json');
+          if (lock.version !== version || lock.packages[''].version !== version) {
+            throw new Error('Web package and lockfile versions differ');
+          }
+          const [, latest] = fs.readFileSync('CHANGELOG.md', 'utf8').split(/^## /m, 2);
+          const [heading, ...lines] = (latest ?? '').split(/\r?\n/);
+          const notes = lines.join('\n').trim();
+          if (heading.split(' ')[0] !== version || !notes) {
+            throw new Error(`Add release notes under "## ${version} (YYYY-MM-DD)" at the top of web/CHANGELOG.md`);
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `## Web ${version} · tested commit \`${process.env.GITHUB_SHA.slice(0, 7)}\`\n\n${notes}\n`);
+          NODE

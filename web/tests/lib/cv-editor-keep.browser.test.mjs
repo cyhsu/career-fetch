@@ -16,7 +16,7 @@ test("an edit to the CV stays on disk after leaving the page, and the status doe
   assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname));
   const relative = path.relative(os.tmpdir(), fs.realpathSync(root));
   assert.ok(relative && !relative.startsWith("..") && !path.isAbsolute(relative));
-  const cvPath = path.join(root, "cv.md");
+  const cvPath = path.join(root, "resume.md");
   const original = fs.readFileSync(cvPath, "utf8");
   assert.match(original, /Not a real candidate/);
 
@@ -37,7 +37,7 @@ test("an edit to the CV stays on disk after leaving the page, and the status doe
   await status().filter({ hasText: /^Unsaved$/ }).waitFor();
   await status().filter({ hasText: /^Saved$/ }).waitFor({ timeout: 8_000 });
   assert.match(fs.readFileSync(cvPath, "utf8"), /Kept the Tuesday review\./);
-  const backupsAfterFirst = fs.readdirSync(root).filter((name) => name.startsWith("cv.md.bak-"));
+  const backupsAfterFirst = fs.readdirSync(root).filter((name) => name.startsWith("resume.md.bak-"));
   assert.equal(backupsAfterFirst.length, 1);
 
   const second = `${first}\nStill editing.`;
@@ -54,7 +54,7 @@ test("an edit to the CV stays on disk after leaving the page, and the status doe
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   assert.match(disk, /Still editing\./);
-  const backupsAfterLeave = fs.readdirSync(root).filter((name) => name.startsWith("cv.md.bak-"));
+  const backupsAfterLeave = fs.readdirSync(root).filter((name) => name.startsWith("resume.md.bak-"));
   assert.ok(backupsAfterLeave.length <= 2, `backups ${backupsAfterLeave.length}`);
 
   await page.goto(`${origin.origin}/cv`);

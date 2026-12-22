@@ -22,7 +22,7 @@ Estas competências pressupõem que os arquivos abaixo existam (padrões do care
 
 | Arquivo | Finalidade |
 |---|---|
-| `cv.md` | CV do candidato — fonte de verdade para experiência e pontos de prova |
+| `resume.md` | CV do candidato — fonte de verdade para experiência e pontos de prova |
 | `article-digest.md` | Pontos de prova condensados do portfolio (opcional) |
 | `config/profile.yml` | Perfil do candidato — vagas-alvo, remuneração, narrativa |
 | `modes/_profile.md` | Arquétipos, narrativa e deal-breakers do candidato |

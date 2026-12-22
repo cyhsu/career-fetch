@@ -116,7 +116,7 @@ function makeWorkspace() {
   cleanup.push(dir);
   mkdirSync(join(dir, 'data'), { recursive: true });
   writeFileSync(join(dir, 'data', 'applications.md'), TRACKER);
-  writeFileSync(join(dir, 'cv.md'), '# Candidate CV\n\nSenior Engineer.\n');
+  writeFileSync(join(dir, 'resume.md'), '# Candidate CV\n\nSenior Engineer.\n');
   return dir;
 }
 

@@ -22,7 +22,7 @@ Estas habilidades asumen que existen los siguientes archivos (valores predetermi
 
 | Archivo | Propósito |
 |---|---|
-| `cv.md` | CV de la persona candidata — fuente de verdad para experiencia y puntos de prueba |
+| `resume.md` | CV de la persona candidata — fuente de verdad para experiencia y puntos de prueba |
 | `article-digest.md` | Puntos de prueba resumidos del portafolio (opcional) |
 | `config/profile.yml` | Perfil de la persona candidata — roles objetivo, compensación, narrativa |
 | `modes/_profile.md` | Arquetipos de la persona candidata, narrativa y factores excluyentes |

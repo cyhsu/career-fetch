@@ -30,7 +30,7 @@ function sandbox(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10 }));
   mkdirSync(join(dir, 'data'), { recursive: true });
   writeFileSync(join(dir, 'data', 'applications.md'), '# Applications Tracker\n\n| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|------|---------|------|-------|--------|-----|--------|-------|\n');
-  writeFileSync(join(dir, 'cv.md'), '# Test Candidate\n\n## Experience\n');
+  writeFileSync(join(dir, 'resume.md'), '# Test Candidate\n\n## Experience\n');
   writeFileSync(join(dir, 'jd.txt'), JD);
   writeFileSync(join(dir, 'gemini-fetch.mjs'), `
 import { appendFileSync } from 'node:fs';

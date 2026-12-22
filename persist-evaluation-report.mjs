@@ -4,7 +4,8 @@
  *
  * Write one evaluation report and one headed tracker-addition TSV.
  * Stdin is one JSON object:
- * { markdown, num, today, company, role, score, via, url, notes, reportFile }
+ * { markdown, num, today, company, role, score, via, url, notes, reportFile,
+ *   verbatimJd?, requireReservation? }
  *
  * The web app validates the report, reserves the number, and merges.
  * This script does neither. It writes under the process cwd, which the
@@ -15,6 +16,7 @@
  */
 import fs from "node:fs";
 import { tryAcquireDirLockSync, releaseOrWarn } from "./lib/dir-lock.mjs";
+import { JD_HEADING_RE, withJdArchiveSection } from "./lib/jd-archive-section.mjs";
 import path from "node:path";
 import { isMainModule } from "./lib/is-main-module.mjs";
 import { isPostingUrl, trackerTsvLine } from "./lib/tracker-addition.mjs";
@@ -36,21 +38,34 @@ function textProblem(name, value) {
   return null;
 }
 
+function archivePosting(markdown, jd) {
+  // The core helper replaces a model-written archive or adds one when absent.
+  // It trims outer whitespace; restore those bytes for the original capture.
+  const report = withJdArchiveSection(markdown, jd);
+  if (jd === jd.trim()) return report;
+  const heading = JD_HEADING_RE.exec(report);
+  const start = heading.index + heading[0].length + 2;
+  return report.slice(0, start) + jd + report.slice(start + jd.trim().length);
+}
+
 /**
  * @param {string} root
  * @param {object} payload
- * @param {Pick<typeof fs, "mkdirSync"|"mkdtempSync"|"openSync"|"closeSync"|"fstatSync"|"lstatSync"|"writeFileSync"|"linkSync"|"unlinkSync"|"rmSync">} [fsImpl]
+ * @param {Pick<typeof fs, "mkdirSync"|"mkdtempSync"|"openSync"|"closeSync"|"fstatSync"|"lstatSync"|"readdirSync"|"writeFileSync"|"linkSync"|"unlinkSync"|"rmSync">} [fsImpl]
  * @returns {{ok: true} | {ok: false, error: string}}
  */
 export function writeEvaluationArtifacts(root, payload, fsImpl = fs) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return fail("expected one JSON object");
   }
-  const { markdown, num, today, company, role, score, notes, reportFile } = payload;
+  const { markdown, num, today, company, role, score, notes, reportFile, verbatimJd } = payload;
   const via = payload.via == null || payload.via === "" ? null : payload.via;
   const url = payload.url == null || payload.url === "" ? "" : payload.url;
 
   if (typeof markdown !== "string" || markdown.length === 0) return fail("markdown is required");
+  if (verbatimJd !== undefined && (typeof verbatimJd !== "string" || !verbatimJd.trim())) {
+    return fail("verbatimJd must contain the original job description");
+  }
   if (typeof num !== "string" || !NUM_RE.test(num)) return fail(`unusable report number "${num}"`);
   if (typeof today !== "string" || !ISO_DATE_RE.test(today)) return fail(`invalid evaluation date "${today}"`);
   if (typeof reportFile !== "string" || path.basename(reportFile) !== reportFile || reportFile.includes("..")) {
@@ -93,12 +108,27 @@ export function writeEvaluationArtifacts(root, payload, fsImpl = fs) {
   const tsv = trackerTsvLine({ num, today, company, role, score, reportFile, notes, via, url });
   const attempted = [];
   let lock;
+  let slotLock;
   try {
-    fsImpl.mkdirSync(reportsDir, { recursive: true });
+    if (payload.requireReservation) {
+      const sentinel = `${num}-RESERVED.md`;
+      if (!fsImpl.lstatSync(path.join(reportsDir, sentinel), { throwIfNoEntry: false })?.isFile()) {
+        return fail(`No active reservation for report ${num}.`);
+      }
+      // The filename lock alone cannot exclude a replay with a changed date
+      // or company. Do not republish a report left by an interrupted merge.
+      slotLock = tryAcquireDirLockSync(path.join(reportsDir, `.evaluation-${num}.lock`), { staleMs: 30_000 });
+      if (!slotLock) return fail(`Report number ${num} is busy.`);
+      if (fsImpl.readdirSync(reportsDir).some(name => name !== sentinel && name.startsWith(prefix) && name.endsWith(".md"))) {
+        return fail(`Report number ${num} is already written; check its tracker row before retrying.`);
+      }
+    } else {
+      fsImpl.mkdirSync(reportsDir, { recursive: true });
+    }
     fsImpl.mkdirSync(additionsDir, { recursive: true });
     lock = tryAcquireDirLockSync(`${reportPath}.lock`, { staleMs: 30_000, createParent: true });
     if (!lock) throw new Error(`report is busy: ${reportPath}; retry the save`);
-    writeNew(fsImpl, reportPath, markdown, attempted);
+    writeNew(fsImpl, reportPath, verbatimJd === undefined ? markdown : archivePosting(markdown, verbatimJd), attempted);
     writeNew(fsImpl, tsvPath, tsv, attempted);
   } catch (err) {
     const cleanupError = cleanupNew(fsImpl, attempted);
@@ -109,6 +139,7 @@ export function writeEvaluationArtifacts(root, payload, fsImpl = fs) {
       for (const { staging } of attempted) removeStaging(fsImpl, staging);
     } finally {
       if (lock) releaseOrWarn(lock);
+      if (slotLock) releaseOrWarn(slotLock);
     }
   }
   return { ok: true };

@@ -14,7 +14,7 @@ const CV = '# CV\n\nUnrelated.\n';
 test('a marker quoted inside the Situation line is not the story marker', () => {
   const bank = [
     '### [Ops] Story',
-    '**S (Situation):** The deck said every number had **Provenance:** source: cv.md',
+    '**S (Situation):** The deck said every number had **Provenance:** source: resume.md',
     '**A (Action):** Rebuilt the pipeline.',
     '**R (Result):** Cut costs by 15%.',
   ].join('\n');
@@ -34,7 +34,7 @@ test('a real marker on its own line still counts, with indent or list marker', (
 test('a quoted marker does not shadow the real one on its own line', () => {
   const bank = [
     '### [Ops] Story',
-    '**S (Situation):** Said **Provenance:** source: cv.md',
+    '**S (Situation):** Said **Provenance:** source: resume.md',
     '**Provenance:** user-cannot-confirm',
     '**R (Result):** Cut costs by 15%.',
   ].join('\n');

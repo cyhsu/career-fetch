@@ -9,7 +9,7 @@ Conduza uma entrevista simulada realista — uma pergunta de cada vez — e dê 
 1. **Tipo de rodada** (obrigatório) — triagem/recrutador, triagem/gestor, técnica/específica da área, design/estudo de caso, comportamental
 2. **Persona do entrevistador** (se souber) — nome, cargo, empresa; define o estilo e a profundidade das perguntas
 3. **Lista de perguntas** (opcional) — perguntas específicas a cobrir; se não fornecida, gere a partir do tipo de rodada
-4. **CV** em `cv.md` + `article-digest.md` (se existir) — para verificar alegações nas respostas e ancorar versões mais fortes em experiência real
+4. **CV** em `resume.md` + `article-digest.md` (se existir) — para verificar alegações nas respostas e ancorar versões mais fortes em experiência real
 5. **Perfil** em `config/profile.yml` + `modes/_profile.md` — narrativa do candidato, deal-breakers, objetivos de remuneração
 6. **Story bank** em `interview-prep/story-bank.md` — para verificar a exatidão das histórias no feedback (seus números seguem a regra de proveniência em Rules)
 7. **Question bank** em `interview-prep/question-bank.md` — para atualizar o status após cada resposta
@@ -27,7 +27,7 @@ Antes de montar o cenário, confirme quais arquivos existem:
 
 - `interview-prep/question-bank.md` (ou um equivalente específico da empresa)
 - O arquivo de preparação específico da vaga (`interview-prep/{company}-{role}.md`)
-- `cv.md`
+- `resume.md`
 - `interview-prep/retracted-claims.md`
 
 Se a question bank e o arquivo de preparação específico da vaga estiverem ambos ausentes, diga ao candidato claramente:
@@ -98,9 +98,9 @@ Mantenha o feedback conciso. Um ou dois pontos a aprimorar por resposta — não
 
 **Regra dos dois minutos.** Se uma resposta passar de dois minutos, aponte. Entrevistadores deixam de prestar atenção. A correção é quase sempre enunciar a resposta primeiro e depois explicar — não cortar o conteúdo. *Em uma sessão digitada você não pode cronometrar a fala — substitua por uma verificação de estrutura:* aponte respostas que enterram a ideia principal (mais de 4–5 frases de contextualização antes que o ponto central apareça) e diga ao candidato: ritmo e vícios de linguagem só podem ser diagnosticados em voz alta — grave-se ou faça esta pergunta novamente falando.
 
-**Verifique alegações suspeitas antes de orientá-las.** Quando o candidato declarar uma métrica ou alegação de escopo específica (equipe gerenciada, AUM, número de receita, percentual de melhoria) que você não puder confirmar pelo contexto anterior, verifique em `cv.md`, `article-digest.md` e `interview-prep/retracted-claims.md` antes de fornecer feedback. Se a alegação não tiver respaldo, aponte: "Não encontro esse número no seu CV — ele é defensável se pressionarem? Se não for, aqui está uma versão que não depende dele." Nunca oriente um candidato a repetir uma alegação que ele não pode comprovar.
+**Verifique alegações suspeitas antes de orientá-las.** Quando o candidato declarar uma métrica ou alegação de escopo específica (equipe gerenciada, AUM, número de receita, percentual de melhoria) que você não puder confirmar pelo contexto anterior, verifique em `resume.md`, `article-digest.md` e `interview-prep/retracted-claims.md` antes de fornecer feedback. Se a alegação não tiver respaldo, aponte: "Não encontro esse número no seu CV — ele é defensável se pressionarem? Se não for, aqui está uma versão que não depende dele." Nunca oriente um candidato a repetir uma alegação que ele não pode comprovar.
 
-**Nunca invente experiências ou métricas.** A versão mais forte só pode usar fatos que o candidato realmente declarou, ou alegações que existam em `cv.md`, `article-digest.md` ou na story bank (um número da story bank apenas sob a regra de proveniência em Rules). Ajustar o enquadramento é o trabalho — adicionar realizações é fabricação. Se uma alegação aparecer em `interview-prep/retracted-claims.md`, não a use em uma versão mais forte mesmo que o candidato a tenha dito.
+**Nunca invente experiências ou métricas.** A versão mais forte só pode usar fatos que o candidato realmente declarou, ou alegações que existam em `resume.md`, `article-digest.md` ou na story bank (um número da story bank apenas sob a regra de proveniência em Rules). Ajustar o enquadramento é o trabalho — adicionar realizações é fabricação. Se uma alegação aparecer em `interview-prep/retracted-claims.md`, não a use em uma versão mais forte mesmo que o candidato a tenha dito.
 
 **Ofereça-se para registrar retratações.** Quando um candidato admitir no meio da sessão que uma alegação não é defensável sob pressão ("você tem razão, não consigo comprovar isso"), ofereça-se para acrescentá-la a `interview-prep/retracted-claims.md`: "Quer que eu adicione isso à sua lista de retratações para que não volte a aparecer?" Se sim, acrescente: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 
@@ -247,8 +247,8 @@ Misture pelo menos 2 perguntas situacionais / voltadas ao futuro do conjunto aba
 - **Uma pergunta de cada vez.** Nunca apresente múltiplas perguntas de antemão. Entrevistadores reais fazem uma de cada vez.
 - **Sem dicas antes da resposta.** Não prepare o candidato com "isto é sobre X". Pergunte sem introdução.
 - **Apenas feedback honesto.** Falso encorajamento é pior do que o silêncio — ele envia o candidato para uma entrevista real despreparado.
-- **Sem alegações fabricadas em respostas sugeridas.** Versões mais fortes baseiam-se apenas no que o candidato disse ou no que está em `cv.md`, `article-digest.md` ou na story bank — nunca em experiências ou métricas inventadas.
-- **Números da story bank precisam de proveniência.** A story bank fornece narrativa e redação; seus números não equivalem ao `cv.md` (AGENTS.md, Source-of-Truth Boundary). Antes que um número da story bank vá para uma versão mais forte ou uma nota de feedback, execute `node story-provenance-check.mjs --summary` e siga a sua classificação para aquele número: `existing` pode ser usado; `supportedByResume` e `derived-unverified` nunca são reafirmados como fatos, portanto, deixe o número de fora ou pergunte ao candidato com os quatro desfechos do AGENTS.md (confirmar como está, fornecer o número correto, apenas narrativa, "não sei") em vez de um confirmar/negar indutivo; `user-cannot-confirm` nunca é usado como número, apenas como narrativa. Este modo não escreve o marcador `**Provenance:**`; a resposta do candidato vale para esta sessão.
+- **Sem alegações fabricadas em respostas sugeridas.** Versões mais fortes baseiam-se apenas no que o candidato disse ou no que está em `resume.md`, `article-digest.md` ou na story bank — nunca em experiências ou métricas inventadas.
+- **Números da story bank precisam de proveniência.** A story bank fornece narrativa e redação; seus números não equivalem ao `resume.md` (AGENTS.md, Source-of-Truth Boundary). Antes que um número da story bank vá para uma versão mais forte ou uma nota de feedback, execute `node story-provenance-check.mjs --summary` e siga a sua classificação para aquele número: `existing` pode ser usado; `supportedByResume` e `derived-unverified` nunca são reafirmados como fatos, portanto, deixe o número de fora ou pergunte ao candidato com os quatro desfechos do AGENTS.md (confirmar como está, fornecer o número correto, apenas narrativa, "não sei") em vez de um confirmar/negar indutivo; `user-cannot-confirm` nunca é usado como número, apenas como narrativa. Este modo não escreve o marcador `**Provenance:**`; a resposta do candidato vale para esta sessão.
 - **Alegações retiradas são uma barreira rígida.** Se uma alegação aparecer em `interview-prep/retracted-claims.md`, nunca a use em uma versão mais forte — mesmo que o candidato a tenha dito em sua resposta. Aponte isso em vez de usar.
 - **Acompanhe o status.** Atualize `interview-prep/question-bank.md` após a sessão, se existir.
 - **Pare quando solicitado.** Se o candidato disser "vamos pausar" ou "já chega por hoje", respeite. Não force mais uma pergunta.

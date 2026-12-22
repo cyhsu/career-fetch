@@ -103,12 +103,12 @@ Citar la JD **textualmente**. ✅/➖/⚠️ son neutrales para el score. Solo �
 
 ## Bloque B — Match con el CV
 
-Una tabla, una fila por requisito significativo de la JD, mapeado a evidencia exacta en los archivos primarios (`cv.md` primero, luego `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). El Bloque B **es** el mapeo requisito→evidencia para todo el report: nunca emitir una segunda matriz que re-enumere los mismos requisitos.
+Una tabla, una fila por requisito significativo de la JD, mapeado a evidencia exacta en los archivos primarios (`resume.md` primero, luego `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). El Bloque B **es** el mapeo requisito→evidencia para todo el report: nunca emitir una segunda matriz que re-enumere los mismos requisitos.
 
 ### Regla de dos pasadas
 
-1. **Pasada 1 — Solo JD.** Rellenar `Requirement`, `JD signal` e `Importance` solo del texto de la JD, **antes de leer `cv.md`**.
-2. **Pasada 2 — CV.** Luego leer `cv.md` y rellenar `Match` y `Evidence / gap`. **Importance nunca se revisa en la pasada 2.**
+1. **Pasada 1 — Solo JD.** Rellenar `Requirement`, `JD signal` e `Importance` solo del texto de la JD, **antes de leer `resume.md`**.
+2. **Pasada 2 — CV.** Luego leer `resume.md` y rellenar `Match` y `Evidence / gap`. **Importance nunca se revisa en la pasada 2.**
 
 ### Tabla
 
@@ -377,11 +377,11 @@ Reflejar en `## Machine Summary` como mapa `risk_summary:` (claves y valores enu
 
 Después de guardar el report y registrar en el tracker, añadir borrador de carta de presentación bajo `## Cover Letter Draft`. Punto de partida; el usuario completa vía `/career-fetch cover {slug}`.
 
-**Cómo generar:** 1) Leer `cv.md` — seleccionar 4 logros relevantes (formulación exacta, métricas reales). 2) Leer `config/profile.yml` — nombre, puesto actual, experiencia. 3) Apertura de 2 frases basada en título y misión de la JD. 4) 1 párrafo de perfil desde cv.md adaptado al dominio. 5) Sección "Problemas / Por qué esta empresa" como placeholder. 6) Detectar y marcar gaps.
+**Cómo generar:** 1) Leer `resume.md` — seleccionar 4 logros relevantes (formulación exacta, métricas reales). 2) Leer `config/profile.yml` — nombre, puesto actual, experiencia. 3) Apertura de 2 frases basada en título y misión de la JD. 4) 1 párrafo de perfil desde resume.md adaptado al dominio. 5) Sección "Problemas / Por qué esta empresa" como placeholder. 6) Detectar y marcar gaps.
 
 ## Cover Letter Draft
 
-Formato a anexar: aviso de borrador generado; gaps flagged; `Opening`; `Profile introduction`; `Key achievements` (formulación exacta de cv.md); `Problems I will solve`; `Closing`; `Gaps flagged`; `JD keywords to mirror`. Aplicar reglas de `_writing.md` Professional Writing.
+Formato a anexar: aviso de borrador generado; gaps flagged; `Opening`; `Profile introduction`; `Key achievements` (formulación exacta de resume.md); `Problems I will solve`; `Closing`; `Gaps flagged`; `JD keywords to mirror`. Aplicar reglas de `_writing.md` Professional Writing.
 
 ---
 

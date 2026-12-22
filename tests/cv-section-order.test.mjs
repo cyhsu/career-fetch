@@ -683,24 +683,24 @@ try {
 
   // ── The point of the whole exercise ───────────────────────────────────────
 
-  // A cv.md ordered Skills-before-Education fails the guard against a CV
+  // A resume.md ordered Skills-before-Education fails the guard against a CV
   // rendered in some other order, and passes once the profile declares the
   // same order. This is the behaviour #2533 asks for; without the reorder the
   // second call throws too.
   //
   // Moving Skills up past two sections is a rotation, not a swap: the sections
   // it displaces are named too, in the order they should end up in. That is
-  // the shape needed to reach cv.md's own order here (`[experience, projects,
+  // the shape needed to reach resume.md's own order here (`[experience, projects,
   // skills, education, certifications]`), so the end-to-end case exercises a
   // real rotation rather than a 2-cycle.
   //
   // FIXTURE itself is deliberately NOT used as the "before" input here: its
   // order (Summary, Experience, Projects, Education, Certifications, Skills)
   // is exactly the canonical modes/pdf.md tailoring order (#3640), so
-  // validateCvSectionOrder() now accepts it against ANY cv.md — it would no
+  // validateCvSectionOrder() now accepts it against ANY resume.md — it would no
   // longer demonstrate a divergence the guard rejects. scrambledHtml instead
   // hoists Education/Certifications ahead of Experience/Projects, which
-  // matches neither cv.md's order below nor the canonical one, so it still
+  // matches neither resume.md's order below nor the canonical one, so it still
   // exercises the "genuinely scrambled, must be rejected" path this guard
   // exists for (#1646) — the case the cv.sections config feature (#2533)
   // exists to let a user correct on purpose.
@@ -773,9 +773,9 @@ try {
     fail(`the guard still rejected the reordered CV: ${e.message}`);
   }
   if (threwBefore && !threwAfter) {
-    pass('a cv.md ordered Skills-before-Education fails the guard untouched and passes once cv.sections declares it');
+    pass('a resume.md ordered Skills-before-Education fails the guard untouched and passes once cv.sections declares it');
   } else if (!threwBefore) {
-    fail('the fixture no longer diverges from cv.md and the canonical order — the end-to-end assertion proves nothing');
+    fail('the fixture no longer diverges from resume.md and the canonical order — the end-to-end assertion proves nothing');
   }
 
   // ── #3640: the documented modes/pdf.md tailoring order is a second accepted
@@ -783,7 +783,7 @@ try {
 
   const titlesToHtml = titles => titles.map(t => `<div class="section-title">${t}</div>`).join('\n');
 
-  // A typical master cv.md: Summary, then Education, then Experience/Projects,
+  // A typical master resume.md: Summary, then Education, then Experience/Projects,
   // then Skills — the shape the issue's repro used, and a perfectly ordinary
   // way to write a *master* CV even though it is not how a tailored CV should
   // read.
@@ -798,12 +798,12 @@ try {
   // typicalCvMd this is the one divergence #3640 exists to stop rejecting.
   const pdfMdOrderRun = captureWarnings(() => validateCvSectionOrder(FIXTURE, typicalCvMd));
   if (pdfMdOrderRun.warnings.length === 0) {
-    pass('a CV rendered in the documented modes/pdf.md tailoring order passes with no warning and no --allow-reorder, even though it diverges from a typical cv.md (#3640)');
+    pass('a CV rendered in the documented modes/pdf.md tailoring order passes with no warning and no --allow-reorder, even though it diverges from a typical resume.md (#3640)');
   } else {
     fail(`the canonical modes/pdf.md order should need no warning: ${JSON.stringify(pdfMdOrderRun.warnings)}`);
   }
 
-  // A genuinely scrambled order — matching neither cv.md's order nor the
+  // A genuinely scrambled order — matching neither resume.md's order nor the
   // canonical modes/pdf.md order — must still be rejected by default. #3640
   // narrows what the guard accepts; it must not disable the guard (#1646).
   const trulyScrambled = titlesToHtml(['Skills', 'Professional Summary', 'Projects', 'Education', 'Work Experience']);
@@ -815,7 +815,7 @@ try {
     scrambledThrew = true;
   }
   if (scrambledThrew) {
-    pass('a genuinely scrambled order (matching neither cv.md nor the canonical modes/pdf.md order) still throws by default (#1646 regression check)');
+    pass('a genuinely scrambled order (matching neither resume.md nor the canonical modes/pdf.md order) still throws by default (#1646 regression check)');
   } else {
     fail('a genuinely scrambled order should still be rejected — #3640 must not have disabled the guard entirely');
   }
@@ -846,7 +846,7 @@ try {
   //
   // Built the same way as scrambledHtml above (marker comments stay English:
   // they come from the template, not from the CV's language) and validated
-  // against the same English cvMarkdown, because cv.md is the source of truth
+  // against the same English cvMarkdown, because resume.md is the source of truth
   // in every mode.
   const zhSection = (marker, title, body) =>
     `  <!-- ${marker} -->\n  <div class="section">\n    <div class="section-title">${title}</div>\n    ${body}\n  </div>\n`;
@@ -915,7 +915,7 @@ ${sections.join('\n')}</div>
       continue;
     }
     // And the reason the feature matters here: the guard rejects the scrambled
-    // CV and accepts it once cv.sections declares cv.md's own order. Chinese
+    // CV and accepts it once cv.sections declares resume.md's own order. Chinese
     // reaches the guard already (it compares titles), so before this change the
     // render was blocked with no working way to fix it.
     let zhThrewBefore = false;
@@ -1141,7 +1141,7 @@ export const chromium = {
 //    read was anchored to __dirname instead, so with CAREER_OPS_TRACKER pointing
 //    at a workspace outside the checkout the two settings came from two
 //    DIFFERENT files of the same name: style tokens from the workspace, section
-//    order from the repo. cv.md is read from workspaceRoot too, so the guard was
+//    order from the repo. resume.md is read from workspaceRoot too, so the guard was
 //    judging the workspace's CV against the repo's declared order (CodeRabbit).
 //
 //    The fixture puts the profile ONLY in the external workspace, so an

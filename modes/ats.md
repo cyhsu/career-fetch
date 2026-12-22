@@ -25,7 +25,7 @@ The mode has **two stages**, because ATS parseability is decided in two places:
 
 A template owns the DOM; it does not own what is in the payload, and some of what an ATS parser mishandles is in the payload. By the time a template sees `competencies: [...]` the decision that breaks parsing has already been made — so no template swap can fix it, and the HTML-stage score cannot see it.
 
-`ats-payload.mjs` is **zero-LLM, deterministic, offline and read-only** with respect to user-layer files: payload JSON in, payload JSON out on stdout, findings on stderr. It never writes back to `cv.md` or `config/profile.yml`.
+`ats-payload.mjs` is **zero-LLM, deterministic, offline and read-only** with respect to user-layer files: payload JSON in, payload JSON out on stdout, findings on stderr. It never writes back to `resume.md` or `config/profile.yml`.
 
 ```bash
 node ats-payload.mjs payload.json > payload-ats.json
@@ -57,7 +57,7 @@ Each needs a decision only the user can make, which is where the no-fabrication 
 | `parenthetical-in-company` | `Globex (Cloud Platform Division)` — kept verbatim as part of the employer name, so the record matches no search for the employer | Stripping it is easy; deciding where that detail *goes* instead (role, location, a bullet) is authoring |
 | `multiple-date-ranges` | Two date ranges in one `experience[].dates` — two stints at one employer parse as one | Splitting them needs someone to decide which bullets belong to which stint. The tool can see the second range; it cannot allocate the bullets |
 
-A finding is a question for the user, not a task for you. Relay it, and if the user decides on a rewrite, the edit goes to the user-layer file it belongs in (`cv.md` / `config/profile.yml`) through the normal confirm-before-write path — never silently into the payload.
+A finding is a question for the user, not a task for you. Relay it, and if the user decides on a rewrite, the edit goes to the user-layer file it belongs in (`resume.md` / `config/profile.yml`) through the normal confirm-before-write path — never silently into the payload.
 
 ### Refused payload shapes
 
@@ -124,7 +124,7 @@ If the user only wants the score on an already-generated CV, steps 4-7 stand alo
 
 ## Rules
 
-- **Read-only.** The checker reads one HTML file and writes nothing. `ats-payload.mjs` consumes a payload and emits a new one, and writes nothing either — in particular never `cv.md` or `config/profile.yml`. Both respect `DATA_CONTRACT.md`.
+- **Read-only.** The checker reads one HTML file and writes nothing. `ats-payload.mjs` consumes a payload and emits a new one, and writes nothing either — in particular never `resume.md` or `config/profile.yml`. Both respect `DATA_CONTRACT.md`.
 - **Advisory, not a gate.** Unlike `verify-cv-facts.mjs`, neither tool is part of the `pdf` hard-gate chain. Surface the fold, the lint findings, the score and the issues to the user; do not block generation on any of them.
 - **Never apply a lint finding yourself.** The three lints exist precisely because each needs a judgement the user owns — an employer name inside a role, where a parenthetical detail belongs, which bullets belong to which stint. Rewriting a job title or an employer name on the user's behalf is fabrication under AGENTS.md § "Source-of-Truth Boundary", and a silent rewrite is worse than the mangling it prevents. Relay the finding; if the user decides, write the change to the user-layer file through the normal confirm-before-write path.
 - **Deterministic.** Same HTML in, same score out; same payload in, same payload out — no model calls, no network, in either tool.

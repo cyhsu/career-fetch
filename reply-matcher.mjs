@@ -2,11 +2,13 @@
  * reply-matcher.mjs — deterministic matcher that maps email reply candidates to application tracker entries.
  */
 
+import { createHash } from 'node:crypto';
 import { inviteEvidence } from './lib/invite-evidence.mjs';
+import { candidateReceipt, hasProposalReceipt } from './lib/reply-proposals.mjs';
 import { isPlaceholderCompany } from './lib/placeholder-cell.mjs';
-import { parseAppliedDate } from './followup-cadence.mjs';
+import { parseAppliedDate, parseFollowups } from './followup-cadence.mjs';
 import { companiesMatchIgnoringCorporateForm, LEGAL_SUFFIXES } from './tracker-utils.mjs';
-import { normalizeTextKey } from './tracker-parse.mjs';
+import { normalizeTextKey, parseTrackerRow, REQ_NUMBER_RE, resolveColumns } from './tracker-parse.mjs';
 
 export function extractDomain(emailStr) {
   if (!emailStr) return null;
@@ -199,9 +201,9 @@ const LATIN_WORD_RE = /^[\p{Script=Latin}\p{M}\p{N}]+$/u;
 // blows up well before a single repeated character does), so this is set far
 // below any observed threshold rather than tuned to one.
 //
-// checkCompanyMatch, the helper's only other caller, cannot reach this: it is
-// gated by isShortName to names of SHORT_NAME_MAX characters. A role-title part
-// has no such ceiling, which is what makes the ceiling explicit here.
+// checkCompanyMatch cannot reach this: it is gated by isShortName to names of
+// SHORT_NAME_MAX characters. Role titles have no such ceiling, which is what
+// makes the ceiling explicit here.
 //
 // 128 is far longer than any real single role word — the longest in a job title
 // is a German compound in the 40s — so nothing legitimate is turned away. A
@@ -239,7 +241,6 @@ export function checkRoleMatchExact(text, role) {
   if (!role || !text) return false;
   if (isSingleWordRole(role)) return false;
 
-  const tNorm = normalizeStr(text);
   const rNorm = normalizeStr(role);
   // A whitespace-only role normalizes to '' (normalizeStr strips whitespace),
   // and String.prototype.includes('') is always true — without this guard a
@@ -247,6 +248,14 @@ export function checkRoleMatchExact(text, role) {
   // entirely. isSingleWordRole doesn't catch this: splitting a whitespace-only
   // string on separators yields zero parts, not one.
   if (!rNorm) return false;
+  // Keep the outer boundaries of Latin titles: "Data Engineering team" does
+  // not name a Data Engineer. Scripts without word separators still need the
+  // compact substring path below.
+  if (LATIN_WORD_RE.test(rNorm.replace(/[\p{P}\p{S}]/gu, ''))) {
+    const phrase = role.trim().replace(/\s+/g, ' ');
+    return phrase.length <= MAX_BOUNDARY_NEEDLE && matchesOnWordBoundary(text.replace(/\s+/g, ' '), phrase);
+  }
+  const tNorm = normalizeStr(text);
   if (tNorm.includes(rNorm)) return true;
 
   // Handle Chinese role titles ignoring symbols
@@ -381,7 +390,7 @@ const SHARED_DOMAINS = [
 const DOMAIN_SHAPE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/;
 
 // Extensions of the artifacts career-fetch writes into tracker notes. Several parse
-// as a valid TLD, so shape alone cannot tell a filename from a hostname: "cv.md"
+// as a valid TLD, so shape alone cannot tell a filename from a hostname: "resume.md"
 // would otherwise read as a Moldovan domain. Deliberately excludes extensions that
 // are common employer TLDs (io, co, ai, sh, me, dev, app).
 const FILE_EXTENSIONS = [
@@ -447,23 +456,10 @@ export function getAppDomains(app, followups) {
   return Array.from(domains);
 }
 
-// A company-wide rejection is only safe when the application definitely
-// existed by the time the email arrived. Exact dates collapse to one instant;
-// the tracker's `~YYYY-MM` backfill form is a range, and is eligible only when
-// the WHOLE month is on/before the email date. Unknown shapes fail closed.
+// Only an exact submission date can exclude an application as too recent.
 function comparableDateRange(raw) {
   const value = String(raw ?? '').trim();
   if (!value) return null;
-  const approximate = value.match(/^~(\d{4})-(\d{2})$/);
-  if (approximate) {
-    const year = Number(approximate[1]);
-    const month = Number(approximate[2]);
-    if (month < 1 || month > 12) return null;
-    return {
-      earliest: Date.UTC(year, month - 1, 1),
-      latest: Date.UTC(year, month, 1) - 1,
-    };
-  }
   const calendarDate = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/i);
   let calendarInstant = null;
   if (calendarDate) {
@@ -505,10 +501,6 @@ function candidateReceivedAt(cand) {
 
 const CALENDAR_DATE_SHAPE = /^\d{4}-\d{2}-\d{2}(?:T.*)?$/i;
 
-function canonicalStatus(raw) {
-  return String(raw ?? '').replace(/\*\*/g, '').trim().toLowerCase();
-}
-
 function companyKey(raw) {
   return normalizeStr(normalizeChinese(String(raw ?? ''))).replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 }
@@ -535,17 +527,28 @@ function countDistinctCompanies(companies) {
   return 1;
 }
 
-function companyWideEligible(app, emailRange) {
-  if (!emailRange || !['applied', 'evaluated'].includes(canonicalStatus(app?.status))) return false;
-  const appliedRange = comparableDateRange(app?.date);
-  if (!appliedRange) return false;
-  return appliedRange.latest <= emailRange.earliest;
+// A labeled requisition can distinguish openings within one employer,
+// never establish the employer or override a conflicting role title.
+export function requisitions(text) {
+  const ids = new Set();
+  for (const m of String(text ?? '').matchAll(new RegExp(REQ_NUMBER_RE, 'gi'))) {
+    const id = /^(?:JR[-_]?|R_)\d/i.test(m[0]) ? m[0] : m[1];
+    if (id.length >= 4) ids.add(id.toUpperCase());
+  }
+  return ids;
 }
 
 export function matchCandidates(candidates, apps, followups = []) {
   const results = [];
   
   for (const cand of candidates) {
+    if (hasProposalReceipt(apps, candidateReceipt(cand))) {
+      results.push({
+        message_id: cand.message_id, company_hint: '', role_hint: '', application_num: null,
+        confidence: 'low', signals: ['already-reviewed'],
+      });
+      continue;
+    }
     const textContext = `${cand.from || ''} ${cand.subject || ''} ${cand.body_snippet || ''}`;
     const fromDomain = extractDomain(cand.from);
     const receivedAt = cand.received_at ?? cand.receivedAt ?? cand.email_date ?? cand.date;
@@ -555,8 +558,8 @@ export function matchCandidates(candidates, apps, followups = []) {
     
     let bestMatches = [];
     let highestScore = -1;
-    let anyRoleMatch = false;
     const excludedRoles = [];
+    const possible = [];
     
     for (const app of apps) {
       // The tracker Date is an evaluation date. Only an explicit own submission
@@ -574,7 +577,6 @@ export function matchCandidates(candidates, apps, followups = []) {
         const isCompanyMatch = checkCompanyMatch(textContext, app.company);
         const hasDomainMatch = fromDomain
           && getAppDomains(app, followups).some(d => fromDomain === d || fromDomain.endsWith(`.${d}`));
-        if (isRoleExactMatch || isRolePartialMatch) anyRoleMatch = true;
         if (isRoleExactMatch || (isRolePartialMatch && (isCompanyMatch || hasDomainMatch))) {
           excludedRoles.push(app.role);
         }
@@ -612,7 +614,6 @@ export function matchCandidates(candidates, apps, followups = []) {
       // attribute itself to this application (#2671).
       const isRoleExactMatch = checkRoleMatchExact(textContext, app.role);
       const isRolePartialMatch = !isRoleExactMatch && checkRoleMatch(textContext, app.role);
-      if (isRoleExactMatch || isRolePartialMatch) anyRoleMatch = true;
       const isRoleMatch = isRoleExactMatch || (isRolePartialMatch && (isCompanyMatch || hasDomainMatch));
       if (isRoleMatch) {
         score += 1.5;
@@ -629,6 +630,7 @@ export function matchCandidates(candidates, apps, followups = []) {
          signals.push('post-application-keyword');
       }
 
+      possible.push(app);
       if (score > 0) {
         let confidence = 'low';
         if ((isCompanyMatch || hasDomainMatch) && isRoleMatch) {
@@ -660,47 +662,63 @@ export function matchCandidates(candidates, apps, followups = []) {
       }
     }
     
+    // A recruiter domain recorded on only one row is employer evidence, not
+    // role evidence. Likewise a shared word ("Engineer") must not tie an
+    // explicitly named role with another job at the same employer.
+    let choices = bestMatches.map(match => match.application_num);
+    let unresolved = false;
+    if (bestMatches.length && countDistinctCompanies(bestMatches.map(m => m.company_hint)) === 1
+        && bestMatches.some(m => m.signals.includes('company-name') || m.signals.includes('sender-domain'))) {
+      const peers = possible.filter(app => sameCompany(app.company, bestMatches[0].company_hint));
+      const ids = requisitions(`${cand.subject || ''} ${cand.body_snippet || ''}`);
+      const exact = peers.filter(app => checkRoleMatchExact(textContext, app.role));
+      if (ids.size) {
+        const matches = peers.filter(app => {
+          const recorded = requisitions(app.notes);
+          return recorded.size === 1 && ids.has([...recorded][0]);
+        });
+        const named = ids.size === 1 && matches.length === 1 && !excludedRoles.length
+          && (!exact.length || exact.includes(matches[0]))
+          && bestMatches.find(m => m.application_num === matches[0].num);
+        if (named) {
+          named.signals.push('requisition');
+          named.confidence = 'high';
+          bestMatches = [named];
+        } else {
+          choices = peers.map(app => app.num);
+          unresolved = true;
+        }
+      } else if (peers.length > 1) {
+        const named = exact.length === 1 && bestMatches.find(m => m.application_num === exact[0].num);
+        if (named) {
+          bestMatches = [named];
+        } else {
+          choices = peers.map(app => app.num);
+          unresolved = true;
+        }
+      }
+    }
     const soleRole = bestMatches.length === 1 ? bestMatches[0].role_hint : '';
     // A shorter title embedded in the excluded named role is not independent
     // evidence for the survivor. Equivalent titles still match both ways.
     const nestedExcludedRole = excludedRoles.some(role => checkRoleMatchExact(textContext, role)
       && checkRoleMatchExact(role, soleRole) && !checkRoleMatchExact(soleRole, role));
-    if (bestMatches.length === 1 && (!excludedRoles.length || (checkRoleMatchExact(textContext, soleRole) && !nestedExcludedRole))) {
+    if (!unresolved && bestMatches.length === 1 && (!excludedRoles.length || (checkRoleMatchExact(textContext, soleRole) && !nestedExcludedRole))) {
       const match = bestMatches[0];
       delete match.score;
       results.push(match);
     } else if (bestMatches.length > 0) {
-      const tiedApps = bestMatches
-        .map(match => apps.find(app => app.num === match.application_num))
-        .filter(Boolean);
-      const tiedCompanyCount = countDistinctCompanies(tiedApps.map(app => app.company));
-      const emailRange = candidateReceivedAt(cand);
-      const isRejection = classifyReply(cand).type === 'Rejected';
-      const eligible = tiedApps.filter(app => companyWideEligible(app, emailRange));
-
-      if (isRejection && !anyRoleMatch && tiedCompanyCount === 1 && eligible.length > 0) {
-        results.push({
-          message_id: cand.message_id,
-          company_hint: eligible[0].company,
-          role_hint: '',
-          application_num: null,
-          application_nums: eligible.map(app => app.num),
-          confidence: 'medium',
-          signals: ['company-wide-rejection'],
-        });
-      } else {
-        // Ambiguous matches remain fail-closed when the message is not a
-        // rejection, names any tracked role, spans companies, lacks a reliable
-        // received date, or leaves no safely eligible application.
-        results.push({
-          message_id: cand.message_id,
-          company_hint: cand.from,
-          role_hint: '',
-          application_num: null, // ambiguous
-          confidence: 'low',
-          signals: ['ambiguous-match'],
-        });
-      }
+      // One message can authorize at most one row. Even a dated rejection
+      // cannot establish which of several jobs at an employer it concerns.
+      results.push({
+        message_id: cand.message_id,
+        company_hint: cand.from,
+        role_hint: '',
+        application_num: null,
+        candidate_nums: excludedRoles.length ? [] : choices,
+        confidence: 'low',
+        signals: ['ambiguous-match'],
+      });
     } else {
       // No matches
       results.push({
@@ -715,6 +733,85 @@ export function matchCandidates(candidates, apps, followups = []) {
   }
   
   return results;
+}
+
+export function parseReplyApps(tracker) {
+  const lines = tracker.split('\n');
+  const options = { allowTabs: true, allowIndentation: true };
+  const columns = resolveColumns(lines, options);
+  return lines.map(line => parseTrackerRow(line, columns, options)).filter(Boolean);
+}
+
+// Both review surfaces must deduplicate and classify the same deliveries.
+export function candidateDigest(candidates, apps, contacts) {
+  if (!Array.isArray(candidates)) throw new TypeError('Expected a reply candidate array');
+  const counts = new Map();
+  for (const app of apps) counts.set(app.num, (counts.get(app.num) ?? 0) + 1);
+  const byReceipt = new Map();
+  for (const candidate of candidates) {
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)
+        || ['message_id', 'subject', 'from', 'body_snippet', 'signal'].some(k =>
+          candidate[k] != null && typeof candidate[k] !== 'string')) {
+      throw new TypeError('Invalid reply candidate');
+    }
+    const receipt = candidateReceipt(candidate);
+    const message = {
+      message_id: /^pasted-\d+-/.test(candidate.message_id) ? null : candidate.message_id,
+      from: (candidate.from ?? '').trim(), subject: (candidate.subject ?? '').trim(),
+      body_snippet: (candidate.body_snippet ?? '').trim().replace(/\r\n?/g, '\n'),
+      signal: candidate.signal ?? null,
+      received_at: candidate.received_at ?? candidate.receivedAt ?? candidate.email_date ?? candidate.date ?? null,
+    };
+    if (byReceipt.has(receipt) && JSON.stringify(byReceipt.get(receipt)) !== JSON.stringify(message)) {
+      byReceipt.set(receipt, null); // conflicting deliveries cannot authorize either update
+    } else {
+      byReceipt.set(receipt, message);
+    }
+  }
+
+  const items = [];
+  let conflicts = 0;
+  for (const [receipt, message] of byReceipt) {
+    if (!message) { conflicts++; continue; }
+    const [match] = matchCandidates([message], apps, contacts);
+    if (match.signals.includes('already-reviewed')) continue;
+    const classification = classifyReply(message);
+    const status = classification.suggestedTrackerUpdate;
+    const target = ['none', 'Needs Review'].includes(status) ? null : status;
+    const nums = match.candidate_nums ?? [match.application_num];
+    const rows = apps.filter(app => nums.includes(app.num)).map(app => ({
+      app, actionable: target !== null && app.status !== target && counts.get(app.num) === 1 && app.num > 0,
+    }));
+    items.push({ receipt, message, match, classification, target, rows });
+  }
+  return { items, conflicts };
+}
+
+// Build the same review again on confirmation. The opaque review id binds the
+// message and displayed choice set to the tracker, including any receipt written
+// on a different row. Only the fixed writer arguments stay on the server.
+export function reviewCandidates(candidates, tracker, followups = '', trackerPath = '') {
+  const apps = parseReplyApps(tracker);
+  const digest = createHash('sha256').update(tracker).digest('hex');
+  const { items, conflicts } = candidateDigest(candidates, apps, parseFollowups(followups));
+  const reviews = [];
+  for (const { receipt, message, match, classification, target, rows } of items) {
+    const choices = rows.map(({ app: { num, date, company, role, status }, actionable }) =>
+      ({ num, date, company, role, status, actionable }));
+    const suggestedNum = match.confidence === 'high' && choices.length === 1 && choices[0].actionable
+      ? match.application_num : null;
+    const id = createHash('sha256').update(JSON.stringify([trackerPath, digest, receipt, message, target, choices])).digest('hex');
+    const preview = {
+      id, type: classification.type, target, choices, suggestedNum, from: message.from, subject: message.subject,
+      excerpt: message.body_snippet.slice(0, 1000),
+    };
+    reviews.push({ preview, writerArgs(num) {
+      if (!choices.some(choice => choice.num === num && choice.actionable)) return null;
+      return ['--row', String(num), target, '--source', 'reply-watch', '--expect-tracker', digest,
+        '--note', receipt, '--detach-jd-archive', '--json'];
+    } });
+  }
+  return { reviews, conflicts };
 }
 
 export function classifyReply(cand) {
@@ -760,6 +857,7 @@ export function classifyReply(cand) {
 
   // 4. Auto-confirmation keywords
   const autoKeywords = [
+    '已收到您的履歷', '收到您的申請', '申請已收到', '投遞成功', '履歷收件通知',
     '自动回复', '收到您的申请', '申请已收到', '投递成功', '确认收到',
     'thank you for applying', 'application received', 'received your application', 'auto-confirmation', 'confirmation of application', 'automatic reply'
   ];
@@ -773,6 +871,7 @@ export function classifyReply(cand) {
 
   // 6. Interview keywords
   const interviewKeywords = [
+    '安排面試',
     '邀您面试', '邀约面试', '微信小程序面试', 'AI微信小程序', '面试形式', '面试时间', '面试时长', '安排面试', '预约面试', '首轮面试', '视频面试', '电话面试', '现场面试', '面试邀请', '面试流程', '简历通过',
     'interview invitation', 'schedule an interview', 'scheduling link', 'ai interview', 'video interview', 'phone screen', 'onsite interview', 'final round', 'invite you to interview', 'interview request', 'interview schedule'
   ];
@@ -838,8 +937,16 @@ export function classifyReply(cand) {
     };
   }
 
+  // Detect a direct invitation separately from a description of the process
+  // ("若符合條件，我們將邀請您參加面試"). A receipt may precede either.
+  const directInvite = `${subject}\n${body}`.split(/[。！？；\n]/u).some(sentence => {
+    const phrase = sentence.match(/面試邀請|邀請您參加面試/u);
+    if (!phrase || /若|如果|假如|如有|如符合|如通過|將|會|審核後|可能|視情況|尚未|未獲|不予|取消/u.test(sentence.slice(0, phrase.index))) return false;
+    evidence.push(phrase[0]);
+    return true;
+  });
   const isAuto = check(autoKeywords);
-  if (isAuto && !invite.invite) {
+  if (isAuto && !invite.invite && !directInvite) {
     return {
       type: 'Auto-confirmation',
       evidence: Array.from(new Set(evidence)),
@@ -855,12 +962,12 @@ export function classifyReply(cand) {
       type: 'Need Action',
       evidence: Array.from(new Set(evidence)),
       // A confirmed invite that also asks for something ("please provide ...") stays an Interview.
-      suggestedTrackerUpdate: (invite.invite || hasSchedulingWording) ? 'Interview' : 'Responded'
+      suggestedTrackerUpdate: (invite.invite || directInvite || hasSchedulingWording) ? 'Interview' : 'Responded'
     };
   }
 
   const hasInterviewKeywords = check(interviewKeywords);
-  const isInterview = signal === 'interview_invite' || hasInterviewKeywords || invite.invite;
+  const isInterview = signal === 'interview_invite' || hasInterviewKeywords || invite.invite || directInvite;
   if (isInterview) {
     if (signal === 'interview_invite' && !evidence.includes('interview_invite')) evidence.push('interview_invite');
     return {

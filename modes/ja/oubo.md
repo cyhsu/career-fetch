@@ -40,7 +40,7 @@ Application answers を生成する前に、form が意図した active job を�
 4. Identity が成り立たない場合、matched report は別の application のもの。drafting 前に stop して聞く：
    "The form appears to be for [visible company] -- [visible role], which is not the posting in the matched report, [report company] -- [report role]. Do you want me to evaluate this posting as a new one, draft answers without saving them to a report, or stop?"
    - **Evaluate as new**：visible posting に auto-pipeline を実行する。専用の report と tracker row が書かれるので、その report で続ける。
-   - **Draft without saving**：matched report とその tailored CV は使わず、visible posting、`cv.md`、candidate の profile だけから draft する。Step 8 で `## Application Answers` は書かず、Step 9 で status も設定しない。この application に属する report がないため。
+   - **Draft without saving**：matched report とその tailored CV は使わず、visible posting、`resume.md`、candidate の profile だけから draft する。Step 8 で `## Application Answers` は書かず、Step 9 で status も設定しない。この application に属する report がないため。
    - matched report の回答をこの posting に adapt しない：別の posting 向けに draft されたもので、そこに保存するとその report の application の記録を上書きする。
 5. Identity が成り立ち title だけが変わった場合は、Step 3 で決める（新しい title に adapt するか re-evaluate するか）。
 6. Posting が closed に見える場合、candidate が known reason で明示的に override しない限り、final copy の生成を拒否する。
@@ -94,7 +94,7 @@ Visible questions をすべて特定する：
 
 各 question を分類する：
 - **Already answered in Section H or `## Application Answers`** → 既存 response を adapt
-- **New question** → report + `cv.md` から response を generate
+- **New question** → report + `resume.md` から response を generate
 
 各 field について、application form contract を preserve する：
 - `field_type`: `text`, `textarea`, `select`, `radio`, `checkbox`, `number`, `file`, or `unknown`
@@ -107,7 +107,7 @@ Legal、demographic、work-authorization、visa/sponsorship、salary、disabilit
 
 ## Step 7 -- Generate responses
 
-**Draft without saving**（Step 5）の場合、下の 1 と 2、および tailored CV は使わない：どれも別の posting の matched report から来ている。Visible posting、`cv.md`、candidate の profile から generate する。
+**Draft without saving**（Step 5）の場合、下の 1 と 2、および tailored CV は使わない：どれも別の posting の matched report から来ている。Visible posting、`resume.md`、candidate の profile から generate する。
 
 各 question について、以下に従って response を生成する：
 

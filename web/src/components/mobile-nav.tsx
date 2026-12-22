@@ -23,6 +23,12 @@ export function translateNavLabel(t: T, label: string): string {
       return t("Explore");
     case "Scheduled scans":
       return t("Scheduled scans");
+    case "Automation":
+      return t("Automation");
+    case "Daily briefing":
+      return t("Daily briefing");
+    case "Replies":
+      return t("Replies");
     case "Pipeline":
       return t("Pipeline");
     case "Follow-ups":
@@ -31,8 +37,8 @@ export function translateNavLabel(t: T, label: string): string {
       return t("Portals");
     case "Analytics":
       return t("Analytics");
-    case "CV":
-      return t("CV");
+    case "Resume":
+      return t("Resume");
     case "New application":
       return t("New application");
     case "Documents":

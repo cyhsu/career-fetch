@@ -27,7 +27,7 @@ const CV = `## Experience
 function check(sentence, { sourceText = CV, config = {}, html = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'cover-metric-context-'));
   try {
-    const source = join(dir, 'cv.md'), configPath = join(dir, 'facts.json');
+    const source = join(dir, 'resume.md'), configPath = join(dir, 'facts.json');
     writeFileSync(source, sourceText);
     writeFileSync(configPath, JSON.stringify(config));
     const target = html ? buildHtml({
@@ -149,7 +149,7 @@ test('the real cover CLI prints the advisory and still reaches the renderer', ()
   const dir = mkdtempSync(join(tmpdir(), 'cover-metric-cli-'));
   try {
     mkdirSync(join(dir, 'config'));
-    writeFileSync(join(dir, 'cv.md'), CV);
+    writeFileSync(join(dir, 'resume.md'), CV);
     writeFileSync(join(dir, 'config', 'cv-facts.json'), '{}');
     const payload = join(dir, 'payload.json');
     writeFileSync(payload, JSON.stringify({
@@ -267,7 +267,7 @@ test('a job block under ### still gets metric-context, not the gap', () => {
 test('the CLI prints the not-checked note for the issue\'s repro', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cover-metric-noblock-'));
   try {
-    const cv = join(dir, 'cv.md'), cover = join(dir, 'cover.md'), facts = join(dir, 'facts.json');
+    const cv = join(dir, 'resume.md'), cover = join(dir, 'cover.md'), facts = join(dir, 'facts.json');
     writeFileSync(cv, BOLD_CV);
     writeFileSync(cover, 'At Acme Corp, I cut claim-form rendering 92%.\n');
     writeFileSync(facts, '{}');

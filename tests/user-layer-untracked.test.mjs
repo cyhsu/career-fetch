@@ -128,13 +128,13 @@ try {
     '',
     '| File | Purpose |',
     '|------|---------|',
-    '| `cv.md` | Personal CV |',
+    '| `resume.md` | Personal CV |',
   ].join('\n');
   const eofPaths = parseUserLayerPaths(eofContract);
-  if (eofPaths.length === 1 && eofPaths[0] === 'cv.md') {
+  if (eofPaths.length === 1 && eofPaths[0] === 'resume.md') {
     pass('parses a User Layer section at end of file');
   } else {
-    fail(`end-of-file fixture expected only cv.md, got: ${eofPaths.join(', ') || '(none)'}`);
+    fail(`end-of-file fixture expected only resume.md, got: ${eofPaths.join(', ') || '(none)'}`);
   }
 } catch (error) {
   fail(`end-of-file User Layer fixture failed: ${error.message}`);
@@ -152,20 +152,20 @@ try {
 
 | File | Purpose |
 |------|---------|
-| \`cv.md\` | Personal CV |
+| \`resume.md\` | Personal CV |
 | \`*.md\` | Root-level personal Markdown files |
 | \`documents/*\` | Personal sources; README is system-owned |
 
 ## System Layer
 `);
-  writeFileSync(join(fixture, 'cv.md'), 'private');
+  writeFileSync(join(fixture, 'resume.md'), 'private');
   writeFileSync(join(fixture, 'documents', 'README.md'), 'scaffold');
   writeFileSync(join(fixture, '.gitignore'), '*.md\n!DATA_CONTRACT.md\ndocuments/*\n!documents/\n!documents/README.md\n');
 
   for (const args of [
     ['init', '-q'],
     ['add', '.gitignore', 'DATA_CONTRACT.md', 'documents/README.md'],
-    ['add', '-f', 'cv.md'],
+    ['add', '-f', 'resume.md'],
   ]) {
     const result = spawnSync('git', args, { cwd: fixture, encoding: 'utf-8' });
     if (result.status !== 0) throw new Error((result.stderr || `git ${args[0]} failed`).trim());
@@ -173,10 +173,10 @@ try {
 
   const paths = parseUserLayerPaths(readFileSync(join(fixture, 'DATA_CONTRACT.md'), 'utf-8'));
   const violations = trackedIgnoredUserLayerFiles(fixture, paths);
-  if (violations.length === 1 && violations[0] === 'cv.md') {
+  if (violations.length === 1 && violations[0] === 'resume.md') {
     pass('root wildcard finds tracked personal files without flagging a negated scaffold');
   } else {
-    fail(`fixture expected only cv.md to remain tracked-and-ignored, got: ${violations.join(', ') || '(none)'}`);
+    fail(`fixture expected only resume.md to remain tracked-and-ignored, got: ${violations.join(', ') || '(none)'}`);
   }
 } catch (error) {
   fail(`tracked User Layer regression fixture failed: ${error.message}`);

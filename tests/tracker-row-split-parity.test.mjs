@@ -1,15 +1,13 @@
 // tests/tracker-row-split-parity.test.mjs — Node's tracker row splitter matches
 // the shared row-split parity table.
 //
-// One table, two readers: test-fixtures/tracker-row-split-parity.json is
-// asserted here against splitTrackerCells and in
-// dashboard/internal/data/career_test.go against the Go dashboard's
-// splitTrackerRow. The Go reader treated any line holding a tab as a legacy
-// tab-delimited row, so a pipe row whose notes held a tab (which
-// set-status.mjs --note stores verbatim) split into two fields and vanished
-// from the dashboard while Node still read it. test-fixtures/ is in
+// test-fixtures/tracker-row-split-parity.json is asserted here against
+// splitTrackerCells. A reader that treats any line holding a tab as a legacy
+// tab-delimited row splits a pipe row whose notes hold a tab (which
+// set-status.mjs --note stores verbatim) into two fields, and the row
+// vanishes. test-fixtures/ is in
 // SYSTEM_PATHS but not BOOTSTRAP_PATHS, so a bootstrap-only install has this
-// suite without the table; the Go half fails hard if it is missing.
+// suite without the table; the suite skips.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';

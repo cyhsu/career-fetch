@@ -1,4 +1,4 @@
-export const CV_CONFLICT_ERROR = "cv.md changed somewhere else. Your text is still in this tab.";
+export const CV_CONFLICT_ERROR = "resume.md changed somewhere else. Your text is still in this tab.";
 
 const MAX_CV_BYTES = 200_000;
 
@@ -37,7 +37,7 @@ export function decideCvWrite(disk, body) {
 }
 
 /**
- * The ingest screen replaces cv.md with the text it parsed. The body names
+ * The ingest screen replaces resume.md with the text it parsed. The body names
  * the file it read before that editing, so a change made during the review
  * is refused instead of overwritten.
  *

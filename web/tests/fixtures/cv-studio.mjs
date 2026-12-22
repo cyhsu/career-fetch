@@ -4,7 +4,7 @@ import path from "node:path";
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "career-ops-cv-studio-"));
 for (const dir of ["reports", "output"]) fs.mkdirSync(path.join(root, dir));
-fs.writeFileSync(path.join(root, "cv.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Fictional browser fixture\n\nNot a real candidate.\n");
 fs.writeFileSync(
   path.join(root, "reports", "011-fixture-alpha-2026-10-28.md"),
   "# 011: Fixture Alpha -- Coordinator\n\nFictional browser test report.\n",

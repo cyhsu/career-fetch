@@ -38,20 +38,20 @@ const parseJson = (text) => { try { return JSON.parse(text); } catch { return nu
 try {
   // ── doctor.mjs --target ──────────────────────────────────────────────
   // The doctor starts with its data root on an EMPTY directory; the target
-  // has cv.md. Only a target that is actually read drops cv.md from missing.
+  // has resume.md. Only a target that is actually read drops resume.md from missing.
   {
     const startRoot = join(sandbox, 'doctor-start');
     const target = join(sandbox, 'doctor-target');
     mkdirSync(startRoot);
     mkdirSync(target);
-    writeFileSync(join(target, 'cv.md'), '# Synthetic CV\n');
+    writeFileSync(join(target, 'resume.md'), '# Synthetic CV\n');
 
     const spaced = parseJson(run('doctor.mjs', ['--json', '--target', target], startRoot).stdout);
     const equals = parseJson(run('doctor.mjs', ['--json', `--target=${target}`], startRoot).stdout);
-    if (spaced && !spaced.missing.includes('cv.md')) pass('doctor --target <dir> diagnoses <dir>');
+    if (spaced && !spaced.missing.includes('resume.md')) pass('doctor --target <dir> diagnoses <dir>');
     else fail(`doctor --target <dir> output: ${JSON.stringify(spaced)}`);
-    if (equals && !equals.missing.includes('cv.md')) pass('doctor --target=<dir> diagnoses <dir>, not the starting root');
-    else fail(`doctor --target=<dir> reported cv.md missing (read the wrong root): ${JSON.stringify(equals?.missing)}`);
+    if (equals && !equals.missing.includes('resume.md')) pass('doctor --target=<dir> diagnoses <dir>, not the starting root');
+    else fail(`doctor --target=<dir> reported resume.md missing (read the wrong root): ${JSON.stringify(equals?.missing)}`);
   }
 
   // ── doctor.mjs --cli ─────────────────────────────────────────────────

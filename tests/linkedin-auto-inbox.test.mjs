@@ -10,6 +10,15 @@ import { importMailDrop } from '../lib/linkedin-mail-drop.mjs';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const JOB_ID = '5151515151';
 
+function writePrerequisites(root) {
+  mkdirSync(join(root, 'config'));
+  mkdirSync(join(root, 'modes'));
+  writeFileSync(join(root, 'resume.md'), '# Synthetic\n');
+  writeFileSync(join(root, 'config/profile.yml'), 'language: {output: en}\n');
+  writeFileSync(join(root, 'modes/_profile.md'), '# Synthetic targeting\n');
+  writeFileSync(join(root, 'portals.yml'), 'title_filter: {positive: [Analyst]}\n');
+}
+
 // The env for a spawned runner. Every CAREER_OPS_* value inherited from a
 // developer shell is removed, then the fixture root is set. One leftover, such
 // as CAREER_OPS_SCHEDULED_JOBS_PATH, would make the child claim a real job.
@@ -315,6 +324,7 @@ test('the scan schedule drains the alert folder', () => {
   writeFileSync(join(root, 'data', 'pipeline.md'), '# Pipeline\n\n## Pending\n\n## Processed\n');
   writeFileSync(join(dir, 'alert.eml'), `https://www.linkedin.com/jobs/view/${JOB_ID}\n`);
   try {
+    writePrerequisites(root);
     const result = spawnSync(process.execPath, ['web/scripts/scheduled-jobs-runner.mjs'], {
       cwd: ROOT,
       encoding: 'utf8',
@@ -335,6 +345,7 @@ test('running one scheduled job by hand leaves the alert folder alone', () => {
   writeFileSync(join(root, 'data', 'pipeline.md'), '# Pipeline\n\n## Pending\n\n## Processed\n');
   writeFileSync(join(dir, 'alert.eml'), `https://www.linkedin.com/jobs/view/${JOB_ID}\n`);
   try {
+    writePrerequisites(root);
     spawnSync(process.execPath, ['web/scripts/scheduled-jobs-runner.mjs', '--job', 'no-such-job'], {
       cwd: ROOT,
       encoding: 'utf8',

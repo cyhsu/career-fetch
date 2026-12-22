@@ -45,7 +45,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 ## Stap 3 -- Detecteer rolwijzigingen
 
-Deze stap geldt alleen zolang het formulier nog de vacature van het rapport is: dezelfde werkgever en dezelfde vacature (`modes/apply.md` -> Step 5 -> **Posting identity**); de titel telt niet mee. Controleer dit bij elk formulier, ook als de titel niet is veranderd en maar één rapport bij de werkgever past: een andere vacature kan dezelfde titel hebben, en dan mag het rapport niet worden gebruikt. Een andere werkgever, of een andere vacature bij dezelfde werkgever, is geen rolwijziging: pas de antwoorden van het rapport er nooit op aan. Kies in plaats daarvan **Evaluate as new** (evalueer die als nieuwe vacature: auto-pipeline, eigen rapport) of **Draft without saving** (stel antwoorden op zonder ze in een rapport op te slaan). Bij **Draft without saving** leg je het gevonden rapport, de antwoorden erin en het afgestemde cv opzij en schrijf je alleen op basis van de zichtbare vacature, `cv.md` en het profiel; de stappen hieronder die het rapport lezen, gelden dan niet.
+Deze stap geldt alleen zolang het formulier nog de vacature van het rapport is: dezelfde werkgever en dezelfde vacature (`modes/apply.md` -> Step 5 -> **Posting identity**); de titel telt niet mee. Controleer dit bij elk formulier, ook als de titel niet is veranderd en maar één rapport bij de werkgever past: een andere vacature kan dezelfde titel hebben, en dan mag het rapport niet worden gebruikt. Een andere werkgever, of een andere vacature bij dezelfde werkgever, is geen rolwijziging: pas de antwoorden van het rapport er nooit op aan. Kies in plaats daarvan **Evaluate as new** (evalueer die als nieuwe vacature: auto-pipeline, eigen rapport) of **Draft without saving** (stel antwoorden op zonder ze in een rapport op te slaan). Bij **Draft without saving** leg je het gevonden rapport, de antwoorden erin en het afgestemde cv opzij en schrijf je alleen op basis van de zichtbare vacature, `resume.md` en het profiel; de stappen hieronder die het rapport lezen, gelden dan niet.
 
 Als de rol op het scherm afwijkt van de geëvalueerde rol:
 - **Waarschuw de kandidaat**: "De rol is veranderd van [X] in [Y]. Wil je dat ik de antwoorden opnieuw evalueer of aanpas aan de nieuwe titel?"
@@ -55,7 +55,7 @@ Als de rol op het scherm afwijkt van de geëvalueerde rol:
 
 ## Stap 4 -- Analyseer de formuliervragen
 
-Bij **Draft without saving** gebruikt deze stap het gevonden rapport niet, en ook niet de `## Application Answers` of blok H ervan: behandel elke vraag als nieuw en werk vanuit de zichtbare vacature, `cv.md` en het profiel.
+Bij **Draft without saving** gebruikt deze stap het gevonden rapport niet, en ook niet de `## Application Answers` of blok H ervan: behandel elke vraag als nieuw en werk vanuit de zichtbare vacature, `resume.md` en het profiel.
 
 Identificeer ALLE zichtbare vragen:
 - Vrije tekstvelden (sollicitatiebrief, "waarom deze functie", motivatie, etc.)
@@ -66,11 +66,11 @@ Identificeer ALLE zichtbare vragen:
 
 Classificeer elke vraag:
 - **Al beantwoord in `## Application Answers` of blok H** -> herhaal het bestaande antwoord
-- **Nieuwe vraag** -> genereer het antwoord uit het rapport + `cv.md`
+- **Nieuwe vraag** -> genereer het antwoord uit het rapport + `resume.md`
 
 ## Stap 5 -- Genereer de antwoorden
 
-Bij **Draft without saving** gebruikt deze stap het gevonden rapport niet, en ook niet de `## Application Answers` of blok H ervan: behandel elke vraag als nieuw en werk vanuit de zichtbare vacature, `cv.md` en het profiel.
+Bij **Draft without saving** gebruikt deze stap het gevonden rapport niet, en ook niet de `## Application Answers` of blok H ervan: behandel elke vraag als nieuw en werk vanuit de zichtbare vacature, `resume.md` en het profiel.
 
 **Scorecontrole:** Als het geladen rapport lager dan 4,0/5 scoort, raad de kandidaat nadrukkelijk af om te solliciteren en stop vóór het genereren van antwoorden. Ga alleen verder nadat de kandidaat expliciet aangeeft de aanbeveling om een specifieke reden te willen negeren; zonder die expliciete bevestiging worden geen antwoorden gegenereerd. Bij een score van 4,0/5 of hoger gaat de normale werkstroom verder.
 
@@ -80,7 +80,7 @@ Construeer voor elke vraag het antwoord volgens dit diagram:
 2. **Vorige `## Application Answers` / blok H**: Als er een verzonden antwoord of een concept bestaat (verzonden antwoord eerst), neem dit dan als basis en verfijn het
 3. **“Ik kies jou”-toon**: hetzelfde raamwerk als in de automatische pipeline: zelfverzekerd, niet smekend
 4. **Specificiteit**: citeer iets concreets uit de zichtbare vacaturetekst of uit het gevalideerde rapport. Als geen van beide de benodigde informatie bevat, vraag dan eerst om de vacaturetekst; verzin nooit details
-5. **career-fetch proof point**: vermeld dit in 'Aanvullende informatie' als dat veld bestaat, maar alleen wanneer het afkomstig is uit het gevalideerde rapport, `cv.md`, `config/profile.yml` of de huidige conversatie. Laat de kandidaat het bevestigen voordat je het presenteert en gebruik geen onbewezen claims of metrics
+5. **career-fetch proof point**: vermeld dit in 'Aanvullende informatie' als dat veld bestaat, maar alleen wanneer het afkomstig is uit het gevalideerde rapport, `resume.md`, `config/profile.yml` of de huidige conversatie. Laat de kandidaat het bevestigen voordat je het presenteert en gebruik geen onbewezen claims of metrics
 
 **Velden die vaak voorkomen in Nederlandse en Belgische formulieren:**
 - **Salarisverwachtingen (jaarlijks bruto)** -> Bereik uit `config/profile.yml` of de huidige conversatie, in EUR, met vermelding "bespreekbaar volgens het totaalpakket". Laat de kandidaat het bedrag bevestigen voordat je het gebruikt

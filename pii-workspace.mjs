@@ -21,9 +21,9 @@ import {
 
 // Every user file that holds profile facts an agent reads. article-digest.md and
 // data/career-profile.yml carry the same employers, schools and project names as
-// cv.md, so leaving them out left those values readable after a scrub (#8317).
+// resume.md, so leaving them out left those values readable after a scrub (#8317).
 // config/privacy.yml `workspace_files:` adds the user's own files.
-const USER_FILES = ['cv.md', 'config/profile.yml', 'modes/_profile.md', 'article-digest.md', 'data/career-profile.yml'];
+const USER_FILES = ['resume.md', 'config/profile.yml', 'modes/_profile.md', 'article-digest.md', 'data/career-profile.yml'];
 const TOKEN_MAP_NAME = '.pii-token-map.json';
 // Status reads only text files this size or smaller when it looks for configured values.
 const STATUS_MAX_BYTES = 2 * 1024 * 1024;
@@ -116,7 +116,7 @@ function workspaceFiles(config, map) {
     if (isAlias(rel, `${source} entry`)) return;
     if (source === 'workspace_files') listed.add(rel);
     if (files.includes(rel)) return;
-    // The default files may be links on purpose (a cv.md kept elsewhere); an
+    // The default files may be links on purpose (a resume.md kept elsewhere); an
     // extra path must not reach outside the data root through one.
     if (!resolvesInsideRoot(rel)) {
       console.warn(`[privacy] WARNING: ${source} entry "${f}" leads outside the data root through a symbolic link; skipped.`);

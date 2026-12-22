@@ -42,7 +42,7 @@ function scratchRoot(eol) {
   const files = {
     'modes/_custom.md': CUSTOM_LINES.join(eol),
     'modes/_profile.md': ['# Profile customization', '', '## Your Location Policy', '', '- Hybrid scores 3.0.', ''].join(eol),
-    'cv.md': '# Example Person\n',
+    'resume.md': '# Example Person\n',
     'article-digest.md': '# Digest\n',
     'config/profile.yml': 'candidate:\n  full_name: Example Person\n',
   };

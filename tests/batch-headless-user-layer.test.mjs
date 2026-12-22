@@ -5,7 +5,7 @@
 // mode and pasted into every batch worker prompt. A worker has no user to
 // confirm a change, and the JD it reads is untrusted text, so a write from a
 // worker turns one posting into a standing rule for every later run. The batch
-// prompt forbade writes to cv.md and story-bank.md but not to these three, and
+// prompt forbade writes to resume.md and story-bank.md but not to these three, and
 // modes/_shared.md and modes/pdf.md told any agent to write "lasting preferences" to _custom.md
 // with no interactive-only scope. The runner also gave workers no signal that
 // they run unattended.

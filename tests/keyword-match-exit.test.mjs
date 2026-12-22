@@ -45,7 +45,7 @@ globalThis.fetch = async () => {
 };
 process.on('exit', () => { if (requests === 0) writeSync(2, 'no posting request was made\\n'); });
 `);
-    if (cv) writeFileSync(join(dir, 'cv.md'), '# CV\n\n## Skills\nPython, Kubernetes, Terraform\n');
+    if (cv) writeFileSync(join(dir, 'resume.md'), '# CV\n\n## Skills\nPython, Kubernetes, Terraform\n');
     const env = { ...process.env, CAREER_OPS_ROOT: dir };
     delete env.CAREER_OPS_DATA_DIR;
     // With trusted proxy egress, the request would go through undici, past the stub.
@@ -73,7 +73,7 @@ test('a JD that names no known skill exits 1 with the reason, without calling pr
 test('a missing CV after the request exits 1 with the reason, without calling process.exit', () => {
   const result = runMatch({ answer: { status: 200, body: WITH_SKILLS }, cv: false });
   assert.equal(result.status, 1, describeSpawn(result));
-  assert.match(result.stderr, /^CV not found: .*cv\.md\. Pass --cv <path> to point at your CV\.$/m);
+  assert.match(result.stderr, /^CV not found: .*resume\.md\. Pass --cv <path> to point at your CV\.$/m);
   assert.doesNotMatch(result.stderr, /process\.exit called|no posting request/, describeSpawn(result));
 });
 

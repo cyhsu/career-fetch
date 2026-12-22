@@ -58,27 +58,27 @@ async function setup(t) {
   const markDocument = () => page.evaluate(() => { window.__workerNavigationDocument = true; });
   const sameDocument = () => page.evaluate(() => window.__workerNavigationDocument === true);
 
-  async function startFromPipeline(company, input) {
-    await page.goto(`${url}/pipeline`);
-    await page.locator("li:visible").filter({ hasText: company }).getByRole("button", { name: /Save/ }).click();
-    await page.getByRole("button", { name: /^Score 1 ·/ }).click();
-    await page.getByRole("button", { name: "Score 1 now", exact: true }).click();
-    await until(() => workers.has(input), `the ${company} worker never reached /api/run`);
+  async function startManualStream(input) {
+    await page.goto(origin);
+    const field = page.getByRole("textbox", { name: "Job posting URL", exact: true });
+    await field.fill(input);
+    await field.press("Enter");
+    await until(() => workers.has(input), `the ${input} worker never reached /api/run`);
     send(input, { type: "status", label: "Fictional worker started" });
     const pill = page.getByRole("complementary").getByRole("link", { name: /^Open worker: .*Running$/ });
     await pill.waitFor();
     return pill;
   }
 
-  return { page, workers, saves, errors, until, send, stored, markDocument, sameDocument, startFromPipeline };
+  return { page, workers, saves, errors, until, send, stored, markDocument, sameDocument, startManualStream };
 }
 
 test("opening a running worker from its pill keeps the evaluation streaming to completion", {
   skip, timeout: 120_000,
 }, async (t) => {
-  const { page, workers, saves, errors, until, send, stored, markDocument, sameDocument, startFromPipeline } = await setup(t);
-  const input = "https://example.com/fixture-alpha";
-  const pill = await startFromPipeline("Fixture Alpha", input);
+  const { page, workers, saves, errors, until, send, stored, markDocument, sameDocument, startManualStream } = await setup(t);
+  const input = "https://example.com/manual-alpha";
+  const pill = await startManualStream(input);
   const href = await pill.getAttribute("href");
   assert.match(href, /^\/jobs\/job-/);
 
@@ -118,9 +118,9 @@ test("opening a running worker from its pill keeps the evaluation streaming to c
 test("a real reload still ends the run and the restored job reads as interrupted", {
   skip, timeout: 120_000,
 }, async (t) => {
-  const { page, workers, saves, until, stored, startFromPipeline } = await setup(t);
-  const input = "https://example.com/fixture-beta";
-  await startFromPipeline("Fixture Beta", input);
+  const { page, workers, saves, until, stored, startManualStream } = await setup(t);
+  const input = "https://example.com/manual-beta";
+  await startManualStream(input);
   await until(async () => (await stored())[0]?.status === "running", "the running job was never stored");
 
   await page.reload();
@@ -131,6 +131,32 @@ test("a real reload still ends the run and the restored job reads as interrupted
   assert.equal(job.result, undefined);
   assert.equal(saves.length, 0, "an interrupted run must not be saved as finished");
   await page.getByRole("complementary").getByRole("link", { name: /^Open worker: .*Failed$/ }).waitFor();
+});
+
+test("an acknowledged inbox job survives reload without a second submission", {
+  skip, timeout: 120_000,
+}, async (t) => {
+  const { page, stored, until, saves } = await setup(t);
+  const ticket = { job_id: "a".repeat(64), reportN: 41 };
+  const row = { job_id: ticket.job_id, report_num: ticket.reportN, step: "evaluate", status: "running" };
+  const requests = [];
+  await page.route("**/api/run", route => {
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({ status: 202, json: ticket });
+  });
+  await page.route("**/api/automation/overview", route => route.fulfill({ json: { jobs: [row] } }));
+  await page.goto(`${url}/pipeline`);
+  await page.locator("li:visible").filter({ hasText: "Fixture Alpha" }).getByRole("button", { name: /Save/ }).click();
+  await page.getByRole("button", { name: /^Score 1 ·/ }).click();
+  await page.getByRole("button", { name: "Score 1 now", exact: true }).click();
+  await until(async () => (await stored())[0]?.automation?.job_id === ticket.job_id, "ticket not persisted");
+  assert.equal(requests[0].queue, "inbox");
+  Object.assign(row, { step: "cv", status: "queued", has_report: true, score: 4.2 });
+  await page.reload();
+  await until(async () => (await stored())[0]?.status === "done", "restored job did not observe completion");
+  assert.equal((await stored())[0].reportN, ticket.reportN);
+  assert.equal(requests.length, 1);
+  assert.equal(saves.length, 0);
 });
 
 test("an evaluation result opens its posting and report and sends decisions to the matching writer", {

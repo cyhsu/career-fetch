@@ -9,7 +9,7 @@
  *
  * Reads evaluation logic from modes/oferta.md + modes/_shared.md (plus the
  * market layers language.modes_dir selects, via lib/eval-mode-files.mjs), reads the
- * user's resume from cv.md, and evaluates a Job Description passed inline or
+ * user's resume from resume.md, and evaluates a Job Description passed inline or
  * via --file. Mirrors ollama-eval.mjs / gemini-eval.mjs.
  *
  * Usage:
@@ -23,7 +23,7 @@
  *                                 https://openrouter.ai/api/v1
  *   OPENAI_MODEL (or --model)   — the model id
  *
- * Privacy: your cv.md + the full JD are sent to the configured endpoint. Pick a
+ * Privacy: your resume.md + the full JD are sent to the configured endpoint. Pick a
  * provider you trust; for fully local/private use, run a local server and point
  * --url at http://localhost:... (or use ollama-eval.mjs).
  */
@@ -77,7 +77,7 @@ const DATA_ROOT = getCareerOpsRoot();
 // Paths
 // ---------------------------------------------------------------------------
 const PATHS = {
-  cv:        join(DATA_ROOT, 'cv.md'),
+  cv:        join(DATA_ROOT, 'resume.md'),
   profileYml: getProfilePath(),
   profile:    join(DATA_ROOT, 'modes', '_profile.md'),
   custom:     join(DATA_ROOT, 'modes', '_custom.md'),
@@ -241,7 +241,7 @@ const redactKey = (text) => redactKeyWith(text, apiKey);
 
 // ---------------------------------------------------------------------------
 // Endpoint + security guard.
-// cv.md + the full JD (and the API key) are sent to this endpoint, so:
+// resume.md + the full JD (and the API key) are sent to this endpoint, so:
 //   - Non-loopback endpoints MUST use HTTPS (never leak credentials/data in
 //     cleartext); plain http is allowed only for localhost dev servers.
 //   - Hosted (non-loopback) endpoints require an API key.
@@ -313,7 +313,7 @@ function readFile(path, label) {
 // ---------------------------------------------------------------------------
 console.log('\n📂  Loading context files...');
 
-const cvContent     = readFile(PATHS.cv,         'cv.md');
+const cvContent     = readFile(PATHS.cv,         'resume.md');
 const profileYml    = readFile(PATHS.profileYml, 'config/profile.yml');
 // language.modes_dir picks the market layers read on top of the English canon.
 const modeFiles = resolveEvalModeFiles(ROOT, parseModesDir(profileYml));
@@ -454,7 +454,7 @@ if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_
   process.exit(1);
 }
 
-console.log(`\n🔒  Privacy: your cv.md + JD will be sent to ${endpointHost}.`);
+console.log(`\n🔒  Privacy: your resume.md + JD will be sent to ${endpointHost}.`);
 console.log(`🤖  Calling ${modelName} via ${endpointHost} (output cap ${maxTokens} tokens)... this may take a minute.\n`);
 
 // One evaluation is one conversation: a single id for every request in this run.

@@ -32,7 +32,7 @@ function workspace() {
   mkdirSync(join(root, 'output'));
   mkdirSync(cwd);
   writeFileSync(join(root, 'data', 'applications.md'), TRACKER);
-  writeFileSync(join(root, 'cv.md'), '# Fictional master CV\n');
+  writeFileSync(join(root, 'resume.md'), '# Fictional master CV\n');
   writeFileSync(join(root, 'output', 'cover-fictional.md'), 'Dear hiring manager,\n');
   const env = { ...process.env };
   // Inherited overrides would point the run at the developer's own files, and

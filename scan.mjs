@@ -4518,16 +4518,22 @@ export async function appendToScanHistory(offers, date, status = 'added', {
  * @param {Array<object>} offers
  * @param {string} date
  * @param {string} status
+ * @param {{historyPath?: string, historyPolicy?: object | null}} [options] - For callers with a per-run data root.
  * @returns {Promise<number>} rows written
  */
-export async function appendUnrecordedToScanHistory(offers, date, status) {
+export async function appendUnrecordedToScanHistory(offers, date, status, {
+  historyPath = SCAN_HISTORY_PATH,
+  historyPolicy = null,
+} = {}) {
   if (offers.length === 0) return 0;
-  return withPipelineLock(SCAN_HISTORY_PATH, async () => {
-    const [fresh] = unrecordedOffersInHistory([[status, offers]], SCAN_HISTORY_PATH);
+  return withPipelineLock(historyPath, async () => {
+    // Only the locked writer considers whether an earlier row has aged out.
+    const recheck = RECHECKABLE_SCAN_HISTORY_STATUSES.has(status) && historyPolicy?.recheckAfterDays != null;
+    const fresh = recheck ? offers : unrecordedOffersInHistory([[status, offers]], historyPath)[0];
     if (fresh.length === 0) return 0;
     // The inner write re-reads under this same lock and may drop an alias the
     // pre-check still treated as new. The count is rows that landed.
-    return appendToScanHistory(fresh, date, status, { alreadyLocked: true });
+    return appendToScanHistory(fresh, date, status, { alreadyLocked: true, historyPath, historyPolicy });
   });
 }
 

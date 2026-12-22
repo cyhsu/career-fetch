@@ -434,7 +434,7 @@ export function InboxTriage({
     if (scoreable.length === 0) return;
     const batchId = `shortlist-${Date.now()}`;
     for (const it of scoreable) {
-      startJob({ title: t("Score · {company}", { company: it.company }), subtitle: it.role, kind: "evaluate", input: it.url, page: "/pipeline", batchId, evaluationSections: sections });
+      startJob({ title: t("Score · {company}", { company: it.company }), subtitle: it.role, kind: "evaluate", input: it.url, page: "/pipeline", batchId, evaluationSections: sections, queue: "inbox" });
     }
     const sent = new Set(scoreable.map((item) => item.url));
     setShortlist((items) => items.filter((item) => !sent.has(item.url)));

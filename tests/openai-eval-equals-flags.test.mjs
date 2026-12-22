@@ -17,7 +17,7 @@ import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
 import { ROOT, NODE } from './helpers.mjs';
 
 // The child gets its own empty data root, so it never reads a developer's real
-// cv.md or profile, and none of their CAREER_OPS_* or OPENAI_* settings.
+// resume.md or profile, and none of their CAREER_OPS_* or OPENAI_* settings.
 function childEnv(dataRoot) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(CAREER_OPS_|OPENAI_)/.test(key)));
   // The fallback endpoint is a closed local port, so a flag that is not read

@@ -168,7 +168,7 @@ language:
 # never with PR titles or commit dates, until you add it here yourself as
 # "owner/repo". Only PR and commit metadata and document file names are read by
 # default, never source code or commit messages. README content is read only when
-# you separately set read_readmes: true. Nothing reaches cv.md without your
+# you separately set read_readmes: true. Nothing reaches resume.md without your
 # confirmation.
 # github_evidence:
 #   private_allowlist: []            # e.g. ["acme-corp/billing-service"]
@@ -259,12 +259,12 @@ cv:
   #
   # Applies to the HTML output only. With output_format: latex the order comes
   # from templates/cv-template.tex, and with output_format: text it comes from
-  # cv.md; this setting does nothing in either case.
+  # resume.md; this setting does nothing in either case.
   #
   # This exists so the order can live in your profile instead of in
   # templates/cv-template.html, a tracked system file that `git pull` may change.
-  # cv.md stays the baseline: the section-order guard validates that the rendered
-  # CV matches either cv.md's section order or the canonical tailored order
+  # resume.md stays the baseline: the section-order guard validates that the rendered
+  # CV matches either resume.md's section order or the canonical tailored order
   # (modes/pdf.md), and fails if it diverges from both (unless --allow-reorder is set).
   # sections: [skills, education, certifications, awards]
   #
@@ -310,7 +310,7 @@ cv:
 #   deprioritize_if_absent: true
 
 # Optional user-owned LaTeX CV for `/career-fetch latex-tex` (opt-in tailoring in place).
-# cv.md remains the default source of truth for evaluations and auto-pipeline.
+# resume.md remains the default source of truth for evaluations and auto-pipeline.
 # latex:
 #   source: resume.tex
 
@@ -480,7 +480,7 @@ cover_letter:
 # ── Heuristic pre-score gate (opt-in, zero-token) ───────────────────────────
 #
 # `node prescore.mjs` scores a posting from data already at intake (title,
-# must-have list, occupation, stated comp) against this file and cv.md: regex
+# must-have list, occupation, stated comp) against this file and resume.md: regex
 # and set comparisons only, no network, no model, no tokens. When enabled it
 # runs in `/career-fetch pipeline` after the liveness sweep and before the
 # pre-screen and triage gates, at every spend tier and batch size, so a posting
@@ -491,7 +491,7 @@ cover_letter:
 # posting that omits a salary is not penalized for it. A skip always rests on
 # at least one signal with evidence against the posting. Compensation alone
 # never rejects. A company on the `## Priority Override List` in
-# modes/_brief.md always proceeds. When this file or cv.md cannot be read, or
+# modes/_brief.md always proceeds. When this file or resume.md cannot be read, or
 # YAML target_roles has no usable primary/archetype names, nothing is filtered.
 # Targeting kept only in modes/_profile.md reaches full evaluation unchanged.
 # Every skip is one three-field row in data/discard.log

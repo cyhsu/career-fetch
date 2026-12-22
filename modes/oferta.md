@@ -76,7 +76,7 @@ Before Block A or any tracker, report, or CV write, if the JD suggests an agency
 
 ## GitHub evidence freshness
 
-GitHub work reaches `cv.md` and `article-digest.md` only when the user runs `expand`, whose optional GitHub evidence step writes `output/diagnostics/github-evidence-{date}.json`. After the gates above and before Block A, run this once:
+GitHub work reaches `resume.md` and `article-digest.md` only when the user runs `expand`, whose optional GitHub evidence step writes `output/diagnostics/github-evidence-{date}.json`. After the gates above and before Block A, run this once:
 
 ```bash
 node evidence-freshness.mjs
@@ -186,14 +186,14 @@ When gated in, scan the JD body (case-insensitive) for a statement, within one s
 
 ## Block B — Match with CV
 
-One table, one row per significant JD requirement, mapped to exact evidence in the primary files (`cv.md` first, then `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). Block B **is** the requirement→evidence mapping for the whole report: never emit a second matrix that re-enumerates the same requirements, because nothing keeps two lists in sync and the first disagreement between them contradicts the report in a way no test can catch.
+One table, one row per significant JD requirement, mapped to exact evidence in the primary files (`resume.md` first, then `article-digest.md`, `config/profile.yml`, `modes/_profile.md`). Block B **is** the requirement→evidence mapping for the whole report: never emit a second matrix that re-enumerates the same requirements, because nothing keeps two lists in sync and the first disagreement between them contradicts the report in a way no test can catch.
 
 Any flag lines from Block A's geo-mismatch and work-authorization checks sit above the table, unchanged.
 
 ### Two-pass rule (generation order is the mechanism)
 
-1. **Pass 1 — JD only.** Fill `Requirement`, `JD signal` and `Importance` from the JD text alone, **before reading `cv.md`**.
-2. **Pass 2 — CV.** Then read `cv.md` (and the other primary files) and fill `Match` and `Evidence / gap`. **Importance is never revised in pass 2.**
+1. **Pass 1 — JD only.** Fill `Requirement`, `JD signal` and `Importance` from the JD text alone, **before reading `resume.md`**.
+2. **Pass 2 — CV.** Then read `resume.md` (and the other primary files) and fill `Match` and `Evidence / gap`. **Importance is never revised in pass 2.**
 
 `_shared.md`'s Sources of Truth table marks the primary files `ALWAYS`, which declares **scope** — what may ever back a claim — not read order. Pass 1 is the one point in the evaluation where read order carries meaning, so it is stated here rather than left to that table.
 
@@ -210,7 +210,7 @@ Column order is deliberate: what is asked, how much it weighs, whether the candi
 - **Importance** — the band plus its evidence tier in parentheses: `critical (stated)`, `high (structural)`, `meaningful (inferred)`.
 - **Match** — ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A. Use `➖ N/A` only where the requirement is not a claim about the candidate's skills at all and the answer is still worth showing — a work-authorization or language gate the candidate already satisfies, for instance. A requirement that simply does not apply is omitted rather than displayed as a shrug.
 - **JD signal** — the wording the importance rests on: a **verbatim** JD quote for `stated`, a section/structure reference for `structural`, `—` for `inferred` (which is `jd_signal: null` in the Machine Summary).
-- **Evidence / gap** — the exact line backing a ✅, quoted from whichever primary file carries it (`cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) and naming that file when it is not `cv.md`; otherwise what is missing.
+- **Evidence / gap** — the exact line backing a ✅, quoted from whichever primary file carries it (`resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`) and naming that file when it is not `resume.md`; otherwise what is missing.
 
 **Row budget:** at most **12 rows**. A 30-bullet JD otherwise emits 30 rows on every evaluation, batch and economy tiers included, for a table nobody reads to the end. When the JD yields more, keep the highest-importance rows and, within the band that straddles the cut, unmet before met — then note the count dropped (`+7 lower-importance requirements not listed`).
 
@@ -261,7 +261,7 @@ The asymmetry is deliberate and runs one way. Inflated importance on a requireme
 
 ### Match column — source-of-truth boundary
 
-`Match` is a claim about the candidate, so it comes from **primary** files only: `cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. A `✅ Strong` may **not** rest on an `interview-prep/story-bank.md` figure that is marked, or defaults to, `derived-unverified` or `user-cannot-confirm` — such a row is `⚠️ Partial`.
+`Match` is a claim about the candidate, so it comes from **primary** files only: `resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. A `✅ Strong` may **not** rest on an `interview-prep/story-bank.md` figure that is marked, or defaults to, `derived-unverified` or `user-cannot-confirm` — such a row is `⚠️ Partial`.
 
 A compact match table is exactly the surface where an unverified number gets laundered into an established fact: it is scannable, it looks authoritative, and users paste it into interview prep. See the Source-of-Truth Boundary in `AGENTS.md`, which names this drift path.
 
@@ -403,7 +403,7 @@ The **Reflection** column captures what was learned or what would be done differ
 **Best for questions about:** …
 ```
 
-Never paste table rows into the bank. Always fill in `**A (Action):**`: a block without it is invisible to the readers. Keep the `### ` heading and the field labels in English whatever the output language. Do not add a `**Provenance:**` line: the evaluation does not get to vouch for its own figures. Without one, `story-provenance-check.mjs` sorts each figure by `cv.md` (`existing` when the same number appears there in context, `supportedByResume` when `cv.md` supports the fact but not the number, otherwise `derived-unverified`), and only the user adds a marker, in the form `templates/story-bank.template.md` gives. Over time this builds a reusable bank of 5-10 master stories that can be adapted to any interview question.
+Never paste table rows into the bank. Always fill in `**A (Action):**`: a block without it is invisible to the readers. Keep the `### ` heading and the field labels in English whatever the output language. Do not add a `**Provenance:**` line: the evaluation does not get to vouch for its own figures. Without one, `story-provenance-check.mjs` sorts each figure by `resume.md` (`existing` when the same number appears there in context, `supportedByResume` when `resume.md` supports the fact but not the number, otherwise `derived-unverified`), and only the user adds a marker, in the form `templates/story-bank.template.md` gives. Over time this builds a reusable bank of 5-10 master stories that can be adapted to any interview question.
 
 **Selected and framed according to the archetype:**
 - FDE → emphasize delivery speed and client-facing
@@ -659,10 +659,10 @@ After saving the report and recording in the tracker, append a cover letter draf
 
 **How to generate the draft:**
 
-1. Read `cv.md` — select 4 achievement bullets most relevant to the JD's top requirements (exact wording, real metrics only)
+1. Read `resume.md` — select 4 achievement bullets most relevant to the JD's top requirements (exact wording, real metrics only)
 2. Read `config/profile.yml` — extract candidate name, current role, years of experience
 3. Write a 2-sentence opening based on the role title and JD mission language
-4. Write a 1-paragraph profile intro from the cv.md summary, adapted to the JD domain
+4. Write a 1-paragraph profile intro from the resume.md summary, adapted to the JD domain
 5. Leave the "Problems / Why this company / Approach" section as a placeholder — this requires user input
 6. Detect and flag any gaps (domain mismatch, language requirement, start date urgency) so the user sees them immediately
 
@@ -680,13 +680,13 @@ After saving the report and recording in the tracker, append a cover letter draf
 {2-sentence opening based on JD role title and mission language}
 
 **Profile introduction**
-{1 paragraph from cv.md summary, adapted to JD domain and required competencies}
+{1 paragraph from resume.md summary, adapted to JD domain and required competencies}
 
-**Key achievements** *(selected from cv.md — exact wording preserved)*
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
-- **{lead from cv.md},** {impact sentence with metric}.
+**Key achievements** *(selected from resume.md — exact wording preserved)*
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
+- **{lead from resume.md},** {impact sentence with metric}.
 
 **Problems I will solve** *(placeholder — requires company research + your input)*
 > To be completed: what challenges does {company} face that you'd address? How would you approach them?
@@ -849,7 +849,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 ' {json-file}
 ```
 
-By default this scans the base `cv.md` — read it as a **pre-tailoring gap list** (which JD keywords to weave in while tailoring), not a verdict on the document you will send; the output labels what it scanned. To verify the final tailored CV, add `"cv": "{path}"` to the JSON file (the `pdf` mode does this against the generated HTML).
+By default this scans the base `resume.md` — read it as a **pre-tailoring gap list** (which JD keywords to weave in while tailoring), not a verdict on the document you will send; the output labels what it scanned. To verify the final tailored CV, add `"cv": "{path}"` to the JSON file (the `pdf` mode does this against the generated HTML).
 
 **Diagnostic only:** It lists keywords the check did not match. The CV may describe the same skill in other words. Never fabricate — add a keyword only if it reflects the user's real experience (see `modes/_shared.md`).
 

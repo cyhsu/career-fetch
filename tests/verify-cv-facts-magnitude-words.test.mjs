@@ -90,7 +90,7 @@ test('the adjacent-suffix behaviour is unchanged', () => {
 
 function run({ source, generated }, args = []) {
   const dataRoot = mkdtempSync(join(tmpdir(), 'career-ops-magnitude-'));
-  writeFileSync(join(dataRoot, 'cv.md'), `# CV\n\n- ${source}\n`);
+  writeFileSync(join(dataRoot, 'resume.md'), `# CV\n\n- ${source}\n`);
   writeFileSync(join(dataRoot, 'generated.md'), `# Generated CV\n\n- ${generated}\n`);
   try {
     const r = spawnSync(

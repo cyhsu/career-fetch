@@ -15,7 +15,7 @@ check('tailoring two same-company reports retains both application-specific CVs'
     mkdirSync(join(root, 'config'));
     mkdirSync(join(root, 'reports'));
     writeFileSync(join(root, 'config/profile.yml'), 'name: Jane Doe\n');
-    writeFileSync(join(root, 'cv.md'), '# Jane Doe\nVerified experience.\n');
+    writeFileSync(join(root, 'resume.md'), '# Jane Doe\nVerified experience.\n');
     const jd = join(root, 'jd.txt');
     writeFileSync(jd, 'A local test posting.');
     const stub = join(root, 'endpoint.cjs');
@@ -56,7 +56,7 @@ for (const reportFilename of [
       mkdirSync(join(root, 'config'));
       mkdirSync(join(root, 'reports'));
       writeFileSync(join(root, 'config/profile.yml'), 'name: Jane Doe\n');
-      writeFileSync(join(root, 'cv.md'), '# Jane Doe\nVerified experience.\n');
+      writeFileSync(join(root, 'resume.md'), '# Jane Doe\nVerified experience.\n');
       const jd = join(root, 'jd.txt');
       const report = join(root, 'reports', reportFilename);
       writeFileSync(jd, 'A local test posting.');

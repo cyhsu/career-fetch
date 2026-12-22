@@ -18,7 +18,7 @@ Desteklenen girdiler:
 1. `/career-fetch email {report-number-or-slug}`
    - Eşleşen `reports/{NNN}-*.md` dosyasını yükle.
    - Rapor başlığını, puanını, arketipini, PDF durumunu ve değerlendirme içeriğini kullan.
-   - `data/pdf-index.tsv` o rapor için bir satır içeriyorsa, uygunluk noktalarını uyarlanmış CV ile hizalamak için aynı satırın HTML eşini kullan ve onun PDF'inden ek adayı olarak bahset. Kullanılabilir uyarlanmış bir HTML indekslenmemişse uygunluk noktalarını `cv.md`'den seç. İndekslenmiş bir PDF yoksa, CV'nin önce `/career-fetch pdf {slug}` ile oluşturulması veya elle eklenmesi gerektiğini söyle.
+   - `data/pdf-index.tsv` o rapor için bir satır içeriyorsa, uygunluk noktalarını uyarlanmış CV ile hizalamak için aynı satırın HTML eşini kullan ve onun PDF'inden ek adayı olarak bahset. Kullanılabilir uyarlanmış bir HTML indekslenmemişse uygunluk noktalarını `resume.md`'den seç. İndekslenmiş bir PDF yoksa, CV'nin önce `/career-fetch pdf {slug}` ile oluşturulması veya elle eklenmesi gerektiğini söyle.
 
 2. `/career-fetch email {pasted JD}`
    - Yapıştırılan JD'yi doğrudan kullan.
@@ -45,7 +45,7 @@ Desteklenen girdiler:
 
 Şunları oku:
 - `config/profile.yml`
-- `cv.md`
+- `resume.md`
 - Varsa `article-digest.md`
 - `modes/_writing.md`: paylaşılan yazım kılavuzu (Voice DNA koruması, Writing Style kalibrasyonu, Professional Writing kuralları). Bir başvuru e-postası adaya yönelik metindir, yani o modülün yönettiği kategoriye girer (#2006)
 - Varsa `modes/_profile.md`
@@ -67,7 +67,7 @@ Bir rapora çözümlenen bir çağrıda, `data/pdf-index.tsv` ile eşleştirirke
 
 Satırın çalışma alanına göreli `pdf` ve `html` sütunlarını, manifest yazıcısının kullandığı tabana uygun olarak çalışma alanı köküne (`data/` klasörünü içeren dizin) göre çözümle. Eklenen CV'nin okunabilir temsili olarak PDF'i değil, her zaman HTML eşini kullan. HTML eşi yalnızca çözümlenen HTML yolu varsa ve bir dosyaysa kullanılabilir. Benzer adlı bir dosya tahmin etme veya aynı şirkete ama farklı bir rapora ait bir çıktıyı sessizce kullanma.
 
-Uyarlanmış HTML bir **hizalama kılavuzudur, yeni bir gerçek kaynağı değildir**. Desteklenen hangi maddelerin seçileceğini ve nasıl sıralanıp çerçeveleneceğini belirleyebilir, ama e-postadaki her bilgi yine yukarıdaki birincil gerçek kaynağı dosyalarına göre doğrulanmalıdır. Satır yoksa, bozuksa veya HTML dosyası kullanılamıyorsa, uygunluk noktası seçimi için açıkça `cv.md`'ye dön. PDF dosyası varsa yolu ek kontrol listesinde yine gösterilebilir, ama okunabilir bir HTML eşi olmadan gövdenin ona göre hizalandığını asla iddia etme.
+Uyarlanmış HTML bir **hizalama kılavuzudur, yeni bir gerçek kaynağı değildir**. Desteklenen hangi maddelerin seçileceğini ve nasıl sıralanıp çerçeveleneceğini belirleyebilir, ama e-postadaki her bilgi yine yukarıdaki birincil gerçek kaynağı dosyalarına göre doğrulanmalıdır. Satır yoksa, bozuksa veya HTML dosyası kullanılamıyorsa, uygunluk noktası seçimi için açıkça `resume.md`'ye dön. PDF dosyası varsa yolu ek kontrol listesinde yine gösterilebilir, ama okunabilir bir HTML eşi olmadan gövdenin ona göre hizalandığını asla iddia etme.
 
 ### Profil alanları
 
@@ -114,7 +114,7 @@ Net değilse `hr_application` varsayılanını kullan.
 
 ## Adım 3 — Uygunluk Noktalarını (Fit Points) Çıkar
 
-Rapordan/JD'den ve gerçek kaynağı dosyalarından 2-3 uygunluk noktası seç. Uyarlanmış CV hizalama kaynağı kullanılabilir bir HTML eşi çözümlediyse, gövde eklenen CV'yi anlatsın diye o çıktıdaki kanıt noktalarını ve vurguyu tercih et. Aksi halde seçim kaynağı olarak `cv.md` kullan ve taslağı sunmadan önce HTML hizalamasının kullanılamadığını ve `cv.md`'nin kullanıldığını söyle. HTML hizalama kaynağının olmaması tek başına uyarlanmış PDF'in olmadığı anlamına gelmez.
+Rapordan/JD'den ve gerçek kaynağı dosyalarından 2-3 uygunluk noktası seç. Uyarlanmış CV hizalama kaynağı kullanılabilir bir HTML eşi çözümlediyse, gövde eklenen CV'yi anlatsın diye o çıktıdaki kanıt noktalarını ve vurguyu tercih et. Aksi halde seçim kaynağı olarak `resume.md` kullan ve taslağı sunmadan önce HTML hizalamasının kullanılamadığını ve `resume.md`'nin kullanıldığını söyle. HTML hizalama kaynağının olmaması tek başına uyarlanmış PDF'in olmadığı anlamına gelmez.
 
 - Bir rol-profil eşleşmesi: teknoloji yığını, alan, iş akışı, ürün tipi veya teslimat tarzı.
 - Bir kanıt noktası: proje, metrik, açık kaynak katkısı veya canlıya alınmış sistem.
@@ -141,7 +141,7 @@ Eklenecek dosyalar:
 
 Kurallar:
 - `application_email.include_attachment_checklist` değeri `false` ise bu listeyi çıkar.
-- Rapora dayalı bir çağrıda, PDF adayını seçilen manifest satırından al. O satırın kullanılabilir bir HTML eşi varsa 3. adımı o yönlendirsin. Yoksa yukarıda anlatıldığı gibi 3. adım için `cv.md` kullan, ama çözümlenen PDF yolu varsa o satırın PDF'ini yine göster. Metin kaynağını ve eki farklı satırlardan seçme.
+- Rapora dayalı bir çağrıda, PDF adayını seçilen manifest satırından al. O satırın kullanılabilir bir HTML eşi varsa 3. adımı o yönlendirsin. Yoksa yukarıda anlatıldığı gibi 3. adım için `resume.md` kullan, ama çözümlenen PDF yolu varsa o satırın PDF'ini yine göster. Metin kaynağını ve eki farklı satırlardan seçme.
 - Yalnızca var olan veya indekslenmiş dosyalardan bahset. Gerçekten yoksa bir ön yazı olduğunu iddia etme.
 - Dosya ekleme veya herhangi bir şey gönderme.
 

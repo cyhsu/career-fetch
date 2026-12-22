@@ -4,7 +4,7 @@
  * cv-sync-check.mjs — Validates that the career-fetch setup is consistent.
  *
  * Checks:
- * 1. cv.md exists
+ * 1. resume.md exists
  * 2. config/profile.yml exists and has required fields
  * 3. No hardcoded metrics in _shared.md or batch/batch-prompt.md
  * 4. article-digest.md freshness (if exists)
@@ -34,11 +34,11 @@ const DATA_ROOT = getCareerOpsRoot();
 const KNOWN_FLAGS = ['--help', '-h'];
 
 const USAGE = `Usage:
-  node cv-sync-check.mjs            # run the cv.md / profile.yml / prompt checks
+  node cv-sync-check.mjs            # run the resume.md / profile.yml / prompt checks
   node cv-sync-check.mjs --help|-h  # print this usage block and exit`;
 
 // Numbers that look like candidate metrics ("170+ hours", "300+ tests") belong
-// in cv.md or article-digest.md. A time window ("less than 24 hours old",
+// in resume.md or article-digest.md. A time window ("less than 24 hours old",
 // "within 48 hours") is a rule, not a claim about the candidate.
 const METRIC_RE = /\b\d{2,4}\+?\s*(hours?|%|evals?|layers?|tests?|fields?|bases?)\b/gi;
 const WINDOW_BEFORE_RE = /\b(?:less than|fewer than|older than|within|every)\s*\**\s*$/i;
@@ -78,12 +78,12 @@ function main() {
   const warnings = [];
   const errors = [];
 
-  // 1. Check cv.md exists
-  const cvPath = join(DATA_ROOT, 'cv.md');
-  const cvContent = readSetupFile(cvPath, 'cv.md',
-    'cv.md not found in project root. Create it with your CV in markdown format.', errors);
+  // 1. Check resume.md exists
+  const cvPath = join(DATA_ROOT, 'resume.md');
+  const cvContent = readSetupFile(cvPath, 'resume.md',
+    'resume.md not found in project root. Create it with your CV in markdown format.', errors);
   if (cvContent !== null && cvContent.trim().length < 100) {
-    warnings.push('cv.md seems too short. Make sure it contains your full CV.');
+    warnings.push('resume.md seems too short. Make sure it contains your full CV.');
   }
 
   // 2. Check profile.yml exists
@@ -147,7 +147,7 @@ function main() {
   for (const { path, name } of filesToCheck) {
     if (!existsSync(path)) continue;
     for (const { line, match } of hardcodedMetrics(readFileSync(path, 'utf-8'))) {
-      warnings.push(`${name}:${line} — Possible hardcoded metric: "${match}". Should this be read from cv.md/article-digest.md?`);
+      warnings.push(`${name}:${line} — Possible hardcoded metric: "${match}". Should this be read from resume.md/article-digest.md?`);
     }
   }
 

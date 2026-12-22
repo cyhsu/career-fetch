@@ -49,7 +49,7 @@ const RESULTS_DIR = join(EVALS, 'results');
 const RUNS_FILE = join(RESULTS_DIR, 'claude-runs.jsonl');
 /** A pinned profile's files under evals/profiles/<name>/: synthetic fixtures,
  *  never the operator's profile, which this script does not read. Each run's
- *  sandbox gets them at the paths the product resolves (cv.md, and
+ *  sandbox gets them at the paths the product resolves (resume.md, and
  *  getProfilePath(sandbox) for the profile). */
 const PINNED_CV = 'cv.fixture.md';
 const PINNED_PROFILE = 'profile.yml';
@@ -57,7 +57,7 @@ const BAKEOFF_FILE = join(RESULTS_DIR, 'claude-bakeoff.md');
 
 /** Tracked paths never copied into a sandbox: the labels (evals/), and large
  *  trees an evaluation never reads. */
-const SANDBOX_EXCLUDE = ['evals/', 'web/', 'dashboard/', 'tests/', 'test-fixtures/', '.github/', 'fonts/'];
+const SANDBOX_EXCLUDE = ['evals/', 'web/', 'tests/', 'test-fixtures/', '.github/', 'fonts/'];
 const SANDBOX_EXCLUDE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf', '.svg', '.ico', '.woff', '.woff2', '.ttf']);
 
 /** The six archetypes of modes/_shared.md § Archetype Detection, with the short
@@ -731,7 +731,7 @@ function buildSandbox(profileDir) {
       cpSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), { recursive: true, verbatimSymlinks: true });
     }
 
-    cpSync(join(profileDir, PINNED_CV), join(dir, 'cv.md'));
+    cpSync(join(profileDir, PINNED_CV), join(dir, 'resume.md'));
     const sandboxProfile = getProfilePath(dir);
     mkdirSync(dirname(sandboxProfile), { recursive: true });
     cpSync(join(profileDir, PINNED_PROFILE), sandboxProfile);

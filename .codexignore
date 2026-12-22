@@ -3,7 +3,7 @@
 # with the plugin, and dependency trees are rebuilt on install.
 
 # User layer (DATA_CONTRACT.md): personal and generated, never shipped
-cv.md
+resume.md
 article-digest.md
 config/profile.yml
 modes/_profile.md

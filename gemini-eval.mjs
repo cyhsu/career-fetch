@@ -15,7 +15,7 @@ if (process.platform === 'win32') {
  * A free-tier alternative to the Claude-based pipeline.
  * Reads evaluation logic from modes/oferta.md + modes/_shared.md (plus the
  * market layers language.modes_dir selects, via lib/eval-mode-files.mjs),
- * reads the user's resume from cv.md, and evaluates a Job Description
+ * reads the user's resume from resume.md, and evaluates a Job Description
  * passed as a command-line argument.
  *
  * Usage:
@@ -103,7 +103,7 @@ const DATA_ROOT = getCareerOpsRoot();
 const PATHS = {
   // Canonical skill path referenced in Issue #344
   evaluate:    join(CODE_ROOT, '.claude', 'skills', 'career-fetch', 'SKILL.md'),
-  cv:          join(DATA_ROOT, 'cv.md'),
+  cv:          join(DATA_ROOT, 'resume.md'),
   profile:     join(DATA_ROOT, 'modes', '_profile.md'),
   custom:      join(DATA_ROOT, 'modes', '_custom.md'),
   profileYml:  getProfilePath(),
@@ -323,7 +323,7 @@ console.log(`🧭  Mode files: ${describeEvalModeFiles(modeFiles)}`);
 // Opt-in privacy filter (privacy.redact_contact_info in config/profile.yml):
 // keep name/contact details out of the prompt sent to the model.
 const profileYmlRaw  = readFile(PATHS.profileYml,  'config/profile.yml');
-const cvContent      = redactIfEnabled(readFile(PATHS.cv,      'cv.md'),            profileYmlRaw);
+const cvContent      = redactIfEnabled(readFile(PATHS.cv,      'resume.md'),            profileYmlRaw);
 const profileContent = redactIfEnabled(readFile(PATHS.profile, 'modes/_profile.md'), profileYmlRaw);
 const profileYml     = redactIfEnabled(profileYmlRaw, profileYmlRaw);
 // _custom.md is optional: an absent file is a valid end state, so no warning.

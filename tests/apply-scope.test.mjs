@@ -68,7 +68,7 @@ test('resolveInsideProject accepts a file inside the root and rejects escapes', 
   const root = scratch();
   const outside = scratch();
   try {
-    writeFileSync(join(root, 'cv.md'), 'inside');
+    writeFileSync(join(root, 'resume.md'), 'inside');
     writeFileSync(join(outside, 'secret.md'), 'other-install');
     let fileLink = true;
     try {
@@ -78,8 +78,8 @@ test('resolveInsideProject accepts a file inside the root and rejects escapes', 
       fileLink = false;
     }
 
-    const inside = resolveInsideProject(root, 'cv.md');
-    assert.equal(inside, resolve(root, 'cv.md'));
+    const inside = resolveInsideProject(root, 'resume.md');
+    assert.equal(inside, resolve(root, 'resume.md'));
 
     assert.throws(() => resolveInsideProject(root, join(outside, 'secret.md')), ApplyScopeError);
     // A file link has no privilege-free stand-in on Windows (a hard link is

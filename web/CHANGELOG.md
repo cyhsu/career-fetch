@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0 (2026-12-21)
+
+### Features
+
+* **Explore:** Compare job matches and use the same pay, workplace, employment type and company filters for interactive and scheduled searches.
+* **Automation:** Review experience evidence, resume interrupted work, set spending limits and check CVs and form answers before submitting an application yourself.
+* **Tracking:** Configure optional read-only Google or Microsoft sync at startup. Review replies, sent mail, interview dates and follow-up drafts in the daily briefing. Manual sync is the default and vendor authorization is separate.
+
 ## [0.19.0](https://github.com/career-ops-hq/career-ops/compare/web-v0.18.0...web-v0.19.0) (2026-12-01)
 
 

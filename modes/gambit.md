@@ -27,7 +27,7 @@ quote it as an anomaly in G0 and continue.
 - `modes/_profile.md` — especially `## Your Target Roles`, `## Your Adaptive
   Framing`, `## Your Natural Level & Company-Stage Calibration`, and
   `## Gambit Playbook`.
-- `cv.md` (source of truth) + `article-digest.md` (proof points, if present) +
+- `resume.md` (source of truth) + `article-digest.md` (proof points, if present) +
   `config/profile.yml`.
 
 **Older profiles may not have these sections.** `## Your Natural Level &
@@ -39,8 +39,8 @@ text). For each one that does not:
 - Do not stop, and do not invent its content. Fall back to the stated default:
   - *Your Target Roles* → the default archetype table in `_shared.md` (same rule
     as `oferta`).
-  - *Your Adaptive Framing* → frame only from `cv.md` / `article-digest.md`.
-  - *Company-Stage Calibration* → pitch the level `cv.md` already evidences at
+  - *Your Adaptive Framing* → frame only from `resume.md` / `article-digest.md`.
+  - *Company-Stage Calibration* → pitch the level `resume.md` already evidences at
     a comparable company stage; when that is unclear, one level below the
     candidate's highest held title (Step 2 "Level" column says so).
   - *Gambit Playbook* → the defaults this file already applies: the Step 8
@@ -234,7 +234,7 @@ claimed in Step 3b. Use this gambit-variant structure.
   posted this role.`), then the synthetic JD.
 - `## A) Role Summary` — of the synthetic role: archetype, domain, function,
   seniority, stage.
-- `## B) Match with CV` — synthetic-JD requirements → exact `cv.md` lines.
+- `## B) Match with CV` — synthetic-JD requirements → exact `resume.md` lines.
 - `## C) Level & Strategy` — apply the `_profile.md` company-stage × title
   calibration. Sell senior without lying.
 - `## D) Comp & Demand` — market comp for the invented role; note speculative

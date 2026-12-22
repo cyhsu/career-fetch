@@ -10,7 +10,7 @@ test("a save of the text the editor last saw is allowed", () => {
   assert.deepEqual(decision, { ok: true, backup: false });
 });
 
-test("a save is refused when cv.md changed after the editor read it", () => {
+test("a save is refused when resume.md changed after the editor read it", () => {
   const decision = decideCvWrite(
     { exists: true, content: "Jane Doe\n\nEdited elsewhere." },
     { content: "Jane Doe\n\nTuesday.", backup: false, expected },
