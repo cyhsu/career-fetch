@@ -81,10 +81,9 @@ esac
 
 mkdir -p "$(dirname "$STORE")"
 
-# The tick file records the last check time for the status banner.
-TICK="touch '$STORE.tick'"
-RUN="$ENV_PREFIX'$NODE' 'web/scripts/scheduled-jobs-runner.mjs' >/dev/null 2>>'$(dirname "$STORE")/scheduled-jobs.log'"
-CMD="cd '$ROOT' && $TICK && $RUN"
+# Only the runner can stamp the last check time, after doctor accepts the root.
+RUN="${ENV_PREFIX}CAREER_OPS_SCHEDULE_LOG='$(dirname "$STORE")/scheduled-jobs.log' '$NODE' 'web/scripts/scheduled-jobs-runner.mjs' >/dev/null"
+CMD="cd '$ROOT' && $RUN"
 
 xml_escape() {
   printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
@@ -124,6 +123,8 @@ if [ "$OS" = Darwin ]; then
   </array>
   <key>WorkingDirectory</key>
   <string>$(xml_escape "$ROOT")</string>
+  <key>StandardErrorPath</key>
+  <string>$(xml_escape "$HOME/Library/Logs/career-fetch-scheduler.log")</string>
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Minute</key><integer>0</integer></dict>

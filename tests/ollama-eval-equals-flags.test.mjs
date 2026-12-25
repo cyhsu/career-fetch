@@ -16,7 +16,7 @@ import { listenOnSafePort } from './helpers/listen-safe-port.mjs';
 import { ROOT, NODE } from './helpers.mjs';
 
 // The child gets its own empty data root, so it never reads a developer's real
-// cv.md or profile, and none of their CAREER_OPS_* or OLLAMA_* settings: an
+// resume.md or profile, and none of their CAREER_OPS_* or OLLAMA_* settings: an
 // exported CAREER_OPS_PROFILE would otherwise put their profile in the prompt.
 function childEnv(dataRoot) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(CAREER_OPS_|OLLAMA_)/.test(key)));

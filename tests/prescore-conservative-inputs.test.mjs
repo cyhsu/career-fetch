@@ -90,7 +90,7 @@ test('CLI leaves an audit row only for a real skip and warns on malformed thresh
   const selected = join(root, 'config/profile.yml');
   const log = join(root, 'data/discard.log');
   mkdirSync(join(root, 'config'));
-  writeFileSync(join(root, 'cv.md'), 'Python\n');
+  writeFileSync(join(root, 'resume.md'), 'Python\n');
   const cli = (jdText, settings = profile) => {
     writeFileSync(selected, JSON.stringify(settings));
     return spawnSync(process.execPath, [fileURLToPath(new URL('../prescore.mjs', import.meta.url)), '-', '--log'], {

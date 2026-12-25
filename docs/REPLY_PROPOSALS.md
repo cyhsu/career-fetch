@@ -74,8 +74,36 @@ own opt-in access; core does not connect to Gmail or execute plugin code.
 
 ## Review and acceptance
 
-Run `node reply-watch.mjs`. The existing candidate digest and drop proposals
-share one review prompt. It shows the proposed transition, source identity,
+### Local candidate review (Web: `/replies`)
+
+Import a message with `node paste-reply.mjs`, then open **Review replies**
+at `/replies`. This reads `data/reply-candidates.json` (or
+`CAREER_OPS_REPLY_CANDIDATES`) plus incoming copies in the optional
+[tracking snapshot](TRACKING_PROVIDERS.md), not a live inbox or the v1 drop directory.
+Compare the sender, subject and excerpt with the tracker rows. A shared
+employer or recruiter domain cannot choose between jobs; select one row or
+leave the reply unconfirmed. A receipt notification proposes no change.
+Only **Confirm update** calls `set-status.mjs`, for one application. If the
+message or tracker changed, review the new choices instead of retrying blindly.
+
+Web and CLI confirmations share the atomic Notes receipt below, in separate local
+namespaces: a stable candidate message ID, or the normalized sender, subject
+and body for manual pastes (whose IDs change on every import). Identical
+pastes count once, even if they represent two indistinguishable emails.
+Conflicting copies of the same ID cannot be confirmed. Acceptance on either
+surface suppresses replay on both. The original local candidate file is not modified.
+
+T15 validation is synthetic only. Comparison of the manual re-selection and
+wrong-match rates on the same user-provided messages before and after the
+change is pending; no real samples were supplied.
+
+### Integration proposals (CLI)
+
+Run `node reply-watch.mjs`. Each ambiguous candidate has a separate prompt:
+enter one tracker row ID to accept, or skip. Neither `y` nor a list of IDs
+selects a job for an ambiguous reply, even for a dated rejection.
+Unambiguous candidates and drop proposals share a batch prompt.
+It shows the proposed transition, source identity,
 and quoted evidence. `y` or `yes` accepts the displayed nonconflicting batch;
 comma-separated tracker row IDs (for example `7,12`) accept only those rows.
 An invalid selection, any other answer, or EOF accepts nothing. An agent must

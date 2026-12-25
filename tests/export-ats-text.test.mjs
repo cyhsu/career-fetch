@@ -68,7 +68,7 @@ Full-stack AI engineer with 6 years building production ML systems.
   assert.deepEqual(parsed.skills, ['PyTorch', 'TensorFlow', 'LangChain', 'Python', 'Go', 'TypeScript']);
 });
 
-test('normalizeProfile merges profile.yml and cv.md data correctly', () => {
+test('normalizeProfile merges profile.yml and resume.md data correctly', () => {
   const profileRaw = {
     candidate: {
       full_name: 'Jane Doe',

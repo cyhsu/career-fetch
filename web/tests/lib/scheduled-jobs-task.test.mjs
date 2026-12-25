@@ -5,16 +5,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseTaskArgs, runnerEnv, runTask, TASK_ENV } from "../../scripts/scheduled-jobs-task.mjs";
+import { parseTaskArgs, runnerEnv, runTask } from "../../scripts/scheduled-jobs-task.mjs";
+import { cleanEnv, writePrerequisites } from "../fixtures/scheduled.mjs";
 
 const TASK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../scripts/scheduled-jobs-task.mjs");
-
-// The host's own overrides must not leak into the task under test.
-function cleanEnv(extra = {}) {
-  const env = { ...process.env };
-  for (const key of TASK_ENV) delete env[key];
-  return { ...env, ...extra };
-}
 
 function withDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "co-sched-task-"));
@@ -129,14 +123,14 @@ test("runTask logs a node binary it cannot start", () => {
   });
 });
 
-test("runTask writes a bad argument to the log it names", () => {
+test("runTask rejects bad arguments without opening a log before preflight", () => {
   withDir((dir) => {
     const log = path.join(dir, "scheduled-jobs.log");
     let stderr = "";
     const code = runTask(["--env", "HOME=/x", "--log", log], { runner: path.join(dir, "unused.mjs"), env: cleanEnv(), stdout: () => {}, stderr: (text) => { stderr += text; } });
     assert.equal(code, 2);
-    assert.match(fs.readFileSync(log, "utf8"), /HOME is not a variable the scan task carries/);
-    assert.equal(stderr, "");
+    assert.equal(fs.existsSync(log), false);
+    assert.match(stderr, /HOME is not a variable the scan task carries/);
   });
 });
 
@@ -157,6 +151,7 @@ test("--print-log-path names scheduled-jobs.log beside the store the runner uses
 
 test("the task runs the real runner on the store the --env root names", () => {
   withDir((dir) => {
+    writePrerequisites(dir);
     const log = path.join(dir, "data", "scheduled-jobs.log");
     const run = (...args) =>
       spawnSync(process.execPath, [TASK, "--env", `CAREER_OPS_ROOT=${dir}`, "--log", log, ...args], { encoding: "utf8", env: cleanEnv() });

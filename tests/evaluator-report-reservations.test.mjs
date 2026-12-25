@@ -88,7 +88,7 @@ for (const engine of ['openai', 'ollama']) {
     let server;
     try {
       prepareCode(codeRoot, engine);
-      write(join(dataRoot, 'cv.md'), '# Synthetic Candidate\nBuilds synthetic test software.\n');
+      write(join(dataRoot, 'resume.md'), '# Synthetic Candidate\nBuilds synthetic test software.\n');
       write(join(dataRoot, 'config/profile.yml'), 'language:\n  output: en\n');
       write(join(dataRoot, 'modes/_profile.md'), '# Synthetic targeting\nEngineering roles.\n');
       const dataTracker = join(dataRoot, scenario.legacy ? 'applications.md' : 'data/applications.md');

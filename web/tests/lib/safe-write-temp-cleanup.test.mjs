@@ -3,7 +3,7 @@
 //
 // It writes a temp file next to the destination and renames it into place. The
 // temp file therefore holds a byte-for-byte copy of what is about to become
-// cv.md / config/profile.yml / portals.yml / data/follow-ups.md. That is fine
+// resume.md / config/profile.yml / portals.yml / data/follow-ups.md. That is fine
 // while the rename succeeds and the file lives for microseconds.
 //
 // A rename that THROWS is where it stops being fine, and it does throw: Windows

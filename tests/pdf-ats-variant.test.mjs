@@ -8,7 +8,7 @@
 // dropped fold, or a reordered step fails here rather than in a user's run.
 //
 // HERMETIC: tmpdir fixtures only; CAREER_OPS_ROOT points the fact gate at a
-// fixture cv.md, never the developer's real one.
+// fixture resume.md, never the developer's real one.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,7 +68,7 @@ function runDocumentedStep(payload, report = '', dirPrefix = 'pdf-ats-variant-')
   const dataRoot = join(dir, 'root');
   mkdirSync(join(dataRoot, 'config'), { recursive: true });
   mkdirSync(join(dir, 'output'), { recursive: true });
-  writeFileSync(join(dataRoot, 'cv.md'), CV_MD);
+  writeFileSync(join(dataRoot, 'resume.md'), CV_MD);
   const styledJson = join(dir, `cv-jane-smith${seg}-acme.json`);
   writeFileSync(styledJson, JSON.stringify(payload, null, 2));
   const env = { ...process.env, CAREER_OPS_ROOT: dataRoot };

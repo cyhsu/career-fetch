@@ -1,11 +1,11 @@
-// tests/cv-markdown-zh-headings.test.mjs — a Chinese cv.md must expose its
-// Experience and Skills sections to the checks that read cv.md.
+// tests/cv-markdown-zh-headings.test.mjs — a Chinese resume.md must expose its
+// Experience and Skills sections to the checks that read resume.md.
 //
 // generate-pdf.mjs and verify-ats.mjs already read 工作经历 and 技能 as the
 // Experience and Skills sections, and jd-skill-gap.mjs reads Chinese
-// requirement headings in a JD. The cv.md readers did not: lib/cv-markdown.mjs
+// requirement headings in a JD. The resume.md readers did not: lib/cv-markdown.mjs
 // knew English and Spanish Experience names only, so cv-title-check and
-// verify-cv-structure reported "did not run" for a Chinese cv.md, and
+// verify-cv-structure reported "did not run" for a Chinese resume.md, and
 // jd-skill-gap never filled "already in Skills section".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -106,9 +106,9 @@ test('a Chinese Experience section is found, up to the next level-2 heading', ()
   assert.ok(!lines.some((line) => line.includes('编程语言')), 'the skills section is not part of it');
 });
 
-test('cv-title-check compares titles against a Chinese cv.md', () => {
+test('cv-title-check compares titles against a Chinese resume.md', () => {
   const cvEntries = parseCvExperience(cvWithSkillsHeading('## 技能'));
-  assert.equal(cvEntries.length, 1, 'one cv.md entry parsed');
+  assert.equal(cvEntries.length, 1, 'one resume.md entry parsed');
   const result = checkTitles(cvEntries, [
     { company: '示例科技', title: '后端技术负责人', dates: '2021年3月 - 至今' },
   ]);

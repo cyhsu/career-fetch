@@ -7,9 +7,9 @@
 //
 // The real handler runs, with process.cwd() at <checkout>/web and
 // CAREER_OPS_CODE_ROOT unset, the way `next start` runs it. The CLI lookup,
-// the worker spawn and the JD prefetch are stubbed; so is the `spawn` the route
-// hands to persistEvaluation and renderAndMarkPdf, which records each script
-// and answers for it. No AI CLI, Chromium or network is touched.
+// the worker spawn and the JD prefetch are stubbed. The route's spawn records
+// every script, runs the real persistence scripts against the fixture and
+// stubs the PDF scripts. No AI CLI, Chromium or network is touched.
 // materializeTailoredCv's own build-cv-html.mjs run is real: that is where the
 // template choice shows up.
 //
@@ -17,6 +17,7 @@
 
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -88,6 +89,10 @@ let launches = [];
 globalThis.__routeSpawn = (execPath, args, options) => {
   const script = args[0];
   launches.push({ script, cwd: options?.cwd });
+  const name = path.basename(script);
+  if (["reserve-report-num.mjs", "persist-evaluation-report.mjs", "merge-tracker.mjs"].includes(name)) {
+    return spawn(execPath, args, { ...options, env: { CAREER_OPS_ROOT: DATA, PATH: "" } });
+  }
   const child = new EventEmitter();
   child.stdout = new PassThrough();
   child.stderr = new PassThrough();
@@ -95,8 +100,6 @@ globalThis.__routeSpawn = (execPath, args, options) => {
   child.stdin.resume();
   child.kill = () => true;
   let stdout = "";
-  const name = path.basename(script);
-  if (name === "reserve-report-num.mjs" && !args.includes("--release")) stdout = "001\n";
   if (name === "generate-pdf.mjs") fs.writeFileSync(args[2], "%PDF-1.4\n% fixture\n");
   if (name === "mark-pdf-ready.mjs") stdout = JSON.stringify({ ok: true }) + "\n";
   setTimeout(() => {
@@ -160,7 +163,7 @@ A fictional role.
 
 // The data root, outside the checkout: a CV, a profile that selects a user-layer
 // template, that template under data/templates/, and one report to tailor from.
-fs.writeFileSync(path.join(DATA, "cv.md"), CV_MD);
+fs.writeFileSync(path.join(DATA, "resume.md"), CV_MD);
 fs.mkdirSync(path.join(DATA, "config"));
 fs.writeFileSync(path.join(DATA, "config", "profile.yml"), "candidate:\n  full_name: Fixture Candidate\ncv:\n  template: fixture\n");
 fs.mkdirSync(path.join(DATA, "data", "templates"), { recursive: true });

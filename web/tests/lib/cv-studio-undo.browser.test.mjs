@@ -17,7 +17,7 @@ test("undo puts a hidden bullet back and the saved edits do not keep the hide", 
   assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname));
   const relative = path.relative(os.tmpdir(), fs.realpathSync(root));
   assert.ok(relative && !relative.startsWith("..") && !path.isAbsolute(relative));
-  assert.match(fs.readFileSync(path.join(root, "cv.md"), "utf8"), /Not a real candidate/);
+  assert.match(fs.readFileSync(path.join(root, "resume.md"), "utf8"), /Not a real candidate/);
 
   const { chromium } = await import("playwright-core");
   const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -85,7 +85,7 @@ test("undo then leaving keeps the restored edits after the older hide lands", {
   assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname));
   const relative = path.relative(os.tmpdir(), fs.realpathSync(root));
   assert.ok(relative && !relative.startsWith("..") && !path.isAbsolute(relative));
-  assert.match(fs.readFileSync(path.join(root, "cv.md"), "utf8"), /Not a real candidate/);
+  assert.match(fs.readFileSync(path.join(root, "resume.md"), "utf8"), /Not a real candidate/);
 
   const { chromium } = await import("playwright-core");
   const browser = await chromium.launch({ channel: "chrome", headless: true });

@@ -121,8 +121,8 @@ export function cvCopyFields(cvText) {
 }
 
 function emptyCopy(kind, from) {
-  if (from === "none") return "cv.md is not in this workspace.";
-  if (from === "cv") return kind === "work" ? "No work history in cv.md." : "No education section in cv.md.";
+  if (from === "none") return "resume.md is not in this workspace.";
+  if (from === "cv") return kind === "work" ? "No work history in resume.md." : "No education section in resume.md.";
   return kind === "work" ? "No work history in this resume." : "No education section in this resume.";
 }
 

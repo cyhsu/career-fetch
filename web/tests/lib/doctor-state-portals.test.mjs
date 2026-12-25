@@ -21,7 +21,7 @@ function makeRoot() {
   mkdirSync(join(root, "config"), { recursive: true });
   mkdirSync(join(root, "modes"), { recursive: true });
   mkdirSync(join(root, "data"), { recursive: true });
-  writeFileSync(join(root, "cv.md"), "# CV\n");
+  writeFileSync(join(root, "resume.md"), "# CV\n");
   writeFileSync(join(root, "config/profile.yml"), "candidate:\n  full_name: Test\n");
   writeFileSync(join(root, "modes/_profile.md"), "# Profile\n");
   writeFileSync(

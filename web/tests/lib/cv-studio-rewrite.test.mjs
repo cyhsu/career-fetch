@@ -26,20 +26,20 @@ test("a reply that only echoes the prompt has no answer", () => {
   assert.equal(parseRewrite(prompt), null);
 });
 
-test("the fact gate names a metric that cv.md does not support and passes one it does", () => {
+test("the fact gate names a metric that resume.md does not support and passes one it does", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cv-studio-facts-"));
-  fs.writeFileSync(path.join(dir, "cv.md"), "## Experience\n- Reduced model deployment time from 2 weeks to 4 hours with CI/CD\n");
-  const opts = { sourcePaths: [path.join(dir, "cv.md")], configPath: path.join(dir, "cv-facts.json") };
+  fs.writeFileSync(path.join(dir, "resume.md"), "## Experience\n- Reduced model deployment time from 2 weeks to 4 hours with CI/CD\n");
+  const opts = { sourcePaths: [path.join(dir, "resume.md")], configPath: path.join(dir, "cv-facts.json") };
   const bullet = `${SOURCE.base}\n${SOURCE.tailored}`;
   const claims = (text) => unsupportedClaims(verifyFacts(text, opts), auditClaims(text, bullet));
   assert.deepEqual(claims("Cut deployment cost by 37% with CI/CD"), ["37%"]);
   assert.deepEqual(claims("Cut deployment time from 2 weeks to 4 hours with CI/CD"), []);
 });
 
-test("a metric from another bullet in cv.md is not supported in this one", () => {
+test("a metric from another bullet in resume.md is not supported in this one", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cv-studio-facts-"));
-  fs.writeFileSync(path.join(dir, "cv.md"), "## Experience\n- Reduced model deployment time from 2 weeks to 4 hours with CI/CD\n- Cut cloud spend by 37% at Globex\n");
-  const opts = { sourcePaths: [path.join(dir, "cv.md")], configPath: path.join(dir, "cv-facts.json") };
+  fs.writeFileSync(path.join(dir, "resume.md"), "## Experience\n- Reduced model deployment time from 2 weeks to 4 hours with CI/CD\n- Cut cloud spend by 37% at Globex\n");
+  const opts = { sourcePaths: [path.join(dir, "resume.md")], configPath: path.join(dir, "cv-facts.json") };
   const text = "Cut deployment time from 2 weeks to 4 hours and cloud spend by 37% with CI/CD";
   assert.deepEqual(unsupportedClaims(verifyFacts(text, opts), auditClaims(text, `${SOURCE.base}\n${SOURCE.tailored}`)), ["37%"]);
 });
@@ -99,7 +99,7 @@ test("a stock phrase from another CV bullet is allowed and a metric from that bu
     }
   };
   try {
-    fs.writeFileSync(path.join(dir, "cv.md"), [
+    fs.writeFileSync(path.join(dir, "resume.md"), [
       "## Experience",
       "- Ran the weekly release train for the payments app",
       "- Followed the team best practices for the refund page at Northwind",

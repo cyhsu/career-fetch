@@ -68,7 +68,7 @@ for (const rel of [...SPAWNING_ROUTES, ...PASS_THROUGH_ROUTES]) {
 
 for (const rel of SPAWNING_ROUTES) {
   test(`${rel} runs under the resolved CLI's id and reports a substitution`, () => {
-    const src = read(rel);
+    const src = read(rel) + (rel === "run/route.ts" ? read("../../lib/automation-execution.mjs") : "");
     assert.match(src, /cliId = spec\.id;/, `${rel} does not rebind cliId to the resolved spec`);
     // The rebind must come before the first thing keyed on the id.
     const rebind = src.search(/cliId = spec\.id;/);

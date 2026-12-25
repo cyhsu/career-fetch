@@ -93,7 +93,7 @@ function reportArchetype(content: string, fallbackArchetype: string): string {
 }
 
 /** Read-only Search stats display metadata, not a second lifecycle engine.
- * Unlike the Go TUI's general-purpose note enrichment, these USD-only charts
+ * Unlike a general-purpose note enrichment, these USD-only charts
  * require explicit work-mode evidence and must not guess on-site from a city.
  * Keep those reviewed evidence/unit boundaries here until the core exposes
  * an equivalent row-metadata contract; statuses and history remain core-owned.

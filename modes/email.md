@@ -27,7 +27,7 @@ Supported inputs:
    - If `data/pdf-index.tsv` contains a row for that report, use that same row's
      HTML companion to align the fit points with the tailored CV and mention its
      PDF as the attachment candidate. If no usable tailored HTML is indexed,
-     select fit points from `cv.md`. If no PDF is indexed, say that the CV
+     select fit points from `resume.md`. If no PDF is indexed, say that the CV
      should be generated first via `/career-fetch pdf {slug}` or attached
      manually.
 
@@ -67,7 +67,7 @@ Supported inputs:
 
 Read:
 - `config/profile.yml`
-- `cv.md`
+- `resume.md`
 - `article-digest.md` if it exists
 - `modes/_writing.md` — shared writing guidance (Voice DNA guardrail, Writing Style calibration, Professional Writing rules). An application email is candidate-facing prose, the same category that module governs (#2006)
 - `modes/_profile.md` if it exists
@@ -110,7 +110,7 @@ The tailored HTML is an **alignment guide, not a new source of truth**. It may
 control which supported bullets are selected and how they are ordered or
 framed, but every fact in the email must still be verified against the primary
 source-of-truth files above. If the row is absent, malformed, or its HTML file
-is unavailable, fall back explicitly to `cv.md` for fit-point selection. The
+is unavailable, fall back explicitly to `resume.md` for fit-point selection. The
 PDF path may still be shown in the attachment checklist when that file exists,
 but never claim the body was aligned to it without a readable HTML companion.
 
@@ -177,8 +177,8 @@ text available in the current context, including the archived JD for a report.
 From the report/JD and source-of-truth files, select 2-3 fit points. When the
 Tailored CV alignment source resolved a usable HTML companion, prefer the
 proof points and emphasis present in that artifact so the body describes the
-CV being attached. Otherwise, use `cv.md` as the selection source and say that
-HTML alignment was unavailable and `cv.md` was used before presenting the
+CV being attached. Otherwise, use `resume.md` as the selection source and say that
+HTML alignment was unavailable and `resume.md` was used before presenting the
 draft. A missing HTML alignment source does not by itself mean the tailored PDF
 is missing.
 
@@ -214,7 +214,7 @@ Rules:
   checklist.
 - For a report-based invocation, keep the PDF candidate from the selected
   manifest row. When that row has a usable HTML companion, let it guide Step 3.
-  When it does not, use `cv.md` for Step 3 as described above, but still show
+  When it does not, use `resume.md` for Step 3 as described above, but still show
   that row's PDF when the resolved PDF path exists. Do not select the prose
   source and attachment from different rows.
 - Mention only files that exist or are indexed. Do not claim a cover letter

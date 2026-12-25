@@ -23,7 +23,7 @@ try {
   for (const rel of ['.env', 'data/.env', 'data/cache/http/a', '.DS_Store', 'data/x.lock', 'data/y.part']) {
     assert.equal(b.isExcluded(rel), true, rel);
   }
-  for (const rel of ['cv.md', 'data/applications.md', 'data/cacheable.md', 'reports/001-a.md']) {
+  for (const rel of ['resume.md', 'data/applications.md', 'data/cacheable.md', 'reports/001-a.md']) {
     assert.equal(b.isExcluded(rel), false, rel);
   }
   // The LinkedIn export holds other people's contact details: opt-in only.
@@ -48,7 +48,7 @@ try {
   }
   assert.equal(b.isExcluded('data/applications.md.bak'), false);
   // Editor temp files are never copied, for any file; secrets keep their editor copies out too.
-  for (const f of ['data/.applications.md.swp', 'data/#applications.md#', 'data/.#applications.md', 'data/..env.swp', 'data/#.env#', 'data/.env.bak', 'data/.env~', 'cv.md~']) {
+  for (const f of ['data/.applications.md.swp', 'data/#applications.md#', 'data/.#applications.md', 'data/..env.swp', 'data/#.env#', 'data/.env.bak', 'data/.env~', 'resume.md~']) {
     assert.equal(b.isExcluded(f), true, f);
     assert.equal(b.isExcluded(f, { includeContacts: true }), true, `${f} with --include-contacts`);
   }
@@ -67,7 +67,7 @@ try {
 
   // The file list is the updater's USER_PATHS, not a second copy.
   const listed = b.backupPaths(tmp);
-  for (const p of ['cv.md', 'data', 'reports', '.career-ops-web', 'config/profile.yml', 'config/local-paths.txt']) {
+  for (const p of ['resume.md', 'data', 'reports', '.career-ops-web', 'config/profile.yml', 'config/local-paths.txt']) {
     assert.ok(listed.includes(p), `backs up ${p}`);
   }
   assert.ok(!listed.some((p) => p.endsWith('/')), 'no trailing slashes');
@@ -115,9 +115,9 @@ try {
   pass('refuses a destination inside the data root');
 
   // Copy: whole files, exclusions honoured, unchanged skipped, nothing deleted.
-  put(root, 'cv.md', 'cv');
-  const sourceCv = join(root, 'cv.md');
-  const destCv = join(tmp, 'backup', 'career-fetch', 'cv.md');
+  put(root, 'resume.md', 'cv');
+  const sourceCv = join(root, 'resume.md');
+  const destCv = join(tmp, 'backup', 'career-fetch', 'resume.md');
   const originalMtime = new Date('2026-01-01T00:00:00.000Z');
   utimesSync(sourceCv, originalMtime, originalMtime);
   put(root, 'data/applications.md', 'tracker');
@@ -180,15 +180,15 @@ try {
 
   // Same-size edits within the timestamp tolerance must still be backed up.
   const closeMtime = new Date(originalMtime.getTime() + 500);
-  put(root, 'cv.md', 'CV');
+  put(root, 'resume.md', 'CV');
   utimesSync(sourceCv, closeMtime, closeMtime);
   assert.equal(b.runBackup({ dataRoot: root, dest }).copied, 1);
   assert.equal(readFileSync(destCv, 'utf8'), 'CV');
 
-  put(root, 'cv.md', 'cv, edited');
-  utimesSync(join(root, 'cv.md'), new Date(), new Date(Date.now() + 60_000));
+  put(root, 'resume.md', 'cv, edited');
+  utimesSync(join(root, 'resume.md'), new Date(), new Date(Date.now() + 60_000));
   assert.equal(b.runBackup({ dataRoot: root, dest }).copied, 1);
-  assert.equal(readFileSync(join(dest, 'cv.md'), 'utf8'), 'cv, edited');
+  assert.equal(readFileSync(join(dest, 'resume.md'), 'utf8'), 'cv, edited');
 
   rmSync(join(root, 'reports/001-a-2026-01-01.md'));
   b.runBackup({ dataRoot: root, dest });
@@ -221,7 +221,7 @@ try {
   const linked = join(tmp, 'linked-root');
   const outside = join(tmp, 'outside');
   put(outside, 'profile.yml', 'private');
-  put(linked, 'cv.md', 'cv');
+  put(linked, 'resume.md', 'cv');
   let canLink = true;
   try { symlinkSync(outside, join(linked, 'config')); } catch { canLink = false; }
   if (canLink) {
@@ -236,7 +236,7 @@ try {
   // A symlinked folder inside the destination must not be written through.
   if (canLink) {
     const srcRoot = join(tmp, 'sym-src');
-    put(srcRoot, 'cv.md', 'cv');
+    put(srcRoot, 'resume.md', 'cv');
     put(srcRoot, 'config/profile.yml', 'mine');
     const symDest = join(tmp, 'backup', 'sym-dest');
     const live = join(tmp, 'sym-live');
@@ -252,7 +252,7 @@ try {
   // One unreadable file is a failure entry; the rest of the run carries on.
   if (process.platform !== 'win32' && process.getuid?.() !== 0) {
     const bad = join(tmp, 'bad-root');
-    put(bad, 'cv.md', 'cv');
+    put(bad, 'resume.md', 'cv');
     put(bad, 'data/locked.md', 'locked');
     put(bad, 'data/ok.md', 'ok');
     chmodSync(join(bad, 'data/locked.md'), 0o000);
@@ -264,7 +264,7 @@ try {
 
     // One unreadable folder is a failure entry too; the other files still back up.
     const lockedDir = join(tmp, 'locked-dir-root');
-    put(lockedDir, 'cv.md', 'cv');
+    put(lockedDir, 'resume.md', 'cv');
     put(lockedDir, 'output/ok.md', 'ok');
     put(lockedDir, 'output/private/secret.md', 'x');
     chmodSync(join(lockedDir, 'output/private'), 0o000);
@@ -280,7 +280,7 @@ try {
 
     // An entry under an unreadable parent folder is reported, not dropped.
     const lockedParent = join(tmp, 'locked-parent-root');
-    put(lockedParent, 'cv.md', 'cv');
+    put(lockedParent, 'resume.md', 'cv');
     put(lockedParent, 'config/profile.yml', 'x: 1\n');
     chmodSync(join(lockedParent, 'config'), 0o000);
     let parentRun;
@@ -293,7 +293,7 @@ try {
 
     // An unreadable templates/ folder is a failure, not a silent omission.
     const lockedTpl = join(tmp, 'locked-tpl-root');
-    put(lockedTpl, 'cv.md', 'cv');
+    put(lockedTpl, 'resume.md', 'cv');
     put(lockedTpl, 'templates/cv-jane-acme.html', 'generated');
     chmodSync(join(lockedTpl, 'templates'), 0o000);
     let tplFail;
@@ -320,7 +320,7 @@ try {
   const warnHome = join(tmp, 'warn-home');
   mkdirSync(join(warnHome, 'Dropbox'), { recursive: true });
   const warnRoot = join(tmp, 'warn-root');
-  put(warnRoot, 'cv.md', 'cv');
+  put(warnRoot, 'resume.md', 'cv');
   put(warnRoot, '.claude/settings.local.json', '{}');
   const prevHome = process.env.HOME;
   const prevProfile = process.env.USERPROFILE;
@@ -331,16 +331,16 @@ try {
     // Agent-tool settings are kept out of a synced destination, and the run says so.
     assert.equal(syncedRun.warnings.some((w) => /agent-tool settings.*not copied.*dropbox/.test(w)), true);
     assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'career-fetch', '.claude', 'settings.local.json')), false);
-    assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'career-fetch', 'cv.md')), true);
+    assert.equal(existsSync(join(warnHome, 'Dropbox', 'Backups', 'career-fetch', 'resume.md')), true);
     // No warning when nothing was skipped: shipped .claude/skills/ is not a settings file.
     const skillsRoot = join(tmp, 'skills-root');
-    put(skillsRoot, 'cv.md', 'cv');
+    put(skillsRoot, 'resume.md', 'cv');
     put(skillsRoot, '.claude/skills/career-fetch/SKILL.md', 'shipped');
     const skillsRun = b.runBackup({ dataRoot: skillsRoot, dest: join(warnHome, 'Dropbox', 'Backups', 'skills') });
     assert.equal(skillsRun.warnings.some((w) => /agent-tool settings/.test(w)), false);
     // A declared settings file is counted and left out too.
     const declRoot = join(tmp, 'decl-agent-root');
-    put(declRoot, 'cv.md', 'cv');
+    put(declRoot, 'resume.md', 'cv');
     put(declRoot, 'config/local-paths.txt', '.claude/agents.local.json\n');
     put(declRoot, '.claude/agents.local.json', '{}');
     const declRun = b.runBackup({ dataRoot: declRoot, dest: join(warnHome, 'Dropbox', 'Backups', 'decl') });
@@ -362,7 +362,7 @@ try {
   // templates/ holds shipped files and yours: only generated CVs/covers and the
   // configured variant are backed up.
   const tplRoot = join(tmp, 'tpl-root');
-  put(tplRoot, 'cv.md', 'cv');
+  put(tplRoot, 'resume.md', 'cv');
   put(tplRoot, 'config/profile.yml', 'cv:\n  template: mine\n');
   put(tplRoot, 'templates/cv-jane-acme.html', 'generated');
   put(tplRoot, 'templates/cover-jane-acme.html', 'generated');
@@ -385,7 +385,7 @@ try {
 
   // A variant selected only by the CAREER_OPS_PROFILE override is yours too.
   const ovRoot = join(tmp, 'ov-root');
-  put(ovRoot, 'cv.md', 'cv');
+  put(ovRoot, 'resume.md', 'cv');
   put(ovRoot, 'config/profile.yml', 'cv:\n  template: standard\n');
   put(ovRoot, 'templates/cv-template.mine.html', 'selected by the override');
   put(ovRoot, 'templates/cv-template.other.html', 'unselected');
@@ -404,7 +404,7 @@ try {
   // Without an override, a profile elsewhere (the process-wide data root) is not consulted,
   // even when that profile selects the variant.
   const noOvRoot = join(tmp, 'no-ov-root');
-  put(noOvRoot, 'cv.md', 'cv');
+  put(noOvRoot, 'resume.md', 'cv');
   put(noOvRoot, 'templates/cv-template.mine.html', 'not selected here');
   const globalRoot = join(tmp, 'global-root');
   put(globalRoot, 'config/profile.yml', 'cv:\n  template: mine\n');
@@ -425,7 +425,7 @@ try {
 
   // An inline-mapping profile selects a variant too (same reader as the resolver).
   const inlRoot = join(tmp, 'inl-root');
-  put(inlRoot, 'cv.md', 'cv');
+  put(inlRoot, 'resume.md', 'cv');
   put(inlRoot, 'config/profile.yml', 'cv: { template: mine }\n');
   put(inlRoot, 'templates/cv-template.mine.html', 'inline selected');
   const inlRun = b.runBackup({ dataRoot: inlRoot, dest: join(tmp, 'backup', 'inl') });
@@ -434,7 +434,7 @@ try {
 
   // A profile that cannot be parsed is a reported failure, not a warning.
   const badProf = join(tmp, 'badprof-root');
-  put(badProf, 'cv.md', 'cv');
+  put(badProf, 'resume.md', 'cv');
   put(badProf, 'config/profile.yml', 'cv: [unclosed\n');
   const badRun = b.runBackup({ dataRoot: badProf, dest: join(tmp, 'backup', 'badprof') });
   assert.equal(badRun.failed.some((f) => f.path.endsWith('profile.yml')), true);
@@ -444,7 +444,7 @@ try {
 
   // A declaration file that cannot be parsed is reported as a failure; the built-in list is still backed up.
   const decl = join(tmp, 'decl-root');
-  put(decl, 'cv.md', 'cv');
+  put(decl, 'resume.md', 'cv');
   put(decl, 'config/local-paths.txt', '/etc/passwd\n');
   const warned = b.runBackup({ dataRoot: decl, dest: join(tmp, 'backup', 'decl') });
   assert.equal(warned.failed.filter((f) => f.path === 'config/local-paths.txt').length, 1);
@@ -503,7 +503,7 @@ try {
   mkdirSync(join(freshHome, 'Dropbox'), { recursive: true });
   const fresh = spawnSync(NODE, ['backup.mjs', '--provider', 'dropbox', '--json'], { cwd: ROOT, env: { ...env, HOME: freshHome, USERPROFILE: freshHome }, encoding: 'utf8' });
   assert.equal(fresh.status, 0, fresh.stdout + fresh.stderr);
-  assert.equal(existsSync(join(freshHome, 'Dropbox', 'Backups', 'career-fetch', 'cv.md')), true);
+  assert.equal(existsSync(join(freshHome, 'Dropbox', 'Backups', 'career-fetch', 'resume.md')), true);
   pass('CLI exits 0 on success, 1 for a failed or empty run, 2 for a bad destination or option');
 
   // --include-claude-memory: Claude Code's auto-memory lives outside the data root.
@@ -535,7 +535,7 @@ try {
   put(sub, '.git', `gitdir: ${join(tmp, 'wt', 'modules', 'sub')}\n`);
   assert.equal(b.mainCheckoutOf(sub), sub);
   const memRoot = join(tmp, 'mem-root');
-  put(memRoot, 'cv.md', 'cv');
+  put(memRoot, 'resume.md', 'cv');
   const memoryDir = join(tmp, 'claude-home', 'projects', '-x', 'memory');
   put(memoryDir, 'MEMORY.md', '- index');
   put(memoryDir, 'notes/feedback.md', 'note');
@@ -553,7 +553,7 @@ try {
   assert.deepEqual(withMem.failed, []);
   assert.equal(withMem.claudeMemory, 2);
   assert.equal(withMem.found, 3);
-  assert.equal(withMem.copied, 2, 'cv.md was already there');
+  assert.equal(withMem.copied, 2, 'resume.md was already there');
   assert.equal(readFileSync(join(memDest, 'claude-memory', 'MEMORY.md'), 'utf8'), '- index');
   assert.equal(readFileSync(join(memDest, 'claude-memory', 'notes', 'feedback.md'), 'utf8'), 'note');
   assert.equal(existsSync(join(memDest, 'claude-memory', '.env')), false, 'secrets stay out of memory too');
@@ -608,7 +608,7 @@ try {
   }
   // A fork that declares its own claude-memory path keeps it: the memory copy does not write over it.
   const clashRoot = join(tmp, 'clash-root');
-  put(clashRoot, 'cv.md', 'cv');
+  put(clashRoot, 'resume.md', 'cv');
   put(clashRoot, 'config/local-paths.txt', 'claude-memory/\n');
   put(clashRoot, 'claude-memory/MEMORY.md', 'the fork file');
   const clashDest = join(tmp, 'backup', 'clash');

@@ -1,10 +1,10 @@
-// tests/user-file-atomic-write.test.mjs — add-entry.mjs (cv.md, article-digest.md)
+// tests/user-file-atomic-write.test.mjs — add-entry.mjs (resume.md, article-digest.md)
 // and fix-slugs.mjs (portals.yml) replace the user's file atomically.
 //
 // Both used to overwrite it in place with a bare writeFileSync, which truncates
 // first: a crash or a full disk mid-write left the only copy empty or cut
 // short. The replacement is now a temp file renamed over the original, written
-// through the real path so a symlinked cv.md stays a symlink, with the
+// through the real path so a symlinked resume.md stays a symlink, with the
 // original's permission bits.
 import {
   mkdtempSync, writeFileSync, readFileSync, symlinkSync, lstatSync, statSync, chmodSync, existsSync,
@@ -16,7 +16,7 @@ import { join } from 'path';
 import { pass, fail, warn, rmSync, stripJsComments, ROOT, NODE } from './helpers.mjs';
 import { replaceUserFile } from '../tracker-utils.mjs';
 
-console.log('\nuser files (cv.md, article-digest.md, portals.yml) are replaced atomically');
+console.log('\nuser files (resume.md, article-digest.md, portals.yml) are replaced atomically');
 
 const IS_WINDOWS = process.platform === 'win32';
 const tmp = mkdtempSync(join(tmpdir(), 'co-user-file-'));
@@ -52,7 +52,7 @@ try {
     if (IS_WINDOWS || isRoot) {
       warn('skipping the read-only case (Windows or root: mode bits do not deny the write)');
     } else {
-      const file = join(tmp, 'read-only-cv.md');
+      const file = join(tmp, 'read-only-resume.md');
       writeFileSync(file, '# Locked\n');
       chmodSync(file, 0o444);
       let threw = null;
@@ -85,15 +85,15 @@ try {
     }
   }
 
-  // ── 2. add-entry.mjs end to end, with cv.md a symlink to the real file ──
+  // ── 2. add-entry.mjs end to end, with resume.md a symlink to the real file ──
   {
     const realDir = join(tmp, 'real');
     const dataRoot = join(tmp, 'data-root');
     mkdirSync(realDir);
     mkdirSync(dataRoot);
-    const realCv = join(realDir, 'cv.md');
+    const realCv = join(realDir, 'resume.md');
     writeFileSync(realCv, '# Jane Doe\n\n## Projects\n\n**Existing Project** — something\n');
-    const linkCv = join(dataRoot, 'cv.md');
+    const linkCv = join(dataRoot, 'resume.md');
     let linked = false;
     try { symlinkSync(realCv, linkCv); linked = true; } catch (e) { warn(`skipping the symlink case: ${e.code || e.message}`); }
 
@@ -114,12 +114,12 @@ try {
       } catch (e) {
         out = `${e.stdout || ''}${e.stderr || ''}`;
       }
-      if (lstatSync(linkCv).isSymbolicLink()) pass('add-entry.mjs keeps a symlinked cv.md a symlink');
-      else fail('add-entry.mjs replaced the symlinked cv.md with a regular file');
+      if (lstatSync(linkCv).isSymbolicLink()) pass('add-entry.mjs keeps a symlinked resume.md a symlink');
+      else fail('add-entry.mjs replaced the symlinked resume.md with a regular file');
       if (readFileSync(realCv, 'utf8').includes('**New Project**')) pass('add-entry.mjs writes the entry into the symlink target');
       else fail(`add-entry.mjs did not update the symlink target: ${out.slice(0, 300)}`);
-      if (!IS_WINDOWS && statSync(realCv).ino !== realBefore.ino) pass('add-entry.mjs replaces cv.md atomically (new inode)');
-      else if (!IS_WINDOWS) fail('add-entry.mjs wrote cv.md in place (same inode)');
+      if (!IS_WINDOWS && statSync(realCv).ino !== realBefore.ino) pass('add-entry.mjs replaces resume.md atomically (new inode)');
+      else if (!IS_WINDOWS) fail('add-entry.mjs wrote resume.md in place (same inode)');
       if (existsSync(digest) && readFileSync(digest, 'utf8').includes('New Project')) pass('add-entry.mjs creates article-digest.md through the same writer');
       else fail(`add-entry.mjs did not write article-digest.md: ${out.slice(0, 300)}`);
     }

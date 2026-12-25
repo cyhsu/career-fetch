@@ -138,6 +138,15 @@ test("onStale reports the stale id and the CLI that replaced it", async () => {
   assert.deepEqual(calls, [["opencode", "claude"]]);
 });
 
+test("queued evaluations retain the user's original choice across sequential lookups", async () => {
+  stubEnv({ saved: "codex", clis: [{ id: "claude", installed: true }] });
+  const requested = [];
+  for (let i = 0; i < 4; i++) {
+    await resolveCliId(stale => requested.push(stale), { persistFallback: false });
+  }
+  assert.deepEqual(requested, Array(4).fill("codex"));
+});
+
 test("onStale reports a stale id with no replacement as null", async () => {
   stubEnv({
     saved: "opencode",

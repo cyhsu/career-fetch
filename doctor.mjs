@@ -89,7 +89,7 @@ try {
   const name = /Cannot find package '((?:@[^/'\\:]+\/)?[^/'\\:]+)'/.exec(err?.message)?.[1];
   if (name && !missing.includes(name)) missing.unshift(name);
   if (err?.code !== 'ERR_MODULE_NOT_FOUND' || missing.length === 0) throw err;
-  console.error(`career-fetch dependencies are not installed in ${__dirname} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm install\` in ${__dirname}, then run doctor again.`);
+  console.error(`career-fetch dependencies are not installed in ${__dirname} (missing: ${missing.join(', ')}), so doctor cannot run its checks.\nFix: run \`npm ci --ignore-scripts\` in ${__dirname}, then run doctor again.`);
   process.exit(1);
 }
 
@@ -275,7 +275,7 @@ function checkDependencies() {
     label: `Dependencies missing: ${missing.join(', ')}`,
     fix: isPluginInstallCopy(codeRoot)
       ? 'Start a new Claude Code session: the plugin\'s SessionStart hook installs them and reports any npm error'
-      : 'Run: npm install',
+      : 'Run: npm ci --ignore-scripts',
   };
 }
 
@@ -309,7 +309,7 @@ function checkWebDependencies() {
   return {
     warn: true,
     label: `Web UI dependencies are not installed (${missing.length} missing, including ${missing[0]}), so npm run ui cannot start`,
-    fix: 'Run: npm --prefix web ci',
+    fix: 'Run: npm --prefix web ci --ignore-scripts',
   };
 }
 
@@ -448,7 +448,7 @@ async function checkPlaywright(browserProcessEnv) {
       label: notFound
         ? 'Playwright chromium could not be checked: the playwright package is not installed'
         : `Playwright chromium could not be checked: the playwright package failed to load (${String(err?.message ?? err).split('\n')[0]})`,
-      fix: 'Run: npm install',
+      fix: 'Run: npm ci --ignore-scripts',
     };
   }
   // Validate by launching — chromium.executablePath() points at Chrome for Testing
@@ -1173,10 +1173,10 @@ function checkScanExtractor(root) {
 // THIS array, so they cannot drift. Paths use "/" and are split for join().
 const USER_LAYER_PREREQS = [
   {
-    path: 'cv.md',
+    path: 'resume.md',
     blocksExit: true,
     fix: [
-      'Create cv.md in the project root with your CV in markdown',
+      'Create resume.md in the project root with your CV in markdown',
       'See examples/cv-example.md for the format',
     ],
   },
@@ -1295,6 +1295,13 @@ function checkPrereq(prereq) {
   if (prereqPresent(projectRoot, prereq)) {
     return { pass: true, label: `${path} found` };
   }
+  if (path === 'resume.md' && existsSync(join(projectRoot, 'cv.md'))) {
+    return {
+      pass: false,
+      label: 'resume.md not found, but cv.md is (the file was renamed)',
+      fix: [`Rename it: mv "${join(projectRoot, 'cv.md')}" "${join(projectRoot, 'resume.md')}"`],
+    };
+  }
   if (path === 'config/profile.yml' && !explicitTarget && hasProfileOverride()) {
     const named = profilePathFor(projectRoot);
     return {
@@ -1311,7 +1318,7 @@ function checkPrereq(prereq) {
       fix: [`Export CAREER_OPS_PROFILE=${fromEnvFile} in your shell so every command sees it, or remove it from .env and put the profile at ${profilePathFor(projectRoot)}`],
     };
   }
-  // cv.md and config/profile.yml are the files a run cannot score without.
+  // resume.md and config/profile.yml are the files a run cannot score without.
   // The other two stay warnings: a checkout can be healthy and still unfinished.
   if (prereq.blocksExit) {
     return { pass: false, label: `${path} not found (user setup required)`, fix };
@@ -1527,34 +1534,34 @@ function checkPlugins(root) {
 // WARN, never FAIL, like the plugin check below it: an unknown key is a typo,
 // not a broken install, and refusing to run would be a worse answer than naming
 // it.
-// cv.md exists but in a shape the CV checks cannot read (#4879). The prereq
+// resume.md exists but in a shape the CV checks cannot read (#4879). The prereq
 // check only proves the file is there; cv-title-check.mjs and
-// verify-cv-structure.mjs locate jobs through lib/cv-markdown.mjs, and a cv.md
+// verify-cv-structure.mjs locate jobs through lib/cv-markdown.mjs, and a resume.md
 // whose Experience section they cannot find makes both run against nothing.
 // They do say so per run, but only once a tailored CV is already being built;
-// this says it at setup time. A warning, never a failure: cv.md is the user's
+// this says it at setup time. A warning, never a failure: resume.md is the user's
 // file and career-fetch still works with it.
 function checkCvShape(root) {
-  const cvPath = join(root, 'cv.md');
+  const cvPath = join(root, 'resume.md');
   if (!existsSync(cvPath)) return null;   // the prereq check owns "absent"
   let text;
   try {
     text = readFileSync(cvPath, 'utf-8');
   } catch (err) {
-    return { warn: true, label: `cv.md could not be read (${err.message})` };
+    return { warn: true, label: `resume.md could not be read (${err.message})` };
   }
   const sections = findExperienceSections(text);
   // Same entry rule verify-cv-structure.mjs parses with, so a stray
   // "### Notes" under Experience is not counted as a job.
   const entries = sections.flat().filter((line) => parseCompanyHeading(line) !== null).length;
   if (entries > 0) {
-    return { pass: true, label: `cv.md: Experience section recognized (${entries} entr${entries === 1 ? 'y' : 'ies'})` };
+    return { pass: true, label: `resume.md: Experience section recognized (${entries} entr${entries === 1 ? 'y' : 'ies'})` };
   }
   return {
     warn: true,
     label: sections.length === 0
-      ? 'cv.md: no Experience section the CV checks recognize — title and structure checks will not run'
-      : 'cv.md: Experience section has no "### Company — Location" entries — title and structure checks will not run',
+      ? 'resume.md: no Experience section the CV checks recognize — title and structure checks will not run'
+      : 'resume.md: Experience section has no "### Company — Location" entries — title and structure checks will not run',
     fix: [
       ...(sections.length === 0 ? [`Name the section ${EXPERIENCE_HEADING_NAMES.map((n) => `"## ${n}"`).join(', ')}`] : []),
       'Start each job with "### Company — Location", then a bold **Title** line, then a dates line (see examples/cv-example.md)',
@@ -1718,14 +1725,14 @@ async function main() {
   const onboardCmd = !explicitTarget && projectRoot === codeRoot
     ? 'node onboard-write.mjs --answers <answers.json>'
     : `node ${quoteOnboard(join(codeRoot, 'onboard-write.mjs'))} --answers <answers.json> --target ${quoteOnboard(projectRoot)}`;
-  // onboard-write only writes config/profile.yml and portals.yml, so cv.md
+  // onboard-write only writes config/profile.yml and portals.yml, so resume.md
   // gets its own step instead of a command that would not create it.
   const setupSteps = [];
   if (setupMissing.some(({ path }) => path === 'config/profile.yml' || path === 'portals.yml')) {
     setupSteps.push(`Run \`${onboardCmd}\` from the career-fetch checkout.`);
   }
-  if (setupMissing.some(({ path }) => path === 'cv.md')) {
-    setupSteps.push(`Add your CV as cv.md in ${projectRoot} (examples/cv-example.md shows the format).`);
+  if (setupMissing.some(({ path }) => path === 'resume.md')) {
+    setupSteps.push(`Add your CV as resume.md in ${projectRoot} (examples/cv-example.md shows the format).`);
   }
   setupSteps.push(`Open your AI CLI in the checkout (${CLI_NAMES}) and it walks you through setup by chatting.`);
   const setupHint = setupSteps.join(' ');
@@ -1972,7 +1979,7 @@ function onboardingState(root) {
     ...(userTemplates?.warn ? [`${userTemplates.label}\n→ ${[].concat(userTemplates.fix || []).join('\n  ')}`] : []),
     ...(envFileProfile ? [`${envFileProfile.label}\n→ ${envFileProfile.fix.join('\n  ')}`] : []),
     ...invalidYaml.map((check) => check.label),
-    ...unpersonalized.map((u) => `${u.path} ${u.reason} — ${u.impact}\n→ Personalize it from cv.md before running evaluations.`),
+    ...unpersonalized.map((u) => `${u.path} ${u.reason} — ${u.impact}\n→ Personalize it from resume.md before running evaluations.`),
   ];
 
   const playwrightMcp = activeCli !== 'unknown' && activeCli !== 'unset' && MCP_CONFIGS.find((c) => c.cli === activeCli)

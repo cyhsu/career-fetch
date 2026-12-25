@@ -1,11 +1,11 @@
-// tests/add-entry-pandoc-sections.test.mjs — `add` finds a cv.md section whose
+// tests/add-entry-pandoc-sections.test.mjs — `add` finds a resume.md section whose
 // heading came from Pandoc (`## **[Projects]{.smallcaps}**`, `## Projects {#projects}`).
 //
 // locateSection() compared the raw heading text, so a Pandoc span or attribute
 // block kept the section from ever matching. Re-adding an entry that was
 // already there reported "added" and appended a second `## Projects` at the
 // end of the file, and a new role opened a second Experience section after
-// Skills. lib/cv-markdown.mjs, which every cv.md check reads through, reads
+// Skills. lib/cv-markdown.mjs, which every resume.md check reads through, reads
 // those headings as plain "Projects" and "Professional Experience".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

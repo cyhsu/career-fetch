@@ -29,17 +29,17 @@ Do not generate a generic or placeholder cover letter under any circumstances.
 
 Read `config/profile.yml` for:
 - `candidate.name`, `email`, `phone`, `location`, `linkedin`, `github`
-- `candidate.credentials` (derive from cv.md Education + Certifications if not in profile.yml)
+- `candidate.credentials` (derive from resume.md Education + Certifications if not in profile.yml)
 - `cover_letter.notice_period_days` (default: omit if key absent)
-- `cover_letter.primary_domain` (default: infer from cv.md if absent)
+- `cover_letter.primary_domain` (default: infer from resume.md if absent)
 - `cover_letter.language_learning` (default: empty list if absent)
 - `ai_disclosure`, for the optional closing note (see `_writing.md` → **AI-use disclosure**)
 
-Read `cv.md` for:
+Read `resume.md` for:
 - Professional summary (profile introduction source)
 - All achievement bullets across all roles (achievement selection pool)
 
-Read `article-digest.md` if it exists — supplementary proof points and metrics take precedence over cv.md where they overlap.
+Read `article-digest.md` if it exists — supplementary proof points and metrics take precedence over resume.md where they overlap.
 
 Read `modes/_writing.md` — the shared writing guidance (Voice DNA guardrail, Writing Style calibration, Professional Writing & ATS rules). A cover letter is candidate-facing prose, the same category that module governs, so it gets the same standard as the report and apply outputs instead of a thinner local one (#2006).
 
@@ -125,7 +125,7 @@ Wait for confirmation or corrections before proceeding.
 
 **Application rules (enforced during drafting):**
 - Mirror their vocabulary, not their structure
-- Content stays from cv.md — only vocabulary shifts
+- Content stays from resume.md — only vocabulary shifts
 - Fit naturally or don't use — if a keyword can't be woven in, flag it post-generation
 - Apply to: opening, profile intro, achievements (vocabulary only), problems section
 - Do NOT apply to: why-this-role angle (user's own words), closing
@@ -202,13 +202,13 @@ Wait for all four answers before proceeding to Step 7.
 
 ---
 
-## Step 7 — Achievement selection (from cv.md only)
+## Step 7 — Achievement selection (from resume.md only)
 
-Select 4-5 achievement bullets from `cv.md` only (`article-digest.md` may be read for context but is not a source of achievement bullets):
-1. Read all bullet points across all roles in cv.md
+Select 4-5 achievement bullets from `resume.md` only (`article-digest.md` may be read for context but is not a source of achievement bullets):
+1. Read all bullet points across all roles in resume.md
 2. Score each against the JD's top 3-4 required competencies
 3. Pick the 4-5 highest-scoring, with at least one metric per bullet
-4. Use the exact wording and metrics from cv.md — never paraphrase or invent
+4. Use the exact wording and metrics from resume.md — never paraphrase or invent
 5. Apply keyword mirroring from Step 4 to the vocabulary around each bullet (not the metrics)
 
 Format: `**Bold lead phrase,** one sentence of impact with metric.` This describes the *rendered* bullet only — the `lead` value in the JSON payload (Step 9) must be a bare phrase with no trailing punctuation; `generate-cover-letter.mjs` appends the comma automatically when building the bullet.
@@ -236,7 +236,7 @@ Address the named hiring manager if known, e.g. "Dear Jane Smith,". Omit if no n
 Why applying + functional summary. Derived from Angle A. Uses JD mirror vocabulary.
 
 [Profile introduction — 1 paragraph]
-Years of experience, current/most recent role, domain. Read from cv.md summary.
+Years of experience, current/most recent role, domain. Read from resume.md summary.
 Tone matches user's choice from Step 6D.
 
 [Achievements — 4-5 bullets]
@@ -299,7 +299,7 @@ Only after explicit user approval.
 
 Before rendering, run the shared fact validator against the assembled cover
 letter HTML. It checks metric-like claims plus explicitly asserted employers,
-titles, and tools against `cv.md`, `article-digest.md`, and the optional
+titles, and tools against `resume.md`, `article-digest.md`, and the optional
 `config/cv-facts.json` allowlist. The answers on this payload count only for a
 number the letter states as a plan. The validator returns a stable `pass`, `warn`, or `block` verdict. Advisory
 `warn_phrases` do not stop PDF generation. A block verdict stops PDF generation.
@@ -308,10 +308,10 @@ Copy each Step 5 answer and each Step 6 answer into `user_inputs` verbatim.
 A number the candidate wrote there supports the same number when the letter
 states it as a plan, as in "I will read the last 6 months of incident reviews".
 It never supports an employer, a title, a tool, or past experience. "I have 6
-months of incident-response experience" still needs `cv.md` or
+months of incident-response experience" still needs `resume.md` or
 `article-digest.md`, whatever the answers say. A number that is in none of
-`cv.md`, `article-digest.md`, and `user_inputs` still blocks the PDF. Do not rewrite the candidate's wording to get past the gate, and do not
-add a plan to cv.md to make the gate pass. Career evidence belongs in `cv.md`
+`resume.md`, `article-digest.md`, and `user_inputs` still blocks the PDF. Do not rewrite the candidate's wording to get past the gate, and do not
+add a plan to resume.md to make the gate pass. Career evidence belongs in `resume.md`
 or `article-digest.md`. A verified exception belongs in `config/cv-facts.json`.
 
 An `answers` object is also a source. Its string values count, including a

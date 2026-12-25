@@ -49,6 +49,10 @@ export function EditJobModal({
         block: job.filters?.block || [],
         alwaysAllow: job.filters?.alwaysAllow || [],
         ats: job.filters?.ats?.length ? [...job.filters.ats] : [...DEFAULT_FILTERS.ats],
+        workplace: job.filters?.workplace || [],
+        employment: job.filters?.employment || [],
+        onlyCompanies: job.filters?.onlyCompanies || [],
+        excludeCompanies: job.filters?.excludeCompanies || [],
       });
     }
   }, [job]);

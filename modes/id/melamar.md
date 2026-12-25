@@ -44,7 +44,7 @@ Follow the Scope section in `modes/apply.md`. Run `node apply-scope.mjs root` an
 
 ## Langkah 3 -- Deteksi perubahan role
 
-Langkah ini hanya berlaku selama formulir masih lowongan dari report: pemberi kerja yang sama dan lowongan yang sama (`modes/apply.md` → Step 5 → **Posting identity**); judul tidak dihitung. Periksa ini untuk setiap formulir, juga saat judul tidak berubah dan hanya satu report yang cocok dengan perusahaan: lowongan lain bisa memakai judul yang sama, dan report itu tidak boleh dipakai. Jika beberapa report cocok dengan perusahaan, ambil dulu report yang URL atau req ID-nya adalah lowongan ini, dan tanyakan kandidat jika belum jelas. Pemberi kerja lain, atau lowongan lain di pemberi kerja yang sama, bukan perubahan role: jangan pernah menyesuaikan jawaban report ke sana. Sebagai gantinya pilih **Evaluate as new** (evaluasi sebagai lowongan baru: auto-pipeline, report sendiri) atau **Draft without saving** (susun jawaban tanpa menyimpannya ke report mana pun). Untuk **Draft without saving**, sisihkan report yang cocok, jawabannya, dan CV yang disesuaikan, lalu susun jawaban hanya dari lowongan yang terlihat, `cv.md`, dan profil; langkah di bawah yang membaca report tidak berlaku.
+Langkah ini hanya berlaku selama formulir masih lowongan dari report: pemberi kerja yang sama dan lowongan yang sama (`modes/apply.md` → Step 5 → **Posting identity**); judul tidak dihitung. Periksa ini untuk setiap formulir, juga saat judul tidak berubah dan hanya satu report yang cocok dengan perusahaan: lowongan lain bisa memakai judul yang sama, dan report itu tidak boleh dipakai. Jika beberapa report cocok dengan perusahaan, ambil dulu report yang URL atau req ID-nya adalah lowongan ini, dan tanyakan kandidat jika belum jelas. Pemberi kerja lain, atau lowongan lain di pemberi kerja yang sama, bukan perubahan role: jangan pernah menyesuaikan jawaban report ke sana. Sebagai gantinya pilih **Evaluate as new** (evaluasi sebagai lowongan baru: auto-pipeline, report sendiri) atau **Draft without saving** (susun jawaban tanpa menyimpannya ke report mana pun). Untuk **Draft without saving**, sisihkan report yang cocok, jawabannya, dan CV yang disesuaikan, lalu susun jawaban hanya dari lowongan yang terlihat, `resume.md`, dan profil; langkah di bawah yang membaca report tidak berlaku.
 
 Jika role di layar berbeda dari yang dievaluasi:
 - **Beri peringatan kepada kandidat**: "Role berubah dari [X] menjadi [Y]. Mau saya evaluasi ulang atau menyesuaikan jawaban dengan jabatan baru?"
@@ -56,7 +56,7 @@ Jika role di layar berbeda dari yang dievaluasi:
 
 ## Langkah 4 -- Analisis pertanyaan formulir
 
-Untuk **Draft without saving**, langkah ini tidak memakai report yang cocok, `## Application Answers`-nya, maupun Blok H: perlakukan setiap pertanyaan sebagai baru dan bekerja dari lowongan yang terlihat, `cv.md`, dan profil.
+Untuk **Draft without saving**, langkah ini tidak memakai report yang cocok, `## Application Answers`-nya, maupun Blok H: perlakukan setiap pertanyaan sebagai baru dan bekerja dari lowongan yang terlihat, `resume.md`, dan profil.
 
 Identifikasi SEMUA pertanyaan yang terlihat:
 - Kolom teks bebas (cover letter, "kenapa posisi ini", motivasi, dll.)
@@ -67,11 +67,11 @@ Identifikasi SEMUA pertanyaan yang terlihat:
 
 Klasifikasikan tiap pertanyaan:
 - **Sudah dijawab di `## Application Answers` atau Blok H** -> pakai kembali jawaban yang ada
-- **Pertanyaan baru** -> hasilkan jawaban dari report + `cv.md`
+- **Pertanyaan baru** -> hasilkan jawaban dari report + `resume.md`
 
 ## Langkah 5 -- Hasilkan jawaban
 
-Untuk **Draft without saving**, langkah ini tidak memakai report yang cocok, `## Application Answers`-nya, maupun Blok H: perlakukan setiap pertanyaan sebagai baru dan bekerja dari lowongan yang terlihat, `cv.md`, dan profil.
+Untuk **Draft without saving**, langkah ini tidak memakai report yang cocok, `## Application Answers`-nya, maupun Blok H: perlakukan setiap pertanyaan sebagai baru dan bekerja dari lowongan yang terlihat, `resume.md`, dan profil.
 
 Untuk tiap pertanyaan, susun jawaban mengikuti skema ini:
 

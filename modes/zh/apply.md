@@ -4,7 +4,7 @@
 
 用于填写投递表单的交互模式。在本项目启动的 Playwright 浏览器中打开表单，载入该职位之前的评估背景，并为每个问题生成回答。
 
-**无人值守运行**（`modes/_shared.md` → **Unattended runs**）：从不提问、从不等待、从不提交。命中黑名单时，在起草之前停止，并以 `needs_confirmation: blacklist "{company}" - rerun with "apply anyway" to draft` 结束。公司或职位对不上，或者某个中介需要候选人确认时，在起草之前停止，并以 `needs_confirmation: apply_preflight {company} - confirm the company and role, then rerun` 结束。职位看起来已关闭时，以 `needs_confirmation: posting_closed {company} - rerun with the reason to apply anyway` 结束。无法确认职位是否仍在招聘时，以 `needs_confirmation: liveness_unverified {company} - confirm the company, role and active posting, then rerun` 结束。其他情况下，只起草有依据的回答（依据来自定制简历、`cv.md`、`config/profile.yml`、评估报告，或提示词中针对本次投递给出的答案），其余字段全部留空，并以 `needs_confirmation: apply_input {n} questions - answer them, then rerun` 结束。
+**无人值守运行**（`modes/_shared.md` → **Unattended runs**）：从不提问、从不等待、从不提交。命中黑名单时，在起草之前停止，并以 `needs_confirmation: blacklist "{company}" - rerun with "apply anyway" to draft` 结束。公司或职位对不上，或者某个中介需要候选人确认时，在起草之前停止，并以 `needs_confirmation: apply_preflight {company} - confirm the company and role, then rerun` 结束。职位看起来已关闭时，以 `needs_confirmation: posting_closed {company} - rerun with the reason to apply anyway` 结束。无法确认职位是否仍在招聘时，以 `needs_confirmation: liveness_unverified {company} - confirm the company, role and active posting, then rerun` 结束。其他情况下，只起草有依据的回答（依据来自定制简历、`resume.md`、`config/profile.yml`、评估报告，或提示词中针对本次投递给出的答案），其余字段全部留空，并以 `needs_confirmation: apply_input {n} questions - answer them, then rerun` 结束。
 
 ## Scope
 
@@ -30,7 +30,7 @@
 2. IDENTIFY    → 从页面中提取公司名称与职位名称
 3. SEARCH      → 匹配 reports/ 中已有的评估报告
 4. LOAD        → 读取匹配报告的开头信息；在 **Posting identity** 成立之后，再读取完整报告和 Section H / Application Answers（若存在）
-4b. TAILORED   → 确认职位后，找到该报告对应的定制简历；经历类字段以它为准，而不是 cv.md
+4b. TAILORED   → 确认职位后，找到该报告对应的定制简历；经历类字段以它为准，而不是 resume.md
 5. PREFLIGHT   → 起草之前，确认职位仍在招聘，且表单就是报告中的那个职位（**Posting identity**）
 5b. PRE-SCAN   → 扫描页面中的淘汰类问题（学历、工作年限、工作许可/签证、担保、薪资下限）
 5d. STATUS     → 如果表单问题筛查的是某种特定移民身份而不是工作许可，提醒候选人（只提醒，由候选人决定）
@@ -89,7 +89,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 4. 如果身份不一致，说明匹配到的报告属于另一次申请。在起草之前停下来问：
    "这个表单看起来是 [页面上的公司] 的 [页面上的职位]，不是匹配报告中的职位，即 [报告中的公司] 的 [报告中的职位]。你希望我把它作为新职位评估、只起草回答而不保存到报告，还是停止？"
    - **Evaluate as new**（作为新职位评估）：为页面上的职位运行 auto-pipeline。它会写出自己的报告和 tracker 行；之后基于那份报告继续。
-   - **Draft without saving**（只起草不保存）：起草之前把匹配到的报告和它的定制简历放到一边，只根据页面上的职位、`cv.md` 和候选人的个人档案起草。那份报告的各个维度、Section H 和定制简历都是为另一个职位写的。步骤 8 不写 `## Application Answers`，步骤 9 不设置状态，因为没有报告属于这次申请。
+   - **Draft without saving**（只起草不保存）：起草之前把匹配到的报告和它的定制简历放到一边，只根据页面上的职位、`resume.md` 和候选人的个人档案起草。那份报告的各个维度、Section H 和定制简历都是为另一个职位写的。步骤 8 不写 `## Application Answers`，步骤 9 不设置状态，因为没有报告属于这次申请。
    - 绝不要把匹配报告中的回答改写后用在这里：那些回答是为另一个职位起草的，保存到那份报告里会覆盖它所对应那次申请的记录。
 5. 如果身份一致但职位名称变了，由步骤 3 决定：按新名称调整回答，还是重新评估。
 6. 如果职位看起来已关闭，拒绝生成最终文本，除非候选人给出已知理由并明确要求继续。
@@ -112,7 +112,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
    - **学历要求**（例如："你是否拥有计算机科学或相关专业的本科学位？"）
    - **工作许可/签证担保**（例如："你现在或将来是否需要签证担保才能在美国工作？"）
    - **薪资下限/期望**（例如："你的期望薪资是多少？"）
-2. 用步骤 4b 的数据来源核对这些问题：工作许可、担保、地点和薪资期望看 `config/profile.yml`；学历、证书和工作年限看定制简历，并遵守步骤 4b 的优先级：定制简历整段省略的部分由 `cv.md` 补上，它已经覆盖的部分不用 `cv.md` 补充。定制简历省略了教育经历，不代表候选人没有这个学位；如果这样理解，就等于凭空制造了一个淘汰项。
+2. 用步骤 4b 的数据来源核对这些问题：工作许可、担保、地点和薪资期望看 `config/profile.yml`；学历、证书和工作年限看定制简历，并遵守步骤 4b 的优先级：定制简历整段省略的部分由 `resume.md` 补上，它已经覆盖的部分不用 `resume.md` 补充。定制简历省略了教育经历，不代表候选人没有这个学位；如果这样理解，就等于凭空制造了一个淘汰项。
 3. 如果发现某个淘汰类问题与候选人的情况可能不符（例如候选人需要担保，而表单会自动淘汰需要担保的申请人；或者候选人的薪资期望与页面上 JD/表单的下限不符）：
    - 立即向候选人指出这个具体问题。
    - 给出清晰的提醒：
@@ -220,7 +220,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ## 步骤 4b — 找到定制简历（经历类字段的依据）
 
-上传到表单的文件，是 `pdf` 模式为这份报告生成的定制简历：当前 bundle 中的 `cv/tailored/vNNN/cv.pdf`，或者平铺存放的 `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.pdf`。它刻意与 `cv.md` 不同：要点经过重新挑选和排序，职位描述的角度改向雇主所在的领域，多段经历可能被归到同一家公司名下。审核的人会把结构化字段和附件放在一起看，所以如果表单按 `cv.md` 填写，就会和附上的简历自相矛盾，也浪费了让这次申请切题的定制工作。
+上传到表单的文件，是 `pdf` 模式为这份报告生成的定制简历：当前 bundle 中的 `cv/tailored/vNNN/cv.pdf`，或者平铺存放的 `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.pdf`。它刻意与 `resume.md` 不同：要点经过重新挑选和排序，职位描述的角度改向雇主所在的领域，多段经历可能被归到同一家公司名下。审核的人会把结构化字段和附件放在一起看，所以如果表单按 `resume.md` 填写，就会和附上的简历自相矛盾，也浪费了让这次申请切题的定制工作。
 
 **在起草或填写任何内容之前，先找到定制简历：**
 
@@ -246,7 +246,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 3. 没有 bundle，就找平铺的 `output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.html`。
    `data/pdf-index.tsv` 可以缩小搜索范围，但它只是线索，不是答案。它的列是 `report \t pdf \t html \t format \t date`，没有表示文档类型的列：`generate-pdf.mjs` 写入新行时会删掉同一报告编号之前的所有行，而 `generate-cover-letter.mjs` 用同一个函数、同一个报告编号渲染，所以某个报告对应的那一行可能指向自荐信而不是简历。信任这个路径之前先读一下，并记住 `cover-…` 文件绝不是简历。`node find.mjs {report#}` 从 tracker 一侧查到的也是同一份清单，并且只返回 PDF 路径，所以它同样无法告诉你那是哪种文档。通过 `latex` / `latex-tex` 路径生成的简历根本不在这份清单里，因为只有 `generate-pdf.mjs` 会写入它。
 4. 清单里没有，或者指向了错误类型的文档？退回到在 `output/` 中按文件名匹配：找这次申请对应公司的 `cv-…` 文件，优先 `.html` 或 `.tex`（可直接读）而不是 `.pdf`。公司 slug 要按完整词匹配：`cv-…-meta-…` 绝不能被当成 Metabase 的简历。这些文件名包含公司和日期，但不包含职位，所以如果 `output/` 中有这家公司的多份简历，不要直接取最新的：问候选人哪一份是为这份报告生成的。同一雇主的两个职位，恰恰是最新文件会是错误文档的情况。
-5. 什么都没找到，或者路径指向的文件不存在 → 这次申请没有定制简历。明确说明这一点，然后退回使用 `cv.md`。
+5. 什么都没找到，或者路径指向的文件不存在 → 这次申请没有定制简历。明确说明这一点，然后退回使用 `resume.md`。
 
 **每类字段以哪个来源为准：**
 
@@ -257,11 +257,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 | 职位描述、职责、成果要点，以及其他所有描述某段经历的开放式字段 | 定制简历 |
 | 教育经历、证书 | 定制简历；简历中没有的证书看 `config/profile.yml` |
 | 技能、个人简介、档案标题 | 定制简历 |
-| 定制简历整段省略的部分：它没有列出的某段经历、它删掉的某条教育经历 | `cv.md`：只作为后备，绝不作为默认来源 |
+| 定制简历整段省略的部分：它没有列出的某段经历、它删掉的某条教育经历 | `resume.md`：只作为后备，绝不作为默认来源 |
 
-当定制简历和 `cv.md` 不一致时，以定制简历为准：审核的人手上拿的就是它。`cv.md` 只补充定制简历整段省略的部分，绝不填补它已覆盖部分中的空缺：如果定制简历列出了某段经历，那么它的职位名称、日期和描述都以定制简历为准，即使 `cv.md` 写得更多。用 `cv.md` 给定制简历里的经历补充内容，会让表单读起来像两份简历拼在一起，这正是本步骤要防止的问题。这里改变的只是由哪份文档提供某个事实，而不是可以声称什么：定制简历是 `cv.md` 的重新表述，AGENTS.md → "Source-of-Truth Boundary" 中的禁止编造规则对两者都毫无例外地适用。
+当定制简历和 `resume.md` 不一致时，以定制简历为准：审核的人手上拿的就是它。`resume.md` 只补充定制简历整段省略的部分，绝不填补它已覆盖部分中的空缺：如果定制简历列出了某段经历，那么它的职位名称、日期和描述都以定制简历为准，即使 `resume.md` 写得更多。用 `resume.md` 给定制简历里的经历补充内容，会让表单读起来像两份简历拼在一起，这正是本步骤要防止的问题。这里改变的只是由哪份文档提供某个事实，而不是可以声称什么：定制简历是 `resume.md` 的重新表述，AGENTS.md → "Source-of-Truth Boundary" 中的禁止编造规则对两者都毫无例外地适用。
 
-一个字段可能同时符合两行。被删掉的教育经历，既符合教育经历那一行，也符合整段后备那一行。这时的顺序是：先 `config/profile.yml`，再定制简历，最后 `cv.md`。`config/profile.yml` 中有的证书，按第一行的规则就是权威来源。`cv.md` 只提供另外两个来源都没有的整条记录。
+一个字段可能同时符合两行。被删掉的教育经历，既符合教育经历那一行，也符合整段后备那一行。这时的顺序是：先 `config/profile.yml`，再定制简历，最后 `resume.md`。`config/profile.yml` 中有的证书，按第一行的规则就是权威来源。`resume.md` 只提供另外两个来源都没有的整条记录。
 
 ## 步骤 6 — 分析表单问题
 
@@ -278,7 +278,7 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 对每个问题进行归类：
 - **已在 Section H 或 `## Application Answers` 中回答过** → 调整已有的回答
-- **新问题** → 根据报告加上步骤 4b 的来源生成回答，并遵守步骤 4b 的优先级：定制简历覆盖的内容以它为准，`cv.md` 只用于它整段省略的部分
+- **新问题** → 根据报告加上步骤 4b 的来源生成回答，并遵守步骤 4b 的优先级：定制简历覆盖的内容以它为准，`resume.md` 只用于它整段省略的部分
 
 对每个字段，保留申请表单的字段约定：
 - `field_type`：`text`、`textarea`、`select`、`radio`、`checkbox`、`number`、`file` 或 `unknown`
@@ -294,11 +294,11 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
 
 ## 步骤 7 — 生成回答
 
-在 **Draft without saving** 路径下（步骤 5），跳过下面的第 1、2 项和定制简历：它们来自匹配到的报告，而那份报告属于另一个职位。只根据页面上的职位、`cv.md` 和候选人的个人档案生成。
+在 **Draft without saving** 路径下（步骤 5），跳过下面的第 1、2 项和定制简历：它们来自匹配到的报告，而那份报告属于另一个职位。只根据页面上的职位、`resume.md` 和候选人的个人档案生成。
 
 为每个问题生成回答时遵循：
 
-1. **报告背景**：使用 block B 的成果佐证和 block F 的 STAR 故事。Block F 的故事和 story-bank 条目提供叙事内容；其中的数字只有在 `cv.md` 或 `article-digest.md` 中出现过，或者 `node story-provenance-check.mjs --summary` 把它归为 `existing` 时，才能写进回答。否则不要写这个数字，或者按 AGENTS.md 中的四种结果问候选人（按原样确认、给出正确数字、只作叙事、"我不知道"）。绝不使用标记为 `user-cannot-confirm` 的故事中的数字。带有未确认数字的回答，不算可以直接复制粘贴
+1. **报告背景**：使用 block B 的成果佐证和 block F 的 STAR 故事。Block F 的故事和 story-bank 条目提供叙事内容；其中的数字只有在 `resume.md` 或 `article-digest.md` 中出现过，或者 `node story-provenance-check.mjs --summary` 把它归为 `existing` 时，才能写进回答。否则不要写这个数字，或者按 AGENTS.md 中的四种结果问候选人（按原样确认、给出正确数字、只作叙事、"我不知道"）。绝不使用标记为 `user-cannot-confirm` 的故事中的数字。带有未确认数字的回答，不算可以直接复制粘贴
 2. **之前的 Section H / Application Answers**：如果已有草稿或最终回答，以它为基础进一步完善
 3. **"我选择了你"的语气**：与 auto-pipeline 使用同一套框架
 4. **具体**：引用屏幕上 JD 中的某个具体内容

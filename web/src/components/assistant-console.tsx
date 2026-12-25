@@ -140,7 +140,7 @@ function describePage(p: string): string {
   if (m)
     return `The user is viewing the EVALUATION REPORT for application #${m[1]}. If they say "this offer", "apply", "evaluate it", "draft a cover letter", they mean application #${m[1]} — read reports/${m[1]}-*.md or the matching data/applications.md row and act on THAT one.`;
   if (p === "/analytics") return "Analytics — pipeline Sankey, funnel, score distribution, top companies.";
-  if (p === "/cv") return "CV editor (cv.md).";
+  if (p === "/cv") return "CV editor (resume.md).";
   if (p === "/config") return "Config — CLI / engine setup.";
   if (p === "/apply") return "Apply — the form-proxy: the user is reviewing a job application re-rendered in plain language, pre-filled from their CV. You can write/revise answers via setApplyField.";
   if (p.startsWith("/jobs/")) return "Watching a running worker / evaluation in progress.";
@@ -923,6 +923,7 @@ export function AssistantConsole() {
       {!open && (
         <button
           ref={openerRef}
+          data-tour="ask"
           onClick={(e) => openAssistant(e.currentTarget)}
           onPointerEnter={loadMarkdown}
           onFocus={loadMarkdown}

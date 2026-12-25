@@ -16,7 +16,7 @@
 // One application, two half-journals, and no reader merges them. Every consumer
 // keys on the leading `{num}_`, so which half it saw came down to alphabetical
 // directory order — not to when anything happened. Recorded artifacts
-// (submitted_cv.md, posting.pdf, the cover letter) split the same way.
+// (submitted_resume.md, posting.pdf, the cover letter) split the same way.
 //
 // Run:  node --test tests/outcome-journal-fork.test.mjs
 
@@ -131,7 +131,7 @@ test('a directory with no journal never outranks one that has entries', () => {
     utimesSync(join(outcomes, '1_acme_with-journal', 'outcome.md'), older, older);
     // Artifacts only — created later, so a naive mtime sort would prefer it.
     mkdirSync(join(outcomes, '1_acme_artifacts-only'), { recursive: true });
-    writeFileSync(join(outcomes, '1_acme_artifacts-only', 'submitted_cv.md'), '# cv\n');
+    writeFileSync(join(outcomes, '1_acme_artifacts-only', 'submitted_resume.md'), '# cv\n');
 
     assert.equal(outcomeDirsFor(outcomes, 1)[0], '1_acme_with-journal');
   } finally {

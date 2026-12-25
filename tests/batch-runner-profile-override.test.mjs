@@ -285,7 +285,7 @@ test('the runtime-path block names the profile the run actually reads', () => {
     assert.doesNotMatch(prompt, /## Runtime profile/, prompt);
     // The block used to list config/profile.yml among the paths to resolve
     // under the data root, which contradicts the override injected below it.
-    assert.doesNotMatch(prompt, /`cv\.md`, `article-digest\.md`, `config\/profile\.yml`/, prompt);
+    assert.doesNotMatch(prompt, /`resume\.md`, `article-digest\.md`, `config\/profile\.yml`/, prompt);
     assert.match(prompt, /candidate_note: override-profile/, prompt);
   } finally {
     rmSync(f.dir, { recursive: true, force: true });

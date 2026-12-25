@@ -1,14 +1,14 @@
 /**
- * generate-pdf checks a CV's facts against the cv.md of the workspace it
+ * generate-pdf checks a CV's facts against the resume.md of the workspace it
  * renders for, and says so when it cannot check at all.
  *
- * generate-pdf reads cv.md, for the section-order and locked-section guards
+ * generate-pdf reads resume.md, for the section-order and locked-section guards
  * and to decide whether the fact gate runs, from its workspace root, which
  * follows CAREER_OPS_TRACKER outside the data root (#2471, #3169). The gate
  * itself, called with no sourcePaths, read verify-cv-facts' defaults: the DATA
- * root's cv.md. With the tracker in an external workspace, a CV claiming 40
- * engineers, against a workspace cv.md that says 4, passed the gate on the
- * data root's copy and rendered. A workspace with no cv.md skipped the gate
+ * root's resume.md. With the tracker in an external workspace, a CV claiming 40
+ * engineers, against a workspace resume.md that says 4, passed the gate on the
+ * data root's copy and rendered. A workspace with no resume.md skipped the gate
  * without a word, which reads exactly like a render that passed.
  *
  * Same sandbox arrangement as generate-pdf-batch-fact-gate.test.mjs: a copy
@@ -61,8 +61,8 @@ writeFileSync(join(workspace, 'data', 'pdf-index.tsv'), '', 'utf-8');
 writeFileSync(join(code, 'data', 'pdf-index.tsv'), '', 'utf-8');
 
 const cvDoc = (bullet) => `<!doctype html>\n<html>\n  <body>\n    <main><h1>Jordan Example</h1><p>${bullet}</p></main>\n  </body>\n</html>\n`;
-// The two cv.md files disagree on the one number the CV claims.
-writeFileSync(join(code, 'cv.md'), '# Jordan Example\n\n- Led a team of 40 engineers.\n', 'utf-8');
+// The two resume.md files disagree on the one number the CV claims.
+writeFileSync(join(code, 'resume.md'), '# Jordan Example\n\n- Led a team of 40 engineers.\n', 'utf-8');
 const WORKSPACE_CV = '# Jordan Example\n\n- Led a team of 4 engineers.\n';
 writeFileSync(join(workspace, 'inflated.html'), cvDoc('Led a team of 40 engineers.'), 'utf-8');
 writeFileSync(join(workspace, 'honest.html'), cvDoc('Led a team of 4 engineers.'), 'utf-8');
@@ -82,32 +82,32 @@ function render(input) {
 console.log('\ngenerate-pdf — the fact gate reads the workspace it renders for');
 
 try {
-  writeFileSync(join(workspace, 'cv.md'), WORKSPACE_CV, 'utf-8');
+  writeFileSync(join(workspace, 'resume.md'), WORKSPACE_CV, 'utf-8');
 
   // The other direction of the same split: checked against the data root's
-  // cv.md ("40"), the honest "4" was blocked as an invented metric.
+  // resume.md ("40"), the honest "4" was blocked as an invented metric.
   const honest = render('honest.html');
   if (honest.status === 0 && honest.rendered && /Fact check passed: honest\.html/.test(honest.output)) {
-    pass('a CV that matches the workspace cv.md passes, though the data root cv.md says otherwise');
+    pass('a CV that matches the workspace resume.md passes, though the data root resume.md says otherwise');
   } else {
-    fail(`honest CV against the workspace cv.md: status=${honest.status} rendered=${honest.rendered}\n${honest.output.trim()}`);
+    fail(`honest CV against the workspace resume.md: status=${honest.status} rendered=${honest.rendered}\n${honest.output.trim()}`);
   }
 
-  // THE BUG: the gate read the data root's cv.md ("40") and passed.
+  // THE BUG: the gate read the data root's resume.md ("40") and passed.
   const inflated = render('inflated.html');
   if (inflated.status !== 0 && !inflated.rendered && /Fact check failed for inflated\.html/.test(inflated.output)) {
-    pass('a number absent from the workspace cv.md is blocked, though the data root cv.md has it');
+    pass('a number absent from the workspace resume.md is blocked, though the data root resume.md has it');
   } else {
-    fail(`inflated CV against the workspace cv.md: status=${inflated.status} rendered=${inflated.rendered}\n${inflated.output.trim()}`);
+    fail(`inflated CV against the workspace resume.md: status=${inflated.status} rendered=${inflated.rendered}\n${inflated.output.trim()}`);
   }
 
-  fsRmSync(join(workspace, 'cv.md'));
+  fsRmSync(join(workspace, 'resume.md'));
   const unchecked = render('honest.html');
-  const notice = `Fact check did not run: no cv.md at ${join(workspace, 'cv.md')}`;
+  const notice = `Fact check did not run: no resume.md at ${join(workspace, 'resume.md')}`;
   if (unchecked.output.includes(notice) && !/Fact check passed/.test(unchecked.output)) {
-    pass('with no workspace cv.md the render says the gate did not run');
+    pass('with no workspace resume.md the render says the gate did not run');
   } else {
-    fail(`no workspace cv.md: expected "${notice}"\n${unchecked.output.trim()}`);
+    fail(`no workspace resume.md: expected "${notice}"\n${unchecked.output.trim()}`);
   }
 } finally {
   rmSync(base, { recursive: true, force: true });

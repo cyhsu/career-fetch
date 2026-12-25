@@ -53,7 +53,7 @@ Pozostałe tryby (`scan`, `batch`, `pdf`, `tracker`, `auto-pipeline`, `deep`, `c
 
 Świadomie nieprzetłumaczone, bo to standardowe słownictwo techniczne:
 
-- `cv.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
+- `resume.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
 - Nazwy narzędzi (`Playwright`, `WebSearch`, `WebFetch`, `Read`, `Write`, `Edit`, `Bash`)
 - Wartości statusu w trackerze (`Evaluated`, `Applied`, `Interview`, `Offer`, `Rejected`)
 - Fragmenty kodu, ścieżki, komendy

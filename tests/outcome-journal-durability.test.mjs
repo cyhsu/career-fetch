@@ -17,7 +17,7 @@ const dir = join(data, 'outcomes', '1_fictional_engineer');
 mkdirSync(dir, { recursive: true });
 const tracker = join(data, 'applications.md');
 writeFileSync(tracker, '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-01-05 | Fictional | Engineer | 4/5 | Interview | — | — | notes |\n');
-writeFileSync(join(dir, 'submitted_cv.md'), '# Fictional CV\n');
+writeFileSync(join(dir, 'submitted_resume.md'), '# Fictional CV\n');
 const journal = join(dir, 'outcome.md');
 const previous = '# Previous outcome history\n\n## Entry: 2026-01-01\n- **Outcome Type**: applied\n';
 writeFileSync(journal, previous);

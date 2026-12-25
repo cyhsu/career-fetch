@@ -9,7 +9,7 @@
  * Compact mode hides those sections, so it asks for the file by name.
  */
 export const PREREQS = [
-  { key: "cv.md", label: "Your CV", ask: "my CV" },
+  { key: "resume.md", label: "Your CV", ask: "my CV" },
   { key: "config/profile.yml", label: "Profile — target roles, comp, location", ask: "my profile (target roles, comp, location)" },
   { key: "modes/_profile.md", label: "Personalization file", compactAsk: "my personalization file (modes/_profile.md)" },
   { key: "portals.yml", label: "Companies and roles to scan", ask: "the roles and companies to scan" },

@@ -53,7 +53,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "career-ops-cv-preview-"));
 fs.mkdirSync(path.join(root, "data"));
 fs.mkdirSync(path.join(root, "output"));
 fs.mkdirSync(path.join(root, "reports"));
-fs.writeFileSync(path.join(root, "cv.md"), "# Jane Doe\n\nemail: jane@example.com\n");
+fs.writeFileSync(path.join(root, "resume.md"), "# Jane Doe\n\nemail: jane@example.com\n");
 fs.writeFileSync(path.join(root, "reports", "007-example-co-2026-10-01.md"), "# 7: Example Co -- Operations Lead\n\nPlaceholder evaluation. No real person.\n");
 fs.writeFileSync(path.join(root, "output", "cv-example-co.html"), html);
 fs.writeFileSync(path.join(root, "output", "cv-example-co.pdf"), "%PDF-1.1\n");

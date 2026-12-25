@@ -27,14 +27,17 @@ import {
   MAX_RUNS,
   nextFutureRun,
   recordCompletion,
+  runScheduledJobs,
   runnerResourcePath,
   writeJobPortals,
+  postingFilterBlocks,
   SCAN_TIMEOUT_MS,
   scanTimeoutMs,
   touchTick,
 } from "../../scripts/scheduled-jobs-runner.mjs";
 import { assertScheduledJobBody } from "../../src/lib/scheduled-job-input.mjs";
 import { scanFailureMessage, stderrCause } from "../../src/lib/scheduled-scan-error.mjs";
+import { cleanEnv, writePrerequisites } from "../fixtures/scheduled.mjs";
 
 const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -100,6 +103,18 @@ test("overdue schedules queue once and advance directly to the next future run",
   assert.equal(enqueueDueJobs(store, now), 0);
   assert.equal(store.queue.length, 1);
   assert.equal(nextFutureRun("2026-08-08T08:00:00.000Z", 1, "hours", now), "2026-08-08T13:00:00.000Z");
+});
+
+test("waking after several nights keeps one interrupted round and skips the missed intervals", () => {
+  const startAt = "2026-06-01T09:00:00.000Z";
+  const store = { jobs: [{ id: "daily", status: "active", startAt, every: 1, unit: "days" }], queue: [], runs: [] };
+  enqueueDueJobs(store, Date.parse(startAt));
+  const original = claimDueJob(store, Date.parse(startAt));
+  const wake = Date.parse("2026-06-05T14:00:00.000Z");
+  assert.equal(enqueueDueJobs(store, wake), 0);
+  assert.equal(store.queue.length, 1);
+  assert.equal(claimDueJob(store, wake).runId, original.runId);
+  assert.equal(store.jobs[0].nextRunAt, "2026-06-06T09:00:00.000Z");
 });
 
 test("a run due on a skipped weekday is not queued, and the schedule moves to the next allowed day", () => {
@@ -343,6 +358,8 @@ test("manual claims persist a running record and reject duplicate runs", async (
     const running = readScheduledStore(storePath);
     assert.equal(running.queue.length, 1);
     assert.equal(running.queue[0].claimToken, claim.claimToken);
+    assert.equal(running.queue[0].origin, "manual");
+    assert.equal(running.runs[0].origin, "manual");
     assert.equal(running.runs[0].state, "running");
     const duplicate = await withScheduledStore(storePath, (store) => claimManualJob(store, jobId, now + 1_000));
     assert.equal(duplicate, null);
@@ -1215,13 +1232,13 @@ test("writeJobPortals keeps the overlay owner-only", { skip: process.platform ==
   }
 });
 
-test("the runner stamps its tick on every scheduled start", () => {
+test("the runner stamps its tick on every scheduled start that passes doctor", () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "career-ops-scheduled-tick-"));
   const storePath = path.join(temp, "data", "scheduled-jobs.json");
   const runner = path.join(WEB_ROOT, "scripts", "scheduled-jobs-runner.mjs");
-  const env = { ...process.env, CAREER_OPS_ROOT: temp, CAREER_OPS_SCHEDULED_JOBS_PATH: storePath };
-  delete env.CAREER_OPS_DATA_DIR;
+  const env = cleanEnv({ CAREER_OPS_ROOT: temp });
   try {
+    writePrerequisites(temp);
     const earlier = new Date("2026-01-01T00:00:00.000Z");
     touchTick(storePath, earlier);
     assert.equal(fs.statSync(`${storePath}.tick`).mtimeMs, earlier.getTime());
@@ -1238,4 +1255,196 @@ test("the runner stamps its tick on every scheduled start", () => {
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
+});
+
+test("doctor precedes every scheduler write and even an interrupted claim", async (t) => {
+  const root = scheduledFixture(t);
+  const storePath = path.join(root, "data", "scheduled-jobs.json");
+  const store = readScheduledStore(storePath);
+  enqueueDueJobs(store, Date.parse(store.jobs[0].startAt));
+  const interrupted = claimDueJob(store, Date.parse(store.jobs[0].startAt));
+  fs.writeFileSync(storePath, JSON.stringify(store));
+  const snapshot = fs.readFileSync(storePath, "utf8");
+  const options = scheduledOptions(root);
+  for (const args of [[], ["--interactive"], ["--job", interrupted.job.id]]) {
+    const spawnDoctor = () => ({ status: 1, stdout: JSON.stringify({
+      dataRootError: { source: "test" }, data_root: null, onboardingNeeded: true, warnings: ["Refused fixture"],
+    }) });
+    await assert.rejects(runScheduledJobs({ ...options, args, spawnDoctor }), /Refused fixture/);
+  }
+  assert.deepEqual(fs.readdirSync(path.join(root, "data")), ["scheduled-jobs.json"]);
+  assert.equal(fs.readFileSync(storePath, "utf8"), snapshot);
+  assert.deepEqual(options.calls, []);
+  await runScheduledJobs(options);
+  assert.deepEqual(options.calls, ["doctor", "scan", "doctor", "auth", `paid:${interrupted.runId}`]);
+});
+
+function scheduledFixture(t) {
+  const root = fs.mkdtempSync(path.resolve(".scheduled-fixture-"));
+  const previous = process.env.CAREER_OPS_SCHEDULED_JOBS_PATH;
+  process.env.CAREER_OPS_SCHEDULED_JOBS_PATH = "";
+  t.after(() => {
+    if (previous === undefined) delete process.env.CAREER_OPS_SCHEDULED_JOBS_PATH;
+    else process.env.CAREER_OPS_SCHEDULED_JOBS_PATH = previous;
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const at = "2020-01-01T12:00:00.000Z";
+  fs.mkdirSync(path.join(root, "data"));
+  writePrerequisites(root);
+  fs.writeFileSync(path.join(root, "data", "scheduled-jobs.json"), JSON.stringify({
+    jobs: [{ id: "00000000-0000-4000-8000-000000000001", name: "Test", status: "active", startAt: at,
+      createdAt: at, updatedAt: at, every: 1, unit: "days", engine: "full" }],
+  }));
+  return root;
+}
+
+function scheduledOptions(root) {
+  const calls = [];
+  const report = { onboardingNeeded: false, data_root: root, missing: [], unpersonalized: [] };
+  return {
+    args: [], calls, report,
+    spawnDoctor(bin, args) {
+      calls.push("doctor");
+      assert.equal(bin, process.execPath);
+      assert.deepEqual(args, ["doctor.mjs", "--json"]);
+      return { status: 0, stdout: JSON.stringify(report) };
+    },
+    spawnScan(bin, args, { env }) {
+      calls.push("scan");
+      assert.equal(env.CAREER_OPS_ROOT, root);
+      return { status: 0, stdout: '{"postingsKept":1}' };
+    },
+    spawnCli(bin, args) {
+      calls.push("auth");
+      assert.equal(bin, "claude");
+      assert.deepEqual(args, ["auth", "status", "--json"]);
+      return { status: 0, stdout: '{"loggedIn":true}' };
+    },
+    paid: { enabledFor: () => true, run: ({ roundId }) => calls.push(`paid:${roundId}`) },
+  };
+}
+
+for (const source of ["manual", "manual takeover", "legacy", "unrecognized"]) {
+  test(`an interrupted ${source} claim stays free when the scheduler takes over after 31 seconds`, async (t) => {
+    const root = scheduledFixture(t);
+    const storePath = path.join(root, "data", "scheduled-jobs.json");
+    const options = scheduledOptions(root);
+    options.paid.enabledFor = () => { options.calls.push("enabled"); return true; };
+    const round = await withScheduledStore(storePath, (store) => {
+      const at = Date.now() - 31_000;
+      if (source === "manual takeover") enqueueDueJobs(store, at);
+      const claim = claimManualJob(store, store.jobs[0].id, at);
+      if (source === "legacy") {
+        delete store.queue[0].origin;
+        delete store.runs[0].origin;
+      } else if (source === "unrecognized") {
+        store.queue[0].origin = store.runs[0].origin = "other";
+      }
+      return claim.runId;
+    });
+    await runScheduledJobs(options);
+    assert.deepEqual(options.calls, ["doctor", "scan"]);
+    const completed = readScheduledStore(storePath);
+    assert.equal(completed.queue.length, 0);
+    assert.equal(completed.runs.length, 1);
+    assert.equal(completed.runs[0].id, round);
+    assert.equal(completed.runs[0].origin, source.startsWith("manual") ? "manual" : "unknown");
+  });
+}
+
+test("manual and interactive runs do not request paid processing or stamp a heartbeat", async (t) => {
+  const root = scheduledFixture(t);
+  const storePath = path.join(root, "data", "scheduled-jobs.json");
+  const options = scheduledOptions(root);
+  const id = readScheduledStore(storePath).jobs[0].id;
+  await assert.rejects(runScheduledJobs({ ...options, args: ["--job"] }), /Invalid scheduled job identifier/);
+  for (const args of [["--job", id], ["--interactive"]]) {
+    options.calls.length = 0;
+    await runScheduledJobs({ ...options, args });
+    assert.deepEqual(options.calls, ["doctor", "scan"]);
+    assert.equal(readScheduledStore(storePath).runs[0].origin, "manual");
+    assert.equal(fs.existsSync(`${storePath}.tick`), false);
+  }
+});
+
+test("missing, invalid and failed doctor results leave no heartbeat, scan or paid calls", async (t) => {
+  const root = scheduledFixture(t);
+  const options = scheduledOptions(root);
+  for (const spawnDoctor of [
+    () => ({ status: 0, stdout: "{" }),
+    () => ({ status: 0, stdout: "{}" }),
+    () => ({ status: 1, stdout: JSON.stringify(options.report) }),
+    () => { throw new Error("unavailable"); },
+  ]) await assert.rejects(runScheduledJobs({ ...options, spawnDoctor }), /doctor/);
+  options.report.onboardingNeeded = true;
+  options.report.missing = ["resume.md", "portals.yml"];
+  await assert.rejects(runScheduledJobs(options), /onboarding.*resume.md, portals.yml/);
+  assert.deepEqual(options.calls, ["doctor"]);
+  assert.deepEqual(fs.readdirSync(path.join(root, "data")), ["scheduled-jobs.json"]);
+});
+
+test("unpersonalized Markdown warns about each impact before a free scan, without even probing Claude", async (t) => {
+  const options = scheduledOptions(scheduledFixture(t));
+  options.report.unpersonalized = [
+    { path: "modes/_profile.md", impact: "Default archetypes" },
+    { path: "voice-dna.md", impact: "Default voice" },
+  ];
+  await runScheduledJobs({ ...options, log: (line) => options.calls.push(line) });
+  assert.match(options.calls[1], /modes\/_profile.md: Default archetypes.*voice-dna.md: Default voice.*Every score.*resume.md.*synthetic/s);
+  assert.deepEqual(options.calls, ["doctor", options.calls[1], "scan"]);
+});
+
+for (const reason of ["free", "disabled", "absent", "logged out", "unreadable"]) {
+  test(`paid processing stays blocked without interrupting the free scan: ${reason}`, async (t) => {
+    const options = scheduledOptions(scheduledFixture(t));
+    if (reason === "free" || reason === "disabled") {
+      if (reason === "free") delete options.paid;
+      else options.paid.enabledFor = () => false;
+      await runScheduledJobs(options);
+      assert.deepEqual(options.calls, ["doctor", "scan"]);
+    } else {
+      options.spawnCli = () => reason === "absent" ? { error: { code: "ENOENT" } }
+        : { status: 0, stdout: reason === "unreadable" ? "unexpected" : '{"loggedIn":false}' };
+      await assert.rejects(runScheduledJobs(options), reason === "absent" ? /CLI unavailable/ : /sign-in/);
+      assert.deepEqual(options.calls, ["doctor", "scan", "doctor"]);
+    }
+  });
+}
+
+test("macOS scheduled worker with no CLI on PATH stops before paid dispatch", { skip: process.platform !== "darwin" }, (t) => {
+  const root = scheduledFixture(t);
+  const module = pathToFileURL(path.join(WEB_ROOT, "scripts/scheduled-jobs-runner.mjs")).href;
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import { runScheduledJobs } from ${JSON.stringify(module)};
+    await runScheduledJobs({
+      args: [], spawnScan: () => ({ status: 0, stdout: '{"postingsKept":1}' }),
+      paid: { enabledFor: () => true, run: () => process.exit(17) },
+    }).catch(error => { console.error(error.message); process.exitCode = 1; });
+  `], { encoding: "utf8", timeout: 30_000, env: { HOME: root, PATH: root, CAREER_OPS_ROOT: root } });
+  assert.equal(child.status, 1, child.stderr);
+  assert.match(child.stderr, /Claude CLI unavailable.*scheduler PATH/);
+  assert.equal(readScheduledStore(path.join(root, "data", "scheduled-jobs.json")).runs[0].state, "success");
+});
+
+test("writeJobPortals carries the salary, workplace, type and company settings", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "career-ops-scheduled-overlay-"));
+  try {
+    fs.writeFileSync(path.join(root, "portals.yml"), "title_filter:\n  positive: [engineer]\ncompany_filter:\n  exclude: [Initech]\n");
+    const file = writeJobPortals(root, {
+      id: "11111111-2222-4333-8444-555555555556",
+      filters: { salaryMin: 150000, salaryMax: 0, workplace: ["remote", "moon"], employment: ["full_time"], onlyCompanies: ["Stripe"] },
+    });
+    const written = yaml.load(fs.readFileSync(file, "utf8"));
+    assert.deepEqual(written.salary_filter, { min: 150000, max: 0, currency: "USD" });
+    assert.deepEqual(written.workplace_filter, { allow: ["remote"], include_unknown: true });
+    assert.deepEqual(written.employment_type_filter, { allow: ["full_time"], include_unknown: true });
+    assert.deepEqual(written.company_filter, { only: ["Stripe"], exclude: ["Initech"] }, "an empty job list keeps portals.yml's");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("postingFilterBlocks writes nothing for a job with none of these settings", () => {
+  assert.deepEqual(postingFilterBlocks({ positive: ["x"] }), {});
+  assert.deepEqual(postingFilterBlocks({ salaryMin: 200000, salaryMax: 100000 }).salary_filter, { min: 200000, max: 0, currency: "USD" });
 });

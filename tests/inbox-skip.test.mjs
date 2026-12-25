@@ -1,10 +1,9 @@
 // tests/inbox-skip.test.mjs — skip and undo one Inbox row in pipeline.md (#5269).
 //
-// The Inbox Skip has one writer, lib/inbox-skip.mjs: the dashboard's `x` and
-// `u` keys run it through inbox-skip.mjs, and the web route runs a byte copy
-// of it (checked in web/tests/lib/inbox-skip-core.test.mjs), both under the
+// The Inbox Skip has one writer, lib/inbox-skip.mjs: the inbox-skip.mjs CLI runs it,
+// and the web route runs a byte copy of it (checked in web/tests/lib/inbox-skip-core.test.mjs), both under the
 // pipeline lock. These cases pin the rule, the locked read-modify-write, and
-// the CLI's exit statuses the dashboard reads:
+// the CLI's exit statuses:
 // 0 changed, 3 nothing to change, 4 no Pending row with that URL first, 1 other.
 import { pass, fail, ROOT, SANDBOX_DATA_ROOT } from './helpers.mjs';
 import { refused } from './helpers/refusal.mjs';
@@ -60,28 +59,9 @@ try {
   check('a URL only under Processed is unmatched', applyInboxSkip(FIXTURE, DONE, true).error === 'unmatched');
   check('an unknown URL is unmatched', applyInboxSkip(FIXTURE, 'https://nobody.example/jobs/9', true).error === 'unmatched');
 
-  // The dashboard's Inbox lists a row whose URL is a later cell; this rule does not.
+  // A row whose URL is a later cell is not skippable by URL.
   const laterCell = ['## Pending', `- [ ] Acme | ${ACME} | Role`, ''].join('\n');
   check('a row whose URL is not the first cell is unmatched', applyInboxSkip(laterCell, ACME, true).error === 'unmatched');
-
-  // Every row the dashboard's Inbox lists from the shared fixture (the Go
-  // reader's expected output) is skippable with the URL the Inbox sends,
-  // except the one whose URL is not the first cell: the script exits 4 there.
-  const parityDir = join(ROOT, 'dashboard', 'internal', 'data', 'testdata');
-  if (existsSync(join(parityDir, 'pending-parity.json'))) {
-    const md = readFileSync(join(parityDir, 'pending-parity.md'), 'utf8');
-    const listed = JSON.parse(readFileSync(join(parityDir, 'pending-parity.json'), 'utf8'))
-      .map((row) => row.url)
-      .filter((url) => /^https?:\/\//i.test(url));
-    const unmatched = listed.filter((url) => {
-      const r = applyInboxSkip(md, url, true);
-      return !(r.ok && r.matched === 1 && r.changed === 1);
-    });
-    check('every http(s) row the dashboard Inbox lists is skippable, except a URL that is not the first cell',
-      listed.length > 10 && unmatched.length === 1 && unmatched[0] === 'https://jobs.example.com/acme/103');
-  } else {
-    pass('dashboard/ not present; the Inbox row-shape check is skipped');
-  }
 
   const trap = `- [ ] ${new URL(`https://evil.example/${BETA}`).href} | Evil | Trap`;
   const trapText = ['## Pending', trap, BETA_PENDING, ''].join('\n');

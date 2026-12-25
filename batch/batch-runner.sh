@@ -115,6 +115,8 @@ STATE_LOCK_FLOCK_FILE="$BATCH_DIR/.batch-state.flock"
 STATE_LOCK_FLOCK=0
 STATE_LOCK_TIMEOUT_SECONDS=30
 MAIN_PID="${BASHPID:-$$}"
+CLAIMS_MODULE="$PROJECT_DIR/lib/automation/claims.mjs"
+LEGACY_OWNER=""
 
 # Defaults
 PARALLEL=""
@@ -392,7 +394,12 @@ release_lock() {
       node --input-type=module -e 'import { pathToFileURL } from "node:url"; const m = await import(pathToFileURL(process.env.PDF_SERVER_MODULE).href); await m.stopSharedPdfServer(process.env.PDF_SERVER_ROOT);' \
       >/dev/null 2>&1 || true
   fi
-  rm -f "$LOCK_FILE"
+  if [[ -n "$LEGACY_OWNER" ]]; then
+    node "$CLAIMS_MODULE" legacy-exit "$DATA_ROOT" "$LEGACY_OWNER" || true
+  fi
+  if [[ "$(cat "$LOCK_FILE" 2>/dev/null || true)" == "$MAIN_PID" ]]; then
+    rm -f "$LOCK_FILE"
+  fi
 }
 
 trap release_lock EXIT
@@ -1678,7 +1685,7 @@ process_offer() {
         printf 'This install keeps the user layer in a separate data root. The profile for this run is `%s`. Where this prompt names `config/profile.yml`, read that file instead. Wherever this prompt names one of the paths below, resolve it under the data root, not the working directory:\n\n' "$PROFILE_FILE"
       fi
       printf 'Data root: %s\n\n' "$DATA_ROOT"
-      printf '`cv.md`, `article-digest.md`, `modes/_profile.md`, `modes/_custom.md`, `reports/`, `output/`, `data/`, `interview-prep/`, `batch/tracker-additions/`\n\n'
+      printf '`resume.md`, `article-digest.md`, `modes/_profile.md`, `modes/_custom.md`, `reports/`, `output/`, `data/`, `interview-prep/`, `batch/tracker-additions/`\n\n'
       printf 'Write the report under `reports/` in the data root and the tracker TSV under `batch/tracker-additions/` in the data root, and give scripts absolute data-root paths for these files. Markdown links written inside the report and the tracker TSV keep the relative form this prompt shows (`reports/...`). Every other path (`templates/`, the `.mjs` scripts, the other `modes/` files) stays relative to the working directory.\n'
     } >> "$resolved_prompt"
   fi
@@ -2410,6 +2417,12 @@ main() {
 
   if [[ "$DRY_RUN" == "false" ]]; then
     acquire_lock
+    # Copied standalone runners have no automation module. In a checkout
+    # hold the data-root admission marker through worker exit and merge.
+    if [[ -f "$CLAIMS_MODULE" ]]; then
+      LEGACY_OWNER=$(node "$CLAIMS_MODULE" legacy-enter "$DATA_ROOT") || exit 1
+      [[ -n "$LEGACY_OWNER" ]] || { echo "ERROR: batch admission failed" >&2; exit 1; }
+    fi
     rm -f "$PAUSE_FILE" "$THROTTLE_FILE"
     select_state_lock
   fi
@@ -2454,6 +2467,13 @@ main() {
   local -a pending_urls=()
   local -a pending_sources=()
   local -a pending_notes=()
+
+  # Filter before --limit and reservation. A verified automation result is
+  # not a legacy completion and must not replace an existing batch-state row.
+  local automation_urls=""
+  if [[ -n "$LEGACY_OWNER" ]]; then
+    automation_urls=$(node "$CLAIMS_MODULE" legacy-results "$DATA_ROOT" "$LEGACY_OWNER" < "$INPUT_FILE") || exit 1
+  fi
 
   # --company: resolve the matching ids ONCE (batch/company-scope.mjs), then skip
   # every other row before --limit is counted.
@@ -2526,6 +2546,11 @@ main() {
           continue
         fi
       fi
+    fi
+
+    if [[ $'\n'"$automation_urls"$'\n' == *$'\n'"$url"$'\n'* ]]; then
+      echo "SKIP #$id: verified automation report"
+      continue
     fi
 
     if (( LIMIT > 0 )) && (( ${#pending_ids[@]} >= LIMIT )); then

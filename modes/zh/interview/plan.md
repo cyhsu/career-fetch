@@ -10,7 +10,7 @@
 2. **面试日期与时间**（必填）— 用于计算可用小时数
 3. **面试官姓名与角色**（如已知）— 影响准备的深度与语气。后续轮次（panel / onsite loop）常会一次点名多位面试官——来自用户直接告知、粘贴的日历邀请，或粘贴的排期邮件。当点名超过一位小组成员时，见 Step 2 中的 Panel Intel 说明。
 4. **轮次类型**（如已知）— screening、technical/domain-specific、design/case study、behavioral panel
-5. **简历**，位于 `cv.md` + `article-digest.md`（如存在）— 读取经验、技能与证明点
+5. **简历**，位于 `resume.md` + `article-digest.md`（如存在）— 读取经验、技能与证明点
 6. **画像**，位于 `config/profile.yml` + `modes/_profile.md` — 读取叙事、原型与目标
 7. **故事库**，位于 `interview-prep/story-bank.md` — 已有的 STAR+R 故事（其中的数字遵循 Rules 下的 provenance 规则）
 8. **题库**，位于 `interview-prep/question-bank.md` — 已有短板（如文件存在）
@@ -29,7 +29,7 @@
 
 要诚实。短板就是短板——标清楚，好把准备时间花在刀刃上。
 
-**他们告诉过你需要什么（仅当 Input 10 找到了表态的优先事项时）。** 放在计划最前面、优势/短板两列之前：每条优先事项写成一句简短引述，附说话人、轮次与日期，例如 `"..." — Hiring manager, hiring-manager round, 2026-06-01`。说话人未知时，写 `speaker not recorded` 并保留该条；不要去问候选人，也不要猜。然后为每条优先事项点名 `interview-prep/story-bank.md`、`cv.md` 或 `article-digest.md` 中哪个已有故事或证明点能回应它，或标为「档案中没有匹配经历」，把它当作需要诚实面对的短板，而不是用编造细节去填补。在排序要先讲的优势与要准备的主题时，优先事项与 🔴 短板同级。
+**他们告诉过你需要什么（仅当 Input 10 找到了表态的优先事项时）。** 放在计划最前面、优势/短板两列之前：每条优先事项写成一句简短引述，附说话人、轮次与日期，例如 `"..." — Hiring manager, hiring-manager round, 2026-06-01`。说话人未知时，写 `speaker not recorded` 并保留该条；不要去问候选人，也不要猜。然后为每条优先事项点名 `interview-prep/story-bank.md`、`resume.md` 或 `article-digest.md` 中哪个已有故事或证明点能回应它，或标为「档案中没有匹配经历」，把它当作需要诚实面对的短板，而不是用编造细节去填补。在排序要先讲的优势与要准备的主题时，优先事项与 🔴 短板同级。
 
 ---
 
@@ -180,5 +180,5 @@ Block 7 — 缓冲 + 休息
 - **始终留出休息时间。** 先固定预留面试前 60–90 分钟休息，再用剩余时间分配学习块。休息好的候选人比临时抱佛脚的表现更好。
 - **绝不编造公司情报。** 若没有调研，就直说——不要捏造公司文化或技术细节。
 - **在 Block 4 之前先查真实面经题目。** 若 `interview-prep/{company-slug}-{role-slug}.md` 存在就复用它；否则按本轮范围运行 `interview-prep.md` 的 Step 1 查询。标注纪律与 `interview-prep.md` 相同——有来源就附引用，什么都没找到时标 `[inferred from JD]`。这是上面「绝不编造公司情报」的主动对应：先查真东西，再退回推断。
-- **绝不替候选人编造主张。** 速查页（Step 4）中的锚定句与面试前话术，必须基于候选人实际拥有的材料——`cv.md`、`article-digest.md`，或在下方 provenance 规则约束下的故事库。不要起草依赖候选人没有的经验或指标的主张。若某主张出现在 `interview-prep/retracted-claims.md` 中，永远不要纳入。
-- **故事库中的数字需要 provenance。** 故事库提供叙事与措辞；其中的数字并不等同于 `cv.md`（AGENTS.md，Source-of-Truth Boundary）。在把故事库中的数字写进锚定句、话术或学习块之前，运行 `node story-provenance-check.mjs --summary`，并按该数字所在的分组处理：`existing` 可以使用；`supportedByResume` 与 `derived-unverified` 绝不当作事实复述——要么去掉这个数字，要么按 AGENTS.md 的四种结果（按原样确认、给出正确数字、仅作叙事、「我不知道」）询问候选人，而不是抛出一个引导性的是/否确认；`user-cannot-confirm` 绝不作为数字使用，只能作为叙事。本模式不写入 `**Provenance:**` 标记；候选人的回答只在本次会话内有效。
+- **绝不替候选人编造主张。** 速查页（Step 4）中的锚定句与面试前话术，必须基于候选人实际拥有的材料——`resume.md`、`article-digest.md`，或在下方 provenance 规则约束下的故事库。不要起草依赖候选人没有的经验或指标的主张。若某主张出现在 `interview-prep/retracted-claims.md` 中，永远不要纳入。
+- **故事库中的数字需要 provenance。** 故事库提供叙事与措辞；其中的数字并不等同于 `resume.md`（AGENTS.md，Source-of-Truth Boundary）。在把故事库中的数字写进锚定句、话术或学习块之前，运行 `node story-provenance-check.mjs --summary`，并按该数字所在的分组处理：`existing` 可以使用；`supportedByResume` 与 `derived-unverified` 绝不当作事实复述——要么去掉这个数字，要么按 AGENTS.md 的四种结果（按原样确认、给出正确数字、仅作叙事、「我不知道」）询问候选人，而不是抛出一个引导性的是/否确认；`user-cannot-confirm` 绝不作为数字使用，只能作为叙事。本模式不写入 `**Provenance:**` 标记；候选人的回答只在本次会话内有效。

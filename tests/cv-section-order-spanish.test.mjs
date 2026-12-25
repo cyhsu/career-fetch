@@ -5,10 +5,10 @@
 // sectionKey()'s "return the normalized title" branch. The guard then never
 // reached its canonical modes/pdf.md order (Experience before Education), and a
 // Spanish CV rendered in exactly that documented order was rejected against a
-// cv.md that lists Formación first:
+// resume.md that lists Formación first:
 //
-//   CV section order diverges from cv.md: rendered perfil profesional ->
-//   competencias -> experiencia profesional -> formación; cv.md perfil
+//   CV section order diverges from resume.md: rendered perfil profesional ->
+//   competencias -> experiencia profesional -> formación; resume.md perfil
 //   profesional -> formación -> competencias -> experiencia profesional
 //
 // The only way through was --allow-reorder, which also silences a genuinely
@@ -31,12 +31,12 @@ test('a Spanish CV in the documented modes/pdf.md order is accepted', () => {
 });
 
 test('a genuinely scrambled Spanish CV is still rejected', () => {
-  // Diverges from cv.md (Experiencia before Competencias) AND from the canonical
+  // Diverges from resume.md (Experiencia before Competencias) AND from the canonical
   // order (Competencias after Experiencia), so neither target accepts it.
   const expFirstMd = '# CV\n\n## Perfil Profesional\n\n## Competencias\n\n## Experiencia Profesional\n\n## Formación\n';
   assert.throws(
     () => validateCvSectionOrder(html(['Formación', 'Experiencia Profesional', 'Competencias', 'Perfil Profesional']), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

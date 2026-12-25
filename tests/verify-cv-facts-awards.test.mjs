@@ -11,7 +11,7 @@ import { verifyFacts } from '../verify-cv-facts.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'cv-award-facts-'));
 process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
-const source = join(tmp, 'cv.md');
+const source = join(tmp, 'resume.md');
 writeFileSync(source, `# Jane Doe
 ## Standards
 Contributor — RFC 9999, Example Benchmarking Terminology

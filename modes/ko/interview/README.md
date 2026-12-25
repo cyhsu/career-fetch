@@ -22,7 +22,7 @@
 
 | 파일 | 용도 |
 |---|---|
-| `cv.md` | 후보자 CV — 경험과 proof point의 기준이 되는 원본 |
+| `resume.md` | 후보자 CV — 경험과 proof point의 기준이 되는 원본 |
 | `article-digest.md` | 포트폴리오에서 뽑은 압축된 proof point (선택) |
 | `config/profile.yml` | 후보자 프로필 — 목표 역할, 보상, narrative |
 | `modes/_profile.md` | 후보자의 archetype, narrative, dealbreaker |

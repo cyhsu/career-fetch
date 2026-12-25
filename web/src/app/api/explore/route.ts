@@ -1,8 +1,5 @@
 import { NextRequest } from "next/server";
 import fs from "node:fs";
-import path from "node:path";
-import { employerRequest, CHINA_PRESET } from "@/lib/employer-preset.mjs";
-import { runEmployerDiscovery } from "@/lib/core/employer-discovery.mjs";
 import { runDiscovery } from "@/lib/core/scan";
 import { rootScript } from "@/lib/career-fetch";
 import { parseExplorePatch, DEFAULT_FILTERS, type DiscoveredOffer, type ScanEvent } from "@/lib/explore";
@@ -18,19 +15,12 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   const body = (await readJsonObject(req)) ?? {};
 
-  const employer = body.preset === CHINA_PRESET;
-  // Validate the raw source selection before the forgiving legacy filter codec.
-  if (body.preset && !employer) return Response.json({ error: "Unknown discovery preset." }, { status: 400 });
-  if (employer) {
-    try { employerRequest(body); }
-    catch (e) { return Response.json({ error: e instanceof Error ? e.message : "Invalid sources" }, { status: 400 }); }
-  }
   const filters = parseExplorePatch(body, DEFAULT_FILTERS);
 
   // Guard: a data-only checkout (or pre-onboarding) has no scanner. Fail soft.
   // The body carries an explicit code because 400 is a shared channel: the
   // client cannot tell this apart from a malformed request by status alone.
-  if (!fs.existsSync(rootScript(employer ? "scan" : "scan-ats-full"))) {
+  if (!fs.existsSync(rootScript("scan-ats-full"))) {
     return Response.json(scannerMissingBody(), { status: SCANNER_MISSING_STATUS });
   }
 
@@ -47,12 +37,10 @@ export async function POST(req: NextRequest) {
           /* stream closed */
         }
       };
-      send({ kind: "start", ats: employer ? filters.employers ?? [] : filters.ats, sinceDays: employer ? 0 : filters.sinceDays, limit: employer ? 0 : filters.limitPerAts, free: true } satisfies ScanEvent);
+      send({ kind: "start", ats: filters.ats, sinceDays: filters.sinceDays, limit: filters.limitPerAts, free: true } satisfies ScanEvent);
       let offers: DiscoveredOffer[] = [];
       try {
-        offers = employer
-          ? await runEmployerDiscovery(body, { codeRoot: path.dirname(rootScript("scan")), signal: abort.signal, onEvent: (e: ScanEvent) => send(e) })
-          : await runDiscovery(filters, (e: ScanEvent) => send(e));
+        offers = await runDiscovery(filters, (e: ScanEvent) => send(e));
       } catch (err) {
         send({ kind: "error", message: err instanceof Error ? err.message : "discovery failed" } satisfies ScanEvent);
       }

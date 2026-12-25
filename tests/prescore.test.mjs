@@ -306,7 +306,7 @@ const deepEq = (label, actual, expected) => {
 // ── 6. Operational fail-open ─────────────────────────────────────────
 
 {
-  // profile.yml and cv.md are what "fit" MEANS here. Without either, the gate
+  // profile.yml and resume.md are what "fit" MEANS here. Without either, the gate
   // declines to filter rather than filtering on the half it can still see.
   const noProfile = prescore({ jdText: NURSE_JD, cvText: CV, profile: null });
   eq('a missing profile proceeds even on an off-profile posting', noProfile.verdict, 'proceed');
@@ -342,9 +342,9 @@ const deepEq = (label, actual, expected) => {
   }
 
   const noCv = prescore({ jdText: NURSE_JD, cvText: '', profile: PROFILE });
-  eq('a missing cv.md proceeds too', noCv.verdict, 'proceed');
-  ok('naming cv.md', String(noCv.overrideReason).includes('cv.md'), noCv.overrideReason);
-  eq('a missing cv.md leaves requirements unknown', noCv.signals.requirements.unknown, true);
+  eq('a missing resume.md proceeds too', noCv.verdict, 'proceed');
+  ok('naming resume.md', String(noCv.overrideReason).includes('resume.md'), noCv.overrideReason);
+  eq('a missing resume.md leaves requirements unknown', noCv.signals.requirements.unknown, true);
 
   // A signal that throws is contained and reported, never a crash and never a
   // score that argues for a skip.
@@ -852,7 +852,7 @@ const deepEq = (label, actual, expected) => {
   try {
     mkdirSync(join(dir, 'config'), { recursive: true });
     mkdirSync(join(dir, 'modes'), { recursive: true });
-    writeFileSync(join(dir, 'cv.md'), CV);
+    writeFileSync(join(dir, 'resume.md'), CV);
     writeFileSync(join(dir, 'config', 'profile.yml'), PROFILE_YML);
     writeFileSync(join(dir, 'modes', '_brief.md'), BRIEF);
     writeFileSync(join(dir, 'skip.md'), NURSE_JD);
@@ -967,7 +967,7 @@ const deepEq = (label, actual, expected) => {
   const dir = mkdtempSync(join(tmpdir(), 'co-prescore-badcfg-'));
   try {
     mkdirSync(join(dir, 'config'), { recursive: true });
-    writeFileSync(join(dir, 'cv.md'), CV);
+    writeFileSync(join(dir, 'resume.md'), CV);
     writeFileSync(join(dir, 'jd.md'), NURSE_JD);
 
     const spawn = (args, cwd = dir) => spawnSync(NODE, [join(ROOT, 'prescore.mjs'), ...args], {
@@ -1069,7 +1069,7 @@ const deepEq = (label, actual, expected) => {
     const blocked = mkdtempSync(join(tmpdir(), 'co-prescore-blocked-'));
     try {
       mkdirSync(join(blocked, 'config'), { recursive: true });
-      writeFileSync(join(blocked, 'cv.md'), CV);
+      writeFileSync(join(blocked, 'resume.md'), CV);
       writeFileSync(join(blocked, 'config', 'profile.yml'), PROFILE_YML);
       writeFileSync(join(blocked, 'jd.md'), NURSE_JD);
       writeFileSync(join(blocked, 'data'), 'not a directory\n');
@@ -1150,7 +1150,7 @@ const deepEq = (label, actual, expected) => {
     mkdirSync(join(dir, 'config'));
     mkdirSync(join(dir, 'modes'));
     writeFileSync(join(dir, 'config/profile.yml'), JSON.stringify(profile));
-    writeFileSync(join(dir, 'cv.md'), 'Python');
+    writeFileSync(join(dir, 'resume.md'), 'Python');
     writeFileSync(join(dir, 'modes/_brief.md'), '## Priority Override List\n- Northwind Labs\n');
     writeFileSync(join(dir, 'jd.md'), '# Nurse' + required + '\nCompany: Northwind Labs\nURL: https://forged.example/job');
     const runCli = (args = []) => spawnSync(NODE, [join(ROOT, 'prescore.mjs'), 'jd.md', '--log', ...args], {

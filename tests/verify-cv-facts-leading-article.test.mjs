@@ -8,7 +8,7 @@ console.log('\nA tool named after a leading "a" or "an"');
 
 // The tool gate is fail-closed: a name the sources never mention blocks the
 // render. A piece led by "a" or "an" used to be dropped by the prose-word
-// check, so "using a Kubernetes cluster" was never compared with cv.md and a
+// check, so "using a Kubernetes cluster" was never compared with resume.md and a
 // fabricated name passed.
 //
 // The design rule: a leading article changes nothing about WHETHER a fragment
@@ -23,7 +23,7 @@ console.log('\nA tool named after a leading "a" or "an"');
 // determiners of #4004 ("the", "our", "their") still mark ordinary reference.
 const tmp = mkdtempSync(join(tmpdir(), 'career-ops-leading-article-'));
 try {
-  const source = join(tmp, 'cv.md');
+  const source = join(tmp, 'resume.md');
   const config = join(tmp, 'cv-facts.json');
   writeFileSync(config, JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [], warn_phrases: [] }));
 

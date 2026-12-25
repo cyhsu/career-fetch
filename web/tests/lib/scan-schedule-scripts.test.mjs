@@ -128,8 +128,9 @@ test("linux install writes one marked cron line", { skip }, () => withSandbox((s
   assert.equal(lines.length, 1);
   assert.match(lines[0], new RegExp(`^\\*/15 \\* \\* \\* \\* cd '${escapeRe(sb.root)}' && .* ${escapeRe(MARKER)}$`));
   assert.ok(lines[0].includes("scheduled-jobs-runner.mjs"));
-  assert.ok(lines[0].includes(`touch '${path.join(sb.root, "data", "scheduled-jobs.json.tick")}'`), lines[0]);
-  assert.ok(!lines[0].includes("CAREER_OPS_"), lines[0]);
+  assert.doesNotMatch(lines[0], /touch |\.tick/);
+  assert.doesNotMatch(lines[0], /CAREER_OPS_(?:ROOT|DATA_DIR|SCHEDULED_JOBS_PATH)=/);
+  assert.ok(lines[0].includes("CAREER_OPS_SCHEDULE_LOG="), lines[0]);
 }));
 
 test("linux install is idempotent", { skip }, () => withSandbox((sb) => {
@@ -147,15 +148,16 @@ test("linux install keeps unrelated cron lines", { skip }, () => withSandbox((sb
   assert.ok(lines[1].endsWith(MARKER));
 }));
 
-test("linux install bakes path overrides into the command and moves the tick", { skip }, () => withSandbox((sb) => {
+test("linux install passes path overrides to the runner without stamping its tick", { skip }, () => withSandbox((sb) => {
   const store = path.join(sb.dir, "custom", "jobs.json");
   const result = sb.run(sb.installScript, { CAREER_OPS_SCHEDULED_JOBS_PATH: store, CAREER_OPS_DATA_DIR: sb.dir });
   assert.equal(result.status, 0, result.out);
   const [line] = sb.cronLines();
-  assert.ok(line.includes(`touch '${store}.tick'`), line);
+  assert.doesNotMatch(line, /touch |\.tick/);
   assert.ok(line.includes(`CAREER_OPS_SCHEDULED_JOBS_PATH='${store}'`), line);
   assert.ok(line.includes(`CAREER_OPS_DATA_DIR='${sb.dir}'`), line);
-  assert.ok(line.includes(`2>>'${path.dirname(store)}/scheduled-jobs.log'`), line);
+  assert.ok(line.includes(`CAREER_OPS_SCHEDULE_LOG='${path.dirname(store)}/scheduled-jobs.log'`), line);
+  assert.doesNotMatch(line, /2>>/);
   assert.ok(fs.statSync(path.dirname(store)).isDirectory());
 }));
 
@@ -244,11 +246,13 @@ test("macos plist runs the job command with XML escaping", { skip }, () => withS
   const result = sb.run(sb.installScript, { FAKE_UNAME: "Darwin", CAREER_OPS_ROOT: special });
   assert.equal(result.status, 0, result.out);
   const plist = fs.readFileSync(sb.plist, "utf8");
-  const prefix = `cd '${sb.root}' && touch '${special}/data/scheduled-jobs.json.tick' && `;
+  const prefix = `cd '${sb.root}' && CAREER_OPS_ROOT='${special}' `;
   const m = plist.match(/<string>\/bin\/sh<\/string>\s*<string>-c<\/string>\s*<string>([^<]*)<\/string>/);
   assert.ok(m, plist);
+  assert.doesNotMatch(m[1], /touch |\.tick/);
   assert.ok(m[1].startsWith(xml(prefix)), m[1]);
-  assert.ok(m[1].includes("2&gt;&gt;'"), m[1]);
+  assert.ok(m[1].includes("CAREER_OPS_SCHEDULE_LOG="), m[1]);
+  assert.doesNotMatch(m[1], /2&gt;&gt;/);
   assert.match(plist, new RegExp(`<string>${escapeRe(xml(prefix))}`));
   if (process.platform === "darwin") {
     const lint = spawnSync("plutil", ["-lint", sb.plist], { encoding: "utf8" });

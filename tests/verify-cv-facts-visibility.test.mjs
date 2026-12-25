@@ -1,4 +1,4 @@
-// tests/verify-cv-facts-visibility.test.mjs — cv.md entries marked
+// tests/verify-cv-facts-visibility.test.mjs — resume.md entries marked
 // `<!-- visibility: hidden -->` or `<!-- visibility: ask -->` are no evidence,
 // and a document that names one is blocked; an ask-first entry is allowed once
 // the run names it.
@@ -42,10 +42,10 @@ const CV = `# Jane Doe
 function withSources(fn) {
   const dir = mkdtempSync(join(tmpdir(), 'cv-visibility-'));
   try {
-    writeFileSync(join(dir, 'cv.md'), CV);
+    writeFileSync(join(dir, 'resume.md'), CV);
     writeFileSync(join(dir, 'cv-facts.json'), JSON.stringify({ allow_metrics: [], allow_facts: [], forbidden_phrases: [] }));
     return fn((target, extra = {}) => verifyFacts(target, {
-      sourcePaths: [join(dir, 'cv.md')], configPath: join(dir, 'cv-facts.json'), ...extra,
+      sourcePaths: [join(dir, 'resume.md')], configPath: join(dir, 'cv-facts.json'), ...extra,
     }), dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -196,7 +196,7 @@ test('only an employment entry matches by its employer; a project matches by its
   assert.deepEqual(idsOf('Gamma'), []);
   // End to end: the Skills section lists Python, so a CV that lists it passes.
   withSources((check, dir) => {
-    writeFileSync(join(dir, 'cv.md'), md);
+    writeFileSync(join(dir, 'resume.md'), md);
     assert.equal(check(ul('Python')).verdict, 'pass');
     assert.ok(kinds(check(ul('Engineer at TechFin Corp'))).includes('hidden:TechFin Corp -- Austin, TX'));
   });
@@ -207,7 +207,7 @@ test('a fence whose info string holds <!-- neither hides nor reveals the entries
   const reveal = '```html <!--\nexample\n```\n### Harbor Scanner\n<!-- visibility: hidden -->\n- Cut audit time by 40%\n';
   assert.deepEqual(withheldEntries(reveal).map((e) => e.id), ['harbor-scanner']);
   withSources((check, dir) => {
-    writeFileSync(join(dir, 'cv.md'), reveal);
+    writeFileSync(join(dir, 'resume.md'), reveal);
     assert.equal(check(ul('Cut audit time by 40%')).verdict, 'block');
   });
   const hide = '### Pantry Jar\n<!-- visibility: ask -->\n~~~ <!-- sketch\nx\n~~~\n- A jar\n### Weather Dashboard\n- Built a weather dashboard\n';
@@ -228,7 +228,7 @@ test('a <!-- inside an inline code span opens no comment', () => {
   const double = 'Use ``a `<!--` b`` here.\n### Pantry Jar\n<!-- visibility: ask -->\n';
   assert.deepEqual(withheldEntries(double).map((e) => e.id), ['pantry-jar']);
   withSources((check, dir) => {
-    writeFileSync(join(dir, 'cv.md'), md);
+    writeFileSync(join(dir, 'resume.md'), md);
     assert.equal(check(ul('Cut audit time by 40%')).verdict, 'block');
   });
   // An unmatched backtick owns nothing: the comment it precedes is still a comment.
@@ -247,7 +247,7 @@ test('a heading written as a link, or with an attribute block, is matched by wha
   assert.equal(entries[0].title, '[Harbor Scanner](https://example.invalid/harbor)');
   assert.equal(entries[1].id, visibilityId('Pantry Jar {#jar .project}'));
   withSources((check, dir) => {
-    writeFileSync(join(dir, 'cv.md'), md);
+    writeFileSync(join(dir, 'resume.md'), md);
     assert.ok(kinds(check(ul('Built Harbor Scanner'))).includes('hidden:[Harbor Scanner](https://example.invalid/harbor)'));
   });
 });
@@ -256,7 +256,7 @@ test('a backtick line with a backtick in its info string is not a fence', () => 
   const md = '```example`text\n### Harbor Scanner\n<!-- visibility: hidden -->\n- Cut audit time by 40%\n';
   assert.deepEqual(withheldEntries(md).map((e) => e.id), ['harbor-scanner']);
   withSources((check, dir) => {
-    writeFileSync(join(dir, 'cv.md'), md);
+    writeFileSync(join(dir, 'resume.md'), md);
     assert.equal(check(ul('Cut audit time by 40%')).verdict, 'block');
   });
   // A tilde fence may hold a backtick in its info string, and still hides a # line.
@@ -293,7 +293,7 @@ test('non-Latin and symbol-only headings get a usable id', () => {
   assert.match(visibilityId('★★★'), /^entry-[0-9a-f]{8}$/);
   assert.equal(visibilityId('★★★'), visibilityId('★★★'));
   withSources((check, dir) => {
-    writeFileSync(join(dir, 'cv.md'), '### 项目\n<!-- visibility: ask -->\n- 一个项目\n');
+    writeFileSync(join(dir, 'resume.md'), '### 项目\n<!-- visibility: ask -->\n- 一个项目\n');
     const result = check(ul('项目'), { allowAsk: ['项目'] });
     assert.equal(result.withheld[0].approved, true, JSON.stringify(result.withheld));
   });
@@ -308,7 +308,7 @@ test('the CLI takes --allow-ask', () => {
   withSources((_, dir) => {
     const target = join(dir, 'cv.html');
     writeFileSync(target, ul('Pantry Jar: built an IoT pantry jar on an ESP32 that tracks 3 sensors'));
-    const args = [join(ROOT, 'verify-cv-facts.mjs'), target, '--source', join(dir, 'cv.md'), '--config', join(dir, 'cv-facts.json')];
+    const args = [join(ROOT, 'verify-cv-facts.mjs'), target, '--source', join(dir, 'resume.md'), '--config', join(dir, 'cv-facts.json')];
     const blocked = spawnSync(process.execPath, args, { encoding: 'utf-8' });
     assert.equal(blocked.status, 1);
     assert.match(blocked.stderr, /--allow-ask=pantry-jar/);

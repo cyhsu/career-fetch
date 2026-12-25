@@ -7,7 +7,7 @@
 //                        batch-evaluate-gemini   gemini-eval / ollama-eval
 //   modes/_profile.md    ROOT                    DATA_ROOT
 //   batch/tracker-additions ROOT                 DATA_ROOT
-//   cv.md                DATA_ROOT               DATA_ROOT
+//   resume.md                DATA_ROOT               DATA_ROOT
 //   config/profile.yml   DATA_ROOT               DATA_ROOT
 //   reports/             DATA_ROOT               DATA_ROOT
 //
@@ -123,7 +123,7 @@ test('the three evaluators agree on which root each user-layer file uses', () =>
       if (/^\s*(\/\/|\*)/.test(line)) continue;
       // a user-layer path joined onto a code-root constant
       if (/join\(\s*(ROOT|CODE_ROOT)\s*,\s*'modes'\s*,\s*'_(profile|custom|brief)/.test(line)) offenders.push(`${file}: ${line.trim()}`);
-      if (/join\(\s*(ROOT|CODE_ROOT)\s*,\s*'(cv\.md|batch'|config')/.test(line)) offenders.push(`${file}: ${line.trim()}`);
+      if (/join\(\s*(ROOT|CODE_ROOT)\s*,\s*'(resume\.md|batch'|config')/.test(line)) offenders.push(`${file}: ${line.trim()}`);
     }
   }
   assert.deepEqual(offenders, [], `user-layer paths joined onto the code root:\n${offenders.join('\n')}`);

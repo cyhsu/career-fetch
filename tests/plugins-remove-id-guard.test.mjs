@@ -4,7 +4,7 @@
 //
 // cmdRemove joined the raw argv id into `path.join(ROOT, 'plugins.local', id)`
 // and rmSync'd it with {recursive, force}. `path.join` normalizes `..`, so
-// `remove ../cv.md` or `remove ..` escaped plugins.local — up to deleting the
+// `remove ../resume.md` or `remove ..` escaped plugins.local — up to deleting the
 // checkout root or user-layer files (DATA_CONTRACT boundary violation). The
 // engine already pins ids to ^[a-z0-9][a-z0-9-]*$ (plugins/_engine.mjs ID_RE);
 // remove never applied it.

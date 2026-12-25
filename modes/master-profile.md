@@ -2,16 +2,16 @@
 
 ## Purpose
 
-Create a reusable profile of candidate facts from `cv.md` without asking an AI
+Create a reusable profile of candidate facts from `resume.md` without asking an AI
 to invent, infer, or silently rewrite career history. The profile is user data
 at `data/career-profile.yml`; it remains local and is protected by the updater's
 existing `data/` user-layer rule.
 
 ## Initial CV import
 
-1. Run `node career-profile.mjs import [cv.md]` to preview extracted candidates.
+1. Run `node career-profile.mjs import [resume.md]` to preview extracted candidates.
 2. Review candidates with the user. For the interactive item-by-item gate, run
-   `node career-profile.mjs import [cv.md] --review`; accept, edit, or skip each
+   `node career-profile.mjs import [resume.md] --review`; accept, edit, or skip each
    candidate. Nothing is written before this review.
 3. The importer preserves the source quote and line number for each approved
    item. Approval marks the extracted statement `verified`; it does not verify
@@ -22,7 +22,7 @@ existing `data/` user-layer rule.
 
 The parser is intentionally conservative and heading-based. Tell the user
 that unusual CV layouts may need manual additions/edits after import. Do not
-discard or rewrite `cv.md`.
+discard or rewrite `resume.md`.
 
 ## Prepare selected experience bullets (opt-in)
 

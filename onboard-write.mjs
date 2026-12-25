@@ -18,6 +18,7 @@ const PORTALS_TEMPLATE = join(CODE_ROOT, 'templates', 'portals.example.yml');
 const DEFAULT_MAX_AGE_DAYS = 45;
 const CONTACT_KEYS = ['phone', 'linkedin', 'portfolio_url', 'github', 'twitter'];
 const NOT_A_PLACE = /^(remote|hybrid|anywhere|on-?site)$/i;
+const US_COUNTRIES = ['United States', 'USA'];
 
 const USAGE = `
   onboard-write.mjs: write config/profile.yml and portals.yml from onboarding answers
@@ -39,7 +40,7 @@ const USAGE = `
       "positive": ["title keyword", ...],
       "negative": ["extra excluded word", ...],
       "countries": ["United States"],
-      "cities": ["Berlin"],
+      "cities": ["Austin"],
       "max_posting_age_days": 45,
       "experience_filter"?: { "stretch_years"?: 1, "action"?: "label" | "drop" }
     }
@@ -193,7 +194,8 @@ export function normalizeAnswers(raw) {
     portals: {
       positive,
       negative,
-      countries: list(portals.countries),
+      // career-fetch searches US jobs: with no place given, the scan covers the US.
+      countries: list(portals.countries).length || list(portals.cities).length ? list(portals.countries) : [...US_COUNTRIES],
       cities: list(portals.cities),
       max_posting_age_days: age,
       experience_filter: experienceFilter,
@@ -340,7 +342,10 @@ export function buildPortals(template, a) {
     if (at < 0) throw new Error('template has no country-eligibility section to anchor location_filter');
     const block = ['location_filter:'];
     if (p.countries.length) block.push('  always_allow:', ...p.countries.map((c) => `    - ${q(c)}`));
-    block.push('  allow:', ...[...p.countries, ...p.cities].map((c) => `    - ${q(c)}`), '');
+    // A US search counts a posting labeled only "Remote" as a US job. With the
+    // country also listed, scan.mjs still drops "Remote - Europe" and the like.
+    const remote = p.countries.some((c) => US_COUNTRIES.includes(c)) ? ['Remote'] : [];
+    block.push('  allow:', ...[...p.countries, ...p.cities, ...remote].map((c) => `    - ${q(c)}`), '');
     lines.splice(at, 0, ...block);
   }
   return lines.join('\n');

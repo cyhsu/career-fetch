@@ -53,6 +53,10 @@ export function ShortlistTray({
           {canScore && confirming && (
             <div className="max-h-[55vh] overflow-y-auto border-b border-border px-3 py-3 sm:px-4">
               <EvaluationOptions sections={sections} onChange={onSectionsChange} />
+              <p className="mt-2 text-xs text-muted">
+                {t("Claude checks HTTPS postings before scoring. Accepted evaluations continue in the background and may use paid quota. Keep this tab open for roles still waiting here.")}{" "}
+                <Link href="/automation" className="text-brand-text underline">{t("Monitor or cancel in Automation")}</Link>
+              </p>
             </div>
           )}
           {/* expandable saved-items list */}

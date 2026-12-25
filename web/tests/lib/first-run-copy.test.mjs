@@ -23,8 +23,8 @@ test("pasted CV text can start without a CLI", () => {
 test("review does not say the CV is saved before Save", () => {
   const src = readFileSync(join(root, "src/components/cv/cv-ingest.tsx"), "utf8");
   assert.match(src, /Nothing is saved until you click Save/);
-  assert.doesNotMatch(src, /Saved locally to cv\.md/);
+  assert.doesNotMatch(src, /Saved locally to resume\.md/);
   // The editor variant describes what Save will do, not something already done.
-  assert.match(src, /Save updates cv\.md and backs up the previous version/);
+  assert.match(src, /Save updates resume\.md and backs up the previous version/);
   assert.doesNotMatch(src, /Parsed by your own AI/);
 });

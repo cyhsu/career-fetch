@@ -515,7 +515,7 @@ export const DEFAULT_COVER_MAX_PAGES = 1;
  * posting uses words a candidate would not choose. The notes name the words and
  * the PDF still builds.
  *
- * Wording is allowed when cv.md, voice-dna.md, cv-facts.json or the candidate's
+ * Wording is allowed when resume.md, voice-dna.md, cv-facts.json or the candidate's
  * own answers for this letter already use it. Read before the ATS pass, which
  * replaces long dashes and would hide them.
  *
@@ -525,7 +525,7 @@ export const DEFAULT_COVER_MAX_PAGES = 1;
  */
 export async function coverLetterVoiceNotes(html, { root = getCareerOpsRoot(), payload = {} } = {}) {
   const { voiceIssues, candidateOwnWords } = await import("./cv-voice.mjs");
-  const cvPath = join(root, "cv.md");
+  const cvPath = join(root, "resume.md");
   const cv = existsSync(cvPath) ? readFileSync(cvPath, "utf-8") : "";
   const ownWords = [cv, candidateOwnWords(root), ...letterInputTexts(payload)].join("\n");
   const issues = voiceIssues(html, ownWords);

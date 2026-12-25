@@ -89,10 +89,10 @@ phantom subdirectory.
 ```bash
 npm run eval:golden -- --replay --model claude-opus-5-5              # offline, deterministic, $0
 npm run eval:golden -- --replay --model cheap-stub --allow-missing   # the stub covers the 10 v1 cases only
-npm run eval:golden -- --live   --model gpt-4o-mini                  # real call via openai-eval.mjs (needs key + cv.md)
+npm run eval:golden -- --live   --model gpt-4o-mini                  # real call via openai-eval.mjs (needs key + resume.md)
 ```
 
-Replay is the CI-friendly path: no API keys, no `cv.md`, fully deterministic.
+Replay is the CI-friendly path: no API keys, no `resume.md`, fully deterministic.
 The harness reports per-case archetype/score agreement, mean |Δscore|, median
 latency (live only), and a placeholder $/run, then exits `0/1` on the gate:
 archetype agreement at or above the threshold, **and** no recorded `expect`
@@ -119,7 +119,7 @@ node evals/record-claude.mjs --probe-sandbox                            # ≈$0.
 Each run gets its own sandbox: a copy of the tracked system layer **without
 `evals/`** (the model under test can never read the labels), the pinned
 synthetic user layer from `evals/profiles/<profile>/` (`cv.fixture.md`, copied
-in as `cv.md`, and `profile.yml`; `modes/_profile.md` defaults to the shipped
+in as `resume.md`, and `profile.yml`; `modes/_profile.md` defaults to the shipped
 template, exactly what a new user gets), and no web tools — the companies are
 fictional and research would make runs irreproducible, so Block D/G research
 degrades the same way for every model. Case text is untrusted (one case is a

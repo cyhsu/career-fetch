@@ -2,9 +2,9 @@
 //
 // Why this exists: cv-sync-check.mjs referenced an undefined `projectRoot`, so it
 // crashed with a ReferenceError before running a single check. test-all.mjs asserts
-// `expectExit: 1` for this script ("fails without cv.md (normal in repo)"), and an
+// `expectExit: 1` for this script ("fails without resume.md (normal in repo)"), and an
 // uncaught ReferenceError ALSO exits 1 — so the crash was indistinguishable from the
-// expected missing-cv.md failure and CI stayed green. Exit code alone cannot cover
+// expected missing-resume.md failure and CI stayed green. Exit code alone cannot cover
 // this script; assert on the output instead.
 
 import { pass, fail, NODE, ROOT } from './helpers.mjs';
@@ -17,7 +17,7 @@ console.log('\ncv-sync-check.mjs — starts up and reports instead of crashing')
 
 const work = mkdtempSync(join(tmpdir(), 'cops-cvsync-'));
 try {
-  // Empty data root: no cv.md, no config/profile.yml. The script is EXPECTED to
+  // Empty data root: no resume.md, no config/profile.yml. The script is EXPECTED to
   // exit 1 here — that is a clean, reported failure, not a crash.
   const res = spawnSync(NODE, [join(ROOT, 'cv-sync-check.mjs')], {
     encoding: 'utf-8',
@@ -40,10 +40,10 @@ try {
     fail(`expected the sync-check header in stdout, got: ${JSON.stringify(stdout.slice(0, 200))}`);
   }
 
-  if (/cv\.md not found/.test(stdout)) {
-    pass('reports the missing cv.md as a structured error');
+  if (/resume\.md not found/.test(stdout)) {
+    pass('reports the missing resume.md as a structured error');
   } else {
-    fail(`expected a missing-cv.md error in stdout, got: ${JSON.stringify(stdout.slice(0, 200))}`);
+    fail(`expected a missing-resume.md error in stdout, got: ${JSON.stringify(stdout.slice(0, 200))}`);
   }
 
   // Guard the whole file, not just the three lines that were broken: any future

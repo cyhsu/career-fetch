@@ -435,7 +435,7 @@ async function main() {
       } catch (err) {
         result = 'uncertain';
         code = 'browser_unavailable';
-        const fix = err?.code === 'ERR_MODULE_NOT_FOUND' ? 'run `npm install`' : playwrightInstallHint();
+        const fix = err?.code === 'ERR_MODULE_NOT_FOUND' ? 'run `npm ci --ignore-scripts`' : playwrightInstallHint();
         reason = `browser unavailable (${String(err?.message ?? err).split('\n')[0]}); ${fix}, and re-run`;
       }
     }

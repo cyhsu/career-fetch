@@ -53,7 +53,7 @@ Mode lain (`scan`, `batch`, `pdf`, `tracker`, `auto-pipeline`, `deep`, `contacto
 
 Sengaja tidak diterjemahkan karena merupakan kosakata teknis standar:
 
-- `cv.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
+- `resume.md`, `pipeline`, `tracker`, `report`, `score`, `archetype`, `proof point`
 - Nama perkakas (`Playwright`, `WebSearch`, `WebFetch`, `Read`, `Write`, `Edit`, `Bash`)
 - Nilai status di tracker (`Evaluated`, `Applied`, `Interview`, `Offer`, `Rejected`)
 - Cuplikan kode, path, perintah

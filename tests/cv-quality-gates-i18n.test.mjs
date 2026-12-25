@@ -313,7 +313,7 @@ test('single-character CJK counters ignore compounds and zh/ja paths stay disjoi
 test('every metric-noun canonical is a real English metric noun', () => {
   // This is what makes the tables safe to widen. A foreign form whose canonical
   // has no English counterpart would produce claims that can never match an
-  // English cv.md, so a truthful CV would fail the gate — the same bug class,
+  // English resume.md, so a truthful CV would fail the gate — the same bug class,
   // arriving from the opposite direction. Read from the source rather than
   // re-listed here, so the two cannot drift.
   const src = readFileSync(join(ROOT, 'verify-cv-facts.mjs'), 'utf-8');

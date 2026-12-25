@@ -567,7 +567,7 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
   // a locked section fails its own entry while valid entries still render. ---
   mkdirSync(join(sandbox, 'config'), { recursive: true });
   writeFileSync(join(sandbox, 'config', 'profile.yml'), 'cv:\n  locked_sections:\n    - Education\n', 'utf-8');
-  writeFileSync(join(sandbox, 'cv.md'), '# Education\n* Bachelor of Science\n\n# Work Experience\n* Software Engineer\n', 'utf-8');
+  writeFileSync(join(sandbox, 'resume.md'), '# Education\n* Bachelor of Science\n\n# Work Experience\n* Software Engineer\n', 'utf-8');
   writeFileSync(join(sandbox, 'locked-valid.html'), htmlDoc(
     '<h2 class="section-title">Education</h2><p>Bachelor of Science</p><h2 class="section-title">Work Experience</h2><p>Software Engineer</p>',
   ), 'utf-8');
@@ -593,7 +593,7 @@ await renderHtmlToPdf(${JSON.stringify(htmlDoc('Solo CV'))}, outputPath, {
     fail(`batch skipped the locked-sections guard: status=${lockedBatchRes.status} pdfWritten=${!modifiedLeftNoPdf}\n${lockedBatchRes.output.trim()}`);
   }
   rmSync(join(sandbox, 'config', 'profile.yml'), { force: true });
-  rmSync(join(sandbox, 'cv.md'), { force: true });
+  rmSync(join(sandbox, 'resume.md'), { force: true });
 
   // ── A global flag the batch path drops must be refused, not ignored ────────
   //

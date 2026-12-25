@@ -4,9 +4,13 @@ import { keywordsInText, loadStudio, missingDataFolderMessage, recordPdfExport, 
 import { acquireTrackerWrite, releaseTrackerWrite } from "@/lib/core/run-registry";
 import { parseEdits } from "@/lib/cv-studio/studio.mjs";
 import { createPutOrder } from "@/lib/cv-studio/put-order.mjs";
+import { reviewEnabled, reviewPdf, type CvReview } from "@/lib/cv-review";
+import { careerOpsRoot } from "@/lib/career-fetch";
+import { resolveCli } from "@/lib/clis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 360;
 
 type RouteContext = { params: Promise<{ n: string }> };
 
@@ -43,7 +47,7 @@ export async function PUT(req: Request, { params }: RouteContext) {
 
 export async function POST(req: Request, { params }: RouteContext) {
   const n = (await params).n;
-  const body = await readJsonObject<{ op?: string; edits?: unknown; text?: unknown; tab?: unknown; rev?: unknown }>(req);
+  const body = await readJsonObject<{ op?: string; edits?: unknown; text?: unknown; tab?: unknown; rev?: unknown; cliId?: unknown }>(req);
   if (!body) return NextResponse.json({ error: "bad json" }, { status: 400 });
   const missing = missingDataFolderMessage();
   if (missing) return NextResponse.json({ error: missing }, { status: 400 });
@@ -81,10 +85,16 @@ export async function POST(req: Request, { params }: RouteContext) {
     // Same order as PUT. An older Save for apply must not land after the page-exit write.
     if (!putOrder.accept(load.reportNum, body.tab, body.rev)) return NextResponse.json({ ok: true, superseded: true });
     saveEdits(load.reportNum, parsed.edits);
-    const result = await renderEditedPdf(load, parsed.edits);
+    let review: CvReview | undefined;
+    const enabled = reviewEnabled(careerOpsRoot());
+    const result = await renderEditedPdf(load, parsed.edits, async (pdf, html) => {
+      if (!enabled) return;
+      const cli = typeof body.cliId === "string" ? resolveCli(body.cliId) : null;
+      review = await reviewPdf(cli, n, load.reportNum, pdf, html);
+    });
     if (result.ok) {
       recordPdfExport(load.reportNum, null);
-      return NextResponse.json(result);
+      return NextResponse.json({ ...result, review });
     }
     const error = result.error.slice(0, 600);
     recordPdfExport(load.reportNum, { ok: false, error });

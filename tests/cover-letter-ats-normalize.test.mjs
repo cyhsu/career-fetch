@@ -23,7 +23,7 @@ function letter(fields, { cv = 'Jane Doe builds systems.\n', facts, inputs } = {
   const dir = mkdtempSync(join(tmpdir(), 'career-ops-cover-ats-'));
   try {
     mkdirSync(join(dir, 'output'));
-    writeFileSync(join(dir, 'cv.md'), cv);
+    writeFileSync(join(dir, 'resume.md'), cv);
     if (facts) {
       mkdirSync(join(dir, 'config'));
       writeFileSync(join(dir, 'config', 'cv-facts.json'), JSON.stringify(facts));
@@ -130,7 +130,7 @@ test('a second check reports only what the first did not', () => {
   { warnings: ['perhaps'], advisoryFacts: [other], coverage });
 });
 
-test('an amount with the currency after it prints when cv.md or a plan answer states it', () => {
+test('an amount with the currency after it prints when resume.md or a plan answer states it', () => {
   // The pass prints `50 000 €` as `50 000 EUR`, which the gate reads as €50000.
   // Before the sources were read that way too, these letters were refused.
   const stated = 'I cut supplier costs by 50 000 € a year at Globex.';

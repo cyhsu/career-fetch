@@ -28,7 +28,7 @@ function sandbox({ lock = "lock-v1", failing = null } = {}) {
     calls.push(args.join(" "));
     const key = args.join(" ");
     if (key === failing) return 1;
-    if (key === "ci") {
+    if (key === "ci --ignore-scripts") {
       fs.rmSync(path.join(webDir, "node_modules"), { recursive: true, force: true });
       fs.mkdirSync(path.join(webDir, "node_modules"));
     } else {
@@ -63,7 +63,7 @@ function withSandbox(options, fn) {
 
 test("a first start installs and then builds", () => withSandbox({}, (sb) => {
   assert.deepEqual(sb.prepare(), { installed: true, built: true });
-  assert.deepEqual(sb.calls, ["ci", "run build"]);
+  assert.deepEqual(sb.calls, ["ci --ignore-scripts", "run build"]);
 }));
 
 test("a second start with nothing changed runs neither", () => withSandbox({}, (sb) => {
@@ -78,7 +78,7 @@ test("a changed lockfile installs again and rebuilds", () => withSandbox({}, (sb
   sb.calls.length = 0;
   fs.writeFileSync(path.join(sb.webDir, "package-lock.json"), "lock-v2");
   assert.deepEqual(sb.prepare(), { installed: true, built: true });
-  assert.deepEqual(sb.calls, ["ci", "run build"]);
+  assert.deepEqual(sb.calls, ["ci --ignore-scripts", "run build"]);
 }));
 
 test("a new Node runtime installs again, since native dependencies are built against it", () => withSandbox({}, (sb) => {
@@ -120,9 +120,9 @@ test("BUILD_DIST moves the build directory the stamp lives in", () => withSandbo
   assert.deepEqual(sb.prepare(), { installed: false, built: false });
 }));
 
-test("a failed install throws, builds nothing and leaves no stamp, so the next start retries", () => withSandbox({ failing: "ci" }, (sb) => {
+test("a failed install throws, builds nothing and leaves no stamp, so the next start retries", () => withSandbox({ failing: "ci --ignore-scripts" }, (sb) => {
   assert.throws(sb.prepare, (err) => err instanceof PrepareError && err.step === "npm ci" && err.status === 1);
-  assert.deepEqual(sb.calls, ["ci"]);
+  assert.deepEqual(sb.calls, ["ci --ignore-scripts"]);
   assert.ok(!fs.existsSync(path.join(sb.webDir, "node_modules", ".career-ops-service-install")));
 }));
 

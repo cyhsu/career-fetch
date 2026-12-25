@@ -17,26 +17,26 @@ const U = "Users";
 const leaks = (out, secret) => assert.ok(!out.includes(secret), `still contains ${secret}: ${out}`);
 
 test("scrub: POSIX home directories become ~", () => {
-  assert.equal(scrub(`/${U}/jdoe/career-fetch/cv.md`), "~/career-fetch/cv.md");
-  assert.equal(scrub("/home/jdoe/career-fetch/cv.md"), "~/career-fetch/cv.md");
+  assert.equal(scrub(`/${U}/jdoe/career-fetch/resume.md`), "~/career-fetch/resume.md");
+  assert.equal(scrub("/home/jdoe/career-fetch/resume.md"), "~/career-fetch/resume.md");
 });
 
 test("scrub: Windows home directories become ~, either slash style", () => {
-  assert.equal(scrub("C:\\Users\\jdoe\\career-fetch\\cv.md"), "~\\career-fetch\\cv.md");
-  assert.equal(scrub(`c:/${U}/jdoe/career-fetch/cv.md`), "~/career-fetch/cv.md");
+  assert.equal(scrub("C:\\Users\\jdoe\\career-fetch\\resume.md"), "~\\career-fetch\\resume.md");
+  assert.equal(scrub(`c:/${U}/jdoe/career-fetch/resume.md`), "~/career-fetch/resume.md");
   assert.equal(scrub("D:\\users\\jdoe\\x"), "~\\x");
-  assert.equal(scrub("open 'C:\\Users\\jdoe\\cv.md' failed"), "open '~\\cv.md' failed");
+  assert.equal(scrub("open 'C:\\Users\\jdoe\\resume.md' failed"), "open '~\\resume.md' failed");
 });
 
 test("scrub: a Windows path inside JSON-escaped text is caught", () => {
-  const out = scrub('{"path":"C:\\\\Users\\\\jdoe\\\\cv.md"}');
+  const out = scrub('{"path":"C:\\\\Users\\\\jdoe\\\\resume.md"}');
   leaks(out, "jdoe");
 });
 
 test("scrub: Windows account names with spaces are removed whole", () => {
-  assert.equal(scrub("C:\\Users\\Jane Doe\\cv.md"), "~\\cv.md");
+  assert.equal(scrub("C:\\Users\\Jane Doe\\resume.md"), "~\\resume.md");
   assert.equal(scrub(`open 'C:/${U}/Jane Doe' failed`), "open '~' failed");
-  leaks(scrub('{"path":"C:\\\\Users\\\\Jane Doe\\\\cv.md"}'), "Doe");
+  leaks(scrub('{"path":"C:\\\\Users\\\\Jane Doe\\\\resume.md"}'), "Doe");
   assert.equal(scrub(`/${U}/jdoe failed`), "~ failed");
 });
 
@@ -53,12 +53,12 @@ test("scrub: the text after a bare home directory survives", () => {
 });
 
 test("scrub: an apostrophe inside a Windows account name is part of it", () => {
-  assert.equal(scrub("C:\\Users\\O'Brien\\cv.md"), "~\\cv.md");
+  assert.equal(scrub("C:\\Users\\O'Brien\\resume.md"), "~\\resume.md");
   assert.equal(scrub("open 'C:\\Users\\jdoe' failed"), "open '~' failed");
 });
 
 test("scrub: a POSIX account name keeps its backslashes", () => {
-  assert.equal(scrub("/home/jane\\doe/cv.md"), "~/cv.md");
+  assert.equal(scrub("/home/jane\\doe/resume.md"), "~/resume.md");
 });
 
 test("scrub: a JSON escape ends a POSIX account name", () => {
@@ -67,13 +67,13 @@ test("scrub: a JSON escape ends a POSIX account name", () => {
 });
 
 test("scrub: a JSON \\u escape inside a POSIX account name is part of it", () => {
-  assert.equal(scrub('{"path":"/home/\\u006aane/cv.md"}'), '{"path":"~/cv.md"}');
+  assert.equal(scrub('{"path":"/home/\\u006aane/resume.md"}'), '{"path":"~/resume.md"}');
   assert.equal(scrub('{"path":"/home/j\\u0061ne\\nEACCES"}'), '{"path":"~\\nEACCES"}');
 });
 
 test("scrub: a Windows name with spaces is removed whole across mixed separators", () => {
-  assert.equal(scrub("C:\\Users\\Jane Doe/cv.md"), "~/cv.md");
-  assert.equal(scrub(`C:/${U}/Jane Doe\\cv.md`), "~\\cv.md");
+  assert.equal(scrub("C:\\Users\\Jane Doe/resume.md"), "~/resume.md");
+  assert.equal(scrub(`C:/${U}/Jane Doe\\resume.md`), "~\\resume.md");
 });
 
 test("scrub: prefixed tokens are redacted with nothing in front of them", () => {

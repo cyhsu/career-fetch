@@ -39,7 +39,7 @@ const FIXED = [
 
 // ── Isolation ───────────────────────────────────────────────────────────────
 //
-// These six CLIs read cv.md, the tracker and interview-prep/story-bank.md. The
+// These six CLIs read resume.md, the tracker and interview-prep/story-bank.md. The
 // whole premise of the suite is that they might NOT stop at --help, so a run
 // against the developer's own root is a run that reads their data — and the
 // assertions would then depend on whose machine it is. Every child gets its own
@@ -57,7 +57,7 @@ function makeRoot(populated) {
   // produces different output than it does against an empty one. That
   // difference is the assertion further down.
   mkdirSync(join(dir, 'interview-prep'), { recursive: true });
-  writeFileSync(join(dir, 'cv.md'), '# CV\n\nLed a team of 12 and cut costs by 30%.\n');
+  writeFileSync(join(dir, 'resume.md'), '# CV\n\nLed a team of 12 and cut costs by 30%.\n');
   writeFileSync(
     join(dir, 'data', 'applications.md'),
     '# Applications Tracker\n\n' +

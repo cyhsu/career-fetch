@@ -83,7 +83,8 @@ import join, { parseCompanySitemap } from './providers/join.mjs';
 import { loadWorkableFeed, WORKABLE_FEED_URL } from './providers/workable.mjs';
 import { openProviderIdCache, PROVIDER_ID_CACHE_DIR } from './provider-id-cache.mjs';
 import { decodeEntities } from './providers/_html-entities.mjs';
-import { buildEmploymentTypeFilter, buildTitleFilter, buildTitleFilterOverrides, buildTitleFilterWithOverrides, buildLocationFilter, buildContentFilterOrExit, matchedTitleKeywords, loadSeenUrls, scanHistoryPolicy, seenJobKey, appendToPipeline, appendToScanHistory, findBlacklistEntry, loadBlacklist, parseSinceDays, BROWSER_PROCESS_ENV, DATA_ROOT as SCAN_DATA_ROOT, PORTALS_PATH, PIPELINE_PATH, SCAN_HISTORY_PATH } from './scan.mjs';
+import { companiesMatchIgnoringCorporateForm, normalizeCompany } from './tracker-utils.mjs';
+import { buildEmploymentTypeFilter, buildSalaryFilter, buildWorkplaceFilter, buildTitleFilter, buildTitleFilterOverrides, buildTitleFilterWithOverrides, buildLocationFilter, buildContentFilterOrExit, matchedTitleKeywords, loadSeenUrls, scanHistoryPolicy, seenJobKey, appendToPipeline, appendToScanHistory, findBlacklistEntry, loadBlacklist, parseSinceDays, BROWSER_PROCESS_ENV, DATA_ROOT as SCAN_DATA_ROOT, PORTALS_PATH, PIPELINE_PATH, SCAN_HISTORY_PATH } from './scan.mjs';
 import { localToday } from './lib/local-today.mjs';
 import { normalizeEmploymentType } from './providers/_employment-type.mjs';
 import { printScanSummaryHeader } from './lib/scan-summary-marker.mjs';
@@ -295,8 +296,15 @@ export function filterFingerprints(config) {
     content_filter: fp(config?.content_filter),
     domain_filter: fp(config?.domain_filter),
     employment_type_filter: fp(config?.employment_type_filter),
+    salary_filter: fp(config?.salary_filter),
+    workplace_filter: fp(config?.workplace_filter),
+    company_filter: fp(config?.company_filter),
   };
 }
+
+// Filter keys added after checkpoints already existed. A checkpoint without one
+// was written with no such filter.
+const LATER_FILTER_KEYS = new Set(['employment_type_filter', 'salary_filter', 'workplace_filter', 'company_filter']);
 
 function sortKeys(v) {
   if (Array.isArray(v)) return v.map(sortKeys);
@@ -316,7 +324,7 @@ export function changedFilterKeys(cp, fingerprints) {
   if (!cp?.filters) return [];
   const none = datasetFingerprint(null);
   return Object.keys(fingerprints).filter((k) => {
-    const saved = k === 'employment_type_filter' ? (cp.filters[k] ?? none) : cp.filters[k];
+    const saved = LATER_FILTER_KEYS.has(k) ? (cp.filters[k] ?? none) : cp.filters[k];
     return saved !== fingerprints[k];
   });
 }
@@ -403,7 +411,7 @@ async function saveProviderIdCacheBestEffort(idCaches) {
 // the wrong offset (companies skipped or re-scanned). Hashing the list detects
 // that drift so we can fail loudly instead.
 export function datasetFingerprint(list) {
-  return createHash('sha1').update(JSON.stringify(list)).digest('hex').slice(0, 16);
+  return createHash('sha256').update(JSON.stringify(list)).digest('hex').slice(0, 16);
 }
 
 /**
@@ -1419,7 +1427,52 @@ export function sourcesWithoutEmploymentType(gate, sources, seedIds = []) {
   return blind;
 }
 
-export function passesFilters(job, { titleFilter, locationFilter, contentFilter, titleFilterConfig, companySlug, employmentTypeGate }) {
+/**
+ * portals.yml `company_filter`: `only` keeps just these companies, `exclude`
+ * drops these. Whole names, case-insensitive, ignoring a corporate form
+ * ("Acme Inc." is "Acme"). An absent or empty block keeps every company.
+ * @param {unknown} block
+ * @returns {(company: string) => boolean}
+ */
+export function buildCompanyFilter(block) {
+  if (!block || typeof block !== 'object') return () => true;
+  const names = (v) => (Array.isArray(v) ? v : []).filter((s) => typeof s === 'string' && s.trim());
+  const only = names(/** @type {any} */ (block).only);
+  const exclude = names(/** @type {any} */ (block).exclude);
+  if (!only.length && !exclude.length) return () => true;
+  const matches = (list, company) => list.some((name) => normalizeCompany(name) === normalizeCompany(company)
+    || companiesMatchIgnoringCorporateForm(name, company));
+  return (company) => {
+    const c = String(company || '');
+    if (only.length && !matches(only, c)) return false;
+    return !matches(exclude, c);
+  };
+}
+
+/**
+ * The salary, workplace and company filters from portals.yml as one predicate,
+ * with a count of what it dropped. Salary and workplace read the same keys,
+ * with the same rules, as scan.mjs: a posting that states no salary or no
+ * workplace type is kept (workplace_filter.include_unknown can change that).
+ * @param {any} config
+ */
+export function buildPostingGate(config) {
+  const salary = buildSalaryFilter(config?.salary_filter);
+  const workplace = buildWorkplaceFilter(config?.workplace_filter);
+  const company = buildCompanyFilter(config?.company_filter);
+  const gate = {
+    dropped: { salary: 0, workplace: 0, company: 0 },
+    keeps(job) {
+      if (!company(job.company)) { gate.dropped.company++; return false; }
+      if (!salary(job.salary)) { gate.dropped.salary++; return false; }
+      if (!workplace(job.workplaceType)) { gate.dropped.workplace++; return false; }
+      return true;
+    },
+  };
+  return gate;
+}
+
+export function passesFilters(job, { titleFilter, locationFilter, contentFilter, titleFilterConfig, companySlug, employmentTypeGate, postingGate }) {
   if (!titleFilter(job.title, companySlug)) return false;
   // job.url is passed so the location filter can fall back to the URL's own
   // location segment when the provider reports a rolled-up "N Locations" string;
@@ -1427,6 +1480,7 @@ export function passesFilters(job, { titleFilter, locationFilter, contentFilter,
   if (!locationFilter(job.location, job.url, job.title, job)) return false;
   if (contentFilter && !contentFilter(job.description, matchedTitleKeywords(job.title, titleFilterConfig))) return false;
   if (employmentTypeGate && !employmentTypeGate.keeps(job)) return false;
+  if (postingGate && !postingGate.keeps(job)) return false;
   return true;
 }
 
@@ -1489,6 +1543,33 @@ export function sampleCompanies(list, limit, shuffle = false) {
   return copy.slice(0, limit);
 }
 
+/** Longest JD excerpt a live offer line carries for Explore's match score. */
+export const LIVE_OFFER_DESCRIPTION_CAP = 20_000;
+
+/**
+ * Optional posting details Explore filters and scores on: workplace type,
+ * employment type, structured salary and a capped JD excerpt. Each field is
+ * present only when the provider supplied it.
+ */
+export function offerDetailFields(job) {
+  const out = {};
+  if (job?.workplaceType) out.workplaceType = job.workplaceType;
+  if (job?.employmentType) out.employmentType = job.employmentType;
+  if (job?.salary && typeof job.salary === 'object') {
+    const { min, max, currency, period } = job.salary;
+    out.salary = {
+      ...(Number.isFinite(min) ? { min } : {}),
+      ...(Number.isFinite(max) ? { max } : {}),
+      ...(currency ? { currency } : {}),
+      ...(period ? { period } : {}),
+    };
+  }
+  if (typeof job?.description === 'string' && job.description.trim()) {
+    out.description = job.description.slice(0, LIVE_OFFER_DESCRIPTION_CAP);
+  }
+  return out;
+}
+
 /** One stderr JSON line per kept offer in `--json` mode so Explore can paint
  *  cards while the walk continues. Stdout stays the single summary object (#1199). */
 export function formatLiveOfferLine(job, source) {
@@ -1506,6 +1587,7 @@ export function formatLiveOfferLine(job, source) {
     ...(job.geographyEvidence ? { geographyEvidence: job.geographyEvidence } : {}),
     postedAt,
     source: source || job.source || '',
+    ...offerDetailFields(job),
   });
 }
 
@@ -1670,6 +1752,7 @@ export async function runSeedScan(seedId, opts, ctx, seenUrls, label, idCaches, 
         companySlug: entry.name,
         titleFilterConfig: opts.titleFilterConfig,
         employmentTypeGate: opts.employmentTypeGate,
+        postingGate: opts.postingGate,
       })) continue;
       // provider is always one of SEED_PROVIDERS (greenhouse/lever/ashby) here —
       // none currently define dedupKey, so this is the same seenJobKey
@@ -2046,6 +2129,8 @@ async function main() {
     process.exit(1);
   }
   opts.employmentTypeGate = employmentTypeGate;
+  const postingGate = buildPostingGate(config);
+  opts.postingGate = postingGate;
   {
     const blind = sourcesWithoutEmploymentType(employmentTypeGate, opts.ats, opts.seeds);
     if (blind.length > 0) {
@@ -2437,6 +2522,7 @@ async function main() {
       if (!locationFilter(job.location, job.url, job.title, job)) continue;
       if (!contentFilter(job.description, matchedTitleKeywords(job.title, fullTitleFilterConfig))) { droppedContent++; continue; }
       if (!employmentTypeGate.keeps(job)) continue;
+      if (!postingGate.keeps(job)) continue;
       const dedupToken = dedupTokenFor(job, provider);
       if (seenUrls.has(dedupToken)) continue;
       seenUrls.add(dedupToken); // intra-scan dedup
@@ -2929,6 +3015,12 @@ async function main() {
   if (employmentTypeGate.dropped) {
     log(`Employment-type filtered: ${employmentTypeGate.dropped}${employmentTypeGate.droppedUnknown ? ` (${employmentTypeGate.droppedUnknown} with an unrecognized or unreadable employment type)` : ''}`);
   }
+  {
+    const d = postingGate.dropped;
+    if (d.salary) log(`Salary-filtered:    ${d.salary}`);
+    if (d.workplace) log(`Workplace-filtered: ${d.workplace}`);
+    if (d.company) log(`Company-filtered:   ${d.company}`);
+  }
   log(`New matches:        ${offers.length}`);
 
   if (offers.length) {
@@ -3032,6 +3124,7 @@ async function main() {
         blacklisted: Boolean(o.blacklisted),
         note: o.note || null,
         source: o.source,
+        ...offerDetailFields(o),
       })),
     }) + '\n');
     return;

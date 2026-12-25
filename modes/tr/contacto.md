@@ -102,7 +102,7 @@ Açılış mesajının kesin bir karakter bütçesine sahip olduğu platformlar 
    - **İK / İşe alım uzmanı** → karşılanan kesin gereksinimler (rol, yıl, stack, lokasyon, müsaitlik)
    - **İşe Alım Yöneticisi / Kurucu** → etki ve vizyon (hedefleriyle eşleşen bir sonuç)
 
-3. **İş tanımı (JD) ile `cv.md` arasındaki en iyi 3 eşleşme noktasını sentezle** (LinkedIn akışının kullandığı aynı JD↔profil uyumu mantığı). Bunlar ham maddedir — yalnızca bütçeye uyan en güçlü bir veya ikisini öne çıkaracaksın.
+3. **İş tanımı (JD) ile `resume.md` arasındaki en iyi 3 eşleşme noktasını sentezle** (LinkedIn akışının kullandığı aynı JD↔profil uyumu mantığı). Bunlar ham maddedir — yalnızca bütçeye uyan en güçlü bir veya ikisini öne çıkaracaksın.
 
 4. **Karakter bütçesi dahilinde TEK BİR mesaj oluştur.**
    - **Bütçe:** `config/profile.yml` dosyasından `outreach.greeting_max_chars` değerini oku. Anahtar yoksa **Varsayılan 150**'dir. Mesaj MUTLAKA sığmalıdır — say ve kırp.
@@ -116,6 +116,6 @@ Açılış mesajının kesin bir karakter bütçesine sahip olduğu platformlar 
 **Selamlama kuralları:**
 - Platformdan bağımsızdır — asla LinkedIn olduğunu varsayma; herhangi bir sohbet/açılış yüzeyinde çalışır.
 - `outreach.greeting_max_chars` dahilinde (varsayılan 150). Asla aşma.
-- career-fetch'un geri kalanıyla aynı "uydurmama" kuralı geçerlidir: `cv.md`'deki gerçek deneyimi yeniden formüle et, asla beceri, metrik veya iddia uydurma.
+- career-fetch'un geri kalanıyla aynı "uydurmama" kuralı geçerlidir: `resume.md`'deki gerçek deneyimi yeniden formüle et, asla beceri, metrik veya iddia uydurma.
 - Kurumsal dil YOK, "... konusunda tutkuluyum" YOK, ASLA telefon numarası paylaşma.
 - Persona yapıyı değil, VURGUYU değiştirir.

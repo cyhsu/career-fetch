@@ -7,19 +7,19 @@
       {
         "id": "exp-acme-recent",
         "label": "Acme — Software Engineer",
-        "evidence": {"source": "cv.md", "line": 6, "quote": "### Acme — Fixture City"},
+        "evidence": {"source": "resume.md", "line": 6, "quote": "### Acme — Fixture City"},
         "facts": [
-          {"id": "fact-team", "text": "Managed 20 people.", "review_status": "verified", "evidence": {"source": "cv.md", "line": 9, "quote": "Managed 20 people."}},
-          {"id": "fact-chinese", "text": "维护 A&B <组件> 的告警规则。", "review_status": "verified", "evidence": {"source": "cv.md", "line": 10, "quote": "维护 A&B <组件> 的告警规则。"}},
-          {"id": "fact-unreviewed", "text": "An unreviewed fixture claim.", "review_status": "needs_review", "evidence": {"source": "cv.md", "line": 11, "quote": "An unreviewed fixture claim."}}
+          {"id": "fact-team", "text": "Managed 20 people.", "review_status": "verified", "evidence": {"source": "resume.md", "line": 9, "quote": "Managed 20 people."}},
+          {"id": "fact-chinese", "text": "维护 A&B <组件> 的告警规则。", "review_status": "verified", "evidence": {"source": "resume.md", "line": 10, "quote": "维护 A&B <组件> 的告警规则。"}},
+          {"id": "fact-unreviewed", "text": "An unreviewed fixture claim.", "review_status": "needs_review", "evidence": {"source": "resume.md", "line": 11, "quote": "An unreviewed fixture claim."}}
         ]
       },
       {
         "id": "exp-acme-earlier",
         "label": "Acme — Software Engineer",
-        "evidence": {"source": "cv.md", "line": 13, "quote": "### Acme — Fixture City"},
+        "evidence": {"source": "resume.md", "line": 13, "quote": "### Acme — Fixture City"},
         "facts": [
-          {"id": "fact-earlier", "text": "Maintained release notes.", "review_status": "verified", "evidence": {"source": "cv.md", "line": 16, "quote": "Maintained release notes."}}
+          {"id": "fact-earlier", "text": "Maintained release notes.", "review_status": "verified", "evidence": {"source": "resume.md", "line": 16, "quote": "Maintained release notes."}}
         ]
       }
     ],

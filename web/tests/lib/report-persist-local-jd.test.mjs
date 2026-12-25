@@ -8,7 +8,7 @@
 //
 // Run (from web/):  node --test tests/lib/report-persist-local-jd.test.mjs
 
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,6 +18,10 @@ import { fileURLToPath } from "node:url";
 import { persistEvaluation } from "../../src/lib/report-persist.mjs";
 import { writeEvaluationArtifacts } from "../../../persist-evaluation-report.mjs";
 import { resolveTsvColumns } from "../../../tracker-parse.mjs";
+
+const inheritedTracker = process.env.CAREER_OPS_TRACKER;
+delete process.env.CAREER_OPS_TRACKER;
+after(() => { if (inheritedTracker !== undefined) process.env.CAREER_OPS_TRACKER = inheritedTracker; });
 
 function routerSpawn(routes) {
   const calls = [];
@@ -81,7 +85,12 @@ function scratchRoot(pipelineText) {
 const routes = () => ({
   "reserve-report-num.mjs": (args) => (args.includes("--release") ? { exitCode: 0 } : { exitCode: 0, stdout: "041\n" }),
   "persist-evaluation-report.mjs": writer,
-  "merge-tracker.mjs": { exitCode: 0 },
+  "merge-tracker.mjs": (_args, { cwd }) => {
+    const { fields, map } = addition(cwd);
+    const row = ["num", "date", "company", "role", "score", "status", "pdf", "report"].map(key => fields[map[key]]);
+    writeFileSync(join(cwd, "data/applications.md"), `| ${row.join(" | ")} |\n`);
+    return { exitCode: 0 };
+  },
 });
 
 function addition(root) {
@@ -145,7 +154,7 @@ test("a malformed local: input is never written into the notes", async () => {
   const root = scratchRoot("## Pending\n\n## Processed\n");
   const { spawnFn } = routerSpawn(routes());
   try {
-    const result = await persistEvaluation({ spawnFn, execPath: "node", root, coreRoot, markdown: REPORT, url: "local:jds/../cv.md", today: "2026-11-20" });
+    const result = await persistEvaluation({ spawnFn, execPath: "node", root, coreRoot, markdown: REPORT, url: "local:jds/../resume.md", today: "2026-11-20" });
     assert.equal(result.ok, true, result.error);
     const { fields, map } = addition(root);
     assert.doesNotMatch(fields[map.notes] ?? "", /local:/);

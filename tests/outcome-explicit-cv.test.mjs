@@ -17,7 +17,7 @@ function check(label, fn) {
   mkdirSync(join(root, 'data'), { recursive: true });
   mkdirSync(cwd);
   writeFileSync(tracker, initial);
-  writeFileSync(join(root, 'cv.md'), '# Fictional master CV\n');
+  writeFileSync(join(root, 'resume.md'), '# Fictional master CV\n');
   const env = { ...process.env, CAREER_OPS_ROOT: root, CAREER_OPS_TRACKER: tracker, CAREER_OPS_TRACKER_LOCK_TIMEOUT_MS: '100', CAREER_OPS_TRACKER_LOCK_RETRY_MS: '10' };
   const run = (args, preload) => spawnSync(process.execPath, [...(preload ? ['--import', pathToFileURL(preload).href] : []), join(ROOT, 'outcome.mjs'), '1', 'hired', '--json', ...args], { cwd, env, encoding: 'utf8', timeout: 15000 });
   try { fn({ root, tracker, cwd, run }); pass(label); }
@@ -116,7 +116,7 @@ check('relative PDF preview resolves cleanup in the data root without mutation',
 check('omitted --cv retains automatic master-CV fallback in an independent workspace', ({ root, run }) => {
   const automatic = run([]);
   assert.equal(automatic.status, 0, describeSpawn(automatic));
-  assert.equal(readFileSync(join(root, 'data', 'outcomes', '1_fictional_engineer', 'submitted_cv.md'), 'utf8'), '# Fictional master CV\n');
+  assert.equal(readFileSync(join(root, 'data', 'outcomes', '1_fictional_engineer', 'submitted_resume.md'), 'utf8'), '# Fictional master CV\n');
 });
 
 // Change the real source after validation, or inject a real archive/read failure.
@@ -264,7 +264,7 @@ for (const mode of ['removed', 'replaced', 'read-error', 'archive-error']) {
     if (mode === 'removed' || mode === 'replaced') {
       assert.equal(r.status, 0, describeSpawn(r));
       assert.equal(readFileSync(join(archive, 'submitted_cv.pdf'), 'utf8'), bytes);
-      assert.equal(existsSync(join(archive, 'submitted_cv.md')), false);
+      assert.equal(existsSync(join(archive, 'submitted_resume.md')), false);
       if (mode === 'removed') assert.equal(existsSync(pdf), false);
       else assert.equal(readFileSync(pdf, 'utf8'), '%PDF-replacement CV');
     } else {
@@ -272,7 +272,7 @@ for (const mode of ['removed', 'replaced', 'read-error', 'archive-error']) {
       assert.equal(JSON.parse(r.stdout).code, 'invalid-cv');
       assert.equal(readFileSync(tracker, 'utf8'), initial);
       assert.equal(existsSync(join(archive, 'outcome.md')), false);
-      assert.equal(existsSync(join(archive, 'submitted_cv.md')), false);
+      assert.equal(existsSync(join(archive, 'submitted_resume.md')), false);
     }
   });
 }

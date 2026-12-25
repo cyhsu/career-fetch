@@ -96,7 +96,7 @@ test("paste blocks copy the tailored resume, not the master CV", () => {
   assert.equal(/Example University/.test(fields.education), false);
 });
 
-test("a section the tailored resume omits falls back to cv.md, and the other section does not", () => {
+test("a section the tailored resume omits falls back to resume.md, and the other section does not", () => {
   const html = `<div class="section"><div class="section-title">Work Experience</div>
     <div class="job"><span class="job-company">Example Studio</span><div class="job-role">Analyst</div></div>
   </div>`;
@@ -116,14 +116,14 @@ test("an empty tailored section does not also show the master CV", () => {
   assert.equal(fields.educationEmpty, "No education section in this resume.");
 });
 
-test("the apply page pastes from the tailored HTML of the indexed resume, not cvCopyFields(cv.md)", () => {
+test("the apply page pastes from the tailored HTML of the indexed resume, not cvCopyFields(resume.md)", () => {
   const page = fs.readFileSync(new URL("../../src/app/pipeline/[id]/apply/page.tsx", import.meta.url), "utf8");
   const checklist = fs.readFileSync(new URL("../../src/components/apply-checklist.tsx", import.meta.url), "utf8");
   assert.match(page, /pasteCopyFields\(/);
   assert.match(page, /tailoredResumeText\(/);
   assert.doesNotMatch(page, /cvCopyFields\(/);
   assert.match(checklist, /workEmpty/);
-  assert.doesNotMatch(checklist, /No work history in cv\.md\./);
+  assert.doesNotMatch(checklist, /No work history in resume\.md\./);
 });
 
 test("the indexed resume PDF stays the resume row, and its HTML is the paste source", () => {
@@ -262,15 +262,15 @@ test("two tailored roles stay two paste blocks, in the resume's order", () => {
   assert.match(fields.education, /Example University/);
 });
 
-test("with no tailored HTML, paste blocks stay on cv.md", () => {
+test("with no tailored HTML, paste blocks stay on resume.md", () => {
   const fields = pasteCopyFields(null, MASTER_CV);
   assert.match(fields.work[0].text, /Northwind/);
   assert.match(fields.education, /Example University/);
   const gone = pasteCopyFields(null, null);
   assert.deepEqual(gone.work, []);
   assert.equal(gone.education, "");
-  assert.equal(gone.workEmpty, "cv.md is not in this workspace.");
-  assert.equal(gone.educationEmpty, "cv.md is not in this workspace.");
+  assert.equal(gone.workEmpty, "resume.md is not in this workspace.");
+  assert.equal(gone.educationEmpty, "resume.md is not in this workspace.");
 });
 
 test("answerCopyItems follows the application-answers format and skips empty values", () => {

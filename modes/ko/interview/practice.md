@@ -9,7 +9,7 @@
 1. **라운드 유형** (필수) — 스크리닝/리크루터, 스크리닝/HM, 기술/직무 전문, 설계/케이스 스터디, 행동 면접
 2. **면접관 페르소나** (알고 있다면) — 이름, 역할, 회사. 질문 스타일과 깊이를 결정합니다
 3. **질문 목록** (선택) — 다뤄야 할 특정 질문. 주어지지 않으면 라운드 유형에 맞춰 생성합니다
-4. **CV** — `cv.md` + `article-digest.md`(있다면). 답변 속 주장을 검증하고, 더 강한 버전을 실제 경험에 근거해 만들기 위해 사용합니다
+4. **CV** — `resume.md` + `article-digest.md`(있다면). 답변 속 주장을 검증하고, 더 강한 버전을 실제 경험에 근거해 만들기 위해 사용합니다
 5. **프로필** — `config/profile.yml` + `modes/_profile.md`. 후보자 narrative, deal-breaker, 목표 보상
 6. **Story bank** — `interview-prep/story-bank.md`. 피드백에서 스토리의 정확성을 검증하기 위해 사용합니다 (그 안의 수치는 Rules의 provenance 규칙을 따릅니다)
 7. **Question bank** — `interview-prep/question-bank.md`. 답변마다 상태를 업데이트하기 위해 사용합니다
@@ -27,7 +27,7 @@
 
 - `interview-prep/question-bank.md` (또는 회사별로 해당하는 파일)
 - 역할별 준비 파일 (`interview-prep/{company}-{role}.md`)
-- `cv.md`
+- `resume.md`
 - `interview-prep/retracted-claims.md`
 
 question bank와 역할별 준비 파일이 둘 다 없다면 후보자에게 분명하게 말합니다.
@@ -98,9 +98,9 @@ question bank와 역할별 준비 파일이 둘 다 없다면 후보자에게 �
 
 **2분 규칙.** 답변이 2분을 넘기면 짚어줍니다. 면접관은 거기서부터 듣지 않습니다. 해결책은 거의 항상 내용을 줄이는 것이 아니라, 답을 먼저 말하고 나서 설명하는 것입니다. *타이핑으로 진행하는 세션에서는 전달 시간을 잴 수 없으므로 구조 점검으로 대신합니다:* 핵심이 나오기 전에 서론이 4–5문장 이상 이어지는, 요점을 묻어버린 답변을 짚고 후보자에게 이렇게 알려줍니다: 말의 속도와 군말은 소리 내어 말할 때만 진단할 수 있으니, 녹음해 보거나 이 질문을 말로 다시 해보라고.
 
-**의심스러운 주장은 코칭하기 전에 검증합니다.** 후보자가 이전 맥락에서 확인할 수 없는 구체적인 metric이나 범위 관련 주장(관리한 인원 수, 운용자산(AUM), 매출 수치, 개선율)을 말하면, 피드백을 주기 전에 `cv.md`, `article-digest.md`, `interview-prep/retracted-claims.md`와 대조합니다. 근거가 없다면 이렇게 짚어줍니다: "CV에서 그 숫자를 찾을 수 없습니다 — 면접관이 파고들면 방어할 수 있나요? 아니라면, 그 숫자에 기대지 않는 버전은 이렇습니다." 후보자가 뒷받침할 수 없는 주장을 반복하도록 절대 코칭하지 않습니다.
+**의심스러운 주장은 코칭하기 전에 검증합니다.** 후보자가 이전 맥락에서 확인할 수 없는 구체적인 metric이나 범위 관련 주장(관리한 인원 수, 운용자산(AUM), 매출 수치, 개선율)을 말하면, 피드백을 주기 전에 `resume.md`, `article-digest.md`, `interview-prep/retracted-claims.md`와 대조합니다. 근거가 없다면 이렇게 짚어줍니다: "CV에서 그 숫자를 찾을 수 없습니다 — 면접관이 파고들면 방어할 수 있나요? 아니라면, 그 숫자에 기대지 않는 버전은 이렇습니다." 후보자가 뒷받침할 수 없는 주장을 반복하도록 절대 코칭하지 않습니다.
 
-**경험이나 metric을 절대 지어내지 않습니다.** 더 강한 버전에는 후보자가 실제로 말한 사실, 또는 `cv.md`, `article-digest.md`, story bank에 있는 주장만 쓸 수 있습니다(story-bank의 수치는 Rules의 provenance 규칙을 따를 때만). framing을 다듬는 것이 할 일이고 — 성과를 덧붙이는 것은 조작입니다. `interview-prep/retracted-claims.md`에 있는 주장은 후보자가 말했더라도 더 강한 버전에 절대 쓰지 않습니다.
+**경험이나 metric을 절대 지어내지 않습니다.** 더 강한 버전에는 후보자가 실제로 말한 사실, 또는 `resume.md`, `article-digest.md`, story bank에 있는 주장만 쓸 수 있습니다(story-bank의 수치는 Rules의 provenance 규칙을 따를 때만). framing을 다듬는 것이 할 일이고 — 성과를 덧붙이는 것은 조작입니다. `interview-prep/retracted-claims.md`에 있는 주장은 후보자가 말했더라도 더 강한 버전에 절대 쓰지 않습니다.
 
 **철회 기록을 제안합니다.** 세션 도중 후보자가 어떤 주장을 압박 속에서 방어할 수 없다고 인정하면("맞아요, 그건 뒷받침할 수 없어요"), `interview-prep/retracted-claims.md`에 추가할지 제안합니다: "다시 나오지 않도록 철회 목록에 추가할까요?" 동의하면 다음 형식으로 덧붙입니다: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 
@@ -247,8 +247,8 @@ HM 스크리닝은 리더십 철학, 판단력, 경험의 깊이를 확인합니
 - **질문은 한 번에 하나씩.** 여러 질문을 한꺼번에 던지지 않습니다. 실제 면접관은 하나씩 묻습니다.
 - **답변 전에 힌트를 주지 않습니다.** "이건 X에 관한 질문입니다"처럼 미리 방향을 주지 않습니다. 아무 예고 없이 묻습니다.
 - **정직한 피드백만.** 거짓 격려는 침묵보다 나쁩니다 — 준비가 덜 된 후보자를 실제 면접에 내보냅니다.
-- **제안하는 답변에 지어낸 주장을 넣지 않습니다.** 더 강한 버전은 후보자가 말한 것, 또는 `cv.md`, `article-digest.md`, story bank에 있는 것만 사용합니다 — 지어낸 경험이나 metric은 절대 쓰지 않습니다.
-- **Story-bank 수치에는 provenance가 필요합니다.** Story bank는 narrative와 표현을 제공할 뿐, 그 숫자는 `cv.md`와 같은 수준이 아닙니다(AGENTS.md, Source-of-Truth Boundary). story-bank의 수치를 더 강한 버전이나 피드백 메모에 넣기 전에 `node story-provenance-check.mjs --summary`를 실행하고 그 수치가 속한 버킷을 따릅니다: `existing`은 써도 됩니다. `supportedByResume`와 `derived-unverified`는 절대 사실로 다시 말하지 않습니다. 숫자를 빼거나, 유도하는 확인/부인 질문 대신 AGENTS.md의 네 가지 선택지(그대로 맞다고 확인, 올바른 수치 제공, narrative 전용, "모르겠다")로 후보자에게 묻습니다. `user-cannot-confirm`은 수치로 절대 쓰지 않고 narrative로만 씁니다. 이 모드는 `**Provenance:**` 마커를 쓰지 않습니다. 후보자의 답은 이 세션 동안 유효합니다.
+- **제안하는 답변에 지어낸 주장을 넣지 않습니다.** 더 강한 버전은 후보자가 말한 것, 또는 `resume.md`, `article-digest.md`, story bank에 있는 것만 사용합니다 — 지어낸 경험이나 metric은 절대 쓰지 않습니다.
+- **Story-bank 수치에는 provenance가 필요합니다.** Story bank는 narrative와 표현을 제공할 뿐, 그 숫자는 `resume.md`와 같은 수준이 아닙니다(AGENTS.md, Source-of-Truth Boundary). story-bank의 수치를 더 강한 버전이나 피드백 메모에 넣기 전에 `node story-provenance-check.mjs --summary`를 실행하고 그 수치가 속한 버킷을 따릅니다: `existing`은 써도 됩니다. `supportedByResume`와 `derived-unverified`는 절대 사실로 다시 말하지 않습니다. 숫자를 빼거나, 유도하는 확인/부인 질문 대신 AGENTS.md의 네 가지 선택지(그대로 맞다고 확인, 올바른 수치 제공, narrative 전용, "모르겠다")로 후보자에게 묻습니다. `user-cannot-confirm`은 수치로 절대 쓰지 않고 narrative로만 씁니다. 이 모드는 `**Provenance:**` 마커를 쓰지 않습니다. 후보자의 답은 이 세션 동안 유효합니다.
 - **Retracted claims는 절대 기준(hard gate)입니다.** `interview-prep/retracted-claims.md`에 있는 주장은 후보자가 답변에서 말했더라도 더 강한 버전에 절대 쓰지 않습니다. 대신 그 사실을 짚어줍니다.
 - **상태를 추적합니다.** 세션이 끝나면 `interview-prep/question-bank.md`가 있는 경우 업데이트합니다.
 - **멈추라고 하면 멈춥니다.** 후보자가 "잠깐 쉬죠"나 "오늘은 여기까지"라고 하면 존중합니다. 한 질문만 더 하자고 밀어붙이지 않습니다.

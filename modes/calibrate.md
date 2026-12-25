@@ -21,6 +21,16 @@ Run the deterministic calibration report and present it. This mode closes the le
    - **Recorded feedback signals**, if any: quote them as data about THIS user's search, and where a pattern is visible across several (e.g. the same gap named twice), point at it in one sentence.
 4. If the verdict is `inverted`, the useful next step is reading what the high-scored rejections had in common: offer to walk through those specific reports with the user. That reading is a conversation, not an automatic re-score.
 
+## Optional CV version and job category comparisons
+
+For a breakdown, run `node calibrate.mjs --groups --json`. The regular score bands and verdict are unchanged. `groups.byCvVersion` and `groups.byJobCategory` count each application once, not once per interview round. `n` is the scored, resolved denominator. Show `inFlight` separately; silence alone is not a rejection. Where a rate is withheld, show `needed` (additional resolved applications to reach `--min-band-n`, default 5).
+
+The script reads optional Notes tags `[cv-version: A]` and `[job-category: Data]`. Use a consistent label for the **submitted** version, not the newest draft, PDF indicator or an application-specific revision number. Without a category tag the script uses the role-title keyword families from `analyze-patterns.mjs`. Unclassified, missing and conflicting labels are counted separately in `missing` and `missingInFlight`, not compared. Missing one label does not discard the other. Never infer that the CV caused a difference.
+
+For chronological validation choose the cutoff **before** examining results, e.g. `node calibrate.mjs --split-date 2026-07-01 --json` (implies `--groups`). Earlier means closed before that day; later includes that day. Only dated terminal journal entries or trusted, matching closing transitions qualify. The tracker Date is the evaluation date, not an outcome date. Show `excludedFromSplit` for outcomes lacking dated closure, including ongoing interviews.
+
+The script selects the highest and lowest eligible interview rates from the earlier window only. A gap of at least 10 percentage points `held` if repeated in the same direction by at least that margin later, otherwise it was `not-repeated`. Both groups must meet the floor in both periods for that check. `flat` or `insufficient` warrants no recommendation. A repeated association is a reason to review those applications, not to change weights.
+
 ## What this mode must never do
 
 - Suggest editing `modes/_shared.md` or any scoring rule. If the user asks "so should we change the scoring?", the honest answer is that the global scoring stays as is — what the evidence supports is adjusting *their own* apply threshold and portfolio of targets, which is their call.

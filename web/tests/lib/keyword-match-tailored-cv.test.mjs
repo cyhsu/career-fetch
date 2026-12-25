@@ -24,7 +24,7 @@ test("keyword match scores the tailored CV when its HTML exists for the report",
     mkdirSync(path.join(root, "reports"), { recursive: true });
     mkdirSync(path.join(root, "output"), { recursive: true });
     mkdirSync(path.join(root, "data"), { recursive: true });
-    writeFileSync(path.join(root, "cv.md"), "# Jane Doe\n\nAnalyst at Globex.\n");
+    writeFileSync(path.join(root, "resume.md"), "# Jane Doe\n\nAnalyst at Globex.\n");
     writeFileSync(path.join(root, "data", "applications.md"), "# tracker\n");
     writeFileSync(
       path.join(root, "reports", "001-acme-2026-01-01.md"),

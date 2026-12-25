@@ -99,7 +99,7 @@ test('a reply naming the plain employer scores against the suffixed tracker row'
   assert.ok(result.signals.includes('company-name'));
 });
 
-test('a role-less rejection treats "Acme" and "Acme Inc." rows as one employer', () => {
+test('a role-less rejection still requires choosing between "Acme" and "Acme Inc." roles', () => {
   const [result] = matchCandidates([{
     message_id: 'cf-2',
     received_at: '2026-08-20T12:00:00Z',
@@ -111,8 +111,8 @@ test('a role-less rejection treats "Acme" and "Acme Inc." rows as one employer',
     { num: 10, date: '2026-08-01', company: 'Acme', role: 'Backend Engineer', status: 'Applied', notes: '' },
     { num: 11, date: '2026-08-02', company: 'Acme Inc.', role: 'Product Designer', status: 'Applied', notes: '' },
   ], []);
-  assert.deepEqual(result.signals, ['company-wide-rejection']);
-  assert.deepEqual(result.application_nums, [10, 11]);
+  assert.deepEqual(result.signals, ['ambiguous-match']);
+  assert.deepEqual(result.candidate_nums, [10, 11]);
 });
 
 test('rows that each match the plain name but not each other stay two employers', () => {

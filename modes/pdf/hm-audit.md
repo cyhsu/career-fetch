@@ -8,7 +8,7 @@ An opt-in pass inside `modes/pdf.md`, run at Step 20 — between the fact gate a
 
 Put a tailored CV in front of an adversarial, research-grounded reviewer before it becomes a PDF.
 
-The fact gate at `pdf` Step 19 (`verify-cv-facts.mjs`) is **mechanical**: it diffs generated output against `cv.md` and `article-digest.md` to catch invented metrics. It cannot judge whether a truthful bullet is the *right* bullet — buried lede, wrong altitude, wrong vocabulary, or answering a requirement the JD never raised. This pass answers a different question: *"Would the person who screens this actually advance it?"*
+The fact gate at `pdf` Step 19 (`verify-cv-facts.mjs`) is **mechanical**: it diffs generated output against `resume.md` and `article-digest.md` to catch invented metrics. It cannot judge whether a truthful bullet is the *right* bullet — buried lede, wrong altitude, wrong vocabulary, or answering a requirement the JD never raised. This pass answers a different question: *"Would the person who screens this actually advance it?"*
 
 Two properties are load-bearing, and neither works without the other:
 
@@ -19,7 +19,7 @@ Two properties are load-bearing, and neither works without the other:
 
 Requires a tailored CV produced by `modes/pdf.md`. Normally that CV was just built by the surrounding flow; when this pass is run against an earlier application, resolve the artifact per Input 4. If none exists for the company, stop and point the user at `pdf`.
 
-**Never audit `cv.md` itself.** That is the untailored master; auditing it produces confidently wrong verdicts about a CV the user never intends to send.
+**Never audit `resume.md` itself.** That is the untailored master; auditing it produces confidently wrong verdicts about a CV the user never intends to send.
 
 ## Inputs
 
@@ -35,7 +35,7 @@ Requires a tailored CV produced by `modes/pdf.md`. Normally that CV was just bui
 5. **Factual floor** — run `node jd-skill-gap.mjs jds/{slug}.md --summary` for the zero-LLM classification of every JD requirement into `existing` / `supportedByResume` / `gap`.
 
    If it prints a `🚨 LOW CONFIDENCE` diagnosis (`no-requirements-section`, `no-skill-candidates`, or `empty-jd`), the check did not run and an empty `gap` list is **not** "no gaps." Treat the classification as unavailable and brief the reviewer per Step 3 — never hand over empty buckets, which read as fit confirmation the check never established.
-6. **Scope of truth** — `cv.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. These bound what the reviewer may recommend.
+6. **Scope of truth** — `resume.md`, `article-digest.md`, `config/profile.yml`, `modes/_profile.md`. These bound what the reviewer may recommend.
 
 ## Step 1 — Gather
 
@@ -43,7 +43,7 @@ Resolve the role to a report. Locate the tailored CV artifact per Input 4. Run `
 
 If the tailored CV is missing, stop here:
 
-> [Render in {language.output}: say that no tailored CV was found for {company}; that they should run `/career-fetch pdf` first; and that auditing the untailored `cv.md` instead would produce verdicts on a CV they are not sending. Keep the command literal.]
+> [Render in {language.output}: say that no tailored CV was found for {company}; that they should run `/career-fetch pdf` first; and that auditing the untailored `resume.md` instead would produce verdicts on a CV they are not sending. Keep the command literal.]
 
 If a report exists with usable role context but no JD text is reachable, continue against the report's requirement summary and state the degradation in the output. If the report has no usable role context, stop and ask for the JD text or the posting URL. Partial-but-honest beats perfect-or-nothing.
 
@@ -90,7 +90,7 @@ The brief contains:
   **If no JD text was reachable at all**, supply the report's requirement summary instead and mark the classification **unavailable** for the same reason. Instruct the reviewer explicitly: *"Do not infer requirement coverage, skill gaps, or fit conclusions from the report summary alone — it is a human précis, not the JD. Judge the bullets on their own merits and say which questions you could not answer without the posting."*
 - The tailored bullets, **numbered**.
 - The persona and its tier.
-- The candidate's real scope from `cv.md` and `article-digest.md`, with this instruction verbatim: *"You may recommend cutting or reframing any bullet. You may never recommend a claim the source files do not support. If a requirement is unmet, say it is unmet — do not invent coverage for it."*
+- The candidate's real scope from `resume.md` and `article-digest.md`, with this instruction verbatim: *"You may recommend cutting or reframing any bullet. You may never recommend a claim the source files do not support. If a requirement is unmet, say it is unmet — do not invent coverage for it."*
 
 If the CLI exposes no Agent primitive, run the persona inline **and say so in the output**. The value of this pass is that it is not self-auditing; degrading silently would misrepresent the result.
 

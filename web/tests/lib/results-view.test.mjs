@@ -24,11 +24,11 @@ const o = (company, title, postedAt, band) => ({ company, title, postedAt, ...(b
 
 // Deliberately not in any sorted order.
 const OFFERS = [
-  o('Bravo', 'Writer', '2026-11-10', 'related'),
-  o('Alpha', 'Analyst', '2026-11-12', 'strong'),
-  o('Delta', 'Manager', '', 'weak'),
+  o('Bravo', 'Writer', '2026-11-10', 'medium'),
+  o('Alpha', 'Analyst', '2026-11-12', 'high'),
+  o('Delta', 'Manager', '', 'low'),
   o('Charlie', 'Engineer', '2026-11-11'),
-  o('Echo', 'Analyst II', '2026-11-09', 'strong'),
+  o('Echo', 'Analyst II', '2026-11-09', 'high'),
 ];
 const names = (list) => list.map((x) => x.company).join(',');
 
@@ -49,49 +49,49 @@ test('title and company sort in both directions', () => {
   assert.equal(names(applyResultsView(OFFERS, { sort: [{ key: 'title', dir: 'desc' }] })), 'Bravo,Delta,Charlie,Echo,Alpha');
 });
 
-test('fit sorts strong, related, weak, then offers with no band, in either direction', () => {
+test('fit sorts high, medium, low, then offers with no band, in either direction', () => {
   const desc = applyResultsView(OFFERS, { sort: [{ key: 'fit', dir: 'desc' }] });
-  assert.deepEqual(desc.map((x) => x.fit?.band ?? 'none'), ['strong', 'strong', 'related', 'weak', 'none']);
+  assert.deepEqual(desc.map((x) => x.fit?.band ?? 'none'), ['high', 'high', 'medium', 'low', 'none']);
   const asc = applyResultsView(OFFERS, { sort: [{ key: 'fit', dir: 'asc' }] });
-  assert.deepEqual(asc.map((x) => x.fit?.band ?? 'none'), ['weak', 'related', 'strong', 'strong', 'none']);
+  assert.deepEqual(asc.map((x) => x.fit?.band ?? 'none'), ['low', 'medium', 'high', 'high', 'none']);
 });
 
 test('several keys apply in the order picked, each in its own direction', () => {
   const view = applyResultsView(OFFERS, {
     sort: [{ key: 'fit', dir: 'desc' }, { key: 'company', dir: 'desc' }],
   });
-  // strong: Echo before Alpha (company Z-A); then related, weak, no band.
+  // high: Echo before Alpha (company Z-A); then medium, low, no band.
   assert.equal(names(view), 'Echo,Alpha,Bravo,Delta,Charlie');
 });
 
 test('offers tied on every key keep their incoming order', () => {
-  const tied = [o('Same', 'Role', '2026-11-01', 'weak'), o('Same', 'Role', '2026-11-01', 'weak')];
+  const tied = [o('Same', 'Role', '2026-11-01', 'low'), o('Same', 'Role', '2026-11-01', 'low')];
   tied[0].id = 1;
   tied[1].id = 2;
   assert.deepEqual(applyResultsView(tied).map((x) => x.id), [1, 2]);
 });
 
 test('hiding a band removes only that band, never offers without one', () => {
-  const view = applyResultsView(OFFERS, { hiddenBands: new Set(['weak']) });
+  const view = applyResultsView(OFFERS, { hiddenBands: new Set(['low']) });
   assert.equal(view.length, 4);
-  assert.ok(view.every((x) => x.fit?.band !== 'weak'));
+  assert.ok(view.every((x) => x.fit?.band !== 'low'));
   assert.ok(view.some((x) => !x.fit), 'the offer with no band stays');
 });
 
 test('hiding every band leaves only offers with no band', () => {
-  const view = applyResultsView(OFFERS, { hiddenBands: new Set(['strong', 'related', 'weak']) });
+  const view = applyResultsView(OFFERS, { hiddenBands: new Set(['perfect', 'high', 'medium', 'low']) });
   assert.equal(names(view), 'Charlie');
 });
 
 test('text filter and band filter combine', () => {
-  const view = applyResultsView(OFFERS, { query: ' analyst ', hiddenBands: new Set(['strong']) });
+  const view = applyResultsView(OFFERS, { query: ' analyst ', hiddenBands: new Set(['high']) });
   assert.equal(view.length, 0);
   assert.equal(names(applyResultsView(OFFERS, { query: 'analyst' })), 'Alpha,Echo');
 });
 
 test('the input array is not changed', () => {
   const copy = OFFERS.map((x) => x.company);
-  applyResultsView(OFFERS, { sort: [{ key: 'company', dir: 'asc' }], hiddenBands: new Set(['weak']) });
+  applyResultsView(OFFERS, { sort: [{ key: 'company', dir: 'asc' }], hiddenBands: new Set(['low']) });
   assert.deepEqual(OFFERS.map((x) => x.company), copy);
 });
 
@@ -128,21 +128,30 @@ test('availableSortKeys offers Fit only when some offer has a band', () => {
 });
 
 test('countBands counts per band and ignores offers with none', () => {
-  assert.deepEqual(countBands(OFFERS), { strong: 2, related: 1, weak: 1 });
+  assert.deepEqual(countBands(OFFERS), { perfect: 0, high: 2, medium: 1, low: 1 });
 });
 
 test('toggleBand returns a new set and flips membership', () => {
   const start = new Set();
-  const hidden = toggleBand(start, 'weak');
-  assert.ok(hidden.has('weak'));
+  const hidden = toggleBand(start, 'low');
+  assert.ok(hidden.has('low'));
   assert.equal(start.size, 0);
-  assert.ok(!toggleBand(hidden, 'weak').has('weak'));
+  assert.ok(!toggleBand(hidden, 'low').has('low'));
 });
 
 test('labels read naturally', () => {
   assert.equal(sortSummary([{ key: 'fit', dir: 'desc' }, { key: 'company', dir: 'asc' }]), 'Fit ↓ › Company ↑');
   assert.equal(sortSummary(DEFAULT_SORT), 'Fresh ↓');
-  assert.equal(dirLabel('fit', 'desc'), 'Strongest first');
+  assert.equal(dirLabel('fit', 'desc'), 'Best match first');
   assert.equal(dirLabel('fresh', 'asc'), 'Oldest first');
   assert.equal(dirLabel('title', 'desc'), 'Z–A');
+});
+
+test('perfect sorts above high, and the score breaks a tie within a level', () => {
+  const list = [
+    { company: 'A', title: 'T', postedAt: '', fit: { band: 'high', score: 72 } },
+    { company: 'B', title: 'T', postedAt: '', fit: { band: 'perfect', score: 93 } },
+    { company: 'C', title: 'T', postedAt: '', fit: { band: 'high', score: 88 } },
+  ];
+  assert.equal(names(applyResultsView(list, { sort: [{ key: 'fit', dir: 'desc' }] })), 'B,C,A');
 });

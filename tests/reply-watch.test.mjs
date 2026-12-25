@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { ROOT, NODE, rmSync } from './helpers.mjs';
 import { describeSpawn } from './helpers/describe-spawn.mjs';
 import { acquireTrackerLock, canonicalizeTrackerPath, trackerLockDirFor } from '../tracker-utils.mjs';
+import { candidateReceipt } from '../lib/reply-proposals.mjs';
+import { reviewCandidates } from '../reply-matcher.mjs';
 
 const SCRIPT = join(ROOT, 'reply-watch.mjs');
 
@@ -30,7 +32,7 @@ function runReplyWatch(tmp, trackerFile, candidatesFile = null, input = '', time
     input,
     encoding: 'utf-8',
     timeout: timeoutMs,
-    env: { ...process.env, CAREER_OPS_TRACKER: trackerFile }
+    env: { ...process.env, CAREER_OPS_ROOT: tmp, CAREER_OPS_TRACKER: trackerFile }
   });
 }
 
@@ -59,30 +61,38 @@ test('status-log.tsv is created and appended on a confirmed tracker update', () 
   rmSync(tmp, { recursive: true, force: true });
 });
 
-test('No status-log entry is written on a no-op re-run', () => {
+test('CLI acceptance records the Web receipt and prevents a later replay after advancing', t => {
   const { tmp, dataDir, trackerFile } = setupWorkspace();
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
   const candFile = join(tmp, 'cands.json');
-  writeFileSync(candFile, JSON.stringify([{
-    message_id: 'm1',
+  const candidate = {
+    message_id: 'pasted-123-first',
     from: 'hr@acme.com',
     subject: 'Acme — Backend Engineer',
     body_snippet: 'We would like to invite you to interview.',
-  }]));
+  };
+  const pastedAgain = { ...candidate, message_id: 'pasted-456-second' };
+  writeFileSync(candFile, JSON.stringify([candidate, pastedAgain]));
 
-  // Run 1
-  runReplyWatch(tmp, trackerFile, candFile, 'y\n');
+  const first = runReplyWatch(tmp, trackerFile, candFile, 'y\n');
+  assert.equal(first.status, 0, describeSpawn(first));
+  const accepted = readFileSync(trackerFile, 'utf8');
+  assert.ok(accepted.includes(candidateReceipt(candidate)));
+  assert.match(first.stdout, /1 application updates need review/);
   const logFile = join(dataDir, 'status-log.tsv');
   const logContent1 = readFileSync(logFile, 'utf-8').trim().split('\n');
   assert.equal(logContent1.length, 1);
 
-  // Run 2
+  const advanced = accepted.replace('| Interview |', '| Offer |');
+  assert.notEqual(accepted, advanced);
+  writeFileSync(trackerFile, advanced);
+  assert.deepEqual(reviewCandidates([pastedAgain], advanced).reviews, []);
   const res2 = runReplyWatch(tmp, trackerFile, candFile, 'y\n');
   assert.equal(res2.status, 0, describeSpawn(res2));
-
+  assert.doesNotMatch(res2.stdout, /Apply recommended status updates/);
+  assert.equal(readFileSync(trackerFile, 'utf8'), advanced);
   const logContent2 = readFileSync(logFile, 'utf-8').trim().split('\n');
-  assert.equal(logContent2.length, 1, 'No duplicate entry for alreadyCurrent');
-
-  rmSync(tmp, { recursive: true, force: true });
+  assert.equal(logContent2.length, 1);
 });
 
 test('Status-log append failure leaves the tracker status unchanged', () => {
@@ -141,8 +151,9 @@ test('reply-watch.mjs skips Noise candidates from status recommendations', () =>
   rmSync(tmp, { recursive: true, force: true });
 });
 
-test('reply-watch.mjs renders and applies one confirmed update per company-wide rejection row', () => {
+test('a dated rejection requires one explicit row ID, including Interview choices', t => {
   const { tmp, dataDir, trackerFile } = setupWorkspace();
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
   writeFileSync(trackerFile, [
     '# Applications', '',
     '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |',
@@ -162,21 +173,29 @@ test('reply-watch.mjs renders and applies one confirmed update per company-wide 
     signal: 'rejection',
   }]));
 
-  const res = runReplyWatch(tmp, trackerFile, candFile, 'y\n');
+  const initial = readFileSync(trackerFile, 'utf8');
+  for (const answer of ['y\n', '1,2\n', '']) {
+    const declined = runReplyWatch(tmp, trackerFile, candFile, answer);
+    assert.equal(declined.status, 0, describeSpawn(declined));
+    assert.match(declined.stdout, /enter one row ID/);
+    assert.doesNotMatch(declined.stdout, /Apply recommended status updates/);
+    assert.equal(readFileSync(trackerFile, 'utf8'), initial);
+    assert.equal(existsSync(join(dataDir, 'status-log.tsv')), false);
+  }
+  const res = runReplyWatch(tmp, trackerFile, candFile, '3\n');
   assert.equal(res.status, 0, describeSpawn(res));
-  assert.match(res.stdout, /company-wide rejection \(2 applications\)/);
   assert.match(res.stdout, /#1 Acme Air \(Backend Engineer\): Applied → Rejected/);
   assert.match(res.stdout, /#2 Acme Air \(Product Designer\): Evaluated → Rejected/);
-  assert.doesNotMatch(res.stdout, /#3 Acme Air \(Finance Analyst\).*→ Rejected/);
+  assert.match(res.stdout, /#3 Acme Air \(Finance Analyst\): Interview → Rejected/);
 
   const tracker = readFileSync(trackerFile, 'utf-8');
-  assert.match(tracker, /\| 1 \|.+?\| Rejected \|/);
-  assert.match(tracker, /\| 2 \|.+?\| Rejected \|/);
-  assert.match(tracker, /\| 3 \|.+?\| Interview \|/);
+  assert.match(tracker, /\| 1 \|.+?\| Applied \|/);
+  assert.match(tracker, /\| 2 \|.+?\| Evaluated \|/);
+  assert.match(tracker, /\| 3 \|.+?\| Rejected \|/);
+  assert.ok(tracker.includes(candidateReceipt({ message_id: 'company-wide' })));
   const log = readFileSync(join(dataDir, 'status-log.tsv'), 'utf-8').trim().split('\n');
-  assert.equal(log.length, 2);
-
-  rmSync(tmp, { recursive: true, force: true });
+  assert.equal(log.length, 1);
+  assert.match(log[0], /^3\t.*\tInterview\tRejected\treply-watch/);
 });
 
 test('a reply-watch run killed while set-status waits on the tracker lock reports how far the child got', async () => {

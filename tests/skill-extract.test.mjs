@@ -246,7 +246,7 @@ try {
     ['sem', 'SEM'],
     ['ppc', 'PPC'],
     // Platforms a marketing CV actually lists. These matter most on the KNOWN
-    // side: without them the known-skills set built from a marketing cv.md came
+    // side: without them the known-skills set built from a marketing resume.md came
     // back with 5 entries, so almost nothing could be excluded as already-held.
     ['hubspot', 'HubSpot'],
     ['marketo', 'Marketo'],
@@ -435,7 +435,7 @@ try {
   else fail(`AI/ML spelling over-match => ${aiLeaks.map(([text, skill]) => `${skill} in "${text}"`).join(' | ')}`);
 
   // End to end, on the Skills line of the shipped example CV
-  // (examples/dual-track-engineer-instructor/cv.md), which jd-skill-gap used to
+  // (examples/dual-track-engineer-instructor/resume.md), which jd-skill-gap used to
   // answer with Hugging Face as a gap.
   const { classifySkillGaps } = await import(pathToFileURL(join(ROOT, 'jd-skill-gap.mjs')).href);
   const exampleCv = '## Skills\n\nEngineering: TypeScript, Python (daily), SQL. LangChain, LangGraph, Anthropic SDK, HuggingFace Transformers.\n';

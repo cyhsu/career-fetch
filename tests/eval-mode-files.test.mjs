@@ -147,7 +147,7 @@ function dataRoot(yaml) {
   mkdirSync(join(root, 'config'));
   mkdirSync(join(root, 'modes'));
   writeFileSync(join(root, 'config', 'profile.yml'), yaml);
-  writeFileSync(join(root, 'cv.md'), '# Test Candidate\n');
+  writeFileSync(join(root, 'resume.md'), '# Test Candidate\n');
   writeFileSync(join(root, 'modes', '_profile.md'), '# Profile\n');
   writeFileSync(join(root, 'jd.txt'), 'Senior Platform Engineer at Acme.\n');
   return root;

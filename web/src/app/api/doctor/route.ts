@@ -38,7 +38,7 @@ export async function GET() {
   // that inherits a stale console dies at DLL init with 0xC0000142 on Windows
   // and prints nothing at all (#3809). The old `(_err, out) => out || ""` then
   // parsed that silence as `{}` (onboardingNeeded:false, missing:[]) and told a
-  // user with no cv.md they were fully set up, hiding the onboarding banner.
+  // user with no resume.md they were fully set up, hiding the onboarding banner.
   // "Doctor didn't answer" must surface as available:false, never as a clean
   // bill of health.
   const env = doctorEnv();

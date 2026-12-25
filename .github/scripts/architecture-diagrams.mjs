@@ -119,7 +119,7 @@ export const ALT = {
     + 'scoring, evaluation, apply, scan and interview prompts, with _shared.md as the scoring core. '
     + 'They drive five areas: scan (scan.mjs, providers/), evaluate (modes/oferta.md plus the eval scripts), '
     + 'generate (PDFs, CVs, cover letters), track (data/, reports/) and apply (prepare-application.mjs drafts; you click Submit).',
-  'data-flow': 'Data flow of a typical run: scan (scan.mjs) adds URLs to data/pipeline.md; evaluate (oferta.md with cv.md) '
+  'data-flow': 'Data flow of a typical run: scan (scan.mjs) adds URLs to data/pipeline.md; evaluate (oferta.md with resume.md) '
     + 'writes reports/NNN-*.md and a row in the tracker, data/applications.md, which links the report; '
     + 'then you apply: you review and click Submit yourself.',
 };
@@ -225,7 +225,7 @@ function dataFlow(t) {
   const row = [
     ['Scan', 'scan.mjs'],
     ['URL inbox', 'data/pipeline.md'],
-    ['Evaluate', 'oferta.md + cv.md'],
+    ['Evaluate', 'oferta.md + resume.md'],
     ['Report', 'reports/NNN-*.md'],
   ];
   const cx = (i) => xs[i] + FLOW_W / 2;

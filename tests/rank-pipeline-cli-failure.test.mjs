@@ -11,7 +11,7 @@ test('a CLI that fails every batch exits 1 with a one-line reason and no prompt 
   const root = mkdtempSync(join(tmpdir(), 'rank-fail-'));
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   mkdirSync(join(root, 'data'));
-  writeFileSync(join(root, 'cv.md'), '# Jordan Rivera\n\nFICTIONAL-CV-MARKER senior engineer\n');
+  writeFileSync(join(root, 'resume.md'), '# Jordan Rivera\n\nFICTIONAL-CV-MARKER senior engineer\n');
   const pipeline = join(root, 'data', 'pipeline.md');
   const original = Array.from({ length: 12 }, (_, i) => `- [ ] https://example.test/${i} | Example | Engineer`).join('\n') + '\n';
   writeFileSync(pipeline, original);

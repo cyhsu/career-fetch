@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ApplyIssue, DriveStep } from "@/lib/apply/issue";
 import { useApply } from "@/components/apply/apply-provider";
+import { ReusableAnswer } from "@/components/answers/reusable-answer";
+import { isAiDirectedField } from "@/lib/apply/ai-directed-field.mjs";
+import { reusableQuestion } from "@/lib/apply/reusable-question.mjs";
 import { needsLeaveConfirmation, resolveReturnPath } from "@/lib/apply/exit.mjs";
 import { markAppliedEnabled } from "@/lib/apply/mark-applied.mjs";
 import { showPrefilledBanner } from "@/lib/apply/prefilled-banner.mjs";
@@ -217,6 +220,12 @@ export function ApplyView() {
                   cvAttached={a.cvAttached}
                   onChange={(v) => a.setAnswer(f.id, v)}
                 />
+                {!prefilling && !filling && (f.type === "text" || f.type === "textarea" ||
+                  ((f.type === "select" || f.type === "radio") && !!f.options?.length && f.options.every(reusableQuestion))) &&
+                  !f.combobox && f.label.length < 160 && !isAiDirectedField(f) && (
+                    <ReusableAnswer key={f.label} label={f.label} value={a.answers[f.id] ?? ""}
+                      maxLength={f.maxLength} options={f.options} onUse={value => a.setAnswer(f.id, value)} />
+                  )}
               </div>
             ))}
           </div>

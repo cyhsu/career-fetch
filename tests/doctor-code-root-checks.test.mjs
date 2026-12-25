@@ -46,7 +46,7 @@ function runDoctor(dataRoot, extraArgs = []) {
     });
     return { out, code: 0 };
   } catch (e) {
-    // doctor.mjs exits 1 on a real failing check (e.g. missing cv.md in the
+    // doctor.mjs exits 1 on a real failing check (e.g. missing resume.md in the
     // throwaway data root) — that is expected here and not itself a test
     // failure, so stdout is still read from the caught error.
     return { out: e.stdout ? String(e.stdout) : '', stderr: e.stderr ? String(e.stderr) : '', code: e.status ?? 1 };

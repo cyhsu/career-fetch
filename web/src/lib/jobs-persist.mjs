@@ -47,11 +47,47 @@ export function createJobsPersister({ write, isActive, delayMs = 1000, setTimer 
   };
 }
 
+export function isAutomationTicket(ticket) {
+  return typeof ticket?.job_id === "string" && /^[a-f0-9]{64}$/.test(ticket.job_id)
+    && Number.isSafeInteger(ticket.reportN) && ticket.reportN > 0;
+}
+
+// A reservation is not a saved report. Even a valid score only becomes a
+// result after T01 verifies the matching tracker entry.
+export function evaluationProgress(ticket, overview) {
+  const rows = Array.isArray(overview?.jobs) ? overview.jobs.filter(job => job?.job_id === ticket?.job_id) : [];
+  const row = rows?.[0];
+  if (!isAutomationTicket(ticket) || rows.length !== 1 || row.report_num !== ticket.reportN) {
+    return { status: "gated", label: "Background job not confirmed. Check Automation before retrying." };
+  }
+  if (row.status === "cancelled") return { status: "error", label: "Cancelled in Automation" };
+  if (row.status === "needs_check" || row.error) {
+    return { status: "gated", label: `Check Automation: ${row.error ?? "needs review"}` };
+  }
+  if (row.has_report === true && ["cv", "review", "form"].includes(row.step)
+      && Number.isFinite(row.score) && row.score >= 0 && row.score <= 5) {
+    const metric = row.metrics?.find(item => item.step === "evaluate");
+    const cost = metric?.unpriced === 0 && Number.isFinite(metric.cost_usd)
+      ? `$${metric.cost_usd.toFixed(2)}` : "cost unknown";
+    return { status: "done", score: row.score, label: `Evaluation saved · ${cost}` };
+  }
+  if (row.status === "running" && ["evaluate", "track"].includes(row.step)) return null;
+  return { status: "gated", label: `Check Automation: ${row.step} · ${row.status}` };
+}
+
 export function restoreStoredJobs(stored, now) {
   if (!Array.isArray(stored)) return [];
   return stored.map((job) => {
     if (job?.status !== "running") return job;
     const steps = Array.isArray(job.steps) ? job.steps : [];
+    if (job.kind === "evaluate" && isAutomationTicket(job.automation)) return job;
+    if (job.awaitingBackground) {
+      return {
+        ...job,
+        status: "gated",
+        steps: [...steps, { kind: "status", label: "Check Automation before retrying. The request may have started.", ts: now }],
+      };
+    }
     return {
       ...job,
       status: "error",

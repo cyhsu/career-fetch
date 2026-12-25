@@ -11,6 +11,7 @@
 // so lib/cli-flags.mjs and lib/is-main-module.mjs are out of reach by design.
 
 import { spawn, spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import os from "node:os";
@@ -117,7 +118,10 @@ if (existsSync(painterScript)) {
 
 const result = spawnSync(process.execPath, [nextEntry, ...plan.argv], {
   cwd: webDir,
-  env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+  env: {
+    ...process.env, NEXT_TELEMETRY_DISABLED: "1",
+    CAREER_FETCH_TRACKING_SESSION: !plan.hostFlagSupplied && !plan.widened ? randomUUID() : "",
+  },
   stdio: "inherit",
 });
 

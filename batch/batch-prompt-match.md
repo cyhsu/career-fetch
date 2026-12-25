@@ -33,12 +33,12 @@ The orchestrator gives the output language in a `Runtime output language` block 
 
 | File | Path | When |
 |------|------|------|
-| CV | `cv.md` | Primary candidate evidence |
+| CV | `resume.md` | Primary candidate evidence |
 | States | `templates/states.yml` | Tracker status labels |
 
 Rules:
 - Do not read `config/profile.yml`, `modes/_profile.md` or `modes/_custom.md`: match mode scores CV evidence against the JD only.
-- Never write to `cv.md` or modify source profile files.
+- Never write to `resume.md` or modify source profile files.
 - Keywords get reformulated, never fabricated.
 
 ---
@@ -112,7 +112,7 @@ If the JD suggests an agency/recruiter intermediary ("our client", agency domain
 
 ### Step 1.7 — GitHub evidence freshness
 
-The check is opt-in (`evidence_freshness.enabled` in the profile) and runs once per batch run, not once per worker: before the first offer, `batch-runner.sh` runs `node evidence-freshness.mjs` and, when the check is on, appends its JSON to the end of this prompt under **Runtime: GitHub evidence freshness**. Do not run the script yourself and do not open `config/profile.yml` for it; read `status`, `stale` and the one-line `notice` from that section. It says the GitHub evidence behind `cv.md` may be out of date, not what that work shows, so it never stops the worker, never changes the score or legitimacy tier, and never runs `expand` or `github-evidence.mjs`. This worker is unattended, so ask nothing.
+The check is opt-in (`evidence_freshness.enabled` in the profile) and runs once per batch run, not once per worker: before the first offer, `batch-runner.sh` runs `node evidence-freshness.mjs` and, when the check is on, appends its JSON to the end of this prompt under **Runtime: GitHub evidence freshness**. Do not run the script yourself and do not open `config/profile.yml` for it; read `status`, `stale` and the one-line `notice` from that section. It says the GitHub evidence behind `resume.md` may be out of date, not what that work shows, so it never stops the worker, never changes the score or legitimacy tier, and never runs `expand` or `github-evidence.mjs`. This worker is unattended, so ask nothing.
 
 Record it in two places:
 - Final JSON `evidence_freshness`: `stale` when it printed `"stale": true`, `fresh` when it printed `"status": "ok"` with `"stale": false`, and `not_evaluated` for every other status (`no-github`, `gh-unavailable`, `gh-query-failed`), or when the section is absent (the check is off, which is the default, or it could not run).
@@ -123,7 +123,7 @@ Record it in two places:
 Bypass the multi-step reasoning chain (Blocks A-G, WebSearch, compensation research, culture screens). In a single inference pass:
 
 1. **Read the CV:**
-   - Read `cv.md` for candidate qualifications, roles, skills, and metrics.
+   - Read `resume.md` for candidate qualifications, roles, skills, and metrics.
 2. **Extract JD Requirements:**
    - Extract key requirements from the JD (core technical competencies, seniority level, domain experience).
 3. **Score the Match:**

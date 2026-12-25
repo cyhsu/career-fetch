@@ -38,12 +38,12 @@ Voer daarna de controles **Geo-mismatch**, **Work-authorization** en **PcD-quota
 
 ## Blok B -- Match met CV
 
-Eén tabel, één rij per wezenlijke eis uit de vacature, met exact bewijs uit de primaire bestanden (`cv.md` eerst, daarna `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
+Eén tabel, één rij per wezenlijke eis uit de vacature, met exact bewijs uit de primaire bestanden (`resume.md` eerst, daarna `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **Twee rondes:** vul eerst `Requirement`, `JD signal` en `Importance` in op basis van alleen de vacature, **voordat** `cv.md` wordt gelezen; daarna `Match` en `Evidence / gap`. Importance verandert nooit in de tweede ronde.
+- **Twee rondes:** vul eerst `Requirement`, `JD signal` en `Importance` in op basis van alleen de vacature, **voordat** `resume.md` wordt gelezen; daarna `Match` en `Evidence / gap`. Importance verandert nooit in de tweede ronde.
 - **Importance** = band + bewijsniveau: `critical (stated)`, `high (structural)`, `meaningful (inferred)`. Een `inferred`-rij is nooit `critical` of `high`.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, alleen op basis van primaire bestanden.
 - Maximaal 12 rijen; elke `critical`- en `high`-rij blijft toch staan. Sortering: Importance aflopend, binnen een band eerst wat niet vervuld is.

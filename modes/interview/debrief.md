@@ -20,7 +20,7 @@ After a real interview, capture what was asked, assess what landed and what didn
 4. **Next round details** (if known) — format, interviewers, timeline
 5. **Question bank** at `interview-prep/question-bank.md` — update with real data
 6. **Story bank** at `interview-prep/story-bank.md` — add new stories if surfaced
-7. **CV** at `cv.md` + `article-digest.md` (if present) — to ground suggested answers in real experience
+7. **CV** at `resume.md` + `article-digest.md` (if present) — to ground suggested answers in real experience
 8. **Retracted claims** at `interview-prep/retracted-claims.md` (if present) — hard gate; never use a retracted claim in a suggested answer even if the candidate said it in the interview
 9. **Role-specific prep file** — append debrief notes (or replace this round's entry on a re-run, see Step 1d); correct in place any existing fact the interview directly contradicts (see Step 1b)
 
@@ -166,7 +166,7 @@ If the candidate knows the next round format:
 
    Label every prediction `[inferred]` — never present a predicted question as if it were sourced from real candidates or insiders.
 
-2. **Build a priority list** for next round prep — ordered by gap severity and likelihood of being tested. If Step 1c captured stated priorities, they rank alongside the gaps: for each, say which of the candidate's existing stories (from `interview-prep/story-bank.md`, `cv.md`, `article-digest.md`) speaks to it, or flag it as "no story yet" so the candidate can say so honestly. Priorities choose which existing experience to lead with; they never add claims about the candidate.
+2. **Build a priority list** for next round prep — ordered by gap severity and likelihood of being tested. If Step 1c captured stated priorities, they rank alongside the gaps: for each, say which of the candidate's existing stories (from `interview-prep/story-bank.md`, `resume.md`, `article-digest.md`) speaks to it, or flag it as "no story yet" so the candidate can say so honestly. Priorities choose which existing experience to lead with; they never add claims about the candidate.
 
 3. **Suggest running** `interview/plan` with the next round details to build a full prep plan
 
@@ -304,8 +304,8 @@ A second run of the same commands is safe: a sentence, contact or pin already re
 
 - **Debrief immediately.** Memory of interview details degrades fast — within hours, specific questions and reactions are forgotten. Run this skill the same day.
 - **Don't soften gaps.** A 🔴 gap that gets called 🟡 out of kindness will show up again in the next round.
-- **Never put invented claims in the candidate's mouth.** Correct/complete answers may draw on general domain knowledge, but any suggested personal claim or metric must come from what the candidate said, `cv.md`, `article-digest.md`, or the story bank under the provenance rule below.
-- **Story-bank figures need provenance.** The story bank supplies narrative and phrasing; its numbers are not `cv.md`-equivalent (AGENTS.md, Source-of-Truth Boundary). Before a story-bank figure goes into a corrected answer, a gap fix or a new story, run `node story-provenance-check.mjs --summary` and follow its bucket for that figure: `existing` may be used; `supportedByResume` and `derived-unverified` are never restated as fact, so either leave the number out or ask the candidate with AGENTS.md's four outcomes (confirm as stated, give the correct figure, narrative only, "I don't know") rather than a leading confirm/deny; `user-cannot-confirm` is never used as a figure, only as narrative. This mode does not write the `**Provenance:**` marker; the candidate's answer holds for this session.
+- **Never put invented claims in the candidate's mouth.** Correct/complete answers may draw on general domain knowledge, but any suggested personal claim or metric must come from what the candidate said, `resume.md`, `article-digest.md`, or the story bank under the provenance rule below.
+- **Story-bank figures need provenance.** The story bank supplies narrative and phrasing; its numbers are not `resume.md`-equivalent (AGENTS.md, Source-of-Truth Boundary). Before a story-bank figure goes into a corrected answer, a gap fix or a new story, run `node story-provenance-check.mjs --summary` and follow its bucket for that figure: `existing` may be used; `supportedByResume` and `derived-unverified` are never restated as fact, so either leave the number out or ask the candidate with AGENTS.md's four outcomes (confirm as stated, give the correct figure, narrative only, "I don't know") rather than a leading confirm/deny; `user-cannot-confirm` is never used as a figure, only as narrative. This mode does not write the `**Provenance:**` marker; the candidate's answer holds for this session.
 - **Retracted claims are a hard gate.** If a claim appears in `interview-prep/retracted-claims.md`, never suggest the candidate use it — even if they said it in the real interview. Flag it: "That claim is in your retracted list — it's not defensible under pressure. Here's a version that doesn't depend on it."
 - **Record new retractions.** If the debrief reveals a claim the candidate used in the real interview that they now agree isn't defensible, offer to append it to `interview-prep/retracted-claims.md`: `**"[claim]"** ([context]). Reason: [one-line reason + correct framing if applicable].`
 - **Extract vocabulary gaps explicitly.** If the candidate used an imprecise term where a precise one exists, add it to `interview-prep/interview-prep-guide.md` under the vocabulary section (if the candidate maintains one).

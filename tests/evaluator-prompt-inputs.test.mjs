@@ -40,7 +40,7 @@ async function fixture(engine, scenario, check) {
     linkRepoPackage(code, 'js-yaml');
     write(join(code, 'modes/_shared.md'), '## Scoring System\nUse evidence.\n');
     write(join(code, 'modes/oferta.md'), 'Evaluate the job.\n');
-    write(join(data, 'cv.md'), '# Synthetic Candidate\nWrites reliable software.\n');
+    write(join(data, 'resume.md'), '# Synthetic Candidate\nWrites reliable software.\n');
     write(join(data, 'config/profile.yml'), 'language:\n  output: en\n');
     write(join(data, 'modes/_profile.md'), 'SYNTHETIC_PROFILE_TARGET: engineering roles.\n');
     write(join(data, 'modes/_custom.md'), 'SYNTHETIC_CUSTOM_RULE: use evidence.\n');

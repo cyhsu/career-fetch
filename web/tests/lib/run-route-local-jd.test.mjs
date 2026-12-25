@@ -60,7 +60,7 @@ function fixture(t) {
     }
     fs.rmSync(root, { recursive: true, force: true });
   });
-  fs.writeFileSync(path.join(root, "cv.md"), "# Fictional candidate\n\nSECRET-CV-MARKER\n".repeat(20));
+  fs.writeFileSync(path.join(root, "resume.md"), "# Fictional candidate\n\nSECRET-CV-MARKER\n".repeat(20));
   fs.mkdirSync(path.join(root, "jds"));
   fs.writeFileSync(path.join(root, "jds", NAME), `# Platform Engineer — Fixture Labs\n\n---\n\n${JD}\n`);
   return root;
@@ -97,7 +97,7 @@ for (const evaluationSections of [undefined, ["summary"]]) {
 }
 
 for (const [why, input, message] of [
-  ["traversal", "local:jds/../cv.md", /expected local:jds\/\{file\}\.md/],
+  ["traversal", "local:jds/../resume.md", /expected local:jds\/\{file\}\.md/],
   ["another directory", "local:data/pipeline.md", /expected local:jds/],
   ["a bare local:", "local:", /expected local:jds/],
   ["upper-case scheme", "LOCAL:jds/x.md", /expected local:jds/],
@@ -137,7 +137,7 @@ test("an archive that says it was cut short is refused before any worker; a whol
 test("a symlink planted in jds/ is refused before any worker", async (t) => {
   const root = fixture(t);
   try {
-    fs.symlinkSync(path.join(root, "cv.md"), path.join(root, "jds", "2026-11-20_cv_link_0123456789abcdef.md"));
+    fs.symlinkSync(path.join(root, "resume.md"), path.join(root, "jds", "2026-11-20_cv_link_0123456789abcdef.md"));
   } catch (error) {
     if (["EPERM", "EACCES", "ENOSYS"].includes(error.code)) return t.skip(`symlinks unavailable: ${error.code}`);
     throw error;

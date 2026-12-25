@@ -49,7 +49,7 @@ test('a genuinely scrambled Indonesian CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Ringkasan\n\n## Kompetensi Inti\n\n## Pengalaman Kerja\n\n## Pendidikan\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Pendidikan", "Pengalaman Kerja", "Kompetensi Inti", "Ringkasan"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

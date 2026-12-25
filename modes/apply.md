@@ -4,7 +4,7 @@
 
 Interactive mode for filling out an application form. Open the form in a Playwright browser this project launches, load the previous context of the job, and generate a response for each question.
 
-**Unattended runs** (`modes/_shared.md` → **Unattended runs**): never ask, never wait and never submit. A blacklist hit stops before drafting and ends with `needs_confirmation: blacklist "{company}" - rerun with "apply anyway" to draft`. A company or role mismatch, or an agency that needs acknowledgement, stops before drafting and ends with `needs_confirmation: apply_preflight {company} - confirm the company and role, then rerun`. A posting that appears closed ends with `needs_confirmation: posting_closed {company} - rerun with the reason to apply anyway`. When liveness cannot be verified, the run ends with `needs_confirmation: liveness_unverified {company} - confirm the company, role and active posting, then rerun`. Otherwise draft only answers backed by the tailored CV, `cv.md`, `config/profile.yml`, the report, or answers the prompt gives for this application, leave every other field blank, and end with `needs_confirmation: apply_input {n} questions - answer them, then rerun`.
+**Unattended runs** (`modes/_shared.md` → **Unattended runs**): never ask, never wait and never submit. A blacklist hit stops before drafting and ends with `needs_confirmation: blacklist "{company}" - rerun with "apply anyway" to draft`. A company or role mismatch, or an agency that needs acknowledgement, stops before drafting and ends with `needs_confirmation: apply_preflight {company} - confirm the company and role, then rerun`. A posting that appears closed ends with `needs_confirmation: posting_closed {company} - rerun with the reason to apply anyway`. When liveness cannot be verified, the run ends with `needs_confirmation: liveness_unverified {company} - confirm the company, role and active posting, then rerun`. Otherwise draft only answers backed by the tailored CV, `resume.md`, `config/profile.yml`, the report, or answers the prompt gives for this application, leave every other field blank, and end with `needs_confirmation: apply_input {n} questions - answer them, then rerun`.
 
 ## Scope
 
@@ -30,7 +30,7 @@ Do not submit the form. Stop before Submit, Send, or Apply. Continue only after 
 2. IDENTIFY    → Extract company + role from the page
 3. SEARCH      → Match against existing reports in reports/
 4. LOAD        → Read the matched reports' headers; the full report + Section H / Application Answers (if they exist) once **Posting identity** holds
-4b. TAILORED   → Resolve the tailored CV for that report once its posting is confirmed; it, not cv.md, sources experience fields
+4b. TAILORED   → Resolve the tailored CV for that report once its posting is confirmed; it, not resume.md, sources experience fields
 5. PREFLIGHT   → Confirm posting liveness + that the form is the report's posting (**Posting identity**) before drafting
 5b. PRE-SCAN   → Scan page for knock-out questions (degree, experience, work authorization/visa, sponsorship, salary floors)
 5d. STATUS     → Warn if a form question screens for a specific immigration status rather than work authorization (warn-only; candidate decides)
@@ -89,7 +89,7 @@ This is a reminder, not a gate — surface it and continue drafting immediately;
 4. If the identity does not hold, the matched report belongs to a different application. Stop before drafting and ask:
    "The form appears to be for [visible company] — [visible role], which is not the posting in the matched report, [report company] — [report role]. Do you want me to evaluate this posting as a new one, draft answers without saving them to a report, or stop?"
    - **Evaluate as new**: run the auto-pipeline for the visible posting. It writes its own report and tracker row; continue with that report.
-   - **Draft without saving**: set the matched report and its tailored CV aside before drafting, and draft from the visible posting, `cv.md` and the candidate's profile only. The report's blocks, its Section H and its tailored CV were written for another posting. Step 8 writes no `## Application Answers` and Step 9 sets no status, because no report belongs to this application.
+   - **Draft without saving**: set the matched report and its tailored CV aside before drafting, and draft from the visible posting, `resume.md` and the candidate's profile only. The report's blocks, its Section H and its tailored CV were written for another posting. Step 8 writes no `## Application Answers` and Step 9 sets no status, because no report belongs to this application.
    - Never adapt the matched report's answers into it: they were drafted for another posting, and saving them there would overwrite the record of the application that report is for.
 5. If the identity holds but the title changed, Step 3 decides: adapt the answers to the new title or re-evaluate.
 6. If the posting appears closed, refuse to generate final copy unless the candidate explicitly overrides with a known reason.
@@ -112,7 +112,7 @@ Read the entire page/form to scan for knock-out questions BEFORE generating full
    - **Degree requirements** (e.g., "Do you have a Bachelor's degree in Computer Science or a related field?")
    - **Work authorization/Visa sponsorship** (e.g., "Will you now or in the future require visa sponsorship to work in the United States?")
    - **Salary floors/expectations** (e.g., "What is your target salary / expectation?")
-2. Check these questions against the candidate's parameters, using the Step 4b sources: `config/profile.yml` for work authorization, sponsorship, location, and comp expectations, and the tailored CV for degree, credentials, and years of experience, at the Step 4b precedence: `cv.md` supplies a whole section the tailored CV omits, and nothing inside one it covers. A tailored CV that drops an education block is not evidence the candidate lacks the degree, so reading it that way manufactures a knock-out.
+2. Check these questions against the candidate's parameters, using the Step 4b sources: `config/profile.yml` for work authorization, sponsorship, location, and comp expectations, and the tailored CV for degree, credentials, and years of experience, at the Step 4b precedence: `resume.md` supplies a whole section the tailored CV omits, and nothing inside one it covers. A tailored CV that drops an education block is not evidence the candidate lacks the degree, so reading it that way manufactures a knock-out.
 3. If a knock-out question is detected where the candidate's profile represents a potential mismatch (e.g., candidate needs sponsorship and the form automatically filters out sponsorship-needy applicants, or candidate's salary expectations mismatch the visible JD/form floors):
    - Highlight the specific knock-out question to the candidate immediately.
    - Present a clear warning block:
@@ -222,11 +222,11 @@ If the role on screen differs from the one evaluated:
 
 The document uploaded to the form is the tailored CV the `pdf` mode built for this
 report — the active bundle's `cv/tailored/vNNN/cv.pdf`, or a flat
-`output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.pdf`. It is deliberately not `cv.md`:
+`output/cv-{candidate}[-{report}]-{company}-{YYYY-MM-DD}.pdf`. It is deliberately not `resume.md`:
 bullets are reselected and reordered, role framing is rewritten toward the
 employer's domain, and engagements may be regrouped under an umbrella firm. A
 reviewer reads the structured fields and the attached document side by side, so a
-form filled from `cv.md` contradicts the resume stapled to it and throws away the
+form filled from `resume.md` contradicts the resume stapled to it and throws away the
 tailoring that made the application relevant.
 
 **Resolve the tailored CV before drafting or filling anything:**
@@ -284,7 +284,7 @@ tailoring that made the application relevant.
    report. Two roles at one employer is exactly the case where the newest file is
    the wrong document.
 5. Nothing found, or the file a path names is missing → there is no tailored CV for
-   this application. Say so explicitly, then fall back to `cv.md`.
+   this application. Say so explicitly, then fall back to `resume.md`.
 
 **Which source owns which field:**
 
@@ -295,22 +295,22 @@ tailoring that made the application relevant.
 | Role descriptions, responsibilities, achievement bullets, and every other free-text field describing a role | The tailored CV |
 | Education, certifications | The tailored CV; `config/profile.yml` for credentials the CV omits |
 | Skills, summary, profile headline | The tailored CV |
-| A section the tailored CV omits entirely — a role it does not list, an education entry it drops | `cv.md` — the fallback, never the default |
+| A section the tailored CV omits entirely — a role it does not list, an education entry it drops | `resume.md` — the fallback, never the default |
 
-Where the tailored CV and `cv.md` disagree, the tailored CV wins: it is the
-document the reviewer is holding. `cv.md` supplies whole sections the tailored CV
+Where the tailored CV and `resume.md` disagree, the tailored CV wins: it is the
+document the reviewer is holding. `resume.md` supplies whole sections the tailored CV
 leaves out, never a gap inside one it covers — if the tailored CV lists a role, its
-title, dates and description all come from there, even where `cv.md` says more.
-Topping a tailored role up from `cv.md` is what makes the form read as two resumes
+title, dates and description all come from there, even where `resume.md` says more.
+Topping a tailored role up from `resume.md` is what makes the form read as two resumes
 spliced together, and it is the failure this step exists to prevent. This changes
 which document supplies a fact, not what may be claimed: the tailored CV is a
-reformulation of `cv.md`, and the fabrication rules in AGENTS.md →
+reformulation of `resume.md`, and the fabrication rules in AGENTS.md →
 "Source-of-Truth Boundary" apply to both without exception.
 
 Two rows can claim one field. A dropped education entry matches both the education
 row and the whole-section fallback. The order there is `config/profile.yml` first,
-then the tailored CV, then `cv.md`. A credential `config/profile.yml` carries is
-authoritative by the first row's own rule. `cv.md` supplies only a whole entry
+then the tailored CV, then `resume.md`. A credential `config/profile.yml` carries is
+authoritative by the first row's own rule. `resume.md` supplies only a whole entry
 neither of the other two holds.
 
 ## Step 6 — Analyze form questions
@@ -331,7 +331,7 @@ On the **Draft without saving** path (Step 5), no report belongs to this posting
 
 Classify each question:
 - **Already answered in Section H or `## Application Answers`** → adapt the existing response
-- **New question** → generate response from the report plus the Step 4b sources, at the Step 4b precedence: the tailored CV for anything it covers, `cv.md` only for a whole section it omits
+- **New question** → generate response from the report plus the Step 4b sources, at the Step 4b precedence: the tailored CV for anything it covers, `resume.md` only for a whole section it omits
 
 For each field, preserve the application form contract:
 - `field_type`: `text`, `textarea`, `select`, `radio`, `checkbox`, `number`, `file`, or `unknown`
@@ -347,11 +347,11 @@ For every free-text field, inspect the **rendered form control** before drafting
 
 ## Step 7 — Generate responses
 
-On the **Draft without saving** path (Step 5), skip items 1 and 2 below and the tailored CV: they come from the matched report, which belongs to another posting. Generate from the visible posting, `cv.md` and the candidate's profile.
+On the **Draft without saving** path (Step 5), skip items 1 and 2 below and the tailored CV: they come from the matched report, which belongs to another posting. Generate from the visible posting, `resume.md` and the candidate's profile.
 
 For each question, generate the response following:
 
-1. **Report context**: Use proof points from block B, STAR stories from block F. Block F stories and story-bank entries supply narrative; a figure from one goes into an answer only if it appears in `cv.md` or `article-digest.md`, or `node story-provenance-check.mjs --summary` puts it in `existing`. Otherwise leave the number out, or ask the candidate with AGENTS.md's four outcomes (confirm as stated, give the correct figure, narrative only, "I don't know"). Never use a figure from a `user-cannot-confirm` story. An answer carrying an unconfirmed figure is not ready for copy-paste
+1. **Report context**: Use proof points from block B, STAR stories from block F. Block F stories and story-bank entries supply narrative; a figure from one goes into an answer only if it appears in `resume.md` or `article-digest.md`, or `node story-provenance-check.mjs --summary` puts it in `existing`. Otherwise leave the number out, or ask the candidate with AGENTS.md's four outcomes (confirm as stated, give the correct figure, narrative only, "I don't know"). Never use a figure from a `user-cannot-confirm` story. An answer carrying an unconfirmed figure is not ready for copy-paste
 2. **Previous Section H / Application Answers**: If a draft or final response exists, use it as a base and refine
 3. **"I'm choosing you" tone**: Same auto-pipeline framework
 4. **Specificity**: Reference something specific from the JD visible on screen

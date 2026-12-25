@@ -23,7 +23,7 @@ import {
   formatApplicationAnswersSection,
   parseApplicationAnswersSection,
 } from "../../../application-answers.mjs";
-import { readAnswersSection, ANSWERS_SECTION_HEADING } from "../../src/lib/apply/answers-read.mjs";
+import { hasManagedDrafts, readAnswersSection, ANSWERS_SECTION_HEADING } from "../../src/lib/apply/answers-read.mjs";
 import { mayReplaceSection } from "../../src/lib/apply/answers-snapshot.mjs";
 
 const core = { parseApplicationAnswersSection };
@@ -105,6 +105,26 @@ test("Block H drafts seed the page when nothing is saved yet", () => {
   assert.equal(stored.readable, true);
   assert.equal(stored.source, "block-h");
   assert.equal(stored.freeText[0].answer, "Drafted at evaluation.");
+});
+
+test("managed Block H fails closed without a proof reader; legacy and saved answers still render", () => {
+  const marker = "<!-- career-fetch:scoped-drafts -->";
+  const mod = { ...core, parseDraftAnswersBlockH: () => ({ freeText: SNAPSHOT.freeText }) };
+  const managed = `## H) Draft Application Answers (draft)\n${marker}\n`;
+  assert.deepEqual(readAnswersSection(mod, managed).freeText, []);
+  assert.equal(readAnswersSection(mod, managed + REPORT).source, "saved");
+  assert.equal(readAnswersSection(mod, `# Report\n## Job Description (archived verbatim)\n${marker}`).source, "block-h");
+});
+
+test("removed markers still route to the ledger; only an unowned report can seed legacy prose", () => {
+  const mod = { ...core, parseDraftAnswersBlockH: () => ({ freeText: SNAPSHOT.freeText }) };
+  for (const header of ["H) Draft Application Answers (draft)", "H) 申請問題", "Questions (draft)", "Draft Application Answers"]) {
+    const text = `## ${header}\n\n**Why?**\n\nUnverified draft\n`;
+    assert.equal(hasManagedDrafts(text), true);
+    assert.deepEqual(readAnswersSection(mod, text, {}).freeText, []);
+    assert.deepEqual(readAnswersSection(mod, text, { answersForJob: () => null }).freeText, []);
+    assert.equal(readAnswersSection(mod, text, { answersForJob: () => undefined }).source, "block-h");
+  }
 });
 
 test("a throwing parser is a refusal, never an empty section", () => {

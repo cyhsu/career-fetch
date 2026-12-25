@@ -1,7 +1,6 @@
 // Pure, node-free helpers shared by server and client components (no fs/path
 // imports here — career-fetch.ts holds the filesystem reads). Aligned with the
-// core: normalize-statuses.mjs (aliases) + the Go TUI dashboard (score/status
-// colours = the current state-of-the-art).
+// core: normalize-statuses.mjs (aliases).
 
 // Alias → canonical stage. Lives in status-alias.mjs so a `node --test` unit
 // test can load it and assert it still covers templates/states.yml (#2917);
@@ -28,7 +27,7 @@ export const CANONICAL_STATES = [
   "SKIP",
 ] as const;
 
-/** Status dot colour, mirroring the Go TUI: green hired/interview/offer, sky
+/** Status dot colour: green hired/interview/offer, sky
  *  applied/responded/assessment, pink speculative, red skip/rejected, gray
  *  discarded, neutral evaluated. */
 export function statusDot(status: string): string {
@@ -50,7 +49,7 @@ export function scoreNum(s: string): number {
   return m ? parseFloat(m[1].replace(",", ".")) : NaN;
 }
 
-/** Score → tone, mirroring the Go TUI thresholds (>=4.2 green, >=3.8 yellow,
+/** Score → tone thresholds (>=4.2 green, >=3.8 yellow,
  *  >=3.0 normal, <3.0 red). */
 export function scoreTone(score: string): "good" | "warn" | "bad" | "muted" {
   const num = scoreNum(score);

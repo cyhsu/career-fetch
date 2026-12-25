@@ -1,8 +1,8 @@
 /**
- * The parts of cv.md the Studio compares a tailored CV against: the summary
+ * The parts of resume.md the Studio compares a tailored CV against: the summary
  * paragraph and each experience entry's bullets.
  *
- * cv.md's shape knowledge lives in the core's lib/cv-markdown.mjs, which the
+ * resume.md's shape knowledge lives in the core's lib/cv-markdown.mjs, which the
  * caller passes in. The web app cannot import core modules statically, and a
  * second copy of the Pandoc rules would drift from the checks that use them.
  *

@@ -36,7 +36,7 @@ test('add-entry refuses conflicting --stdin + file, excess positionals, director
   const dir = mkdtempSync(join(tmpdir(), 'co-add-entry-guards-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const cv = join(dir, 'cv.md');
+  const cv = join(dir, 'resume.md');
   const digest = join(dir, 'article-digest.md');
   const originalCv = '# CV\n\n## Projects\n\n- Existing\n';
   writeFileSync(cv, originalCv);
@@ -113,7 +113,7 @@ test('add-entry accepts exact 16 MiB multibyte payloads and rejects 16 MiB + 1 b
   const dir = mkdtempSync(join(tmpdir(), 'co-add-entry-limit-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const cv = join(dir, 'cv.md');
+  const cv = join(dir, 'resume.md');
   const digest = join(dir, 'article-digest.md');
   writeFileSync(cv, '# CV\n\n## Projects\n\n- Existing\n');
   writeFileSync(digest, '# Digest\n');

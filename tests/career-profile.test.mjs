@@ -16,7 +16,7 @@ const CV = `# Candidate\n\n## Experience\n### Acme — Analyst\n- Built dashboar
 function withProfileRoot(run) {
   const root = mkdtempSync(join(tmpdir(), 'career-profile-test-'));
   mkdirSync(join(root, 'data'), { recursive: true });
-  writeFileSync(join(root, 'cv.md'), CV);
+  writeFileSync(join(root, 'resume.md'), CV);
   try { run(root); } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
@@ -30,7 +30,7 @@ function runCli(root, args, input, timeout = 5000) {
 
 test('reviewed import consumes piped answers one line at a time and writes approved facts', () => {
   withProfileRoot((root) => {
-    const result = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\ny\ny\n');
+    const result = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\ny\ny\n');
     assert.equal(result.error, undefined, result.error?.message);
     assert.equal(result.status, 0, describeSpawn(result));
     const profile = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
@@ -45,10 +45,10 @@ test('reviewed import consumes piped answers one line at a time and writes appro
 
 test('re-import after line shifts updates evidence without duplicating approved facts', () => {
   withProfileRoot((root) => {
-    const first = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\ny\ny\n');
+    const first = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\ny\ny\n');
     assert.equal(first.status, 0, describeSpawn(first));
-    writeFileSync(join(root, 'cv.md'), `<!-- moved -->\n<!-- moved again -->\n${CV}`);
-    const second = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\ny\ny\n');
+    writeFileSync(join(root, 'resume.md'), `<!-- moved -->\n<!-- moved again -->\n${CV}`);
+    const second = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\ny\ny\n');
     assert.equal(second.status, 0, describeSpawn(second));
     const profile = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
     assert.equal(profile.experiences.length, 1);
@@ -60,14 +60,14 @@ test('re-import after line shifts updates evidence without duplicating approved 
 
 test('preview does not create a profile, and validation rejects missing evidence', () => {
   withProfileRoot((root) => {
-    const preview = runCli(root, ['import', 'cv.md']);
+    const preview = runCli(root, ['import', 'resume.md']);
     assert.equal(preview.status, 0, describeSpawn(preview));
     assert.match(preview.stdout, /Preview only/);
     assert.throws(() => readFileSync(join(root, 'data', 'career-profile.yml')),
       { code: 'ENOENT' });
 
     const invalidPath = join(root, 'invalid.yml');
-    writeFileSync(invalidPath, `schema_version: 1\ncandidate: {}\nsummary: []\nexperiences: []\nprojects: []\neducation: []\ncertifications: []\nskills:\n  - id: skill-1\n    text: SQL\n    review_status: verified\n    evidence:\n      source: cv.md\n`);
+    writeFileSync(invalidPath, `schema_version: 1\ncandidate: {}\nsummary: []\nexperiences: []\nprojects: []\neducation: []\ncertifications: []\nskills:\n  - id: skill-1\n    text: SQL\n    review_status: verified\n    evidence:\n      source: resume.md\n`);
     const invalid = runCli(root, ['validate', invalidPath]);
     assert.equal(invalid.status, 1, describeSpawn(invalid));
     assert.match(invalid.stderr, /evidence requires source, positive line, and quote/);
@@ -78,7 +78,7 @@ test('source paths outside the data root retain their complete absolute path', (
   withProfileRoot((root) => {
     const sibling = `${root}-archive`;
     mkdirSync(sibling, { recursive: true });
-    const sourcePath = join(sibling, 'cv.md');
+    const sourcePath = join(sibling, 'resume.md');
     writeFileSync(sourcePath, CV);
     try {
       const result = runCli(root, ['import', sourcePath]);
@@ -93,8 +93,8 @@ test('source paths outside the data root retain their complete absolute path', (
 test('identical statements under different experience entries retain distinct IDs', () => {
   withProfileRoot((root) => {
     const cv = `# Candidate\n## Experience\n### North Co — Analyst\n- Shipped reports.\n### South Co — Analyst\n- Shipped reports.\n`;
-    writeFileSync(join(root, 'cv.md'), cv);
-    const result = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\ny\ny\n');
+    writeFileSync(join(root, 'resume.md'), cv);
+    const result = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\ny\ny\n');
     assert.equal(result.status, 0, describeSpawn(result));
     const profile = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
     const ids = profile.experiences.map((entry) => entry.facts[0].id);
@@ -106,8 +106,8 @@ test('identical statements under different experience entries retain distinct ID
 test('repeated facts are deduplicated and same-title entries with different facts stay distinct', () => {
   withProfileRoot((root) => {
     const cv = `# Candidate\n## Experience\n### Acme — Analyst\n- Built reports.\n- Built reports.\n### Acme — Analyst\n- Built dashboards.\n## Skills\n- SQL, SQL\n`;
-    writeFileSync(join(root, 'cv.md'), cv);
-    const first = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\ny\ny\ny\n');
+    writeFileSync(join(root, 'resume.md'), cv);
+    const first = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\ny\ny\ny\n');
     assert.equal(first.status, 0, describeSpawn(first));
     const before = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
     assert.equal(before.experiences.length, 2);
@@ -115,8 +115,8 @@ test('repeated facts are deduplicated and same-title entries with different fact
     assert.equal(before.experiences[0].facts.length, 1);
     assert.equal(before.skills.length, 1);
 
-    writeFileSync(join(root, 'cv.md'), `<!-- moved -->\n${cv}`);
-    const second = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\ny\ny\ny\n');
+    writeFileSync(join(root, 'resume.md'), `<!-- moved -->\n${cv}`);
+    const second = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\ny\ny\ny\n');
     assert.equal(second.status, 0, describeSpawn(second));
     const after = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
     assert.equal(after.experiences.length, 2);
@@ -128,8 +128,8 @@ test('repeated facts are deduplicated and same-title entries with different fact
 test('reordering same-title entries keeps each identity attached to its facts on re-import', () => {
   withProfileRoot((root) => {
     const firstOrder = `# Candidate\n## Experience\n### Acme — Analyst\n- Built reports.\n### Acme — Analyst\n- Built dashboards.\n`;
-    writeFileSync(join(root, 'cv.md'), firstOrder);
-    const first = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\ny\ny\n');
+    writeFileSync(join(root, 'resume.md'), firstOrder);
+    const first = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\ny\ny\n');
     assert.equal(first.status, 0, describeSpawn(first));
     const profilePath = join(root, 'data', 'career-profile.yml');
     const initial = yaml.load(readFileSync(profilePath, 'utf8'));
@@ -140,8 +140,8 @@ test('reordering same-title entries keeps each identity attached to its facts on
     });
     writeFileSync(profilePath, yaml.dump(initial, { noRefs: true }));
 
-    writeFileSync(join(root, 'cv.md'), `# Candidate\n## Experience\n### Acme — Analyst\n- Built dashboards.\n### Acme — Analyst\n- Built reports.\n`);
-    const second = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\ny\ny\n');
+    writeFileSync(join(root, 'resume.md'), `# Candidate\n## Experience\n### Acme — Analyst\n- Built dashboards.\n### Acme — Analyst\n- Built reports.\n`);
+    const second = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\ny\ny\n');
     assert.equal(second.status, 0, describeSpawn(second));
     const reordered = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
     assert.equal(reordered.experiences.length, 2);
@@ -155,7 +155,7 @@ test('reordering same-title entries keeps each identity attached to its facts on
 
 test('skipping an experience heading also skips its facts', () => {
   withProfileRoot((root) => {
-    const result = runCli(root, ['import', 'cv.md', '--review'], 'n\ny\ny\n');
+    const result = runCli(root, ['import', 'resume.md', '--review'], 'n\ny\ny\n');
     assert.equal(result.status, 0, describeSpawn(result));
     const profile = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
     assert.equal(profile.experiences.length, 0);
@@ -165,16 +165,16 @@ test('skipping an experience heading also skips its facts', () => {
 
 test('re-import applies explicit wording edits but plain approval preserves prior edits', () => {
   withProfileRoot((root) => {
-    const initial = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\nn\nn\n');
+    const initial = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\nn\nn\n');
     assert.equal(initial.status, 0, describeSpawn(initial));
 
-    const edited = runCli(root, ['import', 'cv.md', '--review'], 'e\nAcme — Lead Analyst\ne\nDesigned verified dashboards.\nn\nn\n');
+    const edited = runCli(root, ['import', 'resume.md', '--review'], 'e\nAcme — Lead Analyst\ne\nDesigned verified dashboards.\nn\nn\n');
     assert.equal(edited.status, 0, describeSpawn(edited));
     let profile = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
     assert.equal(profile.experiences[0].label, 'Acme — Lead Analyst');
     assert.equal(profile.experiences[0].facts[0].text, 'Designed verified dashboards.');
 
-    const approvedAgain = runCli(root, ['import', 'cv.md', '--review'], 'y\ny\nn\nn\n');
+    const approvedAgain = runCli(root, ['import', 'resume.md', '--review'], 'y\ny\nn\nn\n');
     assert.equal(approvedAgain.status, 0, describeSpawn(approvedAgain));
     profile = yaml.load(readFileSync(join(root, 'data', 'career-profile.yml'), 'utf8'));
     assert.equal(profile.experiences[0].label, 'Acme — Lead Analyst');
@@ -187,7 +187,7 @@ test('an import with nothing approved does not read the existing profile', () =>
     const profilePath = join(root, 'data', 'career-profile.yml');
     const invalid = 'schema_version: 2\ncandidate: {}\n';
     writeFileSync(profilePath, invalid);
-    const result = runCli(root, ['import', 'cv.md', '--review'], 'n\nn\nn\n');
+    const result = runCli(root, ['import', 'resume.md', '--review'], 'n\nn\nn\n');
     assert.equal(result.status, 0, describeSpawn(result));
     assert.match(result.stdout, /No approved items; profile was not changed\./);
     assert.equal(readFileSync(profilePath, 'utf8'), invalid);
@@ -207,9 +207,8 @@ test('a failed save removes its temporary file and reports the original error', 
       '  return realRename(from, to);',
       '};',
       'syncBuiltinESMExports();',
-      `await import(${JSON.stringify(pathToFileURL(CLI).href)});`,
     ].join('\n'));
-    const result = spawnSync(process.execPath, [launcher, 'import', 'cv.md', '--review'], {
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(launcher).href, CLI, 'import', 'resume.md', '--review'], {
       cwd: ROOT,
       env: { ...process.env, CAREER_OPS_ROOT: root },
       encoding: 'utf8', input: 'y\ny\ny\ny\n', timeout: 5000,
@@ -225,12 +224,12 @@ test('a failed save removes its temporary file and reports the original error', 
 test('profile save waits for a held profile lock before merging and writing', async () => {
   const root = mkdtempSync(join(tmpdir(), 'career-profile-lock-test-'));
   mkdirSync(join(root, 'data'), { recursive: true });
-  writeFileSync(join(root, 'cv.md'), `# Candidate\n## Skills\n- SQL\n`);
+  writeFileSync(join(root, 'resume.md'), `# Candidate\n## Skills\n- SQL\n`);
   const profilePath = join(root, 'data', 'career-profile.yml');
   const lock = await acquirePipelineLock(profilePath, { timeoutMs: 3000, retryMs: 20 });
   let child;
   try {
-    child = spawn(process.execPath, [CLI, 'import', 'cv.md', '--review'], {
+    child = spawn(process.execPath, [CLI, 'import', 'resume.md', '--review'], {
       cwd: ROOT,
       env: { ...process.env, CAREER_OPS_ROOT: root },
       stdio: ['pipe', 'pipe', 'pipe'],

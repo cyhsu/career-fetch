@@ -10,7 +10,7 @@ test("web PDF tailoring keeps whole roles newest-first and tailors bullets withi
   assert.doesNotMatch(prompt, /reorder experience by relevance/i);
   assert.match(prompt, /reorder bullets within each experience entry by relevance/i);
   assert.match(prompt, /Work Experience entries in reverse-chronological order.*newest start date first/i);
-  assert.match(prompt, /preserving (?:their real )?company, title, and dates from cv\.md/i);
+  assert.match(prompt, /preserving (?:their real )?company, title, and dates from resume\.md/i);
   assert.match(prompt, /Never promote an older role above a newer role for relevance/i);
   assert.match(prompt, /check the job-period sequence is newest-first/i);
   assert.match(prompt, /Do NOT save or edit any file/);

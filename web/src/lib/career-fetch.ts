@@ -39,7 +39,7 @@ import { normalizeMemoryFact } from "@/lib/memory-fact.mjs";
 
 /**
  * Resolve the career-fetch DATA root — the directory holding the user's files
- * (cv.md, data/, reports/). Same precedence as the core: CAREER_OPS_ROOT →
+ * (resume.md, data/, reports/). Same precedence as the core: CAREER_OPS_ROOT →
  * CAREER_OPS_DATA_DIR → `.career-ops-data` marker → `~/career-ops-data` when the
  * checkout is a Claude Code plugin install copy → the checkout itself. For
  * scripts, system modes and templates use resolveCodeRoot() (core/code-root.mjs).
@@ -554,7 +554,7 @@ export async function pdfPathForReport(n: string): Promise<string | null> {
 
 /**
  * Server-side lifecycle of the user's setup — mirrors the prerequisite list that
- * doctor.mjs uses (cv.md, config/profile.yml, modes/_profile.md, portals.yml), by
+ * doctor.mjs uses (resume.md, config/profile.yml, modes/_profile.md, portals.yml), by
  * plain file-stat (no subprocess). Drives the home branch: first-run (no CV) →
  * the CV takeover; in-between (CV but no profile) → gentle nudges; established.
  */
@@ -565,11 +565,11 @@ export function portalsConfigPath(root = careerOpsRoot(), env: NodeJS.ProcessEnv
 }
 /**
  * Server-side lifecycle, mirroring the core doctor.mjs prerequisite list with the
- * same missing-file and empty-YAML checks. The 4 user-layer prereqs: cv.md, config/profile.yml,
+ * same missing-file and empty-YAML checks. The 4 user-layer prereqs: resume.md, config/profile.yml,
  * modes/_profile.md, portals.yml (or CAREER_OPS_PORTALS).
  *   - first-run  → a TRULY empty install (no cv AND no data): the CV takeover.
  *     CRITICAL back-compat (maintainer): NEVER force onboarding on a user who
- *     already has data (a full pipeline/tracker with no cv.md is valid).
+ *     already has data (a full pipeline/tracker with no resume.md is valid).
  *   - in-between → has cv/data but setup incomplete: dashboard + the nudge banner.
  *   - established → all 4 prereqs present and both YAML files contain settings.
  */
@@ -585,7 +585,7 @@ export function doctorState(snapshot?: Pick<PipelineSummary, "applications" | "i
   // freeze in test-all.mjs can grep the paths. portals.yml alone resolves
   // through portalsConfigPath (CAREER_OPS_PORTALS when set).
   const prereqs = [
-    ["cv.md", "cv.md"],
+    ["resume.md", "resume.md"],
     ["config/profile.yml", "config/profile.yml"],
     ["modes/_profile.md", "modes/_profile.md"],
     ["portals.yml", "portals.yml"],
@@ -622,7 +622,7 @@ export function doctorState(snapshot?: Pick<PipelineSummary, "applications" | "i
       }
     }
   }
-  const hasCv = !missing.includes("cv.md");
+  const hasCv = !missing.includes("resume.md");
   // Home already reads these files. Reuse that snapshot so its setup check
   // neither parses the tracker twice nor disagrees with the rendered queue.
   const hasData = (snapshot?.applications ?? readApplications()).length > 0 ||

@@ -93,7 +93,7 @@ const without = (text, line) => {
   const other = applyAdd({ articleDigestUpdate: { dedupKey: 'Widgets', bullet: '- Update 2026-10-29: 2 more merged PRs to acme/widgets since 2026-10-22' } }, { cvText, articleText: first.articleDigest });
   check(other.result.articleDigestUpdate.status === 'appended' && other.articleDigest.indexOf(BULLET) < other.articleDigest.indexOf('Update 2026-10-29'),
     'a later, different update is appended after the earlier one');
-  check(first.cv === cvText && !('cv' in first.result), 'cv.md is never touched by an update');
+  check(first.cv === cvText && !('cv' in first.result), 'resume.md is never touched by an update');
 }
 
 // ── 3. Guardrails ───────────────────────────────────────────────────
@@ -126,7 +126,7 @@ const without = (text, line) => {
 {
   const dir = mkdtempSync(join(tmpdir(), 'co-add-update-'));
   try {
-    const cv = join(dir, 'cv.md');
+    const cv = join(dir, 'resume.md');
     const digest = join(dir, 'article-digest.md');
     const cvText = '# CV\n\n## Projects\n\n- **Widgets** -- loader\n';
     writeFileSync(cv, cvText);
@@ -143,7 +143,7 @@ const without = (text, line) => {
     check(wrote.status === 0 && status(wrote) === 'appended' && without(after, BULLET) === DIGEST, 'a real run appends the bullet and changes nothing else');
     const again = run();
     check(again.status === 0 && status(again) === 'duplicate' && readFileSync(digest, 'utf8') === after, 'rerunning the same payload is a no-op');
-    check(readFileSync(cv, 'utf8') === cvText, 'cv.md is unchanged');
+    check(readFileSync(cv, 'utf8') === cvText, 'resume.md is unchanged');
     const missing = spawnSync(NODE, [join(ROOT, 'add-entry.mjs'), '--stdin'], {
       input: JSON.stringify({ articleDigestUpdate: { dedupKey: 'Gadgets', bullet: BULLET } }), env, encoding: 'utf8', timeout: 30000,
     });

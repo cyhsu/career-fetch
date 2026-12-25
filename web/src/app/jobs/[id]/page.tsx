@@ -1,6 +1,7 @@
 "use client";
 
 import { use } from "react";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { noMarkdownImages } from "@/lib/markdown-options.mjs";
@@ -54,6 +55,12 @@ export default function JobPage({ params }: { params: Promise<{ id: string }> })
           </p>
           <h1 className="mt-2 font-display text-2xl tracking-tight text-landing">{job.title}</h1>
           {job.subtitle && <p className="mt-1 text-sm text-muted">{job.subtitle}</p>}
+          {(job.automation || job.awaitingBackground) && (
+            <Link href={job.automation ? `/automation#job-${job.automation.job_id}` : "/automation"}
+              className="mt-3 inline-block text-sm text-brand-text underline">
+              {job.automation && job.status === "running" ? t("Monitor or cancel in Automation") : t("Check Automation")}
+            </Link>
+          )}
           {job.status === "done" && job.result?.score != null && (
             <div className="mt-3 flex flex-wrap items-center gap-2.5">
               <Badge tone={job.result.tone}>{job.result.score}/5</Badge>

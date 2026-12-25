@@ -123,7 +123,7 @@ export async function loadStudio(n: string): Promise<StudioLoad> {
 
   let cvMd = "";
   try {
-    cvMd = fs.readFileSync(path.join(careerOpsRoot(), "cv.md"), "utf8");
+    cvMd = fs.readFileSync(path.join(careerOpsRoot(), "resume.md"), "utf8");
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
@@ -324,13 +324,13 @@ export async function unsupportedRewriteClaims(text: string, bulletText: string)
   const root = careerOpsRoot();
   const { verifyFacts, auditClaims } = await coreModule<VerifyCvFacts>("verify-cv-facts");
   const voice = await coreModule<CvVoice>("cv-voice");
-  const cvPath = path.join(root, "cv.md");
+  const cvPath = path.join(root, "resume.md");
   // Checked as the list item it will render as: the PDF gate anchors each
   // <li> to its source bullet (bullet drift, #1411), and a bare string is not
   // a list item, so a rewrite that changed the verb would pass here and then
   // block the render on save.
   const cv = verifyFacts(`<ul><li>${escapeHtml(text)}</li></ul>`, { sourcePaths: [cvPath, path.join(root, "article-digest.md")], configPath: path.join(root, "config", "cv-facts.json") });
-  // Wording evidence is cv.md, same as the PDF gate. The tailored bullet is
+  // Wording evidence is resume.md, same as the PDF gate. The tailored bullet is
   // not the candidate's own words. The fact audit below stays on this bullet.
   let cvText = "";
   try {
@@ -352,7 +352,8 @@ export type RenderOutcome = { ok: true; pdf: string; indexed: boolean; warnings:
  * data/pdf-index.tsv points Apply at the edited PDF. `indexed` is false when
  * the render succeeded but the index still names another PDF.
  */
-export async function renderEditedPdf(load: Extract<StudioLoad, { ok: true }>, edits: StudioEdits): Promise<RenderOutcome> {
+export async function renderEditedPdf(load: Extract<StudioLoad, { ok: true }>, edits: StudioEdits,
+  onRendered?: (pdf: string, html: string) => Promise<void>): Promise<RenderOutcome> {
   const root = careerOpsRoot();
   const { view, added } = resolveStudio(load.doc, edits);
   const html = renderBlocks(load.tree, view, { added });
@@ -377,5 +378,6 @@ export async function renderEditedPdf(load: Extract<StudioLoad, { ok: true }>, e
   const mark = await markTrackerReady({ spawnFn: spawn, execPath: process.execPath, coreRoot: resolveCodeRoot(process.cwd(), process.env), dataRoot: root, reportNum: load.reportNum });
   if (!mark.ok) warnings.push(`PDF rendered, but the tracker's PDF column was not updated${mark.data?.error ? `: ${mark.data.error}` : "."}`);
   const index = await pdfPathStatusForReport(load.reportNum);
+  await onRendered?.(editedPdf, html);
   return { ok: true, pdf: path.basename(editedPdf), indexed: index.status === "found" && index.path === path.resolve(editedPdf), warnings };
 }

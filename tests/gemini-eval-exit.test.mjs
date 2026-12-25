@@ -27,7 +27,7 @@ function runEval({ preloadBody, passExit = false }) {
   try {
     mkdirSync(join(dir, 'config'), { recursive: true });
     mkdirSync(join(dir, 'modes'), { recursive: true });
-    writeFileSync(join(dir, 'cv.md'), '# Synthetic Candidate\nWrites reliable software.\n');
+    writeFileSync(join(dir, 'resume.md'), '# Synthetic Candidate\nWrites reliable software.\n');
     writeFileSync(join(dir, 'config', 'profile.yml'), 'language:\n  output: en\n');
     writeFileSync(join(dir, 'modes', '_profile.md'), 'Synthetic profile: engineering roles.\n');
     const log = join(dir, 'requests.txt');

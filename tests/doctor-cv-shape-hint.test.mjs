@@ -12,12 +12,12 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 function cvWarning(t, cv) {
   const dir = mkdtempSync(join(tmpdir(), 'doctor-cv-hint-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  writeFileSync(join(dir, 'cv.md'), cv);
+  writeFileSync(join(dir, 'resume.md'), cv);
   const r = spawnSync(process.execPath, [join(ROOT, 'doctor.mjs'), '--json', '--target', dir], {
     cwd: dir, encoding: 'utf-8', timeout: 60_000, env: { ...process.env, CAREER_OPS_ROOT: dir, CAREER_OPS_DATA_DIR: '' },
   });
   assert.equal(r.status, 0, describeSpawn(r));
-  return JSON.parse(r.stdout).warnings.find((w) => w.startsWith('cv.md:'));
+  return JSON.parse(r.stdout).warnings.find((w) => w.startsWith('resume.md:'));
 }
 
 test('a recognized Experience heading with unshaped jobs gets the job-heading hint only', (t) => {

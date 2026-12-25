@@ -148,7 +148,7 @@ test('generate-latex blocks a stock verb and still blocks an invented metric', (
   const root = mkdtempSync(join(tmpdir(), 'cv-voice-latex-'));
   try {
     mkdirSync(join(root, 'output'));
-    writeFileSync(join(root, 'cv.md'), SOURCE);
+    writeFileSync(join(root, 'resume.md'), SOURCE);
     const tex = (bullet) => `\\documentclass{article}\n\\begin{document}\n\\resumeItem{${bullet}}\n\\end{document}\n`;
     writeFileSync(join(root, 'output', 'stock.tex'), tex('Spearheaded the weekly release train for the payments app'));
     const stock = spawnSync(process.execPath, [join(ROOT, 'generate-latex.mjs'), 'output/stock.tex', '--compile-only'], {
@@ -183,7 +183,7 @@ test('a dash the candidate wrote still counts when --source is a separate tex fi
     mkdirSync(join(root, 'output'));
     mkdirSync(join(root, 'sources'));
     const line = 'Ran the weekly release train \u2014 the Tuesday one';
-    writeFileSync(join(root, 'cv.md'), `${SOURCE}\n- ${line}\n`);
+    writeFileSync(join(root, 'resume.md'), `${SOURCE}\n- ${line}\n`);
     writeFileSync(join(root, 'sources', 'own.tex'), '\\documentclass{article}\n\\begin{document}\nKept my own notes.\n\\end{document}\n');
     writeFileSync(join(root, 'output', 'copied.tex'), `\\documentclass{article}\n\\begin{document}\n\\resumeItem{${line}}\n\\end{document}\n`);
     const run = spawnSync(process.execPath, [join(ROOT, 'generate-latex.mjs'), 'output/copied.tex', '--compile-only', '--source', 'sources/own.tex'], {
@@ -282,7 +282,7 @@ test('generate-latex warns on a long dash and does not block the build', () => {
   const root = mkdtempSync(join(tmpdir(), 'cv-voice-dash-'));
   try {
     mkdirSync(join(root, 'output'));
-    writeFileSync(join(root, 'cv.md'), SOURCE);
+    writeFileSync(join(root, 'resume.md'), SOURCE);
     writeFileSync(join(root, 'output', 'dash.tex'), `\\documentclass{article}\n\\begin{document}\nRan the weekly release train \u2013 the Tuesday one\n\\end{document}\n`);
     const run = spawnSync(process.execPath, [join(ROOT, 'generate-latex.mjs'), 'output/dash.tex', '--compile-only'], {
       cwd: root,
@@ -303,7 +303,7 @@ test('generate-latex allows a stock verb the candidate listed in cv-facts', () =
   try {
     mkdirSync(join(root, 'output'));
     mkdirSync(join(root, 'config'));
-    writeFileSync(join(root, 'cv.md'), SOURCE);
+    writeFileSync(join(root, 'resume.md'), SOURCE);
     writeFileSync(join(root, 'config', 'cv-facts.json'), JSON.stringify({
       allow_metrics: [],
       allow_facts: ['spearheaded'],
@@ -326,11 +326,11 @@ test('generate-latex allows a stock verb the candidate listed in cv-facts', () =
   }
 });
 
-test('generate-latex checks wording against cv.md, not article-digest.md', () => {
+test('generate-latex checks wording against resume.md, not article-digest.md', () => {
   const root = mkdtempSync(join(tmpdir(), 'cv-voice-digest-'));
   try {
     mkdirSync(join(root, 'output'));
-    writeFileSync(join(root, 'cv.md'), SOURCE);
+    writeFileSync(join(root, 'resume.md'), SOURCE);
     writeFileSync(join(root, 'article-digest.md'), '# Notes\n\n- Spearheaded the weekly release train for the payments app\n');
     writeFileSync(join(root, 'output', 'digest.tex'), '\\documentclass{article}\n\\begin{document}\n\\resumeItem{Spearheaded the weekly release train for the payments app}\n\\end{document}\n');
     const run = spawnSync(process.execPath, [join(ROOT, 'generate-latex.mjs'), 'output/digest.tex', '--compile-only'], {

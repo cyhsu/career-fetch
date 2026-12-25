@@ -17,12 +17,13 @@ import { validateProfile, loadValidatedProfile } from './lib/career-profile.mjs'
 import { prepareCvSelection, verifyCvSelection } from './lib/profile-cv-selection.mjs';
 import { flagValue, validateFlags } from './lib/cli-flags.mjs';
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
+import { isMainModule } from './lib/is-main-module.mjs';
 
 const root = getCareerOpsRoot();
 const profilePath = join(root, 'data', 'career-profile.yml');
 const HELP = `Master Career Profile
 
-  node career-profile.mjs import [cv.md] [--review]
+  node career-profile.mjs import [resume.md] [--review]
     Preview candidates by default. --review asks you to approve, edit, or skip
     each item; only approved items are saved to data/career-profile.yml.
 
@@ -60,8 +61,8 @@ function entityEvidenceKey(entry) {
 
 function classifyHeading(heading) {
   const text = heading.toLowerCase();
-  if (/^(experience|work experience|employment|employment history|work history|professional experience|pengalaman kerja|pengalaman)$/.test(text)) return 'experiences';
-  if (/^(projects?|selected projects|portfolio|proyek|proyek pilihan)$/.test(text)) return 'projects';
+  if (/^(experience|work experience|employment|employment history|work history|professional experience|pengalaman kerja|pengalaman|工作經歷|工作經驗|經歷)$/.test(text)) return 'experiences';
+  if (/^(projects?|selected projects|portfolio|proyek|proyek pilihan|專案|專案經驗)$/.test(text)) return 'projects';
   if (/^(education|academic background|pendidikan)$/.test(text)) return 'education';
   if (/^(skills?|technical skills|core competencies|keahlian|keterampilan)$/.test(text)) return 'skills';
   if (/^(certifications?|certificates?|licenses?|sertifikasi|sertifikat)$/.test(text)) return 'certifications';
@@ -107,7 +108,9 @@ function levelLabelledSkill(label, payload) {
   return `${name} (${value})`;
 }
 
-function parseCv(text, source) {
+export const experienceSource = /^<!-- career-fetch-source ([^\s:<>]+):([1-9]\d*(?:,[1-9]\d*)*) ([a-f0-9]{64}) -->$/;
+
+export function parseCv(text, source, { deduplicate = true } = {}) {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const result = { candidate: {}, summary: [], experiences: [], projects: [], education: [], certifications: [], skills: [] };
   let section = null;
@@ -137,7 +140,7 @@ function parseCv(text, source) {
   lines.forEach((raw, index) => {
     const lineNo = index + 1;
     const line = raw.trim();
-    if (!line) return;
+    if (!line || experienceSource.test(line)) return;
     const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
     if (heading) {
       const title = heading[2].trim();
@@ -194,6 +197,8 @@ function parseCv(text, source) {
       }
     }
   });
+  // Review surfaces need the original entries before case-insensitive deduplication.
+  if (!deduplicate) return result;
   for (const key of ['summary', 'certifications', 'skills']) {
     const unique = new Map();
     for (const fact of result[key]) if (!unique.has(fact.id)) unique.set(fact.id, fact);
@@ -265,7 +270,7 @@ async function reviewFact(fact, label, lines) {
 
 async function doImport(args) {
   const review = args.includes('--review');
-  const sourceArg = args.find((arg) => !arg.startsWith('--')) || 'cv.md';
+  const sourceArg = args.find((arg) => !arg.startsWith('--')) || 'resume.md';
   const sourcePath = resolve(root, sourceArg);
   if (!existsSync(sourcePath)) throw new Error(`CV file not found: ${sourcePath}`);
   const relativeSource = relative(root, sourcePath);
@@ -416,17 +421,19 @@ function doCvSelection(command, args) {
   }
 }
 
-const [command, ...args] = process.argv.slice(2);
-try {
-  if (!command || command === '--help' || command === '-h') process.stdout.write(HELP);
-  else if (command === 'import') await doImport(args);
-  else if (command === 'validate') doValidate(args);
-  else if (command === 'prepare-cv' || command === 'verify-cv') doCvSelection(command, args);
-  else throw new Error(`Unknown command: ${command}\n\n${HELP}`);
-} catch (error) {
-  const context = ['profile_entry_id', 'fact_id', 'experience_index']
-    .filter(key => error[key] !== undefined)
-    .map(key => `${key}=${JSON.stringify(error[key])}`);
-  process.stderr.write(`${error.code ? `[${error.code}] ` : ''}${error.message}${context.length ? ` (${context.join(', ')})` : ''}\n`);
-  process.exitCode = 1;
+if (isMainModule(import.meta.url)) {
+  const [command, ...args] = process.argv.slice(2);
+  try {
+    if (!command || command === '--help' || command === '-h') process.stdout.write(HELP);
+    else if (command === 'import') await doImport(args);
+    else if (command === 'validate') doValidate(args);
+    else if (command === 'prepare-cv' || command === 'verify-cv') doCvSelection(command, args);
+    else throw new Error(`Unknown command: ${command}\n\n${HELP}`);
+  } catch (error) {
+    const context = ['profile_entry_id', 'fact_id', 'experience_index']
+      .filter(key => error[key] !== undefined)
+      .map(key => `${key}=${JSON.stringify(error[key])}`);
+    process.stderr.write(`${error.code ? `[${error.code}] ` : ''}${error.message}${context.length ? ` (${context.join(', ')})` : ''}\n`);
+    process.exitCode = 1;
+  }
 }

@@ -50,7 +50,7 @@ test('a genuinely scrambled Turkish CV is still rejected', () => {
   const expFirstMd = '# CV\n\n## Özet\n\n## Yetkinlikler\n\n## İş Deneyimi\n\n## Eğitim\n';
   assert.throws(
     () => validateCvSectionOrder(html(["Eğitim", "İş Deneyimi", "Yetkinlikler", "Özet"]), expFirstMd),
-    /diverges from cv\.md/,
+    /diverges from resume\.md/,
   );
 });
 

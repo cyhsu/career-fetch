@@ -8,9 +8,7 @@
 // user's saved environment only. The macOS/Linux installer writes the path
 // overrides into the job's shell command; here install-scan-schedule.ps1 passes
 // them as --env arguments instead, and this script sets them before it starts
-// scheduled-jobs-runner.mjs. The runner runs as a child process with stdout
-// discarded and stderr appended to the log, the same as `>/dev/null 2>>log` in the
-// shell command, so a runner that fails to load or crashes still leaves a line.
+// scheduled-jobs-runner.mjs. Only the runner can open its log after preflight.
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -124,11 +122,7 @@ export function runTask(argv, options = {}) {
   try {
     parsed = parseTaskArgs(argv);
   } catch (error) {
-    // The arguments could not be read, so neither could --log: write where it was named, if anywhere.
-    const index = argv.indexOf("--log");
     const message = `scheduled-jobs-task: ${error instanceof Error ? error.message : String(error)}\n`;
-    const logPath = index >= 0 ? argv[index + 1] : null;
-    if (logPath && appendLog(logPath, message)) return 2;
     stderr(message);
     return 2;
   }
@@ -139,14 +133,17 @@ export function runTask(argv, options = {}) {
   }
 
   let fd = null;
-  if (parsed.logPath) {
+  const childEnv = runnerEnv(env, parsed.env);
+  if (parsed.logPath && runner === RUNNER) {
+    childEnv.CAREER_OPS_SCHEDULE_LOG = parsed.logPath;
+  } else if (parsed.logPath) {
     fs.mkdirSync(path.dirname(parsed.logPath), { recursive: true });
     fd = fs.openSync(parsed.logPath, "a");
   }
   try {
     const result = spawnSync(execPath, [runner, ...parsed.runnerArgs], {
       cwd: CODE_ROOT,
-      env: runnerEnv(env, parsed.env),
+      env: childEnv,
       stdio: ["ignore", "ignore", fd ?? "inherit"],
       windowsHide: true,
     });
@@ -165,16 +162,6 @@ export function runTask(argv, options = {}) {
     return result.status;
   } finally {
     if (fd !== null) fs.closeSync(fd);
-  }
-}
-
-function appendLog(logPath, text) {
-  try {
-    fs.mkdirSync(path.dirname(logPath), { recursive: true });
-    fs.appendFileSync(logPath, text);
-    return true;
-  } catch {
-    return false;
   }
 }
 

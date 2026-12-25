@@ -23,7 +23,7 @@ function run(root, args) {
       ...env,
       CAREER_OPS_ROOT: root,
       CAREER_OPS_PROFILE: join(root, 'profile.yml'),
-      CAREER_OPS_CV: join(root, 'cv.md'),
+      CAREER_OPS_CV: join(root, 'resume.md'),
     },
     encoding: 'utf8',
     timeout: 30_000,
@@ -47,7 +47,7 @@ for (const flag of ['--help', '-h']) {
     const root = fixture(t);
     const empty = run(root, [flag]);
     const profile = join(root, 'profile.yml');
-    const cv = join(root, 'cv.md');
+    const cv = join(root, 'resume.md');
     const existing = join(root, 'export.txt');
     const missing = join(root, 'new-directory', 'export.txt');
     // Invalid YAML also proves help stops before loading the profile.
@@ -102,7 +102,7 @@ test('help flags cannot supply a required value or overwrite an export', (t) => 
 test('normal exports still support explicit profile, CV, section and output options', (t) => {
   const root = fixture(t);
   const profile = join(root, 'profile.yml');
-  const cv = join(root, 'cv.md');
+  const cv = join(root, 'resume.md');
   const output = join(root, 'export.txt');
   writeFileSync(profile, 'candidate:\n  full_name: Fictional Candidate\n');
   writeFileSync(cv, '# Fictional Candidate\n\n## Skills\n- Node.js, SQL\n');

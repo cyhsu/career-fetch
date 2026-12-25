@@ -3,7 +3,7 @@
 # Copy this file to `config/local-paths.txt` (gitignored) and list anything you
 # keep in your own copy that is personal rather than part of career-fetch: a
 # nightly runner, an .mcp.json, a fixtures directory. Every path listed here is
-# treated like cv.md: `node backup.mjs` copies it, and the user-layer guards in
+# treated like resume.md: `node backup.mjs` copies it, and the user-layer guards in
 # the test suite treat it as yours (`effectiveUserPaths` in lib/user-layer.mjs).
 #
 # Format

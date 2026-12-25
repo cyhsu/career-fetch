@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { careerOpsRoot } from "@/lib/career-fetch";
 import { readJsonObject } from "@/lib/json-body";
+import { readWorkerPolicy, scopedWorkerPrompt } from "@/lib/run-prompts.mjs";
 import { keywordsInText, loadStudio, missingDataFolderMessage, unsupportedRewriteClaims } from "@/lib/cv-studio/server";
 import { runRewrite } from "@/lib/cv-studio/rewrite-run";
 import { buildRewritePrompt, MAX_INSTRUCTION, parseRewrite } from "@/lib/cv-studio/rewrite.mjs";
@@ -35,7 +37,9 @@ export async function POST(req: Request, { params }: RouteContext) {
   const bullet = load.doc.sections.flatMap((s) => s.items.flatMap((i) => i.bullets)).find((b) => b.id === body.bulletId);
   if (!bullet) return NextResponse.json({ error: "unknown bullet" }, { status: 404 });
 
-  const run = await runRewrite(body.cliId, buildRewritePrompt({ instruction, base: bullet.base, tailored: bullet.tailored, keywords: load.doc.keywords }));
+  const policy = readWorkerPolicy(careerOpsRoot());
+  const prompt = buildRewritePrompt({ instruction, base: bullet.base, tailored: bullet.tailored, keywords: load.doc.keywords });
+  const run = await runRewrite(body.cliId, scopedWorkerPrompt(prompt, policy));
   if (!run.ok) {
     if (run.detail) console.error(`cv-studio rewrite ${run.reason}: ${run.detail}`);
     return NextResponse.json({ error: MESSAGES[run.reason] }, { status: 502 });

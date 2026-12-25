@@ -2,7 +2,7 @@
 // same key to the same dates written in another language.
 //
 // A CV tailored into the output language (language.output, or a per-JD
-// language rule) translates its dates: cv.md says "September 2024 - Present"
+// language rule) translates its dates: resume.md says "September 2024 - Present"
 // and the payload says "Setembro 2024 - Presente". Before the fix the
 // {company, dates} key compared those strings as written, so no entry paired,
 // every one came back unmatched, and the title check verified nothing for a
@@ -85,7 +85,7 @@ test('existing separator normalization still holds', () => {
   same('09/2021 — Present', '09/2021-Present');
 });
 
-test('a pt-BR payload pairs with an English cv.md and still catches title drift', () => {
+test('a pt-BR payload pairs with an English resume.md and still catches title drift', () => {
   const cvText = [
     '## Experience',
     '',

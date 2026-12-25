@@ -44,7 +44,7 @@ Backend platform role focusing on distributed systems in Go and Node.js.
 ## B) Match with CV
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
-| Node.js | critical (stated) | ✅ Strong | "Expert Node.js" | cv.md: 5 years experience |
+| Node.js | critical (stated) | ✅ Strong | "Expert Node.js" | resume.md: 5 years experience |
 
 ## C) Level and Strategy
 Targeted at senior level with solid engineering ownership.

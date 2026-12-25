@@ -76,7 +76,7 @@ test('the guard blocks generated batch/ worker output', () => {
 
   // A control from the list that predates this change. If the extracted
   // predicate is inert, this fails first and names the real cause.
-  assert.ok(isBlocked('cv.md'), 'the extracted predicate does not even block cv.md — it is inert');
+  assert.ok(isBlocked('resume.md'), 'the extracted predicate does not even block resume.md — it is inert');
 
   const generated = [
     'batch/cv-001.json',                  // tailored CV payload: candidate, experience, projects

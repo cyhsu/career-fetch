@@ -38,12 +38,12 @@ Kør derefter tjekkene **Geo-mismatch**, **Work-authorization** og **PcD-quota**
 
 ## Blok B -- Match med CV'et
 
-Én tabel, én række pr. væsentligt krav i opslaget, med eksakt evidens fra de primære filer (`cv.md` først, derefter `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
+Én tabel, én række pr. væsentligt krav i opslaget, med eksakt evidens fra de primære filer (`resume.md` først, derefter `article-digest.md`, `config/profile.yml`, `modes/_profile.md`):
 
 | Requirement | Importance | Match | JD signal | Evidence / gap |
 |---|---|---|---|---|
 
-- **To gennemløb:** udfyld først `Requirement`, `JD signal` og `Importance` ud fra opslaget alene, **før** `cv.md` læses; derefter `Match` og `Evidence / gap`. Importance ændres aldrig i andet gennemløb.
+- **To gennemløb:** udfyld først `Requirement`, `JD signal` og `Importance` ud fra opslaget alene, **før** `resume.md` læses; derefter `Match` og `Evidence / gap`. Importance ændres aldrig i andet gennemløb.
 - **Importance** = bånd + evidensniveau: `critical (stated)`, `high (structural)`, `meaningful (inferred)`. En `inferred`-række er aldrig `critical` eller `high`.
 - **Match** = ✅ Strong / ⚠️ Partial / ❌ Missing / ➖ N/A, kun ud fra primære filer.
 - Højst 12 rækker; alle `critical`- og `high`-rækker bevares alligevel. Sortering: Importance faldende, inden for et bånd det uopfyldte først.

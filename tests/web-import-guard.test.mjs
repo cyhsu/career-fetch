@@ -102,7 +102,7 @@ const SHAPES = [
     "if (!existsSync(join(ROOT, 'web'))) warn('skip');",
   ].join('\n')],
   ['a check on another path', true, true,
-    "if (existsSync(join(ROOT, 'cv.md'))) await import(pathToFileURL(join(ROOT, 'web', 'x.mjs')).href);"],
+    "if (existsSync(join(ROOT, 'resume.md'))) await import(pathToFileURL(join(ROOT, 'web', 'x.mjs')).href);"],
   ['a check whose answer is dropped', true, true, [
     "existsSync(join(ROOT, 'web'));",
     "await import(pathToFileURL(join(ROOT, 'web', 'x.mjs')).href);",

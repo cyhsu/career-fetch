@@ -22,15 +22,15 @@
  * elsewhere. Absolute paths stay absolute.
  *
  * --report links the generated PDF to its tracker/report number and records
- * the linkage in data/pdf-index.tsv so downstream tools (e.g. the TUI
- * dashboard's `d`/`D` hotkeys) can locate the exact PDF for an application.
+ * the linkage in data/pdf-index.tsv so downstream tools (e.g. the web UI)
+ * can locate the exact PDF for an application.
  * Without --report a manifest row is still written, just unkeyed.
  *
  * --allow-reorder downgrades the CV section-order guard from a thrown error
  * to a console warning, for JDs where the section order was deliberately
  * tailored (e.g. Projects moved ahead of Education for a technical-heavy
  * role) rather than accidentally scrambled by an agent. Without this flag,
- * any divergence from cv.md's section order still fails generation.
+ * any divergence from resume.md's section order still fails generation.
  *
  * --allow-nonchronological downgrades the work-experience ordering guard from
  * a thrown error to a console warning. By default a CV whose experience entries
@@ -52,11 +52,11 @@
  * (`#5348`), a missing config/cv-facts.json — so a careful caller may still
  * want them to stop a render instead of scrolling past them. The warnings are
  * printed exactly as they are without the flag; only the exit changes. It does
- * not make the gate RUN: --skip-fact-check, or a workspace with no cv.md, still
+ * not make the gate RUN: --skip-fact-check, or a workspace with no resume.md, still
  * means no gate, and combining the two is rejected rather than silently
  * honouring one over the other. A `block` verdict already fails without it.
  *
- * --allow-ask=<id> (repeatable, or comma-separated) names an ask-first cv.md
+ * --allow-ask=<id> (repeatable, or comma-separated) names an ask-first resume.md
  * entry (`<!-- visibility: ask -->`) the candidate approved for this document, so
  * the fact gate lets it through. Hidden entries are never allowed. See
  * verify-cv-facts.mjs.
@@ -95,7 +95,7 @@ import { stripEmptyRenderedSections } from './cv-sections-core.mjs';
 import { PAGE_CSS_SIZE, PAGE_FORMATS, normalizePageFormat, pageFormatForCountry, resolvePageFormat } from './lib/page-format.mjs';
 import { browserLaunchOptions } from './lib/browser-launch.mjs';
 // The section-title table and its folding live in lib/cv-section-aliases.mjs, so
-// the cv.md checks read the same names this script renders. Re-exported for the
+// the resume.md checks read the same names this script renders. Re-exported for the
 // tests and callers that import them from here.
 import { foldDiacritics, SECTION_ALIAS_ENTRIES, SECTION_ALIASES } from './lib/cv-section-aliases.mjs';
 export { foldDiacritics, SECTION_ALIAS_ENTRIES };
@@ -104,7 +104,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const trackerPath = resolveTrackerPath(getCareerOpsRoot());
 // Derive the workspace root from the uncanonicalized tracker path (#3169): a
 // repo that symlinks only its data/ out (the #524 workaround) must still resolve
-// cv.md, config/ and output/ inside the repo, not follow data/ to the symlink
+// resume.md, config/ and output/ inside the repo, not follow data/ to the symlink
 // target. resolveWorkspaceRootFor canonicalizes the derived root itself, so the
 // spelling the rest of the module compares against stays canonical as before.
 const workspaceRoot = resolveWorkspaceRootFor(getCareerOpsRoot());
@@ -382,9 +382,9 @@ function normalizeTextForATS(html) {
       bump('markdown-bold', 1);
       return `<strong>${inner}</strong>`;
     });
-    // Markdown italic, as cv.md writes titles (_Game Title_). Both underscores
+    // Markdown italic, as resume.md writes titles (_Game Title_). Both underscores
     // must sit on a word boundary, and a path separator is not one, so
-    // snake_case, a_b and docs/_draft_/cv.md stay literal. Text-only elements
+    // snake_case, a_b and docs/_draft_/resume.md stay literal. Text-only elements
     // (<title>, <textarea>, ...) would show <em> as literal text, so skip them.
     if (!plainUntil) {
       t = t.replace(/(?<![\p{L}\p{N}_/\\])_(?=[^_\s])([^_\n]*?[^_\s])_(?![\p{L}\p{N}_/\\])/gu, (match, inner, at, whole) => {
@@ -464,7 +464,7 @@ function extractSourceSectionOrder(markdown) {
  * '6-second recruiter scan')" — Header, Professional Summary, Core
  * Competencies, Work Experience, Projects, Education & Certifications,
  * Skills — mapped through sectionKey()/SECTION_ALIASES the same way a
- * rendered heading or a cv.md heading is. "Education & Certifications" is
+ * rendered heading or a resume.md heading is. "Education & Certifications" is
  * that document's own heading text and already folds to 'education' via the
  * alias table (line above: `['education & certifications', 'education']`),
  * so no separate normalization is needed for it. `certifications`, `awards`
@@ -509,10 +509,10 @@ function findOrderDivergence(comparableSections, positions) {
  *   scrambled by an agent. See #1646.
  *
  *   A rendered order is accepted whenever it preserves the relative order of
- *   EITHER cv.md's own headings OR the canonical modes/pdf.md tailoring order
+ *   EITHER resume.md's own headings OR the canonical modes/pdf.md tailoring order
  *   above — the documented default workflow always moves Education after
- *   Experience/Projects, which diverges from a typical cv.md on every
- *   standard-compliant generation, so cv.md's order alone can't be the only
+ *   Experience/Projects, which diverges from a typical resume.md on every
+ *   standard-compliant generation, so resume.md's order alone can't be the only
  *   accepted target without making `allowReorder` mandatory rather than an
  *   opt-in for genuine edge cases. See #3640.
  */
@@ -527,7 +527,7 @@ export function validateCvSectionOrder(html, cvMarkdown, { allowReorder = false 
 
   if (findOrderDivergence(renderedComparable, sourcePositions) === -1) return;
 
-  // Diverges from cv.md — but that alone isn't damning: it's also what every
+  // Diverges from resume.md — but that alone isn't damning: it's also what every
   // CV tailored per modes/pdf.md's documented order looks like. Only treat it
   // as a real problem if it ALSO fails to match that canonical order.
   const canonicalComparable = rendered.filter(section => CANONICAL_TAILORED_POSITIONS.has(section.key));
@@ -541,7 +541,7 @@ export function validateCvSectionOrder(html, cvMarkdown, { allowReorder = false 
     .filter(section => renderedComparable.some(renderedSection => renderedSection.key === section.key))
     .map(section => section.title)
     .join(' -> ');
-  const message = `CV section order diverges from cv.md: rendered ${renderedOrder}; cv.md ${sourceOrder}`;
+  const message = `CV section order diverges from resume.md: rendered ${renderedOrder}; resume.md ${sourceOrder}`;
   if (allowReorder) {
     console.warn(`⚠️  ${message} (proceeding — --allow-reorder set)`);
     return;
@@ -586,7 +586,7 @@ export function lockedSectionExcerpts(expected, found, context = 80) {
 
 /**
  * Validate that sections marked as locked in config/profile.yml are identical
- * (ignoring formatting) between the source cv.md and the rendered HTML.
+ * (ignoring formatting) between the source resume.md and the rendered HTML.
  * @param {string} html 
  * @param {string} cvMarkdown 
  * @param {string[]} lockedKeys 
@@ -610,7 +610,7 @@ export function validateLockedSections(html, cvMarkdown, lockedKeys) {
   }
 
   // Each heading's section runs to the next heading of the same or a higher
-  // level, measured from that heading itself: a cv.md that opens with a
+  // level, measured from that heading itself: a resume.md that opens with a
   // `# Name` title must not swallow the `##` sections below it. When two
   // headings fold to the same key, the shallower (then the first) one wins.
   const sourceLines = cvMarkdown.split(/\r?\n/);
@@ -633,7 +633,7 @@ export function validateLockedSections(html, cvMarkdown, lockedKeys) {
   for (const key of lockedKeys) {
     if (!sourceMap.has(key)) {
       const availableKeys = Array.from(sourceMap.keys()).map(k => `'${k}'`).join(', ');
-      throw new Error(`Configured locked_section '${key}' not found in cv.md. Available sections: ${availableKeys}`);
+      throw new Error(`Configured locked_section '${key}' not found in resume.md. Available sections: ${availableKeys}`);
     }
     const sourceNorm = normalizeForComparison(sourceMap.get(key));
     const renderedRaw = renderedMap.get(key) || '';
@@ -1416,7 +1416,7 @@ function assertValidMaxPages(maxPages) {
 /**
  * Below this share of the page's text area, a one-page CV is reported as
  * underfilled. A recruiter reads a third of a page left blank as "not much to
- * say"; the fix is one more relevant item from cv.md, never invented content.
+ * say"; the fix is one more relevant item from resume.md, never invented content.
  */
 export const MIN_PAGE_FILL = 0.9;
 
@@ -1504,7 +1504,7 @@ export async function measurePageFill(page, format) {
  */
 export function pageFillWarning(fill, { pageCount, kind = 'cv' }) {
   if (kind !== 'cv' || pageCount !== 1 || typeof fill !== 'number' || fill >= MIN_PAGE_FILL) return '';
-  return `⚠️  Page fill: ${Math.round(fill * 100)}% of the page is used (aim for ${Math.round(MIN_PAGE_FILL * 100)}%+). Add one more relevant item from cv.md, never invented, or leave it and say why.`;
+  return `⚠️  Page fill: ${Math.round(fill * 100)}% of the page is used (aim for ${Math.round(MIN_PAGE_FILL * 100)}%+). Add one more relevant item from resume.md, never invented, or leave it and say why.`;
 }
 
 /**
@@ -1829,13 +1829,13 @@ async function updatePDFManifest(reportNum, pdfPath, htmlPath, format, kind) {
  * was the path with no gate at all.
  *
  * Callers pass the normalized HTML and the HTML from before ATS normalization.
- * They skip the call when --skip-fact-check is set or the workspace has no cv.md.
+ * They skip the call when --skip-fact-check is set or the workspace has no resume.md.
  *
  * @param {string} html - Normalized HTML, as it will be printed.
  * @param {string} label - Document name for the error and warning lines.
  * @param {string} [rawHtml] - HTML before ATS normalization, so an em dash is still visible.
  * @param {{strictFactCheck?: boolean, allowAsk?: string[]}} [options] - `strictFactCheck` makes a `warn` verdict fatal;
- *   `allowAsk` names the ask-first cv.md entries the candidate approved for this document.
+ *   `allowAsk` names the ask-first resume.md entries the candidate approved for this document.
  * @returns {Promise<void>} Resolves when the document passes, or only warns without strict mode.
  * @throws {Error} When the voice check or the fact gate rejects the document, or a warning is fatal under strict mode.
  */
@@ -1845,7 +1845,7 @@ async function runFactGate(html, label, rawHtml = html, { strictFactCheck = fals
   // generate-pdf.mjs alone into a temp workspace — a static import of a sibling
   // that isn't copied made every one of those suites die with
   // ERR_MODULE_NOT_FOUND before reaching the behaviour under test. Those
-  // fixtures also ship no cv.md, so the gate is never entered there. If the
+  // fixtures also ship no resume.md, so the gate is never entered there. If the
   // module is genuinely missing in a real workspace this throws and the render
   // fails, which is the correct direction to fail for a fact gate.
   const { assertFacts, printFactWarnings } = await import('./verify-cv-facts.mjs');
@@ -1853,7 +1853,7 @@ async function runFactGate(html, label, rawHtml = html, { strictFactCheck = fals
   const inputs = factGateInputs();
   // The voice check allows wording the CV, voice-dna.md, and the cv-facts
   // allow lists already have. article-digest.md backs facts, not phrasing.
-  const cvPath = resolve(workspaceRoot, 'cv.md');
+  const cvPath = resolve(workspaceRoot, 'resume.md');
   const source = existsSync(cvPath) ? readFileSync(cvPath, 'utf-8') : '';
   const found = voiceIssues(rawHtml, `${source}\n${candidateOwnWords(workspaceRoot)}`);
   const voiceError = voiceTellMessage(found, label);
@@ -1881,14 +1881,14 @@ async function runFactGate(html, label, rawHtml = html, { strictFactCheck = fals
 
 /**
  * The files the fact gate checks a CV against, from the same workspace this
- * render reads cv.md and the profile from.
+ * render reads resume.md and the profile from.
  *
- * verify-cv-facts defaults to the DATA root's cv.md, article-digest.md and
- * config/cv-facts.json. This module reads cv.md (the probe that decides
+ * verify-cv-facts defaults to the DATA root's resume.md, article-digest.md and
+ * config/cv-facts.json. This module reads resume.md (the probe that decides
  * whether the gate runs, and the section-order and locked-section guards) and
  * config/profile.yml from workspaceRoot, which is a different directory
  * whenever CAREER_OPS_TRACKER points outside the data root (#2471, #3169). With
- * the defaults one render read two cv.md files: the guards and the run-or-skip
+ * the defaults one render read two resume.md files: the guards and the run-or-skip
  * decision used the workspace's, the fact check the data root's, so a number
  * absent from the CV this render validated could still pass.
  *
@@ -1896,7 +1896,7 @@ async function runFactGate(html, label, rawHtml = html, { strictFactCheck = fals
  */
 function factGateInputs() {
   return {
-    sourcePaths: [resolve(workspaceRoot, 'cv.md'), resolve(workspaceRoot, 'article-digest.md')],
+    sourcePaths: [resolve(workspaceRoot, 'resume.md'), resolve(workspaceRoot, 'article-digest.md')],
     configPath: resolve(workspaceRoot, 'config', 'cv-facts.json'),
   };
 }
@@ -1907,7 +1907,7 @@ function factGateInputs() {
  * explicit opt-out and stays quiet.
  */
 function warnFactGateNotRun() {
-  console.warn(`⚠️  Fact check did not run: no cv.md at ${resolve(workspaceRoot, 'cv.md')} — this CV was not checked against your sources.`);
+  console.warn(`⚠️  Fact check did not run: no resume.md at ${resolve(workspaceRoot, 'resume.md')} — this CV was not checked against your sources.`);
 }
 
 /**
@@ -2000,7 +2000,7 @@ async function generatePDF() {
     } else if (arg === '--strict-fact-check') {
       strictFactCheck = true;
     } else if (arg.startsWith('--allow-ask=')) {
-      // An ask-first cv.md entry the candidate approved for this document (verify-cv-facts.mjs).
+      // An ask-first resume.md entry the candidate approved for this document (verify-cv-facts.mjs).
       const ids = arg.slice('--allow-ask='.length).split(',').map((id) => id.trim()).filter(Boolean);
       // Rejected like verify-cv-facts.mjs does: an empty list is a typo, and
       // dropping it would render with no approval and no message.
@@ -2200,7 +2200,7 @@ async function generatePDF() {
   let html = await readFile(inputPath, 'utf-8');
   let cvMarkdown = '';
   try {
-    cvMarkdown = await readFile(resolve(workspaceRoot, 'cv.md'), 'utf-8');
+    cvMarkdown = await readFile(resolve(workspaceRoot, 'resume.md'), 'utf-8');
   } catch (err) {
     if (err?.code !== 'ENOENT') throw err;
   }
@@ -2216,7 +2216,7 @@ async function generatePDF() {
   // Apply the user's declared section order (config/profile.yml `cv.sections`)
   // before the guard runs, so the guard judges the document that will be
   // printed. Anchored to workspaceRoot, NOT __dirname: readStyleTokens() reads
-  // the same file from workspaceRoot, and cv.md is read from there too, so an
+  // the same file from workspaceRoot, and resume.md is read from there too, so an
   // __dirname anchor made CAREER_OPS_TRACKER split one logical profile across
   // two files — style from the workspace, section order from the checkout —
   // and validated the workspace's CV against the checkout's declared order.
@@ -2369,7 +2369,7 @@ async function runBatchFromManifest(manifestPath, globals) {
   // manifest index through renderBatch; prep failures land at their own index.
   let cvMarkdown = '';
   try {
-    cvMarkdown = await readFile(resolve(workspaceRoot, 'cv.md'), 'utf-8');
+    cvMarkdown = await readFile(resolve(workspaceRoot, 'resume.md'), 'utf-8');
   } catch (err) {
     if (err?.code !== 'ENOENT') throw err;
   }
@@ -2852,7 +2852,7 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
   try {
     // A CV is static markup, so the renderer needs neither scripts nor the network.
     // Both are denied because this HTML is not fully trusted: it is built from
-    // cv.md, the job posting and the evaluation report, and postings are untrusted
+    // resume.md, the job posting and the evaluation report, and postings are untrusted
     // input (AGENTS.md). With JS off an injected <script> cannot run; with
     // non-local requests aborted an injected <img src="https://…"> cannot beacon
     // out. Local requests are narrowed by pdfRequestAllowed (GHSA-m426).
