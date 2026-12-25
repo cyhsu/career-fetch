@@ -12,7 +12,7 @@ Kullanıcı belirli bir şirket+rol için ya da bir iş ilanı URL'sinin arkası
 6. Varsa değerlendirme/PDF/başvuru akışındaki **İşe alım uzmanı (recruiter) tarafı risk haritası** — mülakat sürecinin çözmesi gereken risk kategorileri için `modes/heuristics/recruiter-side.md` dosyasını kullan
 7. Kullanıcıda varsa bu şirket için **kahve sohbeti (coffee chat) notları** (isteğe bağlı — aşağıdaki "Kahve Sohbeti Çapraz Kontrolü" bölümüne bak)
 8. **Daha önce söylenen maaş** — tracker# biliniyorsa `node salary-gap.mjs --stated-for <tracker#>` çalıştır (sıfır token). Önceki her `stated` gözlemi, daha önceki bir turda belirli bir görüşmeciye zaten söylenmiş bir rakamdır — adayın tutarlı kalması için bunu Süreç Özeti'nde (Adım 2) veya İK / İşe Alım Uzmanı paketinde (Adım 4) "daha önce konuşuldu" hatırlatması olarak göster.
-9. **HM denetimi** — varsa değerlendirme raporunun `## HM Audit` bölümü (`modes/pdf/hm-audit.md` tarafından yazılır). İnceleyici personasını, onun dayandığı kaynakları ve o inceleyicinin hangi CV maddelerini çıkaracağını içerir. İşe alım yöneticisini sıfırdan yeniden araştırmak yerine bunu kullan.
+9. **HM denetimi** — varsa değerlendirme raporunun `## HM Audit` bölümü (`modes/prepare-resume/hm-audit.md` tarafından yazılır). İnceleyici personasını, onun dayandığı kaynakları ve o inceleyicinin hangi CV maddelerini çıkaracağını içerir. İşe alım yöneticisini sıfırdan yeniden araştırmak yerine bunu kullan.
 
 ## Kahve Sohbeti Çapraz Kontrolü (isteğe bağlı, Kuzey Amerika'ya özgü)
 

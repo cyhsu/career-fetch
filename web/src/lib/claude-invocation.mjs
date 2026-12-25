@@ -101,7 +101,7 @@ export function scopeFrom(allowed) {
  * non-writing kind, so pdf declared `network: false`, was DNS-blocked under
  * Codex's sandbox, and could still fetch on Claude — the drift the shared policy
  * exists to prevent, surviving on the axis nobody had wired up. pdf reads
- * modes/pdf.md, resume.md, the profile, the report and the template; it has no reason
+ * modes/prepare-resume.md, resume.md, the profile, the report and the template; it has no reason
  * to reach the network on either runtime.
  *
  * @type {{persisting: ToolScope, networkReadOnly: ToolScope, localReadOnly: ToolScope}}

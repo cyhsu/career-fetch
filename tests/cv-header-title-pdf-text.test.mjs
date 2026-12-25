@@ -4,7 +4,7 @@
 // runs: on the leadership template at 0.12em, "DATA ANALYST & BI ENGINEER"
 // extracted as "D ATA A N A LY S T & B I E N G I N E E R".
 //
-// modes/pdf.md records the class under "what the lint cannot catch" and names
+// modes/prepare-resume.md records the class under "what the lint cannot catch" and names
 // the oracle: "Catching those needs a rendered PDF and a text extractor; this
 // project extracts with `pdftotext -layout`." So that is the measurement here,
 // on the builder's own output, rather than a re-implementation of the

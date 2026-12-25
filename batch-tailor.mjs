@@ -116,7 +116,7 @@ for (let i = 0; i < toProcess.length; i++) {
   
   // Try to find the local report file to pass to the agent
   const matchingReport = reports.find(f => f.startsWith(`${job.reportNum}-`) && f.endsWith('.md'));
-  // Absolute, for the same reason as modes/pdf.md below: with a split data
+  // Absolute, for the same reason as modes/prepare-resume.md below: with a split data
   // root, a bare `reports/...` points the worker at the code checkout, where
   // the report does not exist.
   const reportPath = matchingReport ? join(reportsDir, matchingReport) : null;
@@ -134,10 +134,10 @@ for (let i = 0; i < toProcess.length; i++) {
     '--append-system-prompt-file',
     // Absolute: the state file already resolves through __dirname, so passing
     // this one bare handed the worker a cwd-relative path that only exists when
-    // the script happens to run from the project root. modes/pdf.md is where
+    // the script happens to run from the project root. modes/prepare-resume.md is where
     // the CV fact gate (verify-cv-facts.mjs, step 19) is instructed, so losing
     // it silently drops the anti-fabrication check from a bulk CV run.
-    join(__dirname, 'modes', 'pdf.md'),
+    join(__dirname, 'modes', 'prepare-resume.md'),
     prompt
   ];
   

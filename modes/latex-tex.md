@@ -65,7 +65,7 @@ latex:
 
 ## Ethical rules (mandatory)
 
-Same as `modes/latex.md` and `modes/pdf.md`:
+Same as `modes/latex.md` and `modes/prepare-resume.md`:
 
 - Keywords get **reformulated, never fabricated**
 - Never add tools, skills, or metrics the candidate does not already have in the source `.tex` or `resume.md`

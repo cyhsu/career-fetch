@@ -1,7 +1,7 @@
 # Mod: pdf — ATS Optimize Edilmiş PDF Üretimi
 
 İsteğe bağlı ek işlemler:
-- **`--hm-audit`:** `/career-fetch pdf --hm-audit`, 20. adıma işe alım yöneticisi denetimini ekler: uyarlanmış CV PDF'e dönüşmeden önce, araştırmaya dayanan ayrı bir değerlendiricinin onu eleştirel gözle okuması (`modes/pdf/hm-audit.md`). Varsayılan olarak kapalıdır, çünkü bir alt ajan (subagent) çağrısı ve web araştırması gerektirir. Tek bir çalıştırma için bayrakla, her çalıştırma için kendi `modes/_custom.md` dosyanda aç.
+- **`--hm-audit`:** `/career-fetch pdf --hm-audit`, 20. adıma işe alım yöneticisi denetimini ekler: uyarlanmış CV PDF'e dönüşmeden önce, araştırmaya dayanan ayrı bir değerlendiricinin onu eleştirel gözle okuması (`modes/prepare-resume/hm-audit.md`). Varsayılan olarak kapalıdır, çünkü bir alt ajan (subagent) çağrısı ve web araştırması gerektirir. Tek bir çalıştırma için bayrakla, her çalıştırma için kendi `modes/_custom.md` dosyanda aç.
 - **`--ats`:** `/career-fetch pdf --ats`, 21a adımını ekler: aynı uyarlanmış CV'nin ATS tarafından ayrıştırılabilen ikinci bir çıktısı. Biçimlendirilmiş PDF'i eke koyarken metni yapıştırdığın başvuru formu içindir. Varsayılan olarak kapalıdır: yalnızca ATS metin formlarıyla başvuran adayların buna ihtiyacı var, diğer herkes boş yere ikinci bir çıktı için bedel öderdi. Tek bir çalıştırma için bayrakla, her çalıştırma için kendi `modes/_custom.md` dosyanda aç.
 
 ## Kontrol paneli (Dashboard)
@@ -107,7 +107,7 @@ Her iki karşılaştırma kaynağı da varsa `npm run jd:similarity -- {bundle-r
     - Bu, PDF oluşturmadan önceki kesin bir kapıdır.
     - Başarısız olursa dur ve oluşturulan HTML'i, uydurulmuş metrikleri kaldırarak veya doğrulanmış kanıtı `resume.md`, `article-digest.md` ya da `config/cv-facts.json` dosyasına ekleyerek düzelt.
     - Bir `drift` bulgusu, bir maddenin kaynak maddesinin anahtar kelimelerini koruduğu ama bir cümleciğe o kaynak maddenin kullanmadığı bir fiille başladığı anlamına gelir ("Used Kafka …" ifadesinin "Led a Kafka migration …" olarak yazılması). Kaynak maddenin fiilini geri getir. Bir fiil değişimini yalnızca kullanıcı beyan eder: `config/cv-facts.json` içindeki `allow_swaps` alanına bir `"source verb -> CV verb"` girdisi eklemeden önce sor ve kapıyı geçmek için asla böyle bir girdi ekleme.
-20. **İşe alım yöneticisi denetimi: varsayılan olarak kapalı, yalnızca isteğe bağlı.** `modes/pdf/hm-audit.md` dosyasını yalnızca ve yalnızca şunlardan biri doğruysa çalıştır; aksi halde sormadan doğrudan 21. adıma geç.
+20. **İşe alım yöneticisi denetimi: varsayılan olarak kapalı, yalnızca isteğe bağlı.** `modes/prepare-resume/hm-audit.md` dosyasını yalnızca ve yalnızca şunlardan biri doğruysa çalıştır; aksi halde sormadan doğrudan 21. adıma geç.
     - Çağrı `--hm-audit` içeriyordu (`/career-fetch pdf --hm-audit` veya doğal dildeki bir istekte aynı bayrak).
     - `modes/_custom.md` bunu bir kural olarak açıyor.
 
@@ -158,7 +158,7 @@ Her iki karşılaştırma kaynağı da varsa `npm run jd:similarity -- {bundle-r
 - JD anahtar kelimeleri dağıtılmış olmalı: Özet (ilk 5), her rolün ilk maddesi, Skills bölümü
 - Gizli metin, anahtar kelime doldurma veya beyaz yazı hileleri yok. Ayrıştırılabilirlik artı insan incelemesi için optimize et.
 
-Yukarıdaki maddeler kurallardır. `templates/ats-rules.yml` aynı kuralları veri olarak tutar: her birinin önem derecesini ve her biri için **"must not flag"** sözleşmesini, yani o kural için bir kontrolün hakkında sessiz kalması gereken şeyi taşır. Bir kuralı değiştirmeden veya bir lint bulgusunu okumadan önce onu oku; bir kural o dosya değişmeden eklenemez, kaldırılamaz veya susturulamaz ve her girdi uyguladığı İngilizce `modes/pdf.md` maddesini alıntılar, böylece ikisi birbirinden kopamaz.
+Yukarıdaki maddeler kurallardır. `templates/ats-rules.yml` aynı kuralları veri olarak tutar: her birinin önem derecesini ve her biri için **"must not flag"** sözleşmesini, yani o kural için bir kontrolün hakkında sessiz kalması gereken şeyi taşır. Bir kuralı değiştirmeden veya bir lint bulgusunu okumadan önce onu oku; bir kural o dosya değişmeden eklenemez, kaldırılamaz veya susturulamaz ve her girdi uyguladığı İngilizce `modes/prepare-resume.md` maddesini alıntılar, böylece ikisi birbirinden kopamaz.
 
 **İsteğe bağlı şablon lint'i:** `node cv-templates.mjs lint cv [template-name]`, bir CV veya ön yazı şablonunu bu kurallara göre kontrol eder ve bulguları JSON olarak yazdırır. Tavsiye niteliğindedir, asla engel değildir: ne bulursa bulsun 0 koduyla çıkar ve bir oluşturmayı asla kapıdan geçirmez. Bugün üç kural uygulanmıştır: iç içe tablolar, gizli metin ve standart başlık listesi. Geri kalanlar YAML'da algılayıcısız durur, `skipped` altında gerekçesiyle bildirilir ve geçiş değil açık konulardır.
 

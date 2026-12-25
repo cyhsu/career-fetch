@@ -264,7 +264,7 @@ async function main() {
     // explicit payload `page_format` outranks the profile, and `auto` hands it
     // to the employer's country. The template used to hardcode letterpaper, so
     // a `page_format: a4` user got a Letter sheet from the LaTeX path while the
-    // HTML path beside it honored the setting (modes/pdf.md promises it
+    // HTML path beside it honored the setting (modes/prepare-resume.md promises it
     // "already reaches every renderer").
     PAPER: resolvePageFormat(payload.page_format, {
       profilePath: getProfilePath(),

@@ -24,7 +24,9 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 | `triage.md` | `triage` | Fast first-pass quick score before full evaluation |
 | `batch.md` | `batch` | Mass processing with headless workers |
 | `apply.md` | `apply` | Live application assistant (form filling; never submits) |
-| `pdf.md` | `pdf` | ATS-optimized PDF generation |
+| `auto-apply.md` | `auto-apply` | Fill and submit one application without review (opt-in by name; score floor, daily cap, evidence screenshots) |
+| `prepare-all.md` | `prepare-all` | Tailored CV, cover letter and drafted answers for one posting; no browser, nothing submitted |
+| `prepare-resume.md` | `prepare-resume` (alias `pdf`) | ATS-optimized CV PDF for one posting |
 | `ats.md` | `ats` | ATS-friendliness check of a generated CV (parseability score + issues) |
 | `latex.md` | `latex` | LaTeX/Overleaf CV export |
 | `latex-tex.md` | `latex-tex` | Tailor your own hand-maintained `.tex` CV in place (opt-in) |
@@ -85,7 +87,7 @@ and never committed (see
 | `interview/` | Reusable interview skills: prep planner, practice interviewer, post-interview debrief (see [interview/README.md](interview/README.md)) |
 | `heuristics/` | Shared candidate-facing writing heuristics loaded by other modes — `recruiter-side.md` governs PDF summaries, bullets, cover letters, form answers, and outreach |
 | `oferta-signals/` | Block G posting-legitimacy signal checks that `oferta.md` reads on demand, not routable modes |
-| `pdf/` | Opt-in passes inside the `pdf` flow, not routable modes — `hm-audit.md` is the hiring-manager read of a tailored CV, run between the fact gate and PDF render when `--hm-audit` is passed |
+| `prepare-resume/` | Opt-in passes inside the `prepare-resume` flow, not routable modes — `hm-audit.md` is the hiring-manager read of a tailored CV, run between the fact gate and PDF render when `--hm-audit` is passed |
 | `regional/` | Market calibration modes — `eu-swe.md` (routed as `eu-swe`) calibrates applications for European SWE roles (advisory only) |
 | `ar/ at/ da/ de/ es/ fr/ hi/ id/ in/ it/ ja/ ko/ nb/ nl/ pl/ pt/ ru/ sg/ tr/ ua/ vi/ zh/ zh-TW/` | Language and market modes: the core modes translated or adapted for a market (`sg/` is English for Singapore, `at/` English for Austria, `in/` English for India), with market-specific vocabulary; each has its own README |
 

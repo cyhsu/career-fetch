@@ -9,7 +9,7 @@
 
 <p align="center">
 Paste a job. On your machine, it tells you if it's still&nbsp;open and if it&nbsp;fits.<br>
-It tailors your CV and drafts your&nbsp;answers. <strong>You&nbsp;press&nbsp;Submit.</strong>
+It tailors your CV and drafts your&nbsp;answers. <strong>You&nbsp;press&nbsp;Submit</strong>, unless you start <code>auto-apply</code> by&nbsp;name.
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@ On first launch it asks for all that in chat. Nothing to configure by hand.
 
 ## What career-fetch will not do
 
-- **Auto-submit an application.** It drafts the answer to every field; you review and click Submit. The script never POSTs (`prepare-application.mjs`).
+- **Submit an application you did not ask it to submit.** Every mode drafts the answer to every field and you review and click Submit. The one exception is [`auto-apply`](modes/auto-apply.md), which you start by name for the postings you name; it submits only past a score floor and a daily cap you set, saves a screenshot before and after, and stops at any CAPTCHA, login or question your files do not answer. The script never POSTs (`prepare-application.mjs`).
 - **Send an email.** Drafts only. There is no mail transport anywhere in this codebase.
 - **Phone home.** No telemetry, no update checks, no backend of ours. Your CV goes from your machine to the AI provider you chose, and nowhere else.
 - **Push you to apply below 4.0/5.** It will tell you not to. You can override it, and it will say so.
@@ -59,7 +59,7 @@ It reformulates your CV; it must never fabricate it. A check in code stops a PDF
 | Feature                  | Description                                                                                                                              |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **A-H Evaluation**       | Role summary, CV match (with how much each requirement matters for this posting, and whether that weight came from the JD's own wording, its structure, or an estimate, labelled per requirement; an estimate can never be top-band), level strategy, comp research, personalization, interview prep (STAR+R) -- plus a Block G posting-legitimacy check (is it still open, is it a repost: observations, not verdicts), and a Work-Auth signal that flags an explicit no-sponsorship JD as a hard blocker |
-| **Human-in-the-Loop**    | AI evaluates and recommends, you decide and act. The system never submits an application -- you always have the final call <!-- hitl: absolute guarantee. Do not add "automatically", "by itself", "without your permission" or any other hedge when translating this row. -->               |
+| **Human-in-the-Loop**    | AI evaluates and recommends, you decide and act. Every mode stops before Submit and leaves the final call to you; the one exception is `auto-apply`, which submits only when you start it by name <!-- hitl: absolute guarantee. Keep "every mode stops before Submit" and the single named auto-apply exception; do not add "automatically", "by itself", "without your permission" or any other hedge when translating this row. -->               |
 | **ATS PDF Generation**   | ATS-readable CVs tailored to each JD from your own experience, in Space Grotesk + DM Sans design                                                                                 |
 | **Cover Letter Generator** | Research-backed cover letters with keyword mirroring, four interactive angle prompts (why/problems/approach/tone), draft-in-chat approval gate, and A4 PDF via the same HTML + Playwright pipeline as CVs. Auto-drafts on every evaluation; complete and generate on demand via `/career-fetch cover` |
 | **Beyond the CV**        | Company research ([`deep`](modes/deep.md)) surfaces AI strategy, recent moves, engineering culture, and the angle your profile should take. Contact discovery ([`contacto`](modes/contacto.md)) identifies the hiring manager, recruiter, or team peer worth reaching out to and drafts a ≤300-character LinkedIn message tuned to each contact type. Formal application email drafts ([`email`](modes/email.md)) turn an evaluated report or pasted JD into a subject line, body, and attachment checklist without sending, submitting, or clicking anything. Applications get you in the queue; research gets you a conversation. |
@@ -154,6 +154,7 @@ All of them share one router, `.agents/skills/career-fetch/SKILL.md`, and the sa
 | `scan` | Scan your portals for new postings and add them to the inbox (`data/pipeline.md`) |
 | `pipeline` | Work through the URLs waiting in the inbox (the standard and premium tiers may skip obvious mismatches) |
 | `apply` | Fill an application form with you, field by field. It stops before Submit |
+| `auto-apply` | Fill and submit an application for you (opt-in, by name only; score floor and daily cap in `config/profile.yml`) |
 | `tracker` | Where every application stands |
 | `followup` | Which applications are due a follow-up, with drafts |
 
@@ -188,7 +189,8 @@ All of them share one router, `.agents/skills/career-fetch/SKILL.md`, and the sa
 
 | Command | What it does |
 | --- | --- |
-| [`pdf`](modes/pdf.md) | ATS-optimized CV as a PDF |
+| [`prepare-resume`](modes/prepare-resume.md) | ATS-optimized CV as a PDF for one posting (alias: `pdf`) |
+| [`prepare-all`](modes/prepare-all.md) | Tailored CV, cover letter and drafted answers for one posting. No browser, nothing submitted |
 | [`ats`](modes/ats.md) | ATS-friendliness check of a generated CV: score and fixable issues |
 | [`text`](modes/text.md) | Tailored CV as markdown (mirrors `resume.md`, no PDF) |
 | [`latex`](modes/latex.md) | Export the CV as LaTeX/Overleaf `.tex` |
@@ -199,6 +201,7 @@ All of them share one router, `.agents/skills/career-fetch/SKILL.md`, and the sa
 | [`contacto`](modes/contacto.md) | Find the hiring manager, recruiter or a peer, and draft a LinkedIn message |
 | [`gambit`](modes/gambit.md) | Pitch a role a company has not posted: research an evidenced need, then draft the role, CV, cover letter and pitch. Draft-only: never sends |
 | [`apply`](modes/apply.md) | Live application assistant (Playwright from this checkout). Does not submit |
+| [`auto-apply`](modes/auto-apply.md) | Fill and submit an application without review. Opt-in by name only: score floor, daily cap, screenshots before and after; stops at CAPTCHA, login or an unanswered question |
 
 **Interview**
 
@@ -379,7 +382,7 @@ No. It never checks for or downloads a newer version. To update, run `git pull` 
 career-fetch runs on Windows. Platform-specific setup and the known sharp edges (Git Bash discovery, line endings, Task Scheduler) are in [docs/WINDOWS.md](docs/WINDOWS.md). If skills fail to load with a symlink error during install, the fix is in [docs/FAQ.md](docs/FAQ.md). Full steps are in [docs/SETUP.md](docs/SETUP.md). On NixOS, use the flake dev shell instead of installing Playwright's browsers; see [docs/NIXOS.md](docs/NIXOS.md).
 
 **Does career-fetch auto-apply to jobs for me?**
-No. career-fetch is a filter, not a spray-and-pray auto-applier. The AI evaluates, ranks and drafts; you review and decide. It drafts and fills; it never submits. You press Submit. That human-in-the-loop design is the whole point.
+Only when you ask it to, by name. career-fetch is a filter, not a spray-and-pray auto-applier. The AI evaluates, ranks and drafts; you review and decide, and you press Submit. The one exception is `auto-apply`: you start it for the postings you name, and it submits only roles at or above your score floor (4.0 by default), at most your daily cap (30 by default), with a screenshot before and after each submission.
 
 **Is career-fetch free and open source?**
 Yes. The code is MIT, the employer data in [`employers/`](employers/) is CC BY 4.0, and there is no paid tier.

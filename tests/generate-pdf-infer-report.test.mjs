@@ -1,6 +1,6 @@
 // tests/generate-pdf-infer-report.test.mjs — without --report, generate-pdf
 // takes the 3-digit report number from the output file name, then the input
-// file name, and never from an ATS variant (modes/pdf.md renders that one
+// file name, and never from an ATS variant (modes/prepare-resume.md renders that one
 // without --report so it does not replace the styled CV in pdf-index.tsv).
 import { pass, fail, ROOT } from './helpers.mjs';
 import { join } from 'path';

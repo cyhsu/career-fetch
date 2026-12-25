@@ -54,7 +54,7 @@
    e. **执行完整的 auto-pipeline**：A-F 评估 → 报告 .md → 按 `cv.output_format` 输出简历（auto-pipeline Step 3）→ Tracker。如果存在 `modes/_custom.md`，读取其中的 Pipeline Rules，并在这里应用它的覆盖规则。默认（文件不存在或没有相关规则）：按标准 pipeline 执行。
    f. **在完成该项之前处理结果：** 遇到 `needs_confirmation` 时，按 `modes/_shared.md` → **Agency confirmation handoff** 处理。把 URL 留在 Pending，释放未使用的编号，把 worker 的问题转给用户，只有在得到针对这个岗位的明确答复后才继续。等待期间不写 tracker、报告或简历，其他 URL 可以继续处理。只有完成评估的项目才从 "Pending" 移到 "Processed"：`- [x] #NNN | URL | Company | Role | Score/5 | PDF ✅/❌`。
 
-   **选择简历输出格式：** 这一步就是 `modes/auto-pipeline.md` → Step 3，不是另一条规则。读取 `config/profile.yml` → `cv.output_format` 并据此分流：`"latex"` → `modes/latex.md`，`"text"` → `modes/text.md`，其他情况（默认）→ `modes/pdf.md`。`latex` 和 `text` 路径无论得分多少都不会生成 HTML 或 PDF，在 tracker 和汇总表中把 PDF 标为 ❌。下面的 PDF 关卡只收窄默认路径，不能用来覆盖候选人配置的格式。
+   **选择简历输出格式：** 这一步就是 `modes/auto-pipeline.md` → Step 3，不是另一条规则。读取 `config/profile.yml` → `cv.output_format` 并据此分流：`"latex"` → `modes/latex.md`，`"text"` → `modes/text.md`，其他情况（默认）→ `modes/prepare-resume.md`。`latex` 和 `text` 路径无论得分多少都不会生成 HTML 或 PDF，在 tracker 和汇总表中把 PDF 标为 ❌。下面的 PDF 关卡只收窄默认路径，不能用来覆盖候选人配置的格式。
 
    **关于 PDF 关卡（可配置，仅限默认路径）：** 读取 `config/profile.yml` → `auto_pdf_score_threshold`。如果该配置项不存在，默认阈值为 `3.0`（本模式原有的关卡）。如果评估得分低于阈值，跳过 PDF 生成：照常写报告，在报告头部标明 `**PDF:** not generated — run /career-fetch pdf {company-slug} to create on demand`，并在 tracker 中把 PDF 标为 ❌。如果得分达到或超过阈值，照常生成 PDF。
 

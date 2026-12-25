@@ -14,7 +14,7 @@
  * interviewer asking directly).
  *
  * Input format (IMPORTANT — why this and not HTML or the rendered PDF):
- * `modes/pdf.md` Step 17 already builds a compact JSON payload before any HTML
+ * `modes/prepare-resume.md` Step 17 already builds a compact JSON payload before any HTML
  * or PDF exists — `{ experience: [{ company, role, dates, ... }] }` — and
  * writes it to `/tmp/cv-{candidate}-{company}.json`. That payload is the
  * earliest point in the pipeline with company/title/dates as clean structured
@@ -22,7 +22,7 @@
  * touches markup. Checking there means: no HTML/PDF text-scraping regressions
  * to maintain, and the check runs (and can stop bad output) BEFORE the fact
  * gate and PDF render, matching this script's sibling `jd-skill-gap.mjs`
- * (checks before drafting, not after rendering). See modes/pdf.md Step 17a.
+ * (checks before drafting, not after rendering). See modes/prepare-resume.md Step 17a.
  *
  * Matching rule (deliberately NOT fuzzy, per the issue): pair a tailored-CV
  * entry with a resume.md entry by {company, dates} — normalized on case/whitespace
@@ -158,7 +158,7 @@ export function parseCvExperience(cvText) {
   return entries;
 }
 
-// ── Tailored-CV payload parsing (modes/pdf.md Step 17 JSON schema) ──
+// ── Tailored-CV payload parsing (modes/prepare-resume.md Step 17 JSON schema) ──
 
 /**
  * Parse `experience[]` out of the tailored-CV render payload.
@@ -681,7 +681,7 @@ function runSelfTest() {
   eq('an ambiguous-only run is reported as ambiguous, not as unverified',
     diagnoseUnverified(dupCvEntries, parseTailoredExperience(dupCvPayload), ambiguousOnly), null);
 
-  // CLI exit-code contract (modes/pdf.md Step 17a relies on this distinction):
+  // CLI exit-code contract (modes/prepare-resume.md Step 17a relies on this distinction):
   // a genuine input failure (missing/malformed resume.md or payload) must exit
   // non-zero so the pipeline stops and repairs the input, while a completed
   // comparison — even one that FOUND mismatches or ambiguous groups — is

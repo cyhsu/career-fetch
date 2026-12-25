@@ -3,7 +3,7 @@ name: career-fetch
 description: "Open-source AI job search agent -- evaluate offers, generate CVs, scan portals, track applications. Use when the user pastes a job URL or JD, asks to scan portals, generate a CV/PDF, track applications, prepare for interviews, draft outreach/emails, or run any career-fetch mode."
 arguments: mode
 user-invocable: true
-argument-hint: "[scan | discover | deep | pdf | ats | text | latex | latex-tex | cover | email | proposal | add | expand | eu-swe | oferta | ofertas | apply | capture | triage | batch | tracker | agent-inbox | pipeline | contacto | gambit | training | project | ideas | interview-prep | interview | master-profile | intake | retro | interview/plan | interview/practice | interview/debrief | interview-redflag | patterns | calibrate | offer-prep | titles | upskill | followup | reply-watch | outcome | help]"
+argument-hint: "[scan | discover | deep | prepare-resume | pdf | prepare-all | ats | text | latex | latex-tex | cover | email | proposal | add | expand | eu-swe | oferta | ofertas | apply | auto-apply | capture | triage | batch | tracker | agent-inbox | pipeline | contacto | gambit | training | project | ideas | interview-prep | interview | master-profile | intake | retro | interview/plan | interview/practice | interview/debrief | interview-redflag | patterns | calibrate | offer-prep | titles | upskill | followup | reply-watch | outcome | help]"
 license: MIT
 ---
 
@@ -42,7 +42,7 @@ Codex prompt examples that map to the same router semantics:
 Evaluate this JD with career-fetch auto-pipeline: https://company.com/jobs/123
 Run the career-fetch scan mode and summarize new matches.
 Run the career-fetch pipeline mode for data/pipeline.md.
-Run the career-fetch pdf mode for the latest evaluated role.
+Run the career-fetch prepare-resume mode for the latest evaluated role.
 Run the career-fetch tracker mode and summarize the current statuses.
 ```
 
@@ -70,7 +70,9 @@ If `$mode` is `help`, `menu`, or `all`, or the user asks for "all commands" or "
 | `interview/plan` | `interview/plan` |
 | `interview/practice` | `interview/practice` |
 | `interview/debrief` | `interview/debrief` |
-| `pdf` | `pdf` |
+| `prepare-resume` | `prepare-resume` |
+| `pdf` | `prepare-resume` |
+| `prepare-all` | `prepare-all` |
 | `ats` | `ats` |
 | `text` | `text` |
 | `latex` | `latex` |
@@ -88,6 +90,7 @@ If `$mode` is `help`, `menu`, or `all`, or the user asks for "all commands" or "
 | `pipeline` | `pipeline` |
 | `capture` | `capture` |
 | `apply` | `apply` |
+| `auto-apply` | `auto-apply` |
 | `scan` | `scan` |
 | `discover` | `discover` |
 | `triage` | `triage` |
@@ -128,14 +131,14 @@ Inject this directive after loading the mode instructions and before producing a
 
 Hosts that title sessions automatically name them after the invocation, so every evaluation ends up called something like "Career ops LinkedIn job", and a scan keeps its opening title however far it gets. Rename the current session after the posting it handles, and let the title show where a scan or an evaluation has got to.
 
-- **Scope:** progress titles for a scan (`scan`, then `pipeline` on what it found) and for a single evaluation (`auto-pipeline`, `oferta`, a single-URL `pipeline`), as set out below. The other single-posting modes, `pdf`, `apply`, `contacto` and `interview-prep`, rename once to plain `{Role}, {Company}` when they have identified their posting from a JD or report. Skip `batch`, `ofertas`, a `pipeline` run on 2+ URLs that did not follow a scan, and every headless or subagent worker (`-p`, `exec`, subagent): a worker never renames anything; only an interactive session does, and only its own (see **Whose session**). A delegated `scan`, `pipeline` or `apply` hands its counts, or its role and employer, back to the parent for this (see the subagent section under Context Loading).
+- **Scope:** progress titles for a scan (`scan`, then `pipeline` on what it found) and for a single evaluation (`auto-pipeline`, `oferta`, a single-URL `pipeline`), as set out below. The other single-posting modes, `prepare-resume`, `prepare-all`, `apply`, `auto-apply`, `contacto` and `interview-prep`, rename once to plain `{Role}, {Company}` when they have identified their posting from a JD or report. Skip `batch`, `ofertas`, a `pipeline` run on 2+ URLs that did not follow a scan, and every headless or subagent worker (`-p`, `exec`, subagent): a worker never renames anything; only an interactive session does, and only its own (see **Whose session**). A delegated `scan`, `pipeline` or `apply` hands its counts, or its role and employer, back to the parent for this (see the subagent section under Context Loading).
 - **Whose session:** rename only your own session (`self`, or the host's equivalent), never another session by its id. A session the user can open and talk to counts as interactive even when another session started it, so it titles itself from its own run, and the session that started it leaves that title alone. A subagent or a headless run (`-p`, `exec`) has no session of its own: it returns its values to the session that runs it, as described here.
 - **Single evaluation** (`auto-pipeline`, `oferta`, a single-URL `pipeline`): start as `career-fetch eval (fetching)` while the JD is read. Once the role and employer are known, switch to `{Role}, {Company} (evaluating)`, then `{Role}, {Company} (CV)` if a CV is generated, and end on plain `{Role}, {Company}`. If a gate stops the run (dead posting, blacklist hit, dealbreaker, agency question), end on `{Role}, {Company} (on hold)` until the user answers, or on `career-fetch eval (on hold)` when the role and employer are not known yet.
 - **Scan** (`scan`, then `pipeline` on what it found): start as `career-fetch scan (scanning)` before running the scanner and the search queries. Once candidates are in hand, add a counter of `{remaining}/{found}` and name the stage beside it: `career-fetch scan (checking, 5/15)`, `career-fetch scan (evaluating, 3/15)`. `checking` covers deduplication, liveness, the title and location filters and the pre-screen; `evaluating` starts with the first full evaluation. While 2 or more postings remain, this title stands in for the per-posting titles `auto-pipeline` and `oferta` would set.
   - `found` is every posting that passed the scanner's filters, plus every search hit taken forward for checking. It stays fixed for the run. Older pending inbox entries that the same `pipeline` run also processes are not part of it, and removing one of them leaves `remaining` alone.
   - `remaining` starts at `found` and counts down on each removal: a duplicate, a dead or unconfirmed link, a title or location miss, a pre-screen mismatch, a dealbreaker the user declines, or a role the user skips. An evaluated posting stays counted.
   - When `remaining` reaches 1, switch to that job's `{Role}, {Company}` and follow the single-evaluation titles from there. When it reaches 0, use `career-fetch scan (none left, 0/15)`. When the run ends with 2 or more remaining, drop the stage and keep the counter: `career-fetch scan (3/15)`.
-- **When to rename:** only when the stage or the count changes, never to the text the session already has. A stage is a short lowercase word or two: `fetching`, `scanning`, `checking`, `evaluating`, `CV`, `on hold`, `none left`. A mode handoff for the same posting (`auto-pipeline` → `oferta` → `pdf`) is not a change. An unavailable JD (skeleton, login wall) gives no trustworthy role or employer, so keep the stage title until a real JD is read.
+- **When to rename:** only when the stage or the count changes, never to the text the session already has. A stage is a short lowercase word or two: `fetching`, `scanning`, `checking`, `evaluating`, `CV`, `on hold`, `none left`. A mode handoff for the same posting (`auto-pipeline` → `oferta` → `prepare-resume`) is not a change. An unavailable JD (skeleton, login wall) gives no trustworthy role or employer, so keep the stage title until a real JD is read.
 - **Delegated steps:** a worker cannot rename its parent's session, so the parent renames at the points it can see: when it dispatches a `scan` or `pipeline` worker, and when the worker returns its counts. The count moves one posting at a time only where the parent runs the steps itself (an inline `pipeline` of one or two URLs, or a host with no subagents). A delegated run jumps from its dispatch title to its result.
 - **Format:** `{Role}, {Company}`, e.g. `VP Infrastructure, Acme Health`, with the stage in parentheses after it. An agency posting with an undisclosed employer (Company `?`) is `{Role}, via {Agency}`, and only after `modes/_shared.md` → **Agency confirmation handoff** has resolved, so the title never carries an unconfirmed agency. While that question is open, the title is the role alone: `{Role} (on hold)`.
 - **Length:** every title stays under 60 characters, stage included. The role text is the JD's own title, trimmed of location, team and marketing suffixes (`CTO (Founding Team) | New York | FinTech` → `CTO (Founding Team)`). If the title is still too long, shorten the role, then the company. Keep the JD's language; do not translate it.
@@ -156,7 +159,7 @@ Concrete equivalents for Codex prompt-driven sessions:
 /career-fetch {JD}           ↔ "Evaluate this JD with career-fetch auto-pipeline: {JD or URL}"
 /career-fetch scan           ↔ "Run the career-fetch scan mode and summarize new matches."
 /career-fetch pipeline       ↔ "Run the career-fetch pipeline mode for data/pipeline.md."
-/career-fetch pdf            ↔ "Run the career-fetch pdf mode for the latest evaluated role."
+/career-fetch prepare-resume ↔ "Run the career-fetch prepare-resume mode for the latest evaluated role."
 /career-fetch email          ↔ "Run the career-fetch email mode for the latest evaluated role."
 /career-fetch tracker        ↔ "Run the career-fetch tracker mode and summarize the current statuses."
 ```
@@ -175,7 +178,7 @@ Show this menu by default:
 - ⚪ **Work your pipeline** — `/career-fetch pipeline` · `/career-fetch tracker` · `/career-fetch followup`.
 - ⚫ **Prepare for an interview** — `/career-fetch interview-prep`.
 
-🟢 Human in control: drafts only; nothing is submitted or sent automatically.
+🟢 Human in control: nothing is submitted or sent unless you run `/career-fetch auto-apply` by name.
 
 Ask for **all commands** to see every workflow. A pasted JD or job URL still starts the full pipeline.
 
@@ -204,7 +207,8 @@ Available commands:
   /career-fetch interview/practice → Practice interview, one question at a time with feedback
   /career-fetch interview/debrief → Post-interview debrief: close gaps, predict next round
   /career-fetch interview-redflag → Analyze employer warning signs before joining a company
-  /career-fetch pdf       → PDF only, ATS-optimized CV
+  /career-fetch prepare-resume → Tailored ATS-optimized CV PDF for one posting (alias: pdf)
+  /career-fetch prepare-all → Tailored CV + cover letter + drafted application answers, no browser, nothing submitted
   /career-fetch ats       → ATS-friendliness check of a generated CV (score + fixable issues)
   /career-fetch text      → Tailored markdown CV (mirrors resume.md, no PDF)
   /career-fetch latex     → Export CV as LaTeX/Overleaf .tex
@@ -220,6 +224,7 @@ Available commands:
   /career-fetch tracker   → Application status overview
   /career-fetch agent-inbox → Queue/drain requests for the next session (data/agent-inbox.md)
   /career-fetch apply     → Live application assistant (Playwright from this checkout, does not submit)
+  /career-fetch auto-apply → Fill AND submit one application without review (opt-in; score gate, daily cap, evidence screenshots)
   /career-fetch scan      → Scan portals and discover new offers
   /career-fetch discover  → Resolve a company list to scannable ATS boards + append to portals.yml (zero-token)
   /career-fetch capture   → Record a posting in the inbox, no evaluation (URL + optional JD text)
@@ -254,9 +259,11 @@ Resolve `language.modes_dir` before applying the path shorthand below. With no s
 
 Read the resolved shared context (default `modes/_shared.md`) + `modes/_profile.md` (if exists) + `modes/_custom.md` (if exists) + the resolved selected mode file (default `modes/{mode}.md`). For an A-F evaluation, that selected file is the primary directory's evaluation mode; do not also load an evaluation file from a secondary directory.
 
-Applies to: `auto-pipeline`, `oferta`, `ofertas`, `pdf`, `text`, `contacto`, `gambit`, `apply`, `pipeline`, `scan`, `batch`
+Applies to: `auto-pipeline`, `oferta`, `ofertas`, `prepare-resume`, `prepare-all`, `text`, `contacto`, `gambit`, `apply`, `auto-apply`, `pipeline`, `scan`, `batch`
 
 Run `gambit` here, in the interactive session, never in a worker, even though its research is heavy: its Step 3 checkpoint shows the candidate the role theses and waits for their choice before any document is generated, and a worker cannot ask the candidate anything.
+
+Run `auto-apply` here too, never in a worker or a headless run: it submits only when the user invoked it by name in this session, and it hands the visible browser back to the user at a CAPTCHA, a login or an unanswered question.
 
 ### Standalone modes with profile and custom context
 

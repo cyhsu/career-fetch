@@ -43,7 +43,7 @@ const bullet = (name) => section.match(new RegExp(`^- \\*\\*${name}\\*\\*.*(?:\\
 
 const scopeLine = section.match(/^- \*\*Scope:\*\* (.*)$/m)?.[1] ?? '';
 const [inScope, outOfScope] = scopeLine.split('Skip');
-for (const mode of ['auto-pipeline', 'oferta', 'pdf', 'apply', 'contacto', 'interview-prep', 'scan', 'pipeline']) {
+for (const mode of ['auto-pipeline', 'oferta', 'prepare-resume', 'prepare-all', 'apply', 'auto-apply', 'contacto', 'interview-prep', 'scan', 'pipeline']) {
   check(`\`${mode}\` is in scope`, (inScope ?? '').includes(`\`${mode}\``));
 }
 for (const mode of ['batch', 'ofertas']) {

@@ -1,6 +1,6 @@
 // tests/pdf-ats-variant.test.mjs — `pdf --ats` dual emit (#3853).
 //
-// Step 21a of modes/pdf.md composes three mechanisms that each have their own
+// Step 21a of modes/prepare-resume.md composes three mechanisms that each have their own
 // suite: the fold (ats-payload.mjs), the `ats` template (cv-templates.mjs), and
 // the fact gate (verify-cv-facts.mjs). What none of those suites can see is the
 // composition as the mode file spells it out. So this suite pulls the `node …`
@@ -19,7 +19,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const PDF_MODE = readFileSync(join(ROOT, 'modes', 'pdf.md'), 'utf-8').replace(/\r\n/g, '\n');
+const PDF_MODE = readFileSync(join(ROOT, 'modes', 'prepare-resume.md'), 'utf-8').replace(/\r\n/g, '\n');
 const AGENTS = readFileSync(join(ROOT, 'AGENTS.md'), 'utf-8').replace(/\r\n/g, '\n');
 
 // Step 21a runs from its own number up to Step 22.
@@ -105,11 +105,11 @@ function runDocumentedStep(payload, report = '', dirPrefix = 'pdf-ats-variant-')
   return { dir, styledJson, stem, steps, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
-test('pdf --ats is documented as an opt-in pass and routed from AGENTS.md', () => {
+test('prepare-resume --ats is documented as an opt-in pass and routed from AGENTS.md', () => {
   assert.match(PDF_MODE, /^- \*\*`--ats`:\*\* .*Step 21a/m, 'Optional passes must list --ats and point at Step 21a');
-  assert.ok(STEP_21A, 'modes/pdf.md must carry a Step 21a between Step 21 and Step 22');
+  assert.ok(STEP_21A, 'modes/prepare-resume.md must carry a Step 21a between Step 21 and Step 22');
   assert.match(STEP_21A, /off by default, opt-in only/);
-  assert.match(AGENTS, /^\| [^|]+ \| `pdf --ats`/m, 'AGENTS.md Skill Modes must route pdf --ats');
+  assert.match(AGENTS, /^\| [^|]+ \| `prepare-resume --ats`/m, 'AGENTS.md Skill Modes must route prepare-resume --ats');
 });
 
 test('Step 21a folds before it renders, renders the ats template, then gates', () => {

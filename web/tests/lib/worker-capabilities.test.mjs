@@ -60,7 +60,7 @@ test("an unreviewed kind gets the least-capable record", () => {
 
 test("pdf needs neither writes nor the network", () => {
   // Given pdf returns its CV inline in an envelope the backend persists, and
-  // reads only local files (modes/pdf.md, resume.md, profile, report, template)
+  // reads only local files (modes/prepare-resume.md, resume.md, profile, report, template)
   const caps = capabilitiesFor("pdf");
 
   // Then it is the one run-route kind that can take the strictest sandbox. If
@@ -131,7 +131,7 @@ test("Claude's scope honours the network axis, not just writes", () => {
 });
 
 test("pdf cannot reach the network on either runtime", () => {
-  // Given pdf reads modes/pdf.md, resume.md, the profile, the report and the
+  // Given pdf reads modes/prepare-resume.md, resume.md, the profile, the report and the
   // template, then returns the CV inline for the backend to persist
   const allowed = toolNames(toolScopeFor("pdf").allowed);
 

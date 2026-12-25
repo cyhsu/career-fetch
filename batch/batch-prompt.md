@@ -100,7 +100,7 @@ value from that job message.
 
 ## Template Placeholders
 
-The HTML CV templates (`templates/cv-template.html`, `templates/resume-template.html`, and the five named variants) use placeholder tokens that `build-cv-html.mjs` fills from the JSON payload. The full list lives in `modes/pdf.md` under "JSON Input Schema"; the opt-in slots below are the ones a worker may set or leave empty without breaking the layout.
+The HTML CV templates (`templates/cv-template.html`, `templates/resume-template.html`, and the five named variants) use placeholder tokens that `build-cv-html.mjs` fills from the JSON payload. The full list lives in `modes/prepare-resume.md` under "JSON Input Schema"; the opt-in slots below are the ones a worker may set or leave empty without breaking the layout.
 
 | Placeholder | Source field | Opt-in? | Notes |
 |-------------|--------------|---------|-------|
@@ -736,7 +736,7 @@ The report's sections, in this order:
 - `## Risk Summary`
 - `## Score Evidence`, followed by one line `**Positioning band:** {challenge | target | safety_net | out_of_scope | unknown} - {one sentence naming the evidence}`, mirrored in Machine Summary `positioning_band`, `positioning_band_reason` and `positioning_band_evidence` (optional context beside the Global Score; it never changes it)
 - `## Extracted Keywords`
-- `## Keyword Coverage`, the block the `keyword-match.mjs` command under **Command arguments** below prints for this report, pasted after the keyword list. A report without both sections leaves the coverage check in `modes/pdf.md` Step 22 with nothing to read.
+- `## Keyword Coverage`, the block the `keyword-match.mjs` command under **Command arguments** below prints for this report, pasted after the keyword list. A report without both sections leaves the coverage check in `modes/prepare-resume.md` Step 22 with nothing to read.
 - `## Job Description (archived verbatim)` — the full JD pasted verbatim. REQUIRED, not optional (AGENTS.md rule #2789): the `**URL:**` header is a live pointer and rots the moment the posting closes, so this section is the only durable record of what was asked. `check-jd-archive.mjs` validates it. Paste `{{JD_FILE}}`'s content unchanged (or, when the JD was fetched instead of prefetched, the fetched text as-is). Never paraphrase or restate it under this heading. If you cannot reproduce the text in full, capture it with `archive-posting.mjs` as **Command arguments** below shows (`company` is the same slug as in the report filename, `report` is `{{REPORT_NUM}}`) and use the pointer sentence from `modes/oferta.md` instead; `check-jd-archive.mjs` does not credit a section that calls itself a paraphrase.
 - `## Machine Summary`, the YAML fence above, always the last section. Scripts find it by its heading, not its position, so it goes last, where it does not stand between the reader and Block A.
 

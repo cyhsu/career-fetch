@@ -87,7 +87,7 @@ To propose a source: [open a source proposal](https://github.com/cyhsu/career-fe
 ## What we do NOT accept
 
 - **PRs that read behind a login or solve CAPTCHAs** (LinkedIn and other signed-in platforms). A provider reads what any visitor sees without signing in (Source Indexing Policy, rule 6).
-- **PRs that auto-submit applications** without human review. career-fetch is a decision-support tool, not a spam bot.
+- **PRs that auto-submit applications** without human review, outside the opt-in `auto-apply` mode (#16), or that weaken its gates (score floor, daily cap, evidence screenshots, interactive-only, a CAPTCHA or login handed to the user). career-fetch is a decision-support tool, not a spam bot.
 - **PRs that add external API dependencies** without prior discussion in an issue.
 - **PRs that widen the batch worker's permissions** to a general shell, `--dangerously-skip-permissions`, or blanket file writes. A batch worker reads untrusted postings; its grant stays the scoped list in `lib/headless-permissions.mjs`.
 - **Self-update or telemetry code**: no update checks, no install counters, no prompts asking the user for a star or a testimonial.

@@ -534,7 +534,7 @@ class SkillCollector extends Set {
  * different reasons an extraction can come back empty: "I never found a
  * requirements section, so I checked nothing" versus "I checked one and
  * recognized none of its terms". Both print as zero skills, and the first is
- * the one that silently skips the gate in modes/pdf.md Step 4.
+ * the one that silently skips the gate in modes/prepare-resume.md Step 4.
  *
  * Kept as one state machine with extractJdSkills deliberately: a second copy of
  * the block-open/block-close logic would drift from this one, which is the exact
@@ -936,7 +936,7 @@ function classifySkillGaps(jdSkills, cvText) {
   // Only what a reader of the CV sees is evidence: a link's text, not its target,
   // the rule verify-cv-facts.mjs applies (#6606). "[infrastructure modules](
   // https://github.com/jane/terraform-modules)" says nothing about Terraform, but
-  // its URL put Terraform in supportedByResume, which modes/pdf.md offers to the
+  // its URL put Terraform in supportedByResume, which modes/prepare-resume.md offers to the
   // tailored CV's Skills section.
   const { namedSkillsText, proseText } = splitSkillsSection(collapseMarkdownLinks(cvText));
 
@@ -1356,7 +1356,7 @@ Shipped a support assistant on Llama 3.
 
   // Regression (#2278): a JD the extractor cannot read returns zero skills, and
   // the three buckets then print exactly like "checked, no gaps found".
-  // modes/pdf.md Step 4 uses this output as a gate, so the two cases have to be
+  // modes/prepare-resume.md Step 4 uses this output as a gate, so the two cases have to be
   // distinguishable. diagnoseExtraction() is what makes the empty case loud.
 
   // Conclusive run: at least one skill classified, so no warning.
@@ -1633,7 +1633,7 @@ if (selfTestMode) {
   const jdSkills = extractJdSkills(jdText);
   const result = classifySkillGaps(jdSkills, cvText);
   // Computed for BOTH output modes. The JSON branch is the one other tools
-  // consume (modes/pdf.md Step 4 gates on it), so it is the branch that most
+  // consume (modes/prepare-resume.md Step 4 gates on it), so it is the branch that most
   // needs to say "nothing was classified" out loud - an empty three-bucket
   // object is otherwise indistinguishable from a clean bill of health.
   const diagnosis = diagnoseExtraction(jdText, jdSkills);
@@ -1656,7 +1656,7 @@ if (selfTestMode) {
     }
 
     // An empty three-bucket summary is indistinguishable from a clean bill of
-    // health, and modes/pdf.md Step 4 treats this output as a gate. Say out loud
+    // health, and modes/prepare-resume.md Step 4 treats this output as a gate. Say out loud
     // that nothing was classified. Still exit 0: this is a warning, not a
     // failure, and the user decides how to proceed.
     if (diagnosis) {

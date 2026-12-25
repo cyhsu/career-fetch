@@ -49,7 +49,7 @@ checkEqual(
   join(OUTPUT_ROOT, '_repro', 'v001', 'cover.pdf'),
 );
 
-// Maintainer reproduction: application-scoped bundle layout from modes/pdf.md.
+// Maintainer reproduction: application-scoped bundle layout from modes/prepare-resume.md.
 checkEqual(
   'application-bundle cover-letter path is preserved',
   safeOutputPath(join('output', '012-acme-vp-marketing', 'cover-letter', 'v2', 'carta.pdf')),

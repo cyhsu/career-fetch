@@ -5,7 +5,7 @@
 candidate:
   full_name: "Jane Smith"
   # Optional. Professional headline shown directly under the name on the CV
-  # (modes/pdf.md's candidate.title). Tailor it to the JD's own title wording
+  # (modes/prepare-resume.md's candidate.title). Tailor it to the JD's own title wording
   # when your real level supports it — never inflate. Omit or leave blank for
   # no title element.
   # title: "Senior Backend Engineer"
@@ -265,7 +265,7 @@ cv:
   # templates/cv-template.html, a tracked system file that `git pull` may change.
   # resume.md stays the baseline: the section-order guard validates that the rendered
   # CV matches either resume.md's section order or the canonical tailored order
-  # (modes/pdf.md), and fails if it diverges from both (unless --allow-reorder is set).
+  # (modes/prepare-resume.md), and fails if it diverges from both (unless --allow-reorder is set).
   # sections: [skills, education, certifications, awards]
   #
   # (Optional) Page budget for every rendered CV PDF (#6325). Without it a CV
@@ -525,3 +525,17 @@ cover_letter:
 #     cross_role_bucket: "all_EM_roles"
 #     applied_to: ["Senior Software Engineer"]
 #     last_apply_date: "2026-01-01"
+
+# ── Auto-apply (opt-in) ────────────────────────────────────────────────────
+#
+# `/career-fetch auto-apply` is the only mode that clicks Submit without you
+# (modes/auto-apply.md). It runs only when you start it by name. These are
+# its limits; auto-apply-gate.mjs enforces them and rejects invalid values.
+#
+#   min_score  — a report must score at least this (0 to 5). Default 4.0.
+#   daily_cap  — at most this many auto-submissions per calendar day
+#                (positive whole number). Default 30.
+#
+# auto_apply:
+#   min_score: 4.0
+#   daily_cap: 30

@@ -9,7 +9,7 @@ Export a tailored, ATS-optimized CV as a `.tex` file and compile it to PDF via `
 1. Read `resume.md` as source of truth
 2. Read `config/profile.yml` for candidate identity and contact info
 3. Ask the user for the JD if not already in context (text or URL)
-   For a new posting (no tracker row yet), run the duplicate check below once first and surface any hit before drafting. It is read-only and advisory and takes the same JSON file as `modes/pdf.md` step 2: write `{"company": "…", "title": "…"}` with your file tool, adding `"url"` and `"req"` when the posting has them, and never type posting text into a command line, not even inside quotes (`modes/oferta.md`, **Command arguments**). Then run the fixed command with that file's path in place of `{json-file}`:
+   For a new posting (no tracker row yet), run the duplicate check below once first and surface any hit before drafting. It is read-only and advisory and takes the same JSON file as `modes/prepare-resume.md` step 2: write `{"company": "…", "title": "…"}` with your file tool, adding `"url"` and `"req"` when the posting has them, and never type posting text into a command line, not even inside quotes (`modes/oferta.md`, **Command arguments**). Then run the fixed command with that file's path in place of `{json-file}`:
 
    ```bash
    node --input-type=module -e '
@@ -32,7 +32,7 @@ Export a tailored, ATS-optimized CV as a `.tex` file and compile it to PDF via `
 9. Reorder experience bullets by JD relevance
 10. Inject keywords naturally into existing achievements
 11. Build a JSON payload (see schema below) and write to `/tmp/cv-{candidate}-{company}.json` — if a report number is already assigned for this run (auto-pipeline, batch, or any parallel fan-out per `modes/_headless.md` → "Parallel fan-outs"), include it: `/tmp/cv-{candidate}-{report}-{company}.json`. Two parallel agents handling the same company on the same day otherwise write the *same* temp path and can silently read each other's JSON.
-12. Run: `node build-cv-latex.mjs /tmp/cv-{candidate}[-{report}]-{company}.json output/{cv-stem}.tex` (`{cv-stem}` is defined in `modes/pdf.md` step 18)`
+12. Run: `node build-cv-latex.mjs /tmp/cv-{candidate}[-{report}]-{company}.json output/{cv-stem}.tex` (`{cv-stem}` is defined in `modes/prepare-resume.md` step 18)`
 13. Run: `node generate-latex.mjs output/{cv-stem}.tex output/{cv-stem}.pdf`
     *(Replace `{candidate}`, `{company}`, `{report}`, `{YYYY-MM-DD}` with actual values. Omit the `-{report}` segment only for a standalone one-off run with no report number at all.)*
     - This runs the CV fact gate (`verify-cv-facts.mjs`) on the `.tex` before compiling, the same hard gate `pdf` mode runs in step 19. A blocked document is not compiled, and the JSON report carries `factCheck.verdict: "block"` with the claims it could not find in `resume.md` / `article-digest.md`.
@@ -144,7 +144,7 @@ Write a JSON file with this structure. `build-cv-latex.mjs` handles template mer
 - **A top-level section name the builder does not read → warning**, naming the nearest known key, so `educations` for `education` is visible instead of silently dropping the section.
 - **A section this template has no block for → warning.** The `.tex` template renders no `certifications`, `competencies`, `interests` or `summary` — all four exist on the HTML path only. Passing one drops it entirely, so the warning says what was lost. This is the message you get for those four; an unrecognised key gets the typo-style warning above instead, never both.
 
-**This schema is not the HTML one.** An education entry here is `{institution, degree, dates, coursework}`; in `modes/pdf.md` it is `{title, org, year, description}`, and projects use `context` here but `tech` there. The two payloads are not interchangeable — mixing them used to render an empty block while the report still said `"valid": true`. Each builder now rejects the other's vocabulary by name. The shared contract lives in `lib/cv-payload-schema.mjs`.
+**This schema is not the HTML one.** An education entry here is `{institution, degree, dates, coursework}`; in `modes/prepare-resume.md` it is `{title, org, year, description}`, and projects use `context` here but `tech` there. The two payloads are not interchangeable — mixing them used to render an empty block while the report still said `"valid": true`. Each builder now rejects the other's vocabulary by name. The shared contract lives in `lib/cv-payload-schema.mjs`.
 
 ## LaTeX Escaping (handled by the script)
 
@@ -196,7 +196,7 @@ Emphasis is not a substitute for evidence — bold reorders attention, it does n
 
 ## Keyword Injection Strategy
 
-Same ethical rules as `modes/pdf.md`:
+Same ethical rules as `modes/prepare-resume.md`:
 - NEVER add skills the candidate doesn't have
 - Only reformulate existing experience using JD vocabulary
 - Examples:
